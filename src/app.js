@@ -1,0 +1,86 @@
+import { courses, questions, projects, saveState, exportJSON, downloadText, mountSimulation, icon, link, state, view, main, navItems, labNames, current, courseBy, title, search, notify, persist, missing, applySettings, isSubjectId, nodeBy } from './core/context.js';
+import { home, catalog, series } from './pages/catalog.js';
+import { lesson } from './pages/learning.js';
+import { labs } from './pages/experiments.js';
+import { practice, questionList, currentQuestion, resetQuestion } from './pages/practice.js';
+import { graph } from './pages/knowledge.js';
+import { projectCatalog, projectDetail, surveyData, saveProject, exportReport } from './pages/projects.js';
+import { myLearning, handleAccountAction, handleAccountChange, handleAccountSubmit } from './pages/account.js';
+import { searchPage, analysisPage, handleToolsAction, handleToolsChange } from './pages/tools.js';
+
+let cleanup = null;
+let simulationKey = null;
+const isLab = id => Object.hasOwn(labNames, id);
+
+function header(section){document.querySelector('#header').innerHTML='<div class="header-inner">'+link('#/home','<img src="assets/logo.svg" alt=""><span>知微见远</span>','brand')+'<nav class="main-nav" aria-label="主要导航">'+navItems.map(([id,label])=>link('#/'+id,icon({home:'home',courses:'book',map:'graph',experiments:'flask',practice:'file',projects:'cube'}[id])+label,section===id?'active':'')).join('')+'</nav>'+link('#/search','<span class="sr-only">全站搜索</span>'+icon('search'),'header-search')+link('#/me','我的学习','user-link'+(section==='me'?' active':''))+link('#/me/settings','<span class="sr-only">阅读设置</span>'+icon('user'),'avatar')+'</div>';document.querySelector('#footer').innerHTML='<span>知微见远 · 系统学习与交互实践平台</span>';}
+
+function render(scroll=false,sync=false){
+let [route='home',a,b]=current();const expectedType=route==='learn'?(courseBy(a)?.chapters.find(ch=>ch.id===b)||courseBy(a)?.chapters[0])?.simulation:route==='experiments'?(isLab(a)?a:view.lab):null;const nextKey=expectedType?[route,a,b,expectedType].join('/') : null;const preserved=cleanup&&nextKey===simulationKey?document.querySelector('#simulation-host'):null;if(cleanup&&!preserved){cleanup();cleanup=null;simulationKey=null;}let section=route;
+if(route==='series'||route==='learn')section='courses';if(route==='project')section='projects';if(route==='analysis')section='experiments';
+if(sync){
+if(route==='map'){if(a==='node'){view.graphNode=b;view.graphSearch='';view.graphSubject='all';}else if(isSubjectId(a))view.graphSubject=a;else view.graphSubject='all';}
+if(route==='experiments'&&isLab(a))view.lab=a;
+if(route==='practice'){view.practiceConcept=null;if(a==='concept'){const n=nodeBy(b);if(n){view.practiceConcept=b;view.practiceSubject=n.subject;view.practiceMode='all';view.practiceCourse=null;view.question=0;}}else if(a==='question'){const q=questions.find(x=>x.id===b);if(q){view.practiceSubject=q.subject;view.practiceMode='all';view.practiceCourse=null;view.question=questions.filter(x=>x.subject===q.subject).findIndex(x=>x.id===q.id);}}else if(isSubjectId(a)){view.practiceSubject=a;view.practiceMode='all';view.practiceCourse=null;view.question=0;}view.choice=null;view.checked=false;view.hints=0;}
+if(route==='projects')view.projectSubject=isSubjectId(a)?a:'all';
+}
+header(section);applySettings();
+const pages={home:()=>home(),courses:()=>catalog(),series:()=>series(a),learn:()=>lesson(a,b),map:()=>graph(),experiments:()=>labs(),practice:()=>practice(),projects:()=>projectCatalog(),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
+main.innerHTML=(Object.hasOwn(pages,route)?pages[route]:missing)();
+document.title=(main.querySelector('h1')?.textContent||'知微见远')+' · 知微见远';
+let simulation=null;if(route==='learn')simulation=(courseBy(a)?.chapters.find(ch=>ch.id===b)||courseBy(a)?.chapters[0])?.simulation;if(route==='experiments')simulation=view.lab;
+const host=document.querySelector('#simulation-host');if(host&&preserved){host.replaceWith(preserved);}else if(host&&simulation){cleanup=mountSimulation(host,simulation,{onSave:record=>{state.experiments.push({...record,at:new Date().toISOString()});const ok=saveState(state);notify(ok?'实验参数与结果已保存':'当前浏览器无法保存，请导出记录备份');return ok;}});simulationKey=nextKey;}
+if(scroll){window.scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true});}
+}
+function refreshInput(id){const el=document.getElementById(id),start=el?.selectionStart;render();const next=document.getElementById(id);next?.focus({preventScroll:true});try{next?.setSelectionRange(start,start);}catch{}}
+
+document.addEventListener('click',event=>{
+if(event.target.closest('.skip-link')){event.preventDefault();main.focus();return;}const el=event.target.closest('[data-action]');if(!el)return;const action=el.dataset.action,value=el.dataset.value,key=el.dataset.key,id=el.dataset.id;
+if(handleToolsAction(action,el,render)||handleAccountAction(action,el,render))return;
+if(action==='course-subject'){view.subject=value;render();}
+else if(action==='course-level'){view.level=value;render();}
+else if(action==='note-tab'){view.noteTab=value==='true';render();}
+else if(action==='complete'){if(!state.completed.includes(key))state.completed.push(key);persist('已记录本节完成情况');render();}
+else if(action==='bookmark'){state.bookmarks=state.bookmarks.includes(key)?state.bookmarks.filter(k=>k!==key):[...state.bookmarks,key];persist('收藏已更新');render();}
+else if(action==='save-note'){state.notes[key]=document.querySelector('#lesson-note').value;persist('笔记已保存');}
+else if(action==='graph-subject'){view.graphSubject=value;render();}
+else if(action==='graph-node'){view.graphNode=value;render();}
+else if(action==='graph-all'){view.graphAll=!view.graphAll;view.graphZoom=1;render();}
+else if(action==='zoom-in'){view.graphZoom=Math.min(2,view.graphZoom+.2);render();}
+else if(action==='zoom-out'){view.graphZoom=Math.max(.6,view.graphZoom-.2);render();}
+else if(action==='zoom-reset'){view.graphZoom=1;render();}
+else if(action==='lab'){view.lab=value;location.hash='/experiments/'+value;}
+else if(action==='practice-subject'){view.practiceSubject=value;view.practiceCourse=null;view.practiceConcept=null;resetQuestion();location.hash='/practice/'+value;render();}
+else if(action==='practice-mode'){view.practiceMode=value;if(value==='wrong')view.reviewIds=questions.filter(q=>state.answers[q.id]?.correct===false).map(q=>q.id);resetQuestion();render();}
+else if(action==='practice-course'){view.practiceCourse=value||null;resetQuestion();render();}
+else if(action==='answer-choice'){if(!view.checked){view.choice=Number(value);render();}}
+else if(action==='check-answer'){const q=currentQuestion();if(!q)return;if(view.choice===null){notify('请先选择一个答案');return;}view.checked=true;state.answers[q.id]={choice:view.choice,correct:view.choice===q.answer,at:new Date().toISOString()};persist();render();}
+else if(action==='hint'){const q=currentQuestion();view.hints=Math.min(view.hints+1,q?.hints.length||0);render();}
+else if(action==='next-question'){view.question=(view.question+1)%Math.max(1,questionList().length);view.choice=null;view.checked=false;view.hints=0;render();}
+else if(action==='project-subject'){view.projectSubject=value;render();}
+else if(action==='save-project'){saveProject(id);persist('项目进度已保存');}
+else if(action==='project-step'){const r=saveProject(id);if(id==='survey'&&Number(value)>1&&r.strategy==='fill'&&(r.fill===''||r.fill==null||!Number.isFinite(Number(r.fill))||Number(r.fill)<0||Number(r.fill)>168)){notify('请先填写 0—168 小时之间的已核实数值');return;}r.step=Number(value);persist();render();}
+else if(action==='finish-project'){const r=saveProject(id);if(!Object.values(r.notes||{}).some(t=>t.trim())){notify('请先记录项目过程或成果，再标记完成');return;}r.complete=true;persist('项目工作簿已标记完成');render();}
+else if(action==='export-report')exportReport(id);
+else if(action==='export-survey'){const r=state.projects.survey||{};downloadText('调查示例数据.csv','\uFEFF编号,学习时长（小时每周）,学习方式,满意度\n'+surveyData(r).map(row=>row.map(v=>v===null?'':v).join(',')).join('\n'),'text/csv');notify('数据已导出');}
+else if(action==='export-data'){if(!exportJSON(state))notify('当前浏览器无法下载，请稍后重试');else notify('学习记录已导出');}
+});
+document.addEventListener('input',event=>{
+if(event.isComposing)return;const el=event.target;
+if(el.id==='global-search'){view.globalSearch=el.value;refreshInput(el.id);}
+if(el.id==='course-search'){view.search=el.value.trim();refreshInput(el.id);}
+if(el.id==='graph-search'){view.graphSearch=el.value.trim();refreshInput(el.id);}
+if(el.id==='lesson-note'){const [,c,ch]=current();const chapter=courseBy(c)?.chapters.find(x=>x.id===ch)||courseBy(c)?.chapters[0];if(chapter){state.notes[c+'/'+chapter.id]=el.value;persist();}}
+if(el.id==='project-note'){const [,id]=current();saveProject(id);persist();}
+});
+document.addEventListener('compositionend',event=>{event.target.dispatchEvent(new Event('input',{bubbles:true}));});
+document.addEventListener('change',event=>{
+const el=event.target;
+if(handleToolsChange(event,render)||handleAccountChange(event,render))return;
+if(el.dataset.setting){state.settings[el.dataset.setting]=el.checked;applySettings();persist('阅读设置已保存');}
+if(el.name==='strategy'){const r=saveProject('survey');r.strategy=el.value;persist();render();}
+if(el.id==='survey-fill'){const r=saveProject('survey');persist();render();}
+});
+document.addEventListener('submit',event=>{handleAccountSubmit(event,render);});
+document.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.classList.contains('graph-node')){event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
+window.addEventListener('hashchange',()=>render(true,true));
+render(false,true);

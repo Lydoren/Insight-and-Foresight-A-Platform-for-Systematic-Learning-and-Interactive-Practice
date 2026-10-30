@@ -1,0 +1,84 @@
+/* Scoped styles: importing this file does not change the surrounding app. */
+.simulation {
+  color: var(--ink, #233b35);
+  background: #f7f9f3;
+  border: 1px solid #ccd8c8;
+  border-radius: 22px;
+  padding: clamp(18px, 3vw, 30px);
+  font-family: inherit;
+  font-size: 18px;
+  line-height: 1.65;
+  min-width: 0;
+}
+.simulation *, .simulation *::before, .simulation *::after { box-sizing: border-box; }
+.simulation h3 { margin: 0 0 8px; font-size: clamp(23px, 2.8vw, 30px); line-height: 1.3; font-weight: 650; letter-spacing: -.02em; }
+.simulation p { margin: 8px 0 16px; }
+.simulation .simulation-eyebrow { margin: 0 0 9px; color: var(--green, #356953); font-size: 14px; font-weight: 600; letter-spacing: .07em; }
+.simulation .simulation-header > p:last-child { color: #5a6d60; }
+.simulation .simulation-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 235px); align-items: start; gap: 22px; margin-top: 22px; }
+.simulation .simulation-visual { min-width: 0; }
+.simulation .simulation-canvas { width: 100%; min-width: 0; background: #e6ece2; border: 1px solid #d0dbcb; border-radius: 16px; overflow: hidden; }
+.simulation .simulation-canvas svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.simulation .simulation-controls { padding: 4px 0; }
+.simulation .simulation-field { margin-bottom: 19px; }
+.simulation .simulation-field label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 16px; }
+.simulation .simulation-field output { color: var(--green, #356953); font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.simulation input[type='range'] { display: block; width: 100%; height: 26px; margin: 7px 0 0; accent-color: var(--green, #356953); cursor: pointer; }
+.simulation .simulation-range { display: flex; justify-content: space-between; color: #68796d; font-size: 13px; }
+.simulation .simulation-legend { display: flex; flex-wrap: wrap; gap: 4px 17px; color: var(--green, #356953); padding: 10px 3px; font-size: 14px; }
+.simulation .simulation-blue { color: #456c9d; }
+.simulation .simulation-result { margin-top: 18px; padding: 16px 18px; border-radius: 13px; background: #edf2e8; border: 1px solid #d4dfcf; }
+.simulation .simulation-formula { font-size: 19px; font-weight: 650; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.simulation .simulation-result p { margin: 8px 0 0; font-size: 16px; }
+.simulation .simulation-detail { color: #5b7060; overflow-wrap: anywhere; }
+.simulation button, .simulation select, .simulation input[type='number'] { font: inherit; font-size: 16px; min-height: 44px; border: 1px solid #bacbb5; border-radius: 10px; background: #fffef8; color: var(--ink, #233b35); padding: 9px 14px; }
+.simulation button { cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
+.simulation button:hover:not(:disabled) { background: #e2ebdc; border-color: #819e7b; }
+.simulation button:disabled { cursor: default; opacity: .48; }
+.simulation button:focus-visible, .simulation input:focus-visible, .simulation select:focus-visible, .simulation summary:focus-visible { outline: 3px solid #456c9d; outline-offset: 3px; }
+.simulation .simulation-reset { width: 100%; background: transparent; }
+.simulation .simulation-footer { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; border-top: 1px solid #d4dfcf; padding-top: 20px; margin-top: 22px; }
+.simulation .simulation-save { color: #fff; background: var(--green, #356953); border-color: var(--green, #356953); font-weight: 600; }
+.simulation .simulation-save:hover:not(:disabled) { background: #284f3f; border-color: #284f3f; }
+.simulation .simulation-save-status { font-size: 15px; color: #526954; }
+.simulation .simulation-target-form, .simulation .simulation-sort-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 20px 0 10px; }
+.simulation .simulation-target-form input { width: 105px; font-variant-numeric: tabular-nums; }
+.simulation .simulation-target-form label, .simulation .simulation-sort-choice label { font-size: 16px; font-weight: 600; }
+.simulation .simulation-input-error { font-size: 15px; color: #9b4935; }
+.simulation .simulation-input-error:empty { display: none; }
+.simulation .simulation-algorithm-canvas { margin-top: 18px; }
+.simulation .simulation-metrics { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 14px 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+.simulation .simulation-metrics strong { color: var(--green, #356953); font-weight: 650; }
+.simulation .simulation-array-readout { flex-basis: 100%; font-size: 18px; overflow-wrap: anywhere; }
+.simulation .simulation-playback { display: flex; flex-wrap: wrap; gap: 10px; }
+.simulation .simulation-playback button[data-action='play'] { background: #e6ece2; color: var(--green, #356953); min-width: 108px; }
+.simulation .simulation-step-message { background: #eef3e8; border-left: 3px solid #8ca485; padding: 12px 15px; min-height: 58px; }
+.simulation .simulation-code { margin-top: 20px; border: 1px solid #d1dcca; border-radius: 12px; padding: 12px 16px; }
+.simulation .simulation-code summary { cursor: pointer; font-size: 16px; font-weight: 600; }
+.simulation .simulation-code p { font-size: 15px; color: #5a6d60; }
+.simulation .simulation-code pre { overflow-x: auto; margin: 12px 0 0; padding: 16px; border-radius: 9px; background: #e6ece2; font-size: 15px; line-height: 1.6; tab-size: 4; }
+.simulation .simulation-comparison { margin-top: 20px; overflow-x: auto; }
+.simulation .simulation-comparison table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.simulation .simulation-comparison caption { text-align: left; margin-bottom: 9px; font-size: 16px; font-weight: 600; }
+.simulation .simulation-comparison th, .simulation .simulation-comparison td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #d4dfcf; white-space: nowrap; }
+.simulation .simulation-comparison th { font-weight: 600; }
+.simulation .simulation-comparison .simulation-selected { background: #e6ece2; }
+.simulation .simulation-comparison p { margin-top: 10px; color: #5a6d60; font-size: 14px; }
+@media (max-width: 720px) {
+  .simulation .simulation-layout { grid-template-columns: 1fr; gap: 10px; }
+  .simulation .simulation-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; }
+  .simulation .simulation-field { margin-bottom: 6px; }
+  .simulation .simulation-reset { align-self: end; }
+  .simulation .simulation-legend { font-size: 13px; }
+}
+@media (max-width: 420px) {
+  .simulation { padding: 14px; border-radius: 16px; }
+  .simulation .simulation-controls { grid-template-columns: 1fr; }
+  .simulation .simulation-field label { font-size: 16px; }
+  .simulation .simulation-playback { display: grid; grid-template-columns: 1fr 1fr; }
+  .simulation .simulation-playback button { padding-inline: 8px; }
+  .simulation .simulation-metrics { gap: 5px 12px; font-size: 15px; }
+  .simulation .simulation-formula { font-size: 17px; }
+  .simulation .simulation-comparison th, .simulation .simulation-comparison td { padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .simulation button { transition: none; } }

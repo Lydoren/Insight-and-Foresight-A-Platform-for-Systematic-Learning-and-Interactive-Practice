@@ -1,0 +1,136 @@
+/* Fourth-edition project catalogue: artwork and live copy occupy separate rows. */
+.projects-v4{min-width:0;--project-paper:#fffefbf0}
+.projects-v4 .workspace-hero{margin-bottom:20px;min-height:258px}
+.projects-v4 .workspace-description{max-width:31em}
+.projects-v4 .workspace-hero-actions .project-hero-note{font-size:12px;color:#788579;line-height:1.7}
+.projects-v4 .project-toolbar-v4{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:0 0 20px;padding-bottom:13px;border-bottom:1px solid #dce3da}
+.projects-v4 .project-toolbar-v4 .pills{gap:8px;flex-wrap:wrap}
+.projects-v4 .project-toolbar-v4 .pill{border:1px solid #dfe4db;background:#f9faf5;padding:9px 18px;border-radius:8px;font-size:13px;min-height:40px}
+.projects-v4 .project-toolbar-v4 .pill.active{background:var(--learning-accent);border-color:var(--learning-accent);color:#fff}
+.projects-v4 .project-result-count{flex-shrink:0;margin:0;font-size:12px;color:#788679}
+.project-grid-v4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.project-grid-v4.is-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.project-card-v4{min-width:0;border:1px solid #e2e5dc;border-radius:14px;background:var(--project-paper);overflow:hidden;box-shadow:0 3px 14px #334c3704;transition:transform .18s,box-shadow .18s}
+.project-card-v4:hover{transform:translateY(-3px);box-shadow:0 12px 25px #334c3710}
+.project-card-link{display:flex;flex-direction:column;height:100%;min-width:0}
+.project-card-art{position:relative;width:100%;aspect-ratio:1.62;overflow:hidden;background:var(--learning-soft);border-bottom:1px solid #e2e5dc}
+.project-card-art svg{width:100%;height:100%;display:block;overflow:hidden}
+.project-card-art .project-art-pending{height:100%;display:grid;place-items:center;background:linear-gradient(130deg,#fbfcf7,var(--learning-soft));color:var(--learning-accent)}
+.project-art-pending .icon{width:42px;height:42px}
+.project-card-copy{display:flex;flex:1;flex-direction:column;min-width:0;padding:20px 21px 18px}
+.project-card-overline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;min-height:22px}
+.project-card-subject{display:inline-flex;gap:5px;align-items:center;color:var(--learning-accent);font-size:11px;line-height:1.5}
+.project-card-subject .icon{width:14px;height:14px;margin:0}
+.project-card-status{font-size:10px;line-height:1.5;color:#7e897c;white-space:nowrap}
+.project-card-status.is-complete{color:var(--learning-accent)}
+.project-card-v4 h2{font-family:ZhiweiWorkspace,NotoSC,serif;font-size:24px;line-height:1.5;font-weight:600;letter-spacing:0;color:#20342d;margin:0 0 10px;overflow-wrap:anywhere}
+.project-card-v4 .project-card-summary{font-size:13px;line-height:1.9;margin:0 0 15px;color:#68746a}
+.project-card-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;margin-bottom:17px}
+.project-card-tags span{font-size:11px;line-height:1.6;background:var(--learning-soft);color:var(--learning-accent);padding:3px 10px;border-radius:16px}
+.project-card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #e8ebe3;padding-top:13px}
+.project-card-duration{font-size:11px;line-height:1.6;color:#7a867b;display:flex;gap:6px;align-items:center}
+.project-card-duration .icon{width:15px;height:15px;margin:0}
+.project-card-open{font-size:12px;color:var(--learning-accent);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.project-card-open .icon{width:16px;height:16px;margin:0}
+.project-grid-v4.is-pair .project-card-art{aspect-ratio:1.98}
+.project-grid-v4.is-pair .project-card-copy{padding:23px 25px 20px}
+.project-grid-v4.is-pair .project-card-v4 h2{font-size:28px}
+.project-grid-v4.is-pair .project-card-summary{font-size:14px;max-width:46em}
+.projects-v4 .project-workbook-note{display:flex;justify-content:center;align-items:center;gap:18px;font-size:12px;color:#8a9387;line-height:1.8;text-align:center;margin:29px 0 0}
+.projects-v4 .project-workbook-note:before,.projects-v4 .project-workbook-note:after{content:'';display:block;width:70px;height:1px;background:#cbd4c7;flex-shrink:0}
+@media(max-width:1200px){.project-grid-v4{gap:18px}.project-card-copy{padding:18px}.project-card-v4 h2{font-size:22px}.project-card-v4 .project-card-summary{font-size:12px}.project-card-footer{align-items:flex-start;gap:8px;flex-wrap:wrap}.projects-v4 .project-toolbar-v4 .pill{padding:9px 14px}.project-grid-v4.is-pair .project-card-v4 h2{font-size:25px}}
+@media(max-width:980px){.project-grid-v4{grid-template-columns:repeat(2,minmax(0,1fr))}.projects-v4 .project-toolbar-v4{align-items:flex-start;flex-direction:column;gap:11px}.project-grid-v4.is-pair .project-card-art{aspect-ratio:1.62}.project-grid-v4.is-pair .project-card-copy{padding:20px}.project-grid-v4.is-pair .project-card-summary{font-size:13px}}
+@media(max-width:620px){.projects-v4 .workspace-hero{min-height:0}.project-grid-v4,.project-grid-v4.is-pair{grid-template-columns:minmax(0,1fr);gap:21px}.project-card-art,.project-grid-v4.is-pair .project-card-art{aspect-ratio:1.64}.project-card-copy,.project-grid-v4.is-pair .project-card-copy{padding:20px}.project-card-v4 h2,.project-grid-v4.is-pair .project-card-v4 h2{font-size:25px}.project-card-v4 .project-card-summary,.project-grid-v4.is-pair .project-card-summary{font-size:14px}.project-card-footer{align-items:center}.project-card-duration,.project-card-open{font-size:12px}.project-card-tags span{font-size:11px}.projects-v4 .project-toolbar-v4 .pill{font-size:12px;padding:8px 12px;min-height:37px}.projects-v4 .project-workbook-note{font-size:11px;gap:10px;align-items:flex-start}.projects-v4 .project-workbook-note:before,.projects-v4 .project-workbook-note:after{width:24px;margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.project-card-v4{transition:none}.project-card-v4:hover{transform:none}}
+.reduce-motion .project-card-v4{transition:none}.reduce-motion .project-card-v4:hover{transform:none}
+/* Guided project workbook: the same real project art, independent of text. */
+.project-card-art{background:#f5f3ec}
+.project-card-art svg{mix-blend-mode:multiply}
+.project-workbook-v4 .breadcrumb{margin-bottom:9px;font-size:12px;color:#819084}
+.project-workbook-hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:center;gap:32px;margin:0 0 18px;min-height:220px}
+.project-workbook-heading{min-width:0}
+.project-workbook-eyebrow{display:block;font-size:11px;color:var(--learning-accent);letter-spacing:.12em;margin-bottom:12px}
+.project-workbook-hero h1{font-family:ZhiweiWorkspace,NotoSC,serif;font-size:clamp(30px,3vw,43px);font-weight:600;line-height:1.5;letter-spacing:0;margin:0 0 12px;overflow-wrap:anywhere}
+.project-workbook-hero p{font-size:15px;line-height:1.9;max-width:49em;margin:0;color:#657269}
+.project-workbook-meta{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.project-workbook-meta>span{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:#859080;line-height:1.6}
+.project-workbook-meta .icon{width:15px;height:15px}
+.project-workbook-meta>.project-workbook-subject{color:var(--learning-accent);background:var(--learning-soft);border-radius:16px;padding:4px 13px;font-size:12px}
+.project-workbook-art{display:flex;align-items:center;justify-content:center;width:100%;height:230px;min-width:0;overflow:hidden}
+.project-workbook-art svg{height:100%;width:100%;display:block;mix-blend-mode:multiply;overflow:hidden}
+.project-workbook-v4 .project-stages{display:flex;gap:0;justify-content:space-between;margin:0 0 20px;padding:13px 6px 16px;border-top:1px solid #dce4da;border-bottom:1px solid #dce4da;overflow:auto;scrollbar-width:thin}
+.project-workbook-v4 .project-stages>button{position:relative;flex:1;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:3px 10px;border:0;border-radius:6px;background:transparent;min-height:40px;font-size:12px;line-height:1.5;white-space:nowrap;color:#7b877c}
+.project-workbook-v4 .project-stages>button:not(:last-child):after{content:'';flex:1;height:1px;min-width:15px;max-width:80px;background:#cdd8cb;margin-left:12px}
+.project-workbook-v4 .step-dot{width:29px;height:29px;min-width:29px;border-radius:50%;display:grid;place-items:center;font-family:Georgia,serif;font-size:14px;line-height:1;background:#e9eee6;color:#7a8c7a;flex-shrink:0}
+.project-workbook-v4 .project-stages>button.active{color:var(--learning-accent);font-weight:650}
+.project-workbook-v4 .project-stages>button.active .step-dot{background:var(--learning-accent);color:#fff}
+.project-workbook-v4 .project-layout{display:grid;grid-template-columns:190px minmax(0,1fr) 270px;gap:18px;align-items:start;min-width:0}
+.project-workbook-v4 .project-layout>.panel{min-width:0;border:1px solid #e0e6dc;border-radius:12px;background:#fcfdf9;padding:22px}
+.project-workbook-v4 .project-layout>.project-outline{padding:21px 12px}
+.project-workbook-v4 .project-outline>h2{font-size:16px;padding:0 9px;margin:0 0 17px;letter-spacing:0}
+.project-workbook-v4 .stages-list{list-style:none;margin:0;padding:0}
+.project-workbook-v4 .stages-list li{display:block;position:relative;padding:0;margin:0 0 9px}
+.project-workbook-v4 .stages-list li:before{content:'';position:absolute;top:37px;bottom:-13px;left:24px;width:1px;background:#dce4d8}
+.project-workbook-v4 .stages-list li:last-child:before{display:none}
+.project-workbook-v4 .stages-list button{display:flex;align-items:flex-start;gap:10px;width:100%;padding:11px 8px;border:0;background:transparent;text-align:left;border-radius:8px;color:#536a55}
+.project-workbook-v4 .stages-list li.active button{background:var(--learning-soft)}
+.project-workbook-v4 .stages-list li.active .step-dot{background:var(--learning-accent);color:#fff}
+.project-workbook-v4 .stages-list strong{display:block;font-size:12px;font-weight:600;line-height:1.6;padding-top:4px}
+.project-workbook-v4 .stages-list small{display:block;font-size:10px;line-height:1.75;color:#879181;margin-top:5px}
+.project-workbook-v4 .project-layout>.project-workbook-main{padding:25px 26px}
+.project-task-heading{border-bottom:1px solid #e5eade;padding-bottom:17px;margin-bottom:20px}
+.project-task-heading>span{display:block;font-size:10px;color:var(--learning-accent);letter-spacing:.1em;margin-bottom:6px}
+.project-task-heading h2{font-size:26px;line-height:1.5;margin:0 0 10px;letter-spacing:0}
+.project-task-heading p{font-size:13px;line-height:1.85;margin:0;color:#74816e}
+.project-workbook-main .section-head{gap:12px;margin-bottom:11px}
+.project-workbook-main .section-head h3{font-size:17px;line-height:1.5;margin:0}
+.project-workbook-main .section-head button{font-size:11px;padding:7px 11px;min-height:33px;flex-shrink:0}
+.project-workbook-main .section-head .icon{width:14px;height:14px;margin:0}
+.project-workbook-main>.small{font-size:11px;line-height:1.8;color:#8b9486;margin-bottom:13px}
+.project-workbook-main .table-scroll{max-width:100%;overflow:auto;border:1px solid #e1e7dd;border-radius:8px}
+.project-workbook-main table{font-size:12px;line-height:1.7;background:#fdfefa}
+.project-workbook-main th,.project-workbook-main td{padding:9px 11px;border-bottom-color:#e8ece3}
+.project-workbook-main th{font-size:11px;font-weight:550;background:#eef3eb}
+.project-workbook-main tr:last-child td{border-bottom:0}
+.project-workbook-main td.missing{background:#f7f0df;color:#b0873f;font-weight:650}
+.project-workbook-v4 .project-task{background:var(--learning-soft);padding:19px;margin-top:20px;border-radius:9px}
+.project-workbook-v4 .project-task h3{font-size:17px;line-height:1.6;margin:0 0 10px}
+.project-workbook-v4 .project-task p{font-size:13px;line-height:1.9;color:#73836e;margin-bottom:14px}
+.project-workbook-v4 .project-task label{font-size:13px;line-height:1.8;color:#48624d}
+.project-workbook-v4 .project-task>label{display:block;margin:15px 0 8px}
+.project-workbook-v4 textarea{display:block;background:#fffefa;border:1px solid #cedbcc;min-height:160px;font-size:13px;line-height:1.9;padding:14px 15px;border-radius:8px;color:#3e5845;resize:vertical;max-width:100%}
+.project-workbook-v4 textarea::placeholder{color:#a0aa99}
+.project-workbook-v4 .radio-row{gap:12px;margin:16px 0}
+.project-workbook-v4 .radio-row label{display:flex;gap:7px;align-items:center;font-size:12px;line-height:1.7;padding:8px 9px;border:1px solid #d4dfcf;background:#fcfdf7;border-radius:7px}
+.project-workbook-v4 .radio-row input{flex-shrink:0;accent-color:var(--learning-accent);width:15px;height:15px}
+.project-workbook-v4 #survey-fill{max-width:160px;font-size:12px;padding:8px 10px;background:#fcfdf7;margin-left:8px}
+.project-workbook-v4 .project-task .two-col{gap:17px;margin:20px 0}
+.project-workbook-v4 .project-task .two-col small{font-size:10px;line-height:1.7;color:#7e8e77}
+.project-workbook-v4 .project-task .two-col h2{font-size:27px;color:var(--learning-accent);margin:8px 0}
+.project-workbook-v4 .notice{font-size:12px;line-height:1.9;background:var(--learning-soft);color:#5b725b;padding:14px 16px;border:0}
+.project-workbook-v4 button.primary{background:var(--learning-accent);border-color:var(--learning-accent)}
+.project-workbook-v4 .project-workbook-main>.button-row button{font-size:12px;min-height:37px;padding:8px 14px}
+.project-workbook-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:23px;border-top:1px solid #e6eade;padding-top:18px;flex-wrap:wrap}
+.project-workbook-actions>span{font-size:10px;line-height:1.8;color:#95a18c}
+.project-workbook-actions .button-row{gap:8px;margin-left:auto}
+.project-workbook-actions button{font-size:12px;min-height:37px;padding:8px 14px}
+.project-workbook-actions .icon{width:15px;height:15px;margin:0}
+.project-workbook-v4 .project-layout>.project-help{padding:22px 18px}
+.project-help-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:15px}
+.project-help h2{font-size:16px;line-height:1.6;margin:0;letter-spacing:0}
+.project-help-heading>a{font-size:10px;color:var(--learning-accent);white-space:nowrap;display:flex;gap:4px;align-items:center}
+.project-help-heading .icon{width:12px;height:12px;margin:0}
+.project-workbook-v4 .project-help .concept-link{padding:9px 0;background:transparent;gap:9px;align-items:flex-start;font-size:12px;line-height:1.6;border-radius:0;color:#50674f}
+.project-workbook-v4 .project-help .concept-link:hover{color:var(--learning-accent);background:var(--learning-soft);border-radius:6px}
+.project-workbook-v4 .project-help .concept-link>.icon{width:17px;height:17px;color:var(--learning-accent);margin:3px 0 0;flex-shrink:0}
+.project-workbook-v4 .project-help .concept-link>span{min-width:0;overflow-wrap:anywhere}
+.project-workbook-v4 .project-help .concept-link small{font-size:10px;line-height:1.6;color:#93a08b;margin-top:3px;display:block}
+.project-related-courses,.project-record-summary{border-top:1px solid #e1e7db;margin-top:18px;padding-top:18px}
+.project-related-courses h2{margin-bottom:8px}
+.project-record-summary p{font-size:12px;color:var(--learning-accent);margin:12px 0 8px}
+.project-record-summary small{font-size:10px;line-height:1.9;color:#94a08b;display:block;margin-top:10px}
+.project-record-track{height:5px;background:#e6ecdf;border-radius:4px;overflow:hidden}
+.project-record-track>span{display:block;height:100%;background:var(--learning-accent);border-radius:4px}
+@media(max-width:1350px){.project-workbook-v4 .project-layout{grid-template-columns:175px minmax(0,1fr) 235px;gap:14px}.project-workbook-v4 .project-layout>.project-workbook-main{padding:22px}.project-workbook-v4 .project-layout>.project-help{padding:20px 15px}.project-workbook-v4 .project-layout>.project-outline{padding:20px 9px}.project-workbook-v4 .stages-list button{gap:8px;padding-inline:7px}.project-workbook-v4 .stages-list small{font-size:10px}.project-workbook-v4 .project-stages>button{gap:7px;padding-inline:6px}.project-workbook-v4 .project-stages>button:not(:last-child):after{margin-left:8px}.project-workbook-art{height:210px}.project-workbook-hero p{font-size:14px}}
+@media(max-width:1080px){.project-workbook-v4 .project-layout{grid-template-columns:175px minmax(0,1fr)}.project-workbook-v4 .project-help{grid-column:2}.project-workbook-v4 .project-help-links{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.project-workbook-hero{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px}.project-workbook-hero h1{font-size:32px}.project-workbook-art{height:190px}.project-workbook-v4 .project-stages>button{font-size:11px;gap:6px;flex-shrink:0}.project-workbook-v4 .project-stages>button:not(:last-child):after{min-width:8px}}
+@media(max-width:760px){.project-workbook-hero{grid-template-columns:1fr;gap:6px}.project-workbook-hero h1{font-size:31px}.project-workbook-hero p{font-size:14px}.project-workbook-art{height:170px;max-width:420px;justify-self:center}.project-workbook-meta{gap:13px;margin-top:13px}.project-workbook-v4 .project-stages{padding:11px 0;gap:12px}.project-workbook-v4 .project-stages>button{flex:0 0 auto;gap:7px;padding-inline:2px;min-height:34px}.project-workbook-v4 .project-stages>button:not(:last-child):after{width:18px;margin-left:5px}.project-workbook-v4 .step-dot{width:25px;height:25px;min-width:25px;font-size:12px}.project-workbook-v4 .project-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:17px}.project-workbook-v4 .project-layout>.project-outline{display:none}.project-workbook-v4 .project-layout>.project-help{grid-column:auto}.project-workbook-v4 .project-layout>.project-workbook-main{padding:20px 17px}.project-task-heading h2{font-size:24px}.project-task-heading p{font-size:12px}.project-workbook-main .table-scroll{margin:0}.project-workbook-main th,.project-workbook-main td{padding:9px;font-size:10px}.project-workbook-v4 .project-task{padding:16px 13px}.project-workbook-v4 .radio-row{flex-direction:column;gap:8px}.project-workbook-v4 .radio-row label{font-size:12px;padding:10px}.project-workbook-v4 .project-task p{font-size:12px}.project-workbook-v4 textarea{min-height:170px}.project-workbook-actions{gap:12px}.project-workbook-actions button{font-size:12px;padding:8px 13px}.project-workbook-v4 .project-help-links{grid-template-columns:minmax(0,1fr)}.project-workbook-v4 .stages-list small{font-size:10px}}

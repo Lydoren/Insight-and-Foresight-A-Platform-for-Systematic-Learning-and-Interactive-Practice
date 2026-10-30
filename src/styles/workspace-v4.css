@@ -1,0 +1,22 @@
+@font-face{font-family:ZhiweiWorkspace;src:url('../../assets/fonts/NotoSerifSC-Workspace600.ttf') format('truetype');font-weight:600;font-style:normal;font-display:swap}
+.experiments-v4,.practice-v4,.projects-v4{--workspace-accent:var(--learning-accent,#59705a);--workspace-soft:var(--learning-soft,#e7ede1);max-width:1536px;margin-inline:auto;padding:24px 40px 60px}
+.workspace-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;gap:34px;min-height:232px;margin:0 0 24px;padding:8px 0 20px;position:relative}
+.workspace-hero-copy{min-width:0;padding:10px 0}
+.workspace-hero h1{font-family:ZhiweiWorkspace,NotoSC,serif;font-size:clamp(40px,4.25vw,64px);font-weight:600;line-height:1.35;letter-spacing:.035em;margin:0 0 17px;color:#15312f}
+.workspace-kicker{font-size:12px;line-height:1.7;letter-spacing:.14em;color:var(--workspace-accent);margin:0 0 13px}
+.workspace-description{font-size:clamp(16px,1.4vw,21px);line-height:1.9;margin:0;max-width:33em;color:#53645e}
+.workspace-hero-meta{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.workspace-subject-tag{display:inline-flex;gap:9px;align-items:center;padding:7px 16px;border-radius:7px;font-size:13px;color:var(--workspace-accent);background:var(--workspace-soft)}
+.workspace-subject-tag .icon{width:18px;height:18px}
+.workspace-hero-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.workspace-hero-actions .text-link{font-size:13px;color:var(--workspace-accent)}
+.workspace-hero-actions .icon{width:16px;height:16px}
+.workspace-hero-visual{min-width:0;display:grid;align-items:center;justify-items:stretch}
+.workspace-art{width:100%;height:auto;max-height:245px;display:block;overflow:hidden;mix-blend-mode:multiply}
+.experiments-v4 button:focus-visible,.practice-v4 button:focus-visible,.projects-v4 a:focus-visible,.projects-v4 button:focus-visible{outline:2px solid var(--learning-accent,#59705a);outline-offset:4px}
+@media(max-width:1200px){.experiments-v4,.practice-v4,.projects-v4{padding:24px 28px 50px}.workspace-hero{gap:20px;min-height:215px}.workspace-hero h1{font-size:48px}.workspace-description{font-size:17px}.workspace-art{max-height:215px}}
+@media(max-width:760px){.experiments-v4,.practice-v4,.projects-v4{padding:20px 18px 42px}.workspace-hero{grid-template-columns:minmax(0,1fr);gap:8px;padding:0 0 12px;margin-bottom:18px}.workspace-hero h1{font-size:42px;margin-bottom:12px}.workspace-hero-copy{padding:8px 0 0}.workspace-description{font-size:16px}.workspace-hero-meta{margin-top:14px}.workspace-art{max-height:178px}.workspace-hero-visual{width:100%;max-width:580px;justify-self:center}.workspace-kicker{margin-bottom:8px;font-size:11px}}
+@media(max-width:420px){.workspace-hero h1{font-size:37px}.workspace-art{max-height:138px}.workspace-subject-tag{font-size:12px;padding:6px 12px}.workspace-hero-meta{gap:12px}.workspace-hero-actions .text-link{font-size:12px}}
+
+/* Keep the learning workspace close to the navigation; artwork has its own cell. */
+@media(min-width:761px){.workspace-hero{min-height:205px;padding:0 0 8px;margin-bottom:12px;gap:24px}.workspace-hero-copy{padding:6px 0}.workspace-hero h1{font-size:clamp(43px,3.65vw,56px);line-height:1.3;margin-bottom:12px}.workspace-kicker{display:none}.workspace-description{font-size:18px;line-height:1.7}.workspace-hero-meta{margin-top:14px}.workspace-hero .workspace-hero-actions .button{padding:7px 12px;font-size:12px;min-height:34px}.workspace-art{height:215px;max-height:215px;mix-blend-mode:normal}.experiments-v4 .exp-subject-switcher{margin:14px 0 20px}.experiments-v4 .exp-subject-option{min-height:64px;padding:11px 17px}}

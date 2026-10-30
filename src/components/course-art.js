@@ -1,0 +1,47 @@
+import { icon } from './ui.js';
+
+// Each rectangle contains one illustration only. The boards are 1536 × 1024;
+// their page headings, course captions and neighbouring artwork stay outside
+// these viewports. Keep mappings explicit so unrelated courses never share art.
+export const courseArtRegions = Object.freeze({
+  'math-basics':        { board: 'math',    box: [18, 142, 374, 305] },
+  'math-geometry':      { board: 'math',    box: [423, 140, 330, 305] },
+  'math-linear':        { board: 'math',    box: [783, 202, 365, 235] },
+  'math-calculus':      { board: 'math',    box: [1160, 140, 363, 307] },
+  'math-probability':   { board: 'math',    box: [18, 560, 374, 303] },
+  'math-discrete':      { board: 'math',    box: [410, 561, 342, 300] },
+  'math-modeling':      { board: 'math',    box: [782, 562, 360, 299] },
+  'cs-programming':    { board: 'cs',      box: [24, 155, 362, 325] },
+  'cs-algorithms':     { board: 'cs',      box: [418, 158, 374, 322] },
+  'cs-data':           { board: 'cs',      box: [800, 141, 332, 338] },
+  'cs-web':            { board: 'cs',      box: [1151, 150, 375, 327] },
+  'cs-database':       { board: 'cs',      box: [22, 555, 365, 329] },
+  'cs-systems':        { board: 'cs',      box: [410, 546, 370, 340] },
+  'cs-engineering':    { board: 'cs',      box: [792, 586, 360, 298] },
+  'physics-motion':     { board: 'physics', box: [15, 141, 492, 305] },
+  'physics-waves':      { board: 'physics', box: [538, 125, 468, 329] },
+  'physics-circuits':   { board: 'physics', box: [1030, 146, 490, 306] },
+  'physics-thermal':    { board: 'physics', box: [9, 575, 517, 330] },
+  'physics-control':    { board: 'physics', box: [540, 570, 452, 335] },
+  'physics-engineering': { board: 'physics', box: [1005, 538, 531, 387] },
+  'data-quality':       { board: 'data',    box: [24, 134, 493, 329] },
+  'data-inference':     { board: 'data',    box: [544, 153, 456, 313] },
+  'data-regression':    { board: 'data',    box: [1036, 132, 478, 328] },
+  'data-classification': { board: 'data',    box: [18, 550, 492, 353] },
+  'data-timeseries':    { board: 'data',    box: [532, 567, 471, 332] },
+  'data-communication': { board: 'data',    box: [1021, 545, 493, 357] },
+});
+
+export function courseArt(courseId) {
+  const region = Object.hasOwn(courseArtRegions, courseId) ? courseArtRegions[courseId] : null;
+  if (!region) return '<span class="cv-course-art-fallback">' + icon('book') + '</span>';
+  const [x, y, width, height] = region.box;
+  const clipId = 'course-art-clip-' + courseId;
+  return '<svg class="cv-course-illustration" viewBox="' + region.box.join(' ')
+    + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">'
+    + '<defs><clipPath id="' + clipId + '" clipPathUnits="userSpaceOnUse">'
+    + '<rect x="' + x + '" y="' + y + '" width="' + width + '" height="' + height
+    + '"/></clipPath></defs><g clip-path="url(#' + clipId + ')">'
+    + '<image href="assets/course-' + region.board + '-board.png" width="1536" height="1024"/>'
+    + '</g></svg>';
+}

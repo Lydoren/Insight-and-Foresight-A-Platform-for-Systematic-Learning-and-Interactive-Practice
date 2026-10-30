@@ -1,0 +1,319 @@
+const STORAGE_KEY = 'zhiwei-learning-v1';
+const UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+
+export function createDefaultState() {
+  return {
+    version: 1,
+    completed: [],
+    notes: {},
+    bookmarks: [],
+    answers: {},
+    experiments: [],
+    analysisRecords: [],
+    projects: {},
+    plan: [],
+    lastLesson: null,
+    settings: { largeText: false, reducedMotion: false },
+  };
+}
+
+function isRecord(value) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+function isIdentifier(value) {
+  return typeof value === 'string' && value.trim().length > 0 && !UNSAFE_KEYS.has(value);
+}
+
+function isLessonKey(value) {
+  return isIdentifier(value) && /^[^/\s]+\/[^/\s]+$/u.test(value);
+}
+
+function stringList(value, accepts = isIdentifier) {
+  return Array.isArray(value) ? [...new Set(value.filter(accepts))] : [];
+}
+
+function isDateOnly(value) {
+  if (typeof value !== 'string') return false;
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/u);
+  if (!match) return false;
+  const year = Number(match[1]); const month = Number(match[2]); const day = Number(match[3]);
+  if (year < 1 || month < 1 || month > 12) return false;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day >= 1 && day <= days[month - 1];
+}
+
+function normalizePlan(value) {
+  if (!Array.isArray(value)) return [];
+  const entries = new Map();
+  for (const item of value) {
+    if (isIdentifier(item)) {
+      if (!entries.has(item)) {
+        entries.set(item, { legacy: true, item: { id: item, text: item, done: false } });
+      }
+      continue;
+    }
+    if (!isRecord(item) || !isIdentifier(item.id)
+      || typeof item.text !== 'string' || item.text.trim().length === 0
+      || typeof item.done !== 'boolean') continue;
+    // Prefer a complete item over its legacy string without changing its position.
+    if (!entries.has(item.id) || entries.get(item.id).legacy) {
+      const plan = { id: item.id, text: item.text, done: item.done };
+      // Invalid optional fields must not discard an otherwise valid old plan.
+      if (isDateOnly(item.dueDate)) plan.dueDate = item.dueDate;
+      if (isIdentifier(item.courseId)) plan.courseId = item.courseId;
+      if (Number.isInteger(item.minutes) && item.minutes >= 5 && item.minutes <= 600) plan.minutes = item.minutes;
+      entries.set(item.id, {
+        legacy: false,
+        item: plan,
+      });
+    }
+  }
+  return [...entries.values()].map((entry) => entry.item);
+}
+
+// Keep only JSON data. Never copy prototype-related keys or follow cycles.
+function jsonValue(value, seen = new WeakSet(), depth = 0) {
+  if (depth > 32) return undefined;
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
+  if (typeof value !== 'object' || seen.has(value)) return undefined;
+  if (!Array.isArray(value) && !isRecord(value)) return undefined;
+  seen.add(value);
+  let result;
+  if (Array.isArray(value)) {
+    result = [];
+    for (const item of value) {
+      const clean = jsonValue(item, seen, depth + 1);
+      if (clean !== undefined) result.push(clean);
+    }
+  } else {
+    result = {};
+    for (const [key, item] of Object.entries(value)) {
+      if (UNSAFE_KEYS.has(key)) continue;
+      const clean = jsonValue(item, seen, depth + 1);
+      if (clean !== undefined) result[key] = clean;
+    }
+  }
+  seen.delete(value);
+  return result;
+}
+
+function isChoice(value) {
+  return isIdentifier(value) || (typeof value === 'number' && Number.isFinite(value));
+}
+
+function isTimestamp(value) {
+  return (typeof value === 'number' && Number.isFinite(value) && value >= 0)
+    || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/u.test(value)
+      && Number.isFinite(Date.parse(value)));
+}
+
+function isISOString(value) {
+  if (typeof value !== 'string') return false;
+  const match = value.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/u);
+  if (!match || !Number.isFinite(Date.parse(value))) return false;
+  const localTime = Date.parse(match[1] + 'Z');
+  return Number.isFinite(localTime)
+    && new Date(localTime).toISOString().startsWith(match[1] + '.');
+}
+
+const ANALYSIS_DATA_KEYS = new Set([
+  'raw', 'rawdata', 'rawrows', 'rawtext', 'rawcsv', 'importeddata', 'importedrows',
+  'data', 'dataset', 'rows', 'records', 'values', 'numericvalues', 'samples',
+  'points', 'fittedvalues', 'residuals', 'csv', 'text', 'content', 'sourcetext', 'file',
+]);
+
+// Only configuration belongs here. Arrays/datasets and common raw-content keys
+// are intentionally excluded; source files and imported cells stay in memory.
+// Supported parameters are finite JSON scalars or nested plain parameter objects.
+function normalizeAnalysisParameters(value, seen = new WeakSet(), depth = 0) {
+  const parameters = {};
+  if (!isRecord(value) || seen.has(value) || depth > 16) return parameters;
+  seen.add(value);
+  for (const [key, item] of Object.entries(value)) {
+    if (UNSAFE_KEYS.has(key) || ANALYSIS_DATA_KEYS.has(key.toLowerCase().replace(/[^a-z0-9]/gu, ''))) continue;
+    if (isRecord(item)) {
+      if (!seen.has(item) && depth < 16) parameters[key] = normalizeAnalysisParameters(item, seen, depth + 1);
+    } else if (item === null || typeof item === 'string' || typeof item === 'boolean'
+      || (typeof item === 'number' && Number.isFinite(item))) {
+      parameters[key] = item;
+    }
+  }
+  seen.delete(value);
+  return parameters;
+}
+
+function isColumnReference(value) {
+  return isIdentifier(value) || (Number.isSafeInteger(value) && value >= 0);
+}
+
+function normalizeAnalysisRecords(value) {
+  if (!Array.isArray(value)) return [];
+  const records = new Map();
+  for (const item of value) {
+    if (!isRecord(item) || !isIdentifier(item.id) || records.has(item.id)
+      || typeof item.title !== 'string' || !item.title.trim()
+      || typeof item.sourceName !== 'string' || typeof item.summary !== 'string'
+      || !Number.isSafeInteger(item.rowCount) || item.rowCount < 0
+      || !isColumnReference(item.xColumn) || !isColumnReference(item.yColumn)
+      || !isRecord(item.parameters)) continue;
+    const validTime = (typeof item.at === 'number' && Number.isFinite(item.at) && item.at >= 0
+      && Number.isFinite(new Date(item.at).getTime())) || isISOString(item.at);
+    if (!validTime) continue;
+    records.set(item.id, {
+      id: item.id, title: item.title, at: item.at, sourceName: item.sourceName,
+      rowCount: item.rowCount, xColumn: item.xColumn, yColumn: item.yColumn,
+      summary: item.summary, parameters: normalizeAnalysisParameters(item.parameters),
+    });
+  }
+  return [...records.values()];
+}
+
+function normalizeProjects(value) {
+  const projects = {};
+  if (!isRecord(value)) return projects;
+  for (const [id, record] of Object.entries(value)) {
+    if (!isIdentifier(id) || !isRecord(record)) continue;
+    const project = {
+      step: Number.isSafeInteger(record.step) && record.step >= 0 ? record.step : 0,
+      strategy: ['keep', 'drop', 'fill'].includes(record.strategy) ? record.strategy : 'keep',
+      notes: {},
+    };
+    if (isRecord(record.notes)) {
+      for (const [key, note] of Object.entries(record.notes)) {
+        if (isIdentifier(key) && typeof note === 'string') project.notes[key] = note;
+      }
+    }
+    const fill = record.fill;
+    if (fill === '' || ((typeof fill === 'number' || (typeof fill === 'string' && fill.trim() !== ''))
+      && Number.isFinite(Number(fill)) && Number(fill) >= 0 && Number(fill) <= 168)) {
+      project.fill = fill;
+    }
+    if (typeof record.complete === 'boolean') project.complete = record.complete;
+    if (isISOString(record.updated)) project.updated = record.updated;
+    projects[id] = project;
+  }
+  return projects;
+}
+
+function lastLesson(value) {
+  if (isLessonKey(value)) return value;
+  if (!isRecord(value)) return null;
+  if (isIdentifier(value.courseId) && isIdentifier(value.chapterId)) {
+    return { courseId: value.courseId, chapterId: value.chapterId };
+  }
+  return null;
+}
+
+function normalizeState(value) {
+  const state = createDefaultState();
+  if (!isRecord(value) || (value.version !== undefined && value.version !== 1)) return state;
+  state.completed = stringList(value.completed, isLessonKey);
+  state.bookmarks = stringList(value.bookmarks);
+  state.plan = normalizePlan(value.plan);
+  state.analysisRecords = normalizeAnalysisRecords(value.analysisRecords);
+  if (isRecord(value.notes)) {
+    for (const [key, note] of Object.entries(value.notes)) {
+      if (isLessonKey(key) && typeof note === 'string') state.notes[key] = note;
+    }
+  }
+  if (isRecord(value.answers)) {
+    for (const [key, answer] of Object.entries(value.answers)) {
+      if (!isIdentifier(key) || !isRecord(answer) || !isChoice(answer.choice)
+        || typeof answer.correct !== 'boolean' || !isTimestamp(answer.at)) continue;
+      state.answers[key] = {
+        choice: answer.choice,
+        correct: answer.correct,
+        at: answer.at,
+      };
+    }
+  }
+  if (Array.isArray(value.experiments)) {
+    state.experiments = value.experiments.filter(isRecord).map((entry) => jsonValue(entry));
+  }
+  state.projects = normalizeProjects(value.projects);
+  state.lastLesson = lastLesson(value.lastLesson);
+  if (isRecord(value.settings)) {
+    for (const key of Object.keys(state.settings)) {
+      if (typeof value.settings[key] === 'boolean') state.settings[key] = value.settings[key];
+    }
+  }
+  return state;
+}
+
+export function loadState() {
+  try {
+    const storage = globalThis.localStorage;
+    if (!storage || typeof storage.getItem !== 'function') return createDefaultState();
+    const text = storage.getItem(STORAGE_KEY);
+    if (!text) return createDefaultState();
+    return normalizeState(JSON.parse(text));
+  } catch {
+    // Reading must remain available even when persistence is blocked or corrupted.
+    return createDefaultState();
+  }
+}
+
+export function saveState(state) {
+  try {
+    if (!isRecord(state) || (state.version !== undefined && state.version !== 1)) return false;
+    const storage = globalThis.localStorage;
+    if (!storage || typeof storage.setItem !== 'function') return false;
+    storage.setItem(STORAGE_KEY, JSON.stringify(normalizeState(state)));
+    return true;
+  } catch {
+    // The caller keeps its in-memory state and can tell the user saving failed.
+    return false;
+  }
+}
+
+export function downloadText(filename, text, mime = 'text/plain') {
+  const document = globalThis.document;
+  const URL = globalThis.URL;
+  if (!document?.body || typeof document.createElement !== 'function'
+    || typeof globalThis.Blob !== 'function'
+    || typeof URL?.createObjectURL !== 'function'
+    || typeof URL?.revokeObjectURL !== 'function') return false;
+
+  let objectURL;
+  let anchor;
+  try {
+    const safeName = String(filename || 'download.txt')
+      .replace(/[<>:"/\\|?*\u0000-\u001f]/gu, '_');
+    const type = typeof mime === 'string' && mime ? mime : 'text/plain';
+    objectURL = URL.createObjectURL(new Blob([String(text)], { type }));
+    anchor = document.createElement('a');
+    anchor.href = objectURL;
+    anchor.download = safeName;
+    anchor.hidden = true;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    const revoke = URL.revokeObjectURL.bind(URL);
+    const timer = globalThis.setTimeout(() => revoke(objectURL), 1000);
+    timer?.unref?.();
+    return true;
+  } catch {
+    anchor?.remove?.();
+    if (objectURL) URL.revokeObjectURL(objectURL);
+    return false;
+  }
+}
+
+export function exportJSON(state) {
+  try {
+    if (!isRecord(state) || (state.version !== undefined && state.version !== 1)) return false;
+    const date = new Date().toISOString().slice(0, 10);
+    return downloadText(
+      'zhiwei-learning-' + date + '.json',
+      JSON.stringify(normalizeState(state), null, 2) + '\n',
+      'application/json',
+    );
+  } catch {
+    return false;
+  }
+}

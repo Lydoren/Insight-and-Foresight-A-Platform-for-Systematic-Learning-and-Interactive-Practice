@@ -1,0 +1,24 @@
+export function buildSearchIndex({ courses, knowledge, questions, projects, labs, subjects = [], notes = {} }) {
+  const entries = [];
+  const add = (type, id, title, text, href, subject) => entries.push({ type, id, title, text: text || '', href, subject, subjectTitle: subjects.find(s => s.id === subject)?.title || (subject === 'both' ? '数学 计算机 跨学科' : '') });
+  for (const c of courses) {
+    add('courses', c.id, c.title, c.summary, '#/learn/' + c.id + '/' + c.chapters[0].id, c.subject);
+    for (const ch of c.chapters) add('chapters', c.id + '/' + ch.id, ch.title, [c.title, ...(ch.body || []), ...(ch.keyPoints || [])].join(' '), '#/learn/' + c.id + '/' + ch.id, c.subject);
+  }
+  for (const n of knowledge) add('knowledge', n.id, n.label || n.title, n.definition || n.description, '#/map/node/' + n.id, n.subject);
+  for (const [id, lab] of Object.entries(labs)) add('labs', id, lab.label, lab.label, '#/experiments/' + id, lab.subject);
+  for (const q of questions) add('questions', q.id, q.title || q.stem || q.prompt || q.question, [q.stem || q.prompt || q.question || '', q.explanation || ''].join(' '), '#/practice/question/' + q.id, q.subject);
+  for (const p of projects) add('projects', p.id, p.title, p.description || p.summary || p.goal, '#/project/' + p.id, p.subject);
+  for (const [key, note] of Object.entries(notes)) {
+    if (!note.trim()) continue;
+    const [cid, chid] = key.split('/'), c = courses.find(c => c.id === cid), ch = c?.chapters.find(ch => ch.id === chid);
+    if (ch) add('notes', key, ch.title + ' · 我的笔记', note, '#/learn/' + key, c.subject);
+  }
+  return entries;
+}
+export function searchIndex(index, query, type = 'all') {
+  const tokens = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return [];
+  return index.filter(item => (type === 'all' || item.type === type) && tokens.every(t => (item.title + ' ' + item.text + ' ' + (item.subjectTitle || '')).toLocaleLowerCase().includes(t)))
+    .sort((a, b) => Number(tokens.every(t => b.title.toLocaleLowerCase().includes(t))) - Number(tokens.every(t => a.title.toLocaleLowerCase().includes(t))));
+}

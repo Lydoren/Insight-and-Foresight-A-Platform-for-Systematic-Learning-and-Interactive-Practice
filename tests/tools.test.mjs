@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { prepareDataset, analyzePair, sampleCSV } from '../src/tools/analysis-model.js';
+import { buildSearchIndex, searchIndex } from '../src/tools/search-index.js';
+import { courses, knowledge, questions, projects, subjects } from '../src/content/index.js';
+import { labDefinitions } from '../src/labs/index.js';
+
+test('analysis excludes incomplete pairs, never treats missing values as zero', () => {
+  const data = prepareDataset('x,y\n0,2\n1,4\n,10\n2,bad\n3,8');
+  const a = analyzePair(data, 0, 1);
+  assert.equal(a.valid, 3); assert.equal(a.excluded, 2);
+  assert.ok(Math.abs(a.model.slope - 2) < 1e-12); assert.ok(Math.abs(a.model.intercept - 2) < 1e-12);
+  assert.equal(a.model.rSquared, 1);
+  assert.equal(data.summaries[0].emptyCount, 1);
+});
+test('analysis validates headers, constant columns, same columns, and shape', () => {
+  const data = prepareDataset('1,5\n2,5', { header: false });
+  assert.deepEqual(data.headers, ['第 1 列','第 2 列']);
+  assert.equal(analyzePair(data, 0, 1).model.rSquared, null);
+  assert.ok(analyzePair(data, 0, 0).error);
+  assert.ok(analyzePair(data, 1, 0).error);
+  assert.throws(() => prepareDataset('a,b'));
+  assert.throws(() => prepareDataset('a,b\n1,2,3'));
+  assert.equal(prepareDataset(sampleCSV).rows.length, 8);
+});
+test('all real searchable content has titles and destinations', () => {
+  const index = buildSearchIndex({ courses, knowledge, questions, projects, subjects, labs: labDefinitions, notes: { 'math-basics/number-units':'检查单位转换' } });
+  for (const item of index) {
+    assert.equal(typeof item.title, 'string', item.id);
+    assert.ok(item.title.length > 0, item.id);
+    assert.match(item.href, /^#\//, item.id);
+  }
+  assert.equal(searchIndex(index,'单位转换','notes').length, 1);
+  assert.ok(searchIndex(index,'回归').some(r => r.subject === 'data'));
+  assert.ok(searchIndex(index,'电路').some(r => r.subject === 'physics'));
+  assert.ok(searchIndex(index,'物理 单摆').some(r => r.subject === 'physics'));
+  for (const q of questions) assert.ok(searchIndex(index,q.title,'questions').some(r=>r.id===q.id),q.title);
+  assert.equal(searchIndex(index,'   ').length, 0);
+  assert.equal(searchIndex(index,'找不到的特殊词').length, 0);
+});
+test('search uses all query words and prioritizes title matches', () => {
+  const index = [{ type:'notes', title:'回归 结果', text:'验证', id:'1' }, { type:'notes', title:'学习', text:'回归 结果', id:'2' }];
+  assert.deepEqual(searchIndex(index,'回归 结果').map(x => x.id), ['1','2']);
+  assert.equal(searchIndex(index,'回归 失败').length, 0);
+  assert.equal(searchIndex(index,'回归','courses').length, 0);
+});

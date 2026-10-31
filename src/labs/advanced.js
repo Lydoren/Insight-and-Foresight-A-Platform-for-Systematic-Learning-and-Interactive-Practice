@@ -1,0 +1,42 @@
+import { advancedDefinitions, defaultParameters } from './advanced-config.js';
+import { advancedModels } from './advanced-models.js';
+import { advancedVisual, labEscape as esc, labNumber as num } from './advanced-visuals.js';
+import { bindPlayback, playbackMarkup } from './playback.js';
+const colors={math:'#59705a',cs:'#416b9a',physics:'#9b683c',data:'#27848a'};
+export function mountAdvanced(host,type,{onSave}={}){
+ const config=advancedDefinitions[type];if(!config)throw new RangeError('未知实验');
+ const p=defaultParameters(config);let result=advancedModels[type](p,0),disposed=false,busy=false;const id='advanced-'+type;
+ const fields=config.fields.map(([key,label,min,max,step,v,unit])=>`<label class="lab-field" for="${id}-${key}"><span>${esc(label)}<output data-advanced-output="${key}">${v} ${unit}</output></span><input id="${id}-${key}" data-advanced-param="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${v}"><small>${min} ${unit}<span>${max} ${unit}</span></small></label>`).join('');
+ const select=config.select?`<label class="lab-field" for="${id}-select"><span>${config.select[1]}</span><select id="${id}-select" data-advanced-select="${config.select[0]}">${config.select[2].map(([v,label])=>`<option value="${esc(v)}" ${v===config.select[3]?'selected':''}>${esc(label)}</option>`).join('')}</select></label>`:'';
+ host.innerHTML=`<section class="lab-advanced subject-${config.subject}" style="--lab-accent:${colors[config.subject]}"><div class="advanced-workspace"><div class="advanced-main"><div class="advanced-visual"></div>${playbackMarkup(id)}</div><aside class="lab-controls"><div class="advanced-control-heading"><h3>实验参数</h3><button type="button" data-advanced-action="reset" class="text-link">重置</button></div>${fields}${select}<div class="advanced-formula">${esc(config.formula)}</div><p class="advanced-state-note">播放改变过程状态，调参后从起点重新比较。</p></aside></div><div class="advanced-metrics" aria-live="off"></div><div class="advanced-bottom"><section class="advanced-observe"><h3>观察与解释</h3><p>${esc(config.guide)}</p><details><summary>模型条件与计算说明</summary><p>${esc(config.assumption)}</p></details></section><section class="advanced-record"><label for="${id}-note">实验记录</label><textarea id="${id}-note" maxlength="1200" placeholder="记录你的预测、参数改变、观察结果与解释…"></textarea><div><button type="button" data-advanced-action="save" class="primary">保存实验记录</button><span role="status" class="advanced-save-status"></span></div></section></div></section>`;
+ const root=host.firstElementChild,q=s=>root.querySelector(s);
+ const update=step=>{result=advancedModels[type](p,step);q('.advanced-visual').innerHTML=advancedVisual(type,p,result);q('.advanced-metrics').innerHTML=config.metrics.map(([key,label,unit=''])=>`<div><span>${esc(label)}</span><strong>${num(result[key])}<small>${unit}</small></strong></div>`).join('');};
+ const playback=bindPlayback(root,{getMax:()=>advancedModels[type](p,0).totalSteps,onFrame:update,interval:['spring','trig','waves','induction','buoyancy'].includes(type)?55:400});
+ const sync=()=>{config.fields.forEach(([key,,,,,,unit])=>{q(`[data-advanced-output="${key}"]`).textContent=num(p[key])+' '+unit;q(`[data-advanced-param="${key}"]`).value=p[key];});playback.reset();};
+ const input=e=>{const key=e.target.dataset.advancedParam;if(!key)return;const field=config.fields.find(f=>f[0]===key),value=Number(e.target.value);if(field&&Number.isFinite(value)){p[key]=Math.max(field[2],Math.min(field[3],value));sync();}};
+ const change=e=>{if(e.target.dataset.advancedSelect&&config.select){p[config.select[0]]=e.target.value;playback.reset();}};
+ const click=async e=>{const action=e.target.closest('[data-advanced-action]')?.dataset.advancedAction;if(action==='reset'){Object.assign(p,defaultParameters(config));if(config.select)q('[data-advanced-select]').value=p[config.select[0]];sync();}if(action==='save'&&!busy){if(typeof onSave!=='function'){q('.advanced-save-status').textContent='当前页面未连接保存。';return;}playback.pause();busy=true;q('[data-advanced-action="save"]').disabled=true;const record=JSON.parse(JSON.stringify({type,parameters:{...p,step:result.step},result:{...result,observation:q('textarea').value.trim()}}));try{const ok=await onSave(record);if(!disposed)q('.advanced-save-status').textContent=ok===false?'保存失败，请导出记录备份。':'已保存参数、当前状态与观察。';}catch{if(!disposed)q('.advanced-save-status').textContent='保存失败，请稍后重试。';}finally{busy=false;if(!disposed)q('[data-advanced-action="save"]').disabled=false;}}};
+ root.addEventListener('input',input);root.addEventListener('change',change);root.addEventListener('click',click);
+ return()=>{if(disposed)return;disposed=true;playback.dispose();root.removeEventListener('input',input);root.removeEventListener('change',change);root.removeEventListener('click',click);root.remove();};
+}
+export function advancedMiniSVG(type){
+ const c=advancedDefinitions[type];if(!c)return '';
+ const shapes={
+ bisection:'<path d="M25 75Q75 25 130 18M45 25V85M110 25V85M77 40V85"/><circle cx="77" cy="48" r="5"/>',
+ trig:'<circle cx="38" cy="51" r="23"/><path d="M38 51L52 33M62 51Q78 5 94 51T126 51"/>',
+ euler:'<path d="M22 25L48 45L74 59L100 70L132 75M22 25Q70 79 132 86"/>',
+ bernoulli:'<path d="M20 80H140M20 38L37 70L54 42L70 58L86 45L103 53L120 48L140 51"/><path d="M20 51H140" stroke-dasharray="4 4"/>',
+ gates:'<path d="M45 24H62Q91 24 91 51Q91 78 62 78H45ZM15 35H45M15 67H45M91 51H132"/><circle cx="138" cy="51" r="6"/>',
+ dfs:'<path d="M35 25L80 50L125 25M80 50L80 85M80 50L135 85"/><circle cx="35" cy="25" r="8"/><circle cx="80" cy="50" r="8"/><circle cx="125" cy="25" r="8"/><circle cx="80" cy="85" r="8"/>',
+ retry:'<path d="M25 15V95M135 15V95M25 28L135 38M135 49L25 59M25 70L95 80M95 74L105 86M105 74L95 86"/>',
+ lru:'<rect x="20" y="30" width="34" height="47" rx="5"/><rect x="64" y="30" width="34" height="47" rx="5"/><rect x="108" y="30" width="34" height="47" rx="5"/><path d="M125 22Q80 2 38 22M38 22L45 10"/>',
+ waves:'<path d="M15 45Q31 12 47 45T79 45T111 45T143 45M15 64Q31 88 47 64T79 64T111 64T143 64"/>',
+ spring:'<path d="M20 20V85M20 50H30L37 30L47 70L57 30L67 70L77 30L87 70L97 50H110M15 88H145"/><rect x="110" y="31" width="30" height="40" rx="6"/>',
+ buoyancy:'<path d="M25 15V92H140V15M25 55H140"/><rect x="59" y="30" width="44" height="47" rx="5"/><path d="M81 30V10M75 16L81 10L87 16"/>',
+ induction:'<ellipse cx="80" cy="50" rx="28" ry="35"/><path d="M15 28H145M15 72H145M80 50L125 15M125 15L114 17"/>',
+ kmeans:'<circle cx="35" cy="31" r="5"/><circle cx="48" cy="48" r="5"/><circle cx="27" cy="58" r="5"/><circle cx="109" cy="35" r="5"/><circle cx="127" cy="56" r="5"/><circle cx="99" cy="63" r="5"/><path d="M30 43H48M39 34V52M105 49H123M114 40V58"/>',
+ bootstrap:'<path d="M35 25H125V88H35ZM55 40H65M78 40H88M101 40H111M55 60H65M78 60H88M101 60H111M48 17Q80 0 117 17"/>',
+ split:'<path d="M20 85H145M20 15V85M90 15V90"/><circle cx="35" cy="70" r="5"/><circle cx="55" cy="58" r="5"/><circle cx="75" cy="53" r="5"/><circle cx="106" cy="30" r="5"/><circle cx="130" cy="20" r="5"/>',
+ confounding:'<path d="M20 85H145M30 85V45H50V85M58 85V25H78V85M95 85V30H113V85M122 85V50H140V85"/>'};
+ return '<svg viewBox="0 0 160 112" aria-hidden="true" style="color:'+colors[c.subject]+'"><rect x="7" y="7" width="146" height="94" rx="14" fill="currentColor" opacity=".05"/><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+shapes[type]+'</g></svg>';
+}

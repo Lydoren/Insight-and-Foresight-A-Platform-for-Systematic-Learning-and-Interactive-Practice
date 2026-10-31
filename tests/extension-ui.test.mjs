@@ -4,9 +4,11 @@ import { mountExtension } from '../src/labs/extension.js';
 import { extensionDefinitions } from '../src/labs/extension-config.js';
 function fixture() {
   const selectors=new Map(),listeners=new Map();
-  const root={removed:false,querySelector(selector){if(!selectors.has(selector))selectors.set(selector,{innerHTML:'',textContent:'',value:'',disabled:false});return selectors.get(selector);},addEventListener(name,fn){listeners.set(name,fn);},removeEventListener(name,fn){if(listeners.get(name)===fn)listeners.delete(name);},remove(){this.removed=true;}};
-  return {root,listeners,host:{innerHTML:'',firstElementChild:root},click(action){return listeners.get('click')({target:{closest:()=>({dataset:{labAction:action}})}});},input(key,value){listeners.get('input')({target:{dataset:{labParam:key},value:String(value)}});},change(key,value){listeners.get('change')({target:{dataset:{labSelect:key},value:String(value)}});}};
+  const root={removed:false,querySelector(selector){if(!selectors.has(selector))selectors.set(selector,{innerHTML:'',textContent:'',value:'',disabled:false,setAttribute(){}});return selectors.get(selector);},addEventListener(name,fn){if(!listeners.has(name))listeners.set(name,new Set());listeners.get(name).add(fn);},removeEventListener(name,fn){const set=listeners.get(name);set?.delete(fn);if(!set?.size)listeners.delete(name);},remove(){this.removed=true;}};
+  const dispatch=(event,target)=>Promise.all([...(listeners.get(event)||[])].map(fn=>fn({target})));
+  return {root,listeners,host:{innerHTML:'',firstElementChild:root},click(action){return dispatch('click',{closest(selector){return selector==='[data-lab-action]'||(selector.includes('reset')&&['reset','next'].includes(action))?{dataset:{labAction:action}}:null;}});},input(key,value){return dispatch('input',{dataset:{labParam:key},value:String(value),matches:s=>s.includes('[data-lab-param]')});},change(key,value){return dispatch('change',{dataset:{labSelect:key},value:String(value),matches:s=>s.includes('[data-lab-select]')});}};
 }
+
 test('全部13个新增实验可挂载，保存快照和观察，不会串改已保存数据',async()=>{
   for(const type of Object.keys(extensionDefinitions)){
     const dom=fixture(),records=[],cleanup=mountExtension(dom.host,type,{onSave:r=>{records.push(r);return true;}});

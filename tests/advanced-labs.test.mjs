@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {advancedModels as models,LRU_SEQUENCE} from '../src/labs/advanced-models.js';
+import {advancedDefinitions as configs,defaultParameters} from '../src/labs/advanced-config.js';
+import {advancedVisual} from '../src/labs/advanced-visuals.js';
+import {createPlayback} from '../src/labs/playback.js';
+import {labDefinitions} from '../src/labs/index.js';
+const close=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);
+test('40实验分为四科各10个，16个新模型边界可显示且没有NaN/Infinity',()=>{
+ assert.equal(Object.keys(labDefinitions).length,40);for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,10);
+ for(const [type,c] of Object.entries(configs)){const p=defaultParameters(c),cases=[p,...c.fields.flatMap(([key,,min,max])=>[{...p,[key]:min},{...p,[key]:max}])];for(const candidate of cases){const n=models[type](candidate,0).totalSteps;for(const step of [0,Math.floor(n/2),n]){const r=models[type](candidate,step);assert.ok(n>0&&r.step<=n);assert.doesNotMatch(advancedVisual(type,candidate,r),/NaN|Infinity|undefined/);const check=x=>{if(typeof x==='number')assert.ok(Number.isFinite(x));else if(x&&typeof x==='object')Object.values(x).forEach(check);};check(r);}}}
+});
+test('二分区间宽度按二分衰减，始终包含目标平方根',()=>{for(let i=0;i<20;i++){const r=models.bisection({target:2},i);assert.ok(r.a<=Math.sqrt(2)&&r.b>=Math.sqrt(2));close(r.width,3/2**i);assert.ok(r.error<=r.width/2);}});
+test('欧拉方法与一次手算一致，缩短步长改善此衰减问题的误差',()=>{close(models.euler({h:.5,rate:.5},2).value,.75**2);const fine=models.euler({h:.1,rate:.5},40),coarse=models.euler({h:.5,rate:.5},8);close(fine.time,coarse.time);assert.ok(fine.error<coarse.error);});
+test('随机试验可复现，零次频率未定义',()=>{const p={probability:.5,seed:7};assert.deepEqual(models.bernoulli(p,100),models.bernoulli(p,100));assert.equal(models.bernoulli(p,0).frequency,null);close(models.bernoulli(p,100).frequency,models.bernoulli(p,100).hits/100);});
+test('逻辑门枚举全部8种输入，DFS每个节点访问一次',()=>{for(let i=0;i<8;i++){const r=models.gates({gate:'AND'},i);assert.equal(r.output,((i>>2)&((i>>1)&1))^(i&1));}for(let start=0;start<6;start++){const r=models.dfs({start},6);assert.equal(new Set(r.visited).size,6);assert.equal(r.visited[0],start);assert.deepEqual(r.stack,[]);if(start===0){assert.deepEqual(r.visited,[0,1,3,4,2,5]);assert.equal(r.parent[2],4);}}});
+test('重传只增加一次发送和一次超时，缓存逐次结果符合LRU',()=>{const a=models.retry({rtt:100,timeout:400,lost:0},999),b=models.retry({rtt:100,timeout:400,lost:2},999);assert.equal(a.duration,400);assert.equal(b.duration,800);assert.equal(b.attempts,5);assert.equal(b.received,4);assert.equal(b.retransmissions,1);const r=models.lru({capacity:3},4);assert.deepEqual(r.cache,[1,3,2]);assert.equal(r.hits,1);assert.equal(models.lru({capacity:3},LRU_SEQUENCE.length).step,12);});
+test('简谐振子守恒能量，四倍质量使周期翻倍',()=>{const p={mass:.5,k:20,amplitude:.1};for(let i=0;i<=180;i++){const r=models.spring(p,i);close(r.kinetic+r.potential,.1);}close(models.spring({...p,mass:2}).period,2*models.spring(p).period);close(models.spring(p,15).position,0);});
+test('浮力由排水体积决定，波的反相抵消',()=>{const p={density:1000,volume:.005,mass:3};close(models.buoyancy(p,0).force,0);close(models.buoyancy(p,60).force,29.4);close(models.buoyancy(p,100).force,49);const r=models.waves({phase:180,frequency:1},50);assert.ok(r.points.every(v=>Math.abs(v.y)<1e-12));});
+test('法拉第关系：磁通量峰值电动势零，四分之一周电动势峰值',()=>{const p={field:.4,area:.04,turns:40,frequency:1},a=models.induction(p,0),b=models.induction(p,15);close(a.flux,.016);close(a.emf,0);close(b.flux,0);close(b.emf,b.peak);});
+test('聚类平方误差不随完整迭代增加，重抽均值来自样本',()=>{const p={count:3,seed:1};let last=Infinity;for(let i=0;i<=10;i++){const r=models.kmeans(p,i);assert.ok(r.loss<=last+1e-8);last=r.loss;}const b=models.bootstrap({size:8,seed:4},80);assert.ok(b.sample.every(n=>b.source.includes(n)));close(b.means.at(-1),b.sample.reduce((a,b)=>a+b,0)/8);assert.equal(models.bootstrap({size:8,seed:4},0).estimate,null);});
+test('训练检验无重叠且留后严格按时间，分层可逆转总体判断',()=>{const r=models.split({train:.7,seed:4,method:'time'},40);assert.equal(r.train.length,28);assert.equal(r.test.length,12);assert.ok(r.train.every(i=>i<28));assert.ok(r.test.every(i=>i>=28));assert.ok(r.test.every(i=>!r.train.includes(i)));const c=models.confounding({easyA:50,easyB:300,weight:.5},3);assert.ok(c.overallA<c.overallB);assert.ok(c.adjustedA>c.adjustedB);close(c.difference,.1);});
+test('播放按时间推进，暂停/定位/清理取消帧，减弱动画降低频率',()=>{
+ for(const reducedMotion of [false,true]){const pending=new Map(),frames=[];let id=0;const api=createPlayback({getMax:()=>5,onFrame:n=>frames.push(n),interval:100,reducedMotion,request:fn=>{pending.set(++id,fn);return id;},cancel:i=>pending.delete(i)});const advance=t=>{const jobs=[...pending.values()];pending.clear();jobs.forEach(fn=>fn(t));};api.play();advance(0);advance(200);assert.equal(api.state().step,reducedMotion?0:2);api.pause();assert.equal(pending.size,0);api.seek(4);api.next();assert.equal(api.state().step,5);api.play();assert.equal(api.state().step,0);api.dispose();assert.equal(pending.size,0);api.play();assert.equal(pending.size,0);}
+});

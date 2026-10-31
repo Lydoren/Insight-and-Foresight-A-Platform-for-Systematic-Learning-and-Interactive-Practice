@@ -12,12 +12,24 @@ const pad = (number) => String(number).padStart(2, '0');
 // Review uses the queue captured when entering wrong-answer mode. Answering a
 // question correctly must not remove it and shift the next question's index.
 export function questionList() {
+  const terms = String(view.practiceSearch || '').normalize('NFKC').toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
   return questions.filter((question) => {
     const matchesTopic = view.practiceConcept
       ? question.concept === view.practiceConcept
       : question.subject === view.practiceSubject && (!view.practiceCourse || question.courseId === view.practiceCourse);
-    return matchesTopic && (view.practiceMode !== 'wrong' || (view.reviewIds || []).includes(question.id));
+    const statusMatches = !view.practiceStatus || view.practiceStatus === 'all' || (view.practiceFilterIds || []).includes(question.id);
+    const text = [question.title, question.prompt, courseBy(question.courseId)?.title || ''].join(' ').normalize('NFKC').toLocaleLowerCase();
+    return matchesTopic && statusMatches && terms.every(term => text.includes(term))
+      && (view.practiceMode !== 'wrong' || (view.reviewIds || []).includes(question.id));
   });
+}
+
+function filterBar(list) {
+  return '<div class="pv-filter-bar"><div role="group" aria-label="按作答记录筛选">'
+    + [['all','全部题目'],['unanswered','未作答'],['correct','已答对'],['review','待复习']].map(([id,label])=>button('practice-status',label,
+      'pv-status-filter'+((view.practiceStatus||'all')===id?' active':''),'data-value="'+id+'" aria-pressed="'+((view.practiceStatus||'all')===id)+'"')).join('')
+    + '</div><span class="pv-match-count">'+list.length+' 道题目</span><label class="pv-search">'+icon('search')
+    + '<span class="sr-only">搜索练习题目</span><input id="practice-search" type="search" placeholder="搜索题目或课程…" value="'+esc(view.practiceSearch||'')+'"></label></div>';
 }
 
 export function currentQuestion() {
@@ -93,7 +105,8 @@ function paper(question, list) {
   if (!question) {
     return '<article class="pv-paper pv-empty"><span class="pv-empty-icon">' + icon('check') + '</span><h2>'
       + (view.practiceMode === 'wrong' ? '当前没有待复习错题' : '这一分类还没有练习')
-      + '</h2><p>可以切换学科或课程分类，继续练习。</p></article>';
+      + '</h2><p>可以清空搜索、选择“全部题目”，或切换课程继续练习。</p>'
+      + button('practice-status','查看全部题目','pv-check-button','data-value="all"') + '</article>';
   }
   const saved = state.answers[question.id];
   const course = courseBy(question.courseId);
@@ -105,7 +118,8 @@ function paper(question, list) {
     + (course?.level ? ' · ' + esc(course.level) : '') + '</span></div>'
     + '<p class="pv-course-name">' + esc(course?.title || '') + '</p>'
     + '<h2 id="pv-question-title">' + esc(question.title) + '</h2>'
-    + '<p class="pv-prompt">' + esc(question.prompt) + '</p>' + questionFigure(question) + choices(question)
+    + '<p class="pv-prompt">' + esc(question.prompt) + '</p>' + questionFigure(question)
+    + '<p class="pv-thinking-cue">' + icon('help') + ({math:'先明确变量与范围，再检查计算和单位。',cs:'逐步追踪输入、状态变化与边界条件。',physics:'先画出研究对象，区分已知量与模型假设。',data:'先核对样本、分母与比较口径，再解释数值。'}[question.subject] || '先独立判断，再检查推理。') + '</p>' + choices(question)
     + '<div class="pv-paper-actions">'
     + button('check-answer', (view.checked ? icon('check') + '已检查' : '检查答案 ' + icon('arrow')),
       'pv-check-button', view.checked ? 'disabled' : '')
@@ -173,6 +187,7 @@ export function practice() {
     + workspaceHero({ title: '练习中心', description: view.practiceConcept
       ? '围绕一个概念，检查理解并练习迁移。' : '练习、检查、理解，再向前一步。', subject, kicker: mode })
     + '<div class="pv-toolbar">' + subjectTabs(subject) + modeTabs() + '</div>'
+    + filterBar(list)
     + '<div class="pv-layout">' + directory(subject, selectedConcept) + paper(question, list)
     + support(question, list, selectedConcept) + '</div></div>';
 }

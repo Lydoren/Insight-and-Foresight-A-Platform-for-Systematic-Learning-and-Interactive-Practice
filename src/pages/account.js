@@ -3,6 +3,7 @@ import {
   labNames, courseBy, lessonKey, learnHref, button, lastHref, notify, persist, downloadText,
 } from '../core/context.js';
 import { getSubject } from '../core/subjects.js';
+import { advancedDefinitions } from '../labs/advanced-config.js';
 import { extensionDefinitions } from '../labs/extension-config.js';
 import { localDate, isDateOnly, weekDates, selectPlans, planStatistics, setPlanDone, removePlan, validatePlanDraft } from '../tools/planning.js';
 
@@ -195,7 +196,7 @@ export function experimentsHTML() {
 }
 
 function experimentResult(record) {
-  const definition = extensionDefinitions[record.type], result = record.result || {};
+  const definition = advancedDefinitions[record.type] || extensionDefinitions[record.type], result = record.result || {};
   const valueText = (value, unit) => value === null || value === undefined ? '未定义'
     : typeof value === 'number' ? (unit === '%' ? value * 100 : value).toLocaleString('zh-CN', { maximumFractionDigits: 3 }) + (unit ? ' ' + unit : '')
       : String(value);

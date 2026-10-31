@@ -1,3 +1,4 @@
+import { transferTasks } from '../src/content/transfer.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareDataset, analyzePair, sampleCSV } from '../src/tools/analysis-model.js';
@@ -43,4 +44,17 @@ test('search uses all query words and prioritizes title matches', () => {
   assert.deepEqual(searchIndex(index,'回归 结果').map(x => x.id), ['1','2']);
   assert.equal(searchIndex(index,'回归 失败').length, 0);
   assert.equal(searchIndex(index,'回归','courses').length, 0);
+});
+
+
+test('global search finds paired scenarios without exposing their answer explanations', () => {
+  const index = buildSearchIndex({ courses, knowledge, questions, projects, subjects, labs: labDefinitions, transfers: transferTasks });
+  const matches = searchIndex(index, '设备租用', 'transfers');
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].href, '#/transfer/linear-context');
+  for (const task of transferTasks) {
+    const entry = index.find(item => item.type === 'transfers' && item.id === task.id);
+    assert.ok(entry);
+    assert.ok(!entry.text.includes(task.reason));
+  }
 });

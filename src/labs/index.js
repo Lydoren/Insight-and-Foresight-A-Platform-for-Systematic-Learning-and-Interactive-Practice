@@ -1,6 +1,8 @@
 import { mountSimulation as mountClassic, miniSVG as classicMiniSVG } from './simulations.js';
 import { mountScience, scienceMiniSVG } from './science.js';
 import { mountExtension, extensionMiniSVG } from './extension.js';
+import { mountAdvanced, advancedMiniSVG } from './advanced.js';
+import { advancedDefinitions } from './advanced-config.js';
 import { extensionDefinitions } from './extension-config.js';
 
 export const labDefinitions = Object.freeze({
@@ -15,11 +17,13 @@ export const labDefinitions = Object.freeze({
   circuit: { label: '串并联电路', subject: 'physics' },
   regression: { label: '线性回归', subject: 'data' },
   sampling: { label: '样本统计', subject: 'data' },
+  ...Object.fromEntries(Object.entries(advancedDefinitions).map(([key,value])=>[key,{label:value.label,subject:value.subject}])),
   ...Object.fromEntries(Object.entries(extensionDefinitions).map(([key,value])=>[key,{label:value.label,subject:value.subject}])),
 });
 
 const scienceTypes = new Set(['motion', 'pendulum', 'circuit', 'regression', 'sampling']);
 export function mountSimulation(host, type, options = {}) {
+  if (Object.hasOwn(advancedDefinitions,type)) return mountAdvanced(host,type,options);
   if (Object.hasOwn(extensionDefinitions,type)) return mountExtension(host,type,options);
   const wrapped = { ...options, onSave: typeof options.onSave === 'function' ? record => options.onSave({ ...record, result: { ...record.result, observation: host.querySelector('[data-existing-observation]')?.value.trim() || '' } }) : undefined };
   const cleanup = scienceTypes.has(type) ? mountScience(host, type, wrapped) : mountClassic(host, type, wrapped);
@@ -32,6 +36,7 @@ export function mountSimulation(host, type, options = {}) {
   return ()=>{cleanup?.();observation.remove();};
 }
 export function miniSVG(type) {
+  if (Object.hasOwn(advancedDefinitions,type)) return advancedMiniSVG(type);
   if (Object.hasOwn(extensionDefinitions,type)) return extensionMiniSVG(type);
   return scienceTypes.has(type) ? scienceMiniSVG(type) : classicMiniSVG(type);
 }

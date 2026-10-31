@@ -371,3 +371,15 @@
 @media(min-width:1450px){.experiments-v4 .lab-workspace,.experiments-v4 .simulation .simulation-layout,.experiments-v4 .simulation.science .science-workspace{grid-template-columns:minmax(0,1fr) 310px}}
 @media(max-width:1200px){.experiments-v4 .exp-top-row{grid-template-columns:minmax(0,1fr);gap:15px}.experiments-v4 .exp-top-tools{flex-direction:row;justify-content:space-between;align-items:center}.experiments-v4 .lab-workspace,.experiments-v4 .simulation .simulation-layout,.experiments-v4 .simulation.science .science-workspace{grid-template-columns:minmax(0,1fr) 230px}.experiments-v4 .lab-controls{padding:18px}.experiments-v4 .lab-field>span{font-size:11px}}
 @media(max-width:760px){.experiments-v4 .exp-page-heading h1{font-size:30px}.experiments-v4 .exp-top-row{gap:10px;margin-bottom:14px}.experiments-v4 .exp-top-tools{align-items:flex-start;flex-wrap:wrap;gap:10px}.experiments-v4 .exp-subject-switcher{width:100%;justify-content:space-between;gap:0}.experiments-v4 .exp-subject-option{padding:9px 10px;min-height:40px}.experiments-v4 .exp-subject-copy strong{font-size:13px}.experiments-v4 .lab-workspace,.experiments-v4 .simulation .simulation-layout,.experiments-v4 .simulation.science .science-workspace{grid-template-columns:minmax(0,1fr)}.experiments-v4 .exp-station{padding:16px 12px}.experiments-v4 .lab-controls{padding:18px}.experiments-v4 .lab-field{margin:0}}
+
+/* Second-round reference: keep the live diagram dominant and the controls quiet. */
+.experiments-v4 .exp-layout{grid-template-columns:210px minmax(0,1fr);gap:20px}
+.experiments-v4 .exp-station:has(.lab-advanced){padding:0;background:transparent}
+.experiments-v4 .exp-directory{background:#fffefaad;border-radius:12px}
+.experiments-v4 .exp-directory-items{gap:3px}
+.experiments-v4 .exp-lab-option{min-height:47px;border-radius:7px}
+.experiments-v4 .exp-lab-option.active{background:var(--exp-soft);box-shadow:inset 3px 0 var(--exp-accent)}
+.experiments-v4 .science-track,.experiments-v4 .science-pendulum{background:linear-gradient(135deg,#fbf8ef,#eee5d6);border-radius:9px;padding:8px}
+.experiments-v4 .simulation-algorithm-canvas{background-image:linear-gradient(135deg,#f8fafc,#e8f0f7)}
+.experiments-v4 .science-chart-pair{gap:16px}
+@media(max-width:1000px){.experiments-v4 .exp-layout{grid-template-columns:minmax(0,1fr)}.experiments-v4 .exp-directory-items{display:flex;overflow:auto;gap:5px;padding-bottom:6px}.experiments-v4 .exp-lab-option{min-width:125px;flex-shrink:0}.experiments-v4 .exp-directory-group{min-width:0}.experiments-v4 .exp-directory-heading{padding-bottom:4px}}

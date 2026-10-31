@@ -4,6 +4,7 @@ import {
 } from '../core/context.js';
 import { selectOverviewNodes, createGraphLayout, selectVisibleEdges, graphEdgePath, shortNodeLabel, courseLabels } from '../tools/graph-layout.js';
 import { buildKnowledgeTree, treeNodes, treePath } from '../tools/knowledge-tree.js';
+import { alternateGraph } from './knowledge-views.js';
 import { renderKnowledgeTree } from '../components/knowledge-tree.js';
 
 const fallbackColors = { accent: '#59705a', soft: '#e7ede1' };
@@ -68,10 +69,9 @@ function renderDetail(selected, nodes) {
 }
 
 function graphModeSwitch() {
-  const tree = view.graphMode === 'tree';
-  return '<div class="kg-view-switch" aria-label="图谱视图">'
-    + button('graph-view', icon('graph') + '关系网', tree ? '' : 'active', 'data-value="network" aria-pressed="' + !tree + '"')
-    + button('graph-view', '<span aria-hidden="true">⌘</span>知识树', tree ? 'active' : '', 'data-value="tree" aria-pressed="' + tree + '"') + '</div>';
+ const mode=view.graphMode||'network';
+ const items=[['network','关系网'],['tree','知识树'],['route','学习路线'],['neighborhood','概念邻域']];
+ return '<div class="kg-view-switch" aria-label="图谱视图">'+items.map(([id,label])=>button('graph-view',label,mode===id?'active':'','data-value="'+id+'" aria-pressed="'+(mode===id)+'"')).join('')+'</div>';
 }
 
 function treeGraph(activeSubject, query) {
@@ -93,6 +93,7 @@ function treeGraph(activeSubject, query) {
 export function graph() {
   const activeSubject = subjects.some((subject) => subject.id === view.graphSubject) ? view.graphSubject : 'all';
   const query = (view.graphSearch || '').trim().toLocaleLowerCase();
+  if (['route','neighborhood'].includes(view.graphMode)) return alternateGraph(view.graphMode, graphModeSwitch(), renderDetail);
   if (view.graphMode === 'tree') return treeGraph(activeSubject, query);
   const matches = knowledge.filter((node) => (activeSubject === 'all' || node.subject === activeSubject) && (!query || [node.label, shortNodeLabel(node), node.description, courseBy(node.courseId)?.title || ''].join(' ').toLocaleLowerCase().includes(query)));
   let selected = nodeBy(view.graphNode) || nodeBy('k-derivative') || knowledge[0];

@@ -2,6 +2,7 @@ import {
   courses, questions, icon, esc, link, state, view, courseBy, nodeBy, lessonKey,
   learnHref, button, title, pills, crumb, persist, missing, subjectList, getSubject,
 } from '../core/context.js';
+import { coursePosition } from '../content/course-system.js';
 
 function subjectTheme(id) {
   const visual = getSubject(id)?.visual;
@@ -51,13 +52,16 @@ export function lesson(courseId, chapterId) {
   state.lastLesson = key; persist();
   const concepts = (chapter.concepts || course.concepts).map(nodeBy).filter(Boolean);
   const index = course.chapters.indexOf(chapter); const next = course.chapters[index + 1];
+  const position = coursePosition(course.id);
+  const sequence = position?.system.stages.flatMap(stage => stage.courseIds) || [];
+  const nextCourse = courseBy(sequence[sequence.indexOf(course.id) + 1]);
   const prerequisites = concepts.flatMap((node) => node.prerequisites || [])
     .filter((id, i, all) => all.indexOf(id) === i).map(nodeBy).filter(Boolean).slice(0, 5);
   const chapterQuestion = questions.find((question) => question.courseId === course.id && question.chapterId === chapter.id);
   const practiceHref = chapterQuestion ? '#/practice/concept/' + chapterQuestion.concept : '#/practice/' + course.subject;
   const outline = '<aside class="outline"><div class="lesson-series">'
     + link('#/series/' + course.subject, icon(subjectIcon(course.subject)) + esc(subjectLabel(course.subject)))
-    + '<h2>' + esc(course.title) + '</h2><p>第 ' + (index + 1) + ' 节 / 共 ' + course.chapters.length + ' 节</p></div>'
+    + '<h2>' + esc(course.title) + '</h2><p>' + esc(position?.stage.title || '') + ' · 第 ' + (index + 1) + ' 节 / 共 ' + course.chapters.length + ' 节</p></div>'
     + '<h3>课程目录</h3><div class="lesson-chapter-links">'
     + course.chapters.map((item, i) => link(learnHref(course.id, item.id),
       '<span class="step-dot">' + (state.completed.includes(lessonKey(course, item)) ? icon('check') : i + 1)
@@ -69,7 +73,9 @@ export function lesson(courseId, chapterId) {
       + esc(node.description.split('。')[0] + '。') + '</small></span>', 'concept-link')).join('') + '</div>'
     + (prerequisites.length ? '<h3>' + icon('book') + ' 前置知识</h3>' + prerequisites.map((node) =>
       link(learnHref(node.courseId, node.chapterId), icon(subjectIcon(node.subject)) + esc(node.label), 'concept-link')).join('') : '')
-    + '<div class="lesson-aside-links">' + link('#/map', '查看完整知识图谱 ' + icon('arrow'), 'text-link') + '</div>';
+    + '<div class="lesson-aside-links">' + link('#/map', '查看完整知识图谱 ' + icon('arrow'), 'text-link') + '</div>'
+    + '<section class="lesson-route-context"><h3>这门课在体系中</h3><p>' + esc(position?.stage.title || '') + '</p><p>' + esc(course.summary) + '</p>'
+    + link('#/map/route/'+course.subject,'查看学习路线 '+icon('arrow'),'text-link')+'</section>';
   const notes = '<label for="lesson-note">记录自己的理解</label><textarea class="note-field" id="lesson-note" '
     + 'placeholder="写下理解、疑问或一个新的例子…">' + esc(state.notes[key] || '') + '</textarea>'
     + button('save-note', icon('save') + '保存笔记', 'primary', 'data-key="' + esc(key) + '"');
@@ -79,13 +85,13 @@ export function lesson(courseId, chapterId) {
     + '<div class="eyebrow">' + icon(subjectIcon(course.subject)) + esc(subjectLabel(course.subject)) + ' · ' + esc(course.title) + '</div>'
     + '<h1>' + esc(chapter.title) + '</h1>' + chapter.body.map((paragraph) => '<p>' + esc(paragraph) + '</p>').join('')
     + (chapter.formula ? '<div class="formula">' + esc(chapter.formula) + '</div>' : '')
-    + (chapter.simulation ? '<div id="simulation-host"></div>' : '')
+    + (chapter.simulation ? (chapter.simulation === 'split' ? '<p class="lesson-simulation-context">先用这个实验比较随机留出与按时间留出。它展示划分边界，不执行本节讨论的完整交叉验证。</p>' : chapter.simulation === 'spring' ? '<p class="lesson-simulation-context">实验采用理想无阻尼水平弹簧，观察周期与能量变化；不包含阻尼或外部驱动。</p>' : chapter.simulation === 'dfs' ? '<p class="lesson-simulation-context">实验展示深度优先的访问与回退；它可以探索可达节点，不保证得到本节广度优先例题中的最短路径。</p>' : '') + '<div id="simulation-host"></div>' : '')
     + reasoningSection(chapter)
     + keyPointsSection(chapter)
     + '<div class="lesson-actions">' + button('complete', state.completed.includes(key) ? icon('check') + ' 已完成本节' : '完成本节', 'primary', 'data-key="' + esc(key) + '"')
     + button('bookmark', icon('bookmark') + (state.bookmarks.includes(key) ? ' 已收藏' : ' 收藏本节'), 'secondary', 'data-key="' + esc(key) + '"')
     + link(practiceHref, '巩固练习 ' + icon('arrow'), 'button')
-    + (next ? link(learnHref(course.id, next.id), '下一节 ' + icon('arrow'), 'text-link') : link('#/series/' + course.subject, '返回课程体系', 'text-link'))
+    + (next ? link(learnHref(course.id, next.id), '下一节 ' + icon('arrow'), 'text-link') : (nextCourse ? link(learnHref(nextCourse.id),'建议下一课：'+esc(nextCourse.title)+' '+icon('arrow'),'text-link') : link('#/series/' + course.subject, '返回课程体系', 'text-link')))
     + '</div></article><aside class="lesson-aside"><div class="tabs">'
     + button('note-tab', '相关知识', !view.noteTab ? 'active' : '', 'data-value="false" aria-pressed="' + !view.noteTab + '"')
     + button('note-tab', icon('notes') + '我的笔记', view.noteTab ? 'active' : '', 'data-value="true" aria-pressed="' + !!view.noteTab + '"')

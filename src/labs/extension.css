@@ -9,7 +9,7 @@
 .subject-physics .lab-visual{background:linear-gradient(135deg,#fffefa,#f9f1e6)}
 .subject-data .lab-visual{background:linear-gradient(135deg,#fffefa,#f0f8f4)}
 .lab-visual svg{display:block;width:100%;height:auto;max-height:430px;overflow:visible}
-.lab-axis{font-size:13px;fill:#6b7b74;font-family:'Noto Sans SC',sans-serif}
+.lab-axis{font-size:13px;fill:#6b7b74;font-family:NotoSC,sans-serif}
 .lab-plot-caption{font-size:12px;color:#78877e;line-height:1.8;margin:8px 14px 0}
 .lab-controls{background:#f4f6f0;border-radius:9px;padding:22px 18px}
 .subject-cs .lab-controls{background:#edf3f9}.subject-physics .lab-controls{background:#f6eee1}.subject-data .lab-controls{background:#edf5f1}

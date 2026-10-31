@@ -24,14 +24,14 @@ function realConceptIds(ids, context) {
 
 test('学科、课程与章节规模明确，所有实体ID唯一', () => {
   assert.equal(subjects.length, 4);
-  assert.equal(courses.length, 32);
-  assert.equal(chapters.length, 160);
+  assert.equal(courses.length, 40);
+  assert.equal(chapters.length, 240);
   assert.equal(knowledge.length, chapters.length);
   assert.ok(questions.length >= 240);
   assert.equal(projects.length, 10);
   for (const subject of subjects) {
     const subjectCourses = courses.filter((item) => item.subject === subject.id);
-    assert.equal(subjectCourses.length, 8, `${subject.id}课程不足`);
+    assert.equal(subjectCourses.length, 10, `${subject.id}课程不足`);
     assert.equal(knowledge.filter((item) => item.subject === subject.id).length, subjectCourses.flatMap(course => course.chapters).length);
     assert.ok(questions.filter((item) => item.subject === subject.id).length >= 40);
   }
@@ -45,7 +45,7 @@ test('每章有充分正文、分步推演、误区、迁移任务及正确概�
     assert.ok(subject.stages.length > 0);
   }
   for (const course of courses) {
-    assert.equal(course.chapters.length, 5, course.id);
+    assert.equal(course.chapters.length, 6, course.id);
     assert.ok(subjectIds.has(course.subject));
     assert.ok(['基础', '入门', '进阶'].includes(course.level));
     assert.ok(course.title.trim() && course.summary.trim());

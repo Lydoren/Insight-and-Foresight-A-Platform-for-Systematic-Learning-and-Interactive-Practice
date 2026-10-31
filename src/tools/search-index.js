@@ -1,4 +1,4 @@
-export function buildSearchIndex({ courses, knowledge, questions, projects, labs, subjects = [], notes = {} }) {
+export function buildSearchIndex({ courses, knowledge, questions, projects, labs, subjects = [], notes = {}, transfers = [] }) {
   const entries = [];
   const add = (type, id, title, text, href, subject) => entries.push({ type, id, title, text: text || '', href, subject, subjectTitle: subjects.find(s => s.id === subject)?.title || (subject === 'both' ? '数学 计算机 跨学科' : '') });
   for (const c of courses) {
@@ -8,6 +8,7 @@ export function buildSearchIndex({ courses, knowledge, questions, projects, labs
   for (const n of knowledge) add('knowledge', n.id, n.label || n.title, n.definition || n.description, '#/map/node/' + n.id, n.subject);
   for (const [id, lab] of Object.entries(labs)) add('labs', id, lab.label, lab.label, '#/experiments/' + id, lab.subject);
   for (const q of questions) add('questions', q.id, q.title || q.stem || q.prompt || q.question, [q.stem || q.prompt || q.question || '', q.explanation || ''].join(' '), '#/practice/question/' + q.id, q.subject);
+  for (const task of transfers) add('transfers', task.id, task.title, [task.theme, task.summary, ...task.scenes.map(scene => scene.title + ' ' + scene.text)].join(' '), '#/transfer/' + task.id, task.subject);
   for (const p of projects) add('projects', p.id, p.title, p.description || p.summary || p.goal, '#/project/' + p.id, p.subject);
   for (const [key, note] of Object.entries(notes)) {
     if (!note.trim()) continue;

@@ -4,6 +4,7 @@ import {
 } from '../core/context.js';
 import { getSubject } from '../core/subjects.js';
 import { courseArt } from '../components/course-art.js';
+import { learningSystems, courseDependencies } from '../content/course-system.js';
 
 const subjectCourses = (id) => courses.filter((course) => course.subject === id);
 const chapterCount = (list) => list.reduce((total, course) => total + course.chapters.length, 0);
@@ -139,34 +140,30 @@ export function catalog() {
 
 export function series(id) {
   if (id === 'computing') id = 'cs';
-  const subject = getSubject(id);
-  if (!subject) return missing();
+  const subject = getSubject(id), system = learningSystems[id];
+  if (!subject || !system) return missing();
   const list = subjectCourses(id);
-  const first = list.find((course) => course.chapters.length);
-  const experiment = list.flatMap((course) => course.chapters).find((chapter) => chapter.simulation)?.simulation;
-  const stages = subject.stages || [];
+  const next = list.find(course => course.chapters.some(chapter => !state.completed.includes(course.id + '/' + chapter.id))) || list[0];
+  const nextChapter = next.chapters.find(chapter => !state.completed.includes(next.id + '/' + chapter.id)) || next.chapters[0];
+  const experiment = list.flatMap(course => course.chapters).find(chapter => chapter.simulation)?.simulation;
   const hero = subject.visual.art ? art(subject.visual.art, subject.visual.heroViewBox, 'cv-hero-art') : '';
-  return '<div class="page catalog-v2 cv-series cv-series--' + esc(subject.visual.layout)
-    + '" style="' + subjectStyle(subject) + '" data-subject="' + esc(id) + '">'
-    + crumb([['课程中心', '#/courses'], [subject.title]])
-    + '<section class="cv-series-hero">' + hero + '<div class="cv-hero-copy">'
-    + '<p class="cv-eyebrow">循序理解 · 交互实践</p><h1>' + esc(subject.title) + '</h1>'
-    + '<p class="cv-hero-description">' + esc(subject.subtitle || '') + '</p>'
-    + '<p class="cv-series-count">' + list.length + ' 门课程<span>·</span>' + chapterCount(list) + ' 章节</p>'
-    + '<div class="button-row">' + (first
-      ? link(learnHref(first.id), '按顺序学习 ' + icon('arrow'), 'button primary')
-      : '<span class="cv-muted">课程整理中</span>')
-    + link('#/map/' + id, '查看知识图谱 ↗', 'text-link') + '</div></div></section>'
-    + '<nav class="cv-series-tabs" aria-label="系列学习入口">'
-    + link('#/series/' + id, '课程体系', 'active') + link('#/map/' + id, '知识图谱')
-    + (experiment ? link('#/experiments/' + experiment, '交互实验') : '')
-    + link('#/projects/' + id, '项目实践') + '</nav>'
-    + (stages.length ? '<ol class="cv-stages">' + stages.map((stage, index) => '<li><span class="cv-stage-icon">'
-      + icon(subject.visual.stageIcons[index % subject.visual.stageIcons.length] || 'book')
-      + '</span><span><small>0' + (index + 1) + '</small><strong>' + esc(stage) + '</strong></span></li>').join('')
-      + '</ol>' : '')
-    + '<section class="cv-series-courses" aria-label="' + esc(subject.title) + '课程">'
-    + (list.map((course, index) => courseCard(course, { layout: 'series', index })).join('')
-      || '<div class="cv-empty"><h2>课程整理中</h2><p>可以先从其他学科继续学习。</p></div>')
-    + '</section></div>';
+  const tile = course => {
+    const prereqs = (courseDependencies[course.id] || []).map(courseBy).filter(Boolean);
+    const completed = course.chapters.filter(chapter => state.completed.includes(course.id + '/' + chapter.id)).length;
+    return '<article class="system-course"><a class="system-course-main" href="' + learnHref(course.id) + '"><h3>' + esc(course.title) + icon('arrow') + '</h3><p>'
+      + esc(course.summary) + '</p><div class="system-course-art">' + courseArt(course.id) + '</div><span class="system-course-count">' + course.chapters.length + ' 章 · ' + esc(course.level)
+      + (completed ? ' · 已完成 ' + completed : '') + '</span></a><details class="system-course-goal"><summary>学习目标与前置</summary><p><strong>完成后尝试</strong>'
+      + esc(course.outcome) + '</p><p><strong>建议先学</strong>' + (prereqs.length ? prereqs.map(p => link(learnHref(p.id), esc(p.title))).join('、') : '从本课基础解释开始') + '</p></details></article>';
+  };
+  return '<div class="page catalog-v2 cv-series system-series" style="' + subjectStyle(subject) + '" data-subject="' + esc(id) + '">'
+    + crumb([['课程中心','#/courses'],[subject.title]])
+    + '<section class="cv-series-hero">' + hero + '<div class="cv-hero-copy"><h1>' + esc(subject.title) + '</h1><p class="cv-hero-description">' + esc(system.title)
+    + '</p><p class="system-hero-caption">' + esc(system.description) + '</p><p class="cv-series-count">' + list.length + ' 门课程 · ' + chapterCount(list) + ' 章节 · 3 个学习阶段</p></div></section>'
+    + '<nav class="cv-series-tabs" aria-label="系列学习入口">' + link('#/series/'+id,'课程体系','active') + link('#/map/route/'+id,'学习路线')
+    + link('#/map/'+id,'知识图谱') + (experiment ? link('#/experiments/'+experiment,'交互实验') : '') + link('#/practice/'+id,'练习中心') + link('#/projects/'+id,'项目实践') + '</nav>'
+    + '<ol class="system-stage-strip">' + system.stages.map((stage,index) => '<li><span>'+String(index+1).padStart(2,'0')+'</span><strong>'+esc(stage.title)+'</strong></li>').join('') + '</ol>'
+    + '<div class="system-layout"><section class="system-stages" aria-label="'+esc(subject.title)+'学习阶段">' + system.stages.map((stage,index) => '<details class="system-stage"'+(index===0?' open':'')+'><summary><span class="system-stage-number">'+String(index+1).padStart(2,'0')+'</span><div><h2>'+esc(stage.title)+'</h2><p>'+esc(stage.description)+'</p></div></summary><div class="system-course-grid">'+stage.courseIds.map(courseBy).filter(Boolean).map(tile).join('')+'</div></details>').join('')
+    + '</section><aside class="system-guide"><h2>'+icon('target')+'学习建议</h2><h3>下一门课程</h3>'+link(learnHref(next.id,nextChapter.id),'<strong>'+esc(next.title)+'</strong><span>'+esc(nextChapter.title)+'</span>'+icon('arrow'),'system-next')
+    + '<h3>开始前准备</h3><ul>'+system.entry.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul><h3>这套体系的成果</h3><p>'+esc(system.outcome)+'</p><p class="small">阶段给出建议顺序；已有基础可以直接进入课程，具体先修在章节中查看。</p>'
+    + link('#/map/route/'+id,icon('graph')+'查看学习路线','button primary')+'</aside></div></div>';
 }

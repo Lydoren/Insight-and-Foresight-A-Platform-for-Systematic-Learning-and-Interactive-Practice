@@ -3,6 +3,8 @@ import {
   courseBy, nodeBy, learnHref, button, pills, search, knowledgeState, getSubject,
 } from '../core/context.js';
 import { selectOverviewNodes, createGraphLayout, selectVisibleEdges, graphEdgePath, shortNodeLabel, courseLabels } from '../tools/graph-layout.js';
+import { buildKnowledgeTree, treeNodes, treePath } from '../tools/knowledge-tree.js';
+import { renderKnowledgeTree } from '../components/knowledge-tree.js';
 
 const fallbackColors = { accent: '#59705a', soft: '#e7ede1' };
 const statusNames = { new: '尚未学习', done: '章节已完成', review: '练习待复习' };
@@ -65,9 +67,33 @@ function renderDetail(selected, nodes) {
   </aside>`;
 }
 
+function graphModeSwitch() {
+  const tree = view.graphMode === 'tree';
+  return '<div class="kg-view-switch" aria-label="图谱视图">'
+    + button('graph-view', icon('graph') + '关系网', tree ? '' : 'active', 'data-value="network" aria-pressed="' + !tree + '"')
+    + button('graph-view', '<span aria-hidden="true">⌘</span>知识树', tree ? 'active' : '', 'data-value="tree" aria-pressed="' + tree + '"') + '</div>';
+}
+
+function treeGraph(activeSubject, query) {
+  const tree = buildKnowledgeTree(subjects, courses, knowledge, { subject: activeSubject, query });
+  const nodes = treeNodes(tree);
+  const selected = nodes.find(node => node.id === view.graphNode) || nodes[0] || null;
+  if (selected) view.graphNode = selected.id;
+  if (!Array.isArray(view.graphTreeOpen)) view.graphTreeOpen = treePath(selected);
+  const display = renderKnowledgeTree(tree, { selectedId: selected?.id, opened: view.graphTreeOpen,
+    searching: Boolean(query), statusOf: knowledgeState, colorsOf: visual });
+  return `<div class="page wide knowledge-v2 knowledge-tree-page">
+    <header class="kg-page-heading"><div><span class="kg-eyebrow">连接所学 · 理解所用</span><h1>知识图谱</h1><p>看清知识的层次，也看见彼此的联系。</p></div><div class="kg-total"><strong>${knowledge.length}</strong><span>个知识点<small>${courses.length} 门课程 · ${subjects.length} 个学习系列</small></span></div></header>
+    <div class="kg-view-bar">${graphModeSwitch()}${search('graph-search', '搜索知识点或课程', view.graphSearch || '')}</div>
+    <div class="kg-filter-bar">${pills([['all', '全部学科'], ...subjects.map(item => [item.id, item.title])], activeSubject, 'graph-subject')}<span class="kt-result-count">${query ? '匹配 ' : ''}${nodes.length} 个知识点</span></div>
+    <div class="graph-layout kg-layout kt-layout"><div class="kg-map-column"><div class="kt-canvas"><div class="kt-toolbar"><span>学科 / 课程 / 章节</span><div>${button('tree-expand', '展开全部', 'text-link')}${button('tree-collapse', '收起课程', 'text-link')}</div></div>${display}</div><p class="kt-note">树状视图按课程组织知识。先修关系与跨学科联系可在知识点详情或关系网中查看。</p></div>${renderDetail(selected, nodes)}</div>
+  </div>`;
+}
+
 export function graph() {
   const activeSubject = subjects.some((subject) => subject.id === view.graphSubject) ? view.graphSubject : 'all';
   const query = (view.graphSearch || '').trim().toLocaleLowerCase();
+  if (view.graphMode === 'tree') return treeGraph(activeSubject, query);
   const matches = knowledge.filter((node) => (activeSubject === 'all' || node.subject === activeSubject) && (!query || [node.label, shortNodeLabel(node), node.description, courseBy(node.courseId)?.title || ''].join(' ').toLocaleLowerCase().includes(query)));
   let selected = nodeBy(view.graphNode) || nodeBy('k-derivative') || knowledge[0];
   if (!matches.includes(selected)) selected = matches[0] || null;
@@ -75,7 +101,7 @@ export function graph() {
   const expanded = Boolean(view.graphAll || query || activeSubject !== 'all');
   const overview = selectOverviewNodes(knowledge, courses, edges, selected?.id);
   const nodes = expanded ? matches : overview;
-  const visibleSubjects = subjects.filter((subject) => (activeSubject === 'all' || subject.id === activeSubject) && (!query || nodes.some(node => node.subject === subject.id))); 
+  const visibleSubjects = subjects.filter((subject) => (activeSubject === 'all' || subject.id === activeSubject) && (!query || nodes.some(node => node.subject === subject.id)));
   const compact = typeof window !== 'undefined' && window.innerWidth < 1450;
   const layout = createGraphLayout(nodes, visibleSubjects, courses, { compact });
   const relationView = selectVisibleEdges(edges, nodes, { full: expanded, selectedId: selected?.id });
@@ -84,10 +110,11 @@ export function graph() {
   const totalForSubject = subject => knowledge.filter(node => node.subject === subject).length;
   const countForSubject = subject => view.graphAll || activeSubject !== 'all' || query ? totalForSubject(subject) : overview.filter(node => node.subject === subject).length;
   const tabs = [['all', `全部学科 (${view.graphAll || query ? knowledge.length : overview.length})`], ...subjects.map(subject => [subject.id, `${subject.title} (${countForSubject(subject.id)})`])];
-  const modeButton = button('graph-all', `<span>${query ? '全部匹配结果' : activeSubject !== 'all' ? '本学科已展开' : '完整图谱'}</span><i class="kg-switch${expanded ? ' is-on' : ''}"></i>`, 'secondary kg-mode', `aria-pressed="${expanded}" aria-label="${view.graphAll ? '收起为每门课程两个重点概念' : '展开全部104个知识点'}" ${activeSubject !== 'all' || query ? 'disabled title="单学科和搜索结果已显示全部匹配知识点；切换全部学科并清空搜索后可使用此开关"' : 'title="关闭时显示每课2个概念；开启时显示全部104个知识点"'}`);
+  const modeButton = button('graph-all', `<span>${query ? '全部匹配结果' : activeSubject !== 'all' ? '本学科已展开' : '完整图谱'}</span><i class="kg-switch${expanded ? ' is-on' : ''}"></i>`, 'secondary kg-mode', `aria-pressed="${expanded}" aria-label="${view.graphAll ? '收起为每门课程两个重点概念' : '展开全部' + knowledge.length + '个知识点'}" ${activeSubject !== 'all' || query ? 'disabled title="单学科和搜索结果已显示全部匹配知识点；切换全部学科并清空搜索后可使用此开关"' : 'title="关闭时显示每课2个概念；开启时显示全部知识点"'}`);
   return `<div class="page wide knowledge-v2">
     <header class="kg-page-heading"><div><span class="kg-eyebrow">连接所学 · 理解所用</span><h1>知识图谱</h1><p>关联核心概念，发现知识脉络，构建跨学科的系统化认知。</p></div><div class="kg-total"><strong>${knowledge.length}</strong><span>个知识点<small>${courses.length} 门课程 · ${subjects.length} 个学习系列</small></span></div></header>
+    <div class="kg-view-bar">${graphModeSwitch()}</div>
     <div class="kg-filter-bar">${pills(tabs, activeSubject, 'graph-subject')}<div class="kg-filter-tools">${search('graph-search', '搜索知识点或课程', view.graphSearch || '')}${modeButton}</div></div>
-    <div class="graph-layout kg-layout"><div class="kg-map-column"><div class="graph-canvas kg-canvas"><div class="kg-canvas-heading"><span><i></i>${modeText}</span><span>当前显示 <strong>${nodes.length}</strong> / ${knowledge.length} 个知识点 · ${layout.groups.length} 门课程</span></div><div class="kg-viewport" tabindex="0" role="region" aria-label="知识图谱画布，可横向和纵向滚动">${display}</div><div class="kg-map-footer"><div class="graph-legend kg-legend"><span><i class="kg-solid-line"></i>前置 / 应用</span><span><i class="kg-dashed-line"></i>关联</span><span><i class="kg-done-dot"></i>章节完成</span></div><div class="graph-tools kg-tools"><span class="kg-zoom-label">${Math.round((view.graphZoom || 1) * 100)}%</span>${button('zoom-out', icon('minus'), 'secondary', 'aria-label="缩小知识图谱"')}${button('zoom-in', icon('plus'), 'secondary', 'aria-label="放大知识图谱"')}${button('zoom-reset', icon('expand'), 'secondary', 'aria-label="重置知识图谱缩放"')}</div></div></div><div class="kg-map-note"><p>${query ? '搜索结果显示全部匹配概念。' : activeSubject !== 'all' ? '本学科全部知识点已展开。' : view.graphAll ? '完整图谱：显示全部 104 个知识点。' : '课程脉络：每门课程展示 2 个重点概念，涵盖全部 26 门课程。'}</p><p>${expanded ? '连线显示课程内部关系及当前选中概念的联系，其他跨课程连线暂时隐藏。' : '选中概念后，其真实关系高亮，其余连线弱化。'}悬停可看完整标题；详情列出全部联系。</p></div></div>${renderDetail(selected, nodes)}</div>
+    <div class="graph-layout kg-layout"><div class="kg-map-column"><div class="graph-canvas kg-canvas"><div class="kg-canvas-heading"><span><i></i>${modeText}</span><span>当前显示 <strong>${nodes.length}</strong> / ${knowledge.length} 个知识点 · ${layout.groups.length} 门课程</span></div><div class="kg-viewport" tabindex="0" role="region" aria-label="知识图谱画布，可横向和纵向滚动">${display}</div><div class="kg-map-footer"><div class="graph-legend kg-legend"><span><i class="kg-solid-line"></i>前置 / 应用</span><span><i class="kg-dashed-line"></i>关联</span><span><i class="kg-done-dot"></i>章节完成</span></div><div class="graph-tools kg-tools"><span class="kg-zoom-label">${Math.round((view.graphZoom || 1) * 100)}%</span>${button('zoom-out', icon('minus'), 'secondary', 'aria-label="缩小知识图谱"')}${button('zoom-in', icon('plus'), 'secondary', 'aria-label="放大知识图谱"')}${button('zoom-reset', icon('expand'), 'secondary', 'aria-label="重置知识图谱缩放"')}</div></div></div><div class="kg-map-note"><p>${query ? '搜索结果显示全部匹配概念。' : activeSubject !== 'all' ? '本学科全部知识点已展开。' : view.graphAll ? '完整图谱：显示全部 ' + knowledge.length + ' 个知识点。' : '课程脉络：每门课程展示 2 个重点概念，涵盖全部 ' + courses.length + ' 门课程。'}</p><p>${expanded ? '连线显示课程内部关系及当前选中概念的联系，其他跨课程连线暂时隐藏。' : '选中概念后，其真实关系高亮，其余连线弱化。'}悬停可看完整标题；详情列出全部联系。</p></div></div>${renderDetail(selected, nodes)}</div>
   </div>`;
 }

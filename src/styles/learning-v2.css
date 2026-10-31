@@ -125,3 +125,46 @@
   .learning-v2 .lab-active-art { width: 70px; height: 60px; }
   .learning-v2 .lab-active-heading h2 { font-size: 25px; }
 }
+.lesson-page .lesson-worked { margin: 30px 0 14px; padding: 22px; background: linear-gradient(120deg, var(--learning-soft), #ffffff80); border-radius: 12px; }
+.lesson-page .lesson-worked-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.lesson-page .lesson-worked-heading h2 { display: flex; gap: 9px; align-items: center; margin: 0; font-size: 21px; font-family: inherit; }
+.lesson-page .lesson-worked-heading h2 svg { width: 20px; height: 20px; color: var(--learning-accent); }
+.lesson-page .lesson-worked-heading > span { color: var(--learning-accent); font-size: 12px; white-space: nowrap; }
+.lesson-page .lesson-case { margin: 16px 0; font-size: 15px; line-height: 1.9; }
+.lesson-worked-figure { margin: 18px 0; padding: 12px 16px; background: #ffffffa6; border-radius: 8px; }
+.lesson-worked-figure svg { display: block; width: 100%; max-height: 235px; }
+.lesson-worked-figure .worked-grid { fill: none; stroke: #d6dfd6; stroke-dasharray: 4 5; }
+.lesson-worked-figure .worked-axis { fill: none; stroke: #8c9d92; stroke-width: 1.5; }
+.lesson-worked-figure .worked-area { fill: #abc8ac55; }
+.lesson-worked-figure .worked-curve { fill: none; stroke: #456b50; stroke-width: 3; }
+.lesson-worked-figure .worked-trapezoid { fill: none; stroke: #b08246; stroke-width: 2; stroke-dasharray: 5 4; }
+.lesson-worked-figure .worked-points { fill: #456b50; }
+.lesson-worked-figure .worked-labels { font: 14px 'JetBrains Mono', monospace; fill: #466151; }
+.lesson-worked-figure figcaption { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; font-size: 12px; color: #526b5c; }
+.lesson-worked-figure figcaption span { display: inline-flex; align-items: center; gap: 6px; }
+.lesson-worked-figure figcaption i { width: 18px; border-top: 2px solid #456b50; }
+.lesson-worked-figure figcaption i.trapezoid-key { border-top: 2px dashed #b08246; }
+.lesson-worked-figure figcaption strong { margin-left: auto; font-weight: 500; }
+.lesson-page .lesson-reasoning { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }
+.lesson-page .lesson-reasoning li { padding: 16px; background: #ffffff9c; border-radius: 8px; min-width: 0; }
+.lesson-page .lesson-step-number { display: inline-grid; place-items: center; background: var(--learning-accent); color: #fff; width: 27px; height: 27px; border-radius: 50%; font-size: 13px; }
+.lesson-page .lesson-reasoning li p { margin: 12px 0 0; font-size: 14px; line-height: 1.85; overflow-wrap: anywhere; }
+.lesson-page .lesson-depth-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0 28px; }
+.lesson-page .lesson-depth-pair > section { padding: 18px 20px; border-radius: 10px; }
+.lesson-page .lesson-misconception { background: #f6ede1; }
+.lesson-page .lesson-transfer { background: #f0f2ec; }
+.lesson-page .lesson-depth-pair h3 { margin: 0 0 10px; font-size: 16px; }
+.lesson-page .lesson-misconception h3 { color: #885728; }
+.lesson-page .lesson-transfer h3 { color: var(--learning-accent); }
+.lesson-page .lesson-depth-pair p { margin: 0; font-size: 14px; line-height: 1.85; }
+.lesson-page .lesson-transfer small { display: block; margin-top: 12px; line-height: 1.7; color: #66756f; }
+.lesson-page.subject-cs .lesson-step-number { border-radius: 5px; font-family: 'JetBrains Mono', monospace; }
+.lesson-page.subject-physics .lesson-worked { background-image: linear-gradient(120deg, #f4e5d3, #fffaf3); }
+.lesson-page.subject-data .lesson-worked { background-image: linear-gradient(120deg, #dcefed, #f6faf8); }
+@media (max-width: 640px) {
+  .lesson-page .lesson-worked { padding: 18px 14px; }
+  .lesson-page .lesson-depth-pair { grid-template-columns: 1fr; }
+  .lesson-page .lesson-worked-heading { align-items: flex-start; }
+  .lesson-page .lesson-worked-heading > span { white-space: normal; text-align: right; }
+  .lesson-page .lesson-reasoning { grid-template-columns: 1fr; }
+}

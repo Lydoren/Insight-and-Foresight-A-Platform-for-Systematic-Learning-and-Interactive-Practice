@@ -3,6 +3,7 @@ import {
   labNames, courseBy, lessonKey, learnHref, button, lastHref, notify, persist, downloadText,
 } from '../core/context.js';
 import { getSubject } from '../core/subjects.js';
+import { extensionDefinitions } from '../labs/extension-config.js';
 import { localDate, isDateOnly, weekDates, selectPlans, planStatistics, setPlanDone, removePlan, validatePlanDraft } from '../tools/planning.js';
 
 export const myLinks = [
@@ -187,9 +188,21 @@ export function worksHTML() {
 export function experimentsHTML() {
   return state.experiments.slice().reverse().map((record) => '<article class="av-card av-note"><header><h3>'
     + esc(labNames[record.type] || record.type || '实验记录') + '</h3><small>' + esc(timestamp(record.at)) + '</small></header>'
-    + '<details><summary>查看实验参数</summary><pre>' + esc(JSON.stringify(record.parameters || {}, null, 2)) + '</pre></details>'
+    + experimentResult(record)
+    + '<details><summary>查看参数与完整结果</summary><pre>' + esc(JSON.stringify({ parameters: record.parameters || {}, result: record.result || {} }, null, 2)) + '</pre></details>'
     + link('#/experiments/' + record.type, '再次实验 ' + icon('arrow'), 'text-link') + '</article>').join('')
     || empty('还没有实验记录', '在实验中保存参数与结果，便于之后比较和复查。');
+}
+
+function experimentResult(record) {
+  const definition = extensionDefinitions[record.type], result = record.result || {};
+  const valueText = (value, unit) => value === null || value === undefined ? '未定义'
+    : typeof value === 'number' ? (unit === '%' ? value * 100 : value).toLocaleString('zh-CN', { maximumFractionDigits: 3 }) + (unit ? ' ' + unit : '')
+      : String(value);
+  const metrics = definition?.metrics?.map(([key, label, unit]) => '<div><dt>' + esc(label) + '</dt><dd>'
+    + esc(valueText(result[key], unit)) + '</dd></div>').join('');
+  return (metrics ? '<dl class="av-experiment-results">' + metrics + '</dl>' : '')
+    + (typeof result.observation === 'string' && result.observation.trim() ? '<div class="av-experiment-observation"><strong>我的观察</strong><p>' + esc(result.observation) + '</p></div>' : '');
 }
 export function progressHTML() {
   return subjects.map((subject) => {

@@ -1,4 +1,4 @@
-/* Fourth edition: subject collections around the unchanged, live experiment models. */
+/* Subject collections and interactive experiment workspaces. */
 .experiments-v4 {
   --exp-accent: #4c6a50;
   --exp-deep: #344e39;
@@ -329,3 +329,45 @@
   .experiments-v4.subject-math .simulation .simulation-result p { margin-top: 5px; }
   .experiments-v4.subject-math .simulation .simulation-footer { margin-top: 16px; padding-top: 16px; }
 }
+/* Compact laboratory heading and single-subject directory, based on the detail references. */
+.experiments-v4 .exp-page-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:3px 0 9px}
+.experiments-v4 .exp-page-heading h1{font-size:36px;line-height:1.4;letter-spacing:.025em;margin:10px 0 6px;color:var(--exp-deep)}
+.experiments-v4 .exp-page-heading p{margin:0;color:var(--exp-muted);font-size:15px;line-height:1.8}
+.experiments-v4 .exp-page-heading .breadcrumb{margin:0;font-size:12px;color:var(--exp-muted)}
+.experiments-v4 .exp-page-heading>.button{font-size:13px;background:#fffefa}
+.experiments-v4 .exp-directory{position:sticky;top:90px;min-height:465px;background:linear-gradient(170deg,#fffefa,#f6f6ef);border:0}
+.experiments-v4 .exp-directory-group{padding-block:12px}
+.experiments-v4 .exp-lab-option{min-height:52px;font-size:14px;margin-bottom:4px}
+.experiments-v4 .exp-station{border:0;box-shadow:none;padding:24px;background:#fffefa}
+.experiments-v4 .exp-current-subject{font-size:12px}
+.experiments-v4 .simulation .simulation-canvas{background:linear-gradient(135deg,#fffefa,var(--exp-soft));border:0}
+.experiments-v4 .simulation .simulation-controls{border:0;background:var(--exp-soft)}
+.experiments-v4 .simulation.science .science-controls{border:0;background:var(--exp-soft)}
+.experiments-v4 .exp-related{border:0;background:#f8faf3}
+.experiments-v4 .lab-header h3{color:var(--exp-deep)}
+@media(max-width:1000px){.experiments-v4 .exp-directory{position:static;min-height:0;display:block}.experiments-v4 .exp-directory-heading{padding-bottom:8px}.experiments-v4 .exp-directory-group>h2{display:none}.experiments-v4 .exp-directory-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.experiments-v4 .exp-directory-group{padding:6px 0 0}.experiments-v4 .exp-lab-option{min-height:40px;margin:0}.experiments-v4 .exp-item-index{font-size:10px}}
+@media(max-width:760px){.experiments-v4 .exp-page-heading{align-items:flex-start}.experiments-v4 .exp-page-heading h1{font-size:29px}.experiments-v4 .exp-page-heading p{font-size:13px}.experiments-v4 .exp-page-heading>.button{font-size:11px;padding:9px}.experiments-v4 .exp-directory-items{grid-template-columns:repeat(2,minmax(0,1fr))}.experiments-v4 .exp-station{padding:20px 15px}.experiments-v4 .exp-directory{padding:12px}.experiments-v4 .exp-lab-option{font-size:13px}}
+/* Match the approved detail-page composition: title and tabs share one row. */
+.experiments-v4 .exp-top-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;margin-bottom:22px}
+.experiments-v4 .exp-page-heading{padding:0;min-width:0}
+.experiments-v4 .exp-page-heading h1{font-size:38px;margin:14px 0 7px;line-height:1.35}
+.experiments-v4 .exp-page-heading p{font-size:15px}
+.experiments-v4 .exp-top-tools{display:flex;flex-direction:column;gap:11px;align-items:flex-end}
+.experiments-v4 .exp-top-tools>.text-link{font-size:12px;color:var(--exp-muted)}
+.experiments-v4 .exp-subject-switcher{display:flex;gap:3px;margin:0;padding:4px;background:#fcfcf7;border-radius:8px}
+.experiments-v4 .exp-subject-option{padding:12px 17px;min-height:43px;border:0;gap:0;border-radius:5px;background:transparent;box-shadow:none}
+.experiments-v4 .exp-subject-option.active{background:var(--group-soft);box-shadow:none}
+.experiments-v4 .exp-subject-icon,.experiments-v4 .exp-subject-copy small,.experiments-v4 .exp-subject-count{display:none}
+.experiments-v4 .exp-subject-copy strong{font-size:14px;font-weight:500}
+.experiments-v4 .lab-header,.experiments-v4 .simulation .simulation-header,.experiments-v4 .simulation.science .science-header{display:none}
+.experiments-v4 .lab-workspace{grid-template-columns:minmax(0,1fr) 285px;gap:22px}
+.experiments-v4 .lab-controls{padding:23px}
+.experiments-v4 .lab-field{margin-bottom:20px}
+.experiments-v4 .lab-visual svg{max-height:350px}
+.experiments-v4 .subject-data .lab-visual:has(.lab-matrix) svg{max-height:235px}
+.experiments-v4 .exp-station{padding:22px}
+.experiments-v4 .simulation .simulation-layout,.experiments-v4 .simulation.science .science-workspace{grid-template-columns:minmax(0,1fr) 285px;margin-top:0}
+.experiments-v4 .simulation.science .science-workspace--data{grid-template-columns:minmax(0,1fr) 285px}
+@media(min-width:1450px){.experiments-v4 .lab-workspace,.experiments-v4 .simulation .simulation-layout,.experiments-v4 .simulation.science .science-workspace{grid-template-columns:minmax(0,1fr) 310px}}
+@media(max-width:1200px){.experiments-v4 .exp-top-row{grid-template-columns:minmax(0,1fr);gap:15px}.experiments-v4 .exp-top-tools{flex-direction:row;justify-content:space-between;align-items:center}.experiments-v4 .lab-workspace,.experiments-v4 .simulation .simulation-layout,.experiments-v4 .simulation.science .science-workspace{grid-template-columns:minmax(0,1fr) 230px}.experiments-v4 .lab-controls{padding:18px}.experiments-v4 .lab-field>span{font-size:11px}}
+@media(max-width:760px){.experiments-v4 .exp-page-heading h1{font-size:30px}.experiments-v4 .exp-top-row{gap:10px;margin-bottom:14px}.experiments-v4 .exp-top-tools{align-items:flex-start;flex-wrap:wrap;gap:10px}.experiments-v4 .exp-subject-switcher{width:100%;justify-content:space-between;gap:0}.experiments-v4 .exp-subject-option{padding:9px 10px;min-height:40px}.experiments-v4 .exp-subject-copy strong{font-size:13px}.experiments-v4 .lab-workspace,.experiments-v4 .simulation .simulation-layout,.experiments-v4 .simulation.science .science-workspace{grid-template-columns:minmax(0,1fr)}.experiments-v4 .exp-station{padding:16px 12px}.experiments-v4 .lab-controls{padding:18px}.experiments-v4 .lab-field{margin:0}}

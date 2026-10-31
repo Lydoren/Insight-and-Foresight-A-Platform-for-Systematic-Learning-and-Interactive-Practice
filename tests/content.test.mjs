@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { courses, knowledge, edges, questions, projects, subjects } from '../src/content/index.js';
+import { labDefinitions } from '../src/labs/index.js';
 
-const simulationTypes = new Set(['derivative', 'binary', 'vector', 'function', 'matrix', 'sort', 'motion', 'pendulum', 'circuit', 'regression', 'sampling']);
+const simulationTypes = new Set(Object.keys(labDefinitions));
 const subjectIds = new Set(subjects.map((item) => item.id));
 const courseById = new Map(courses.map((item) => [item.id, item]));
 const chapters = courses.flatMap((course) => course.chapters.map((item) => ({ ...item, courseId: course.id, subject: course.subject })));
@@ -23,28 +24,28 @@ function realConceptIds(ids, context) {
 
 test('学科、课程与章节规模明确，所有实体ID唯一', () => {
   assert.equal(subjects.length, 4);
-  assert.equal(courses.length, 26);
-  assert.equal(chapters.length, 104);
-  assert.equal(knowledge.length, 104);
-  assert.equal(questions.length, 52);
+  assert.equal(courses.length, 32);
+  assert.equal(chapters.length, 160);
+  assert.equal(knowledge.length, chapters.length);
+  assert.ok(questions.length >= 240);
   assert.equal(projects.length, 10);
   for (const subject of subjects) {
     const subjectCourses = courses.filter((item) => item.subject === subject.id);
-    assert.ok(subjectCourses.length >= 6, `${subject.id}课程不足`);
-    assert.equal(knowledge.filter((item) => item.subject === subject.id).length, subjectCourses.length * 4);
-    assert.equal(questions.filter((item) => item.subject === subject.id).length, subjectCourses.length * 2);
+    assert.equal(subjectCourses.length, 8, `${subject.id}课程不足`);
+    assert.equal(knowledge.filter((item) => item.subject === subject.id).length, subjectCourses.flatMap(course => course.chapters).length);
+    assert.ok(questions.filter((item) => item.subject === subject.id).length >= 40);
   }
   for (const [name, items] of Object.entries({ subjects, courses, chapters, knowledge, questions, projects })) uniqueIds(items, name);
   uniqueIds([...subjects, ...courses, ...chapters, ...knowledge, ...questions, ...projects], '跨类型实体');
 });
 
-test('每章有两段80至150字正文、要点、例子及正确概念引用', () => {
+test('每章有充分正文、分步推演、误区、迁移任务及正确概念引用', () => {
   for (const subject of subjects) {
     for (const field of ['title', 'subtitle', 'description']) assert.ok(subject[field]?.trim());
     assert.ok(subject.stages.length > 0);
   }
   for (const course of courses) {
-    assert.equal(course.chapters.length, 4, course.id);
+    assert.equal(course.chapters.length, 5, course.id);
     assert.ok(subjectIds.has(course.subject));
     assert.ok(['基础', '入门', '进阶'].includes(course.level));
     assert.ok(course.title.trim() && course.summary.trim());
@@ -53,8 +54,11 @@ test('每章有两段80至150字正文、要点、例子及正确概念引用', 
       assert.equal(item.body.length, 2, item.id);
       assert.ok(item.body.every((paragraph) => typeof paragraph === 'string' && paragraph.trim()));
       const length = [...item.body.join('')].length;
-      assert.ok(length >= 80 && length <= 150, `${item.id}正文长度${length}`);
+      assert.ok(length >= 80, `${item.id}正文长度${length}`);
       assert.ok(item.title.trim() && item.example.trim());
+      assert.ok(item.depth?.scenario.trim(), `${item.id}缺少具体场景`);
+      assert.ok(item.depth.steps.length >= 2 && item.depth.steps.every(step => step.trim().length >= 10), `${item.id}缺少完整推演`);
+      assert.ok(item.depth.mistake.trim().length >= 10 && item.depth.transfer.trim().length >= 10, `${item.id}缺少误区或迁移`);
       assert.ok(item.keyPoints.length >= 2 && item.keyPoints.every((point) => point.trim()));
       realConceptIds(item.concepts, item.id);
       for (const concept of item.concepts) assert.ok(course.concepts.includes(concept));
@@ -111,6 +115,36 @@ test('知识边引用有效，跨学科关系有说明且先修图没有循环',
   for (const node of knowledge) visit(node.id);
 });
 
+test('新增知识先修表达实际数学或跨学科基础，目录相邻不产生依赖', () => {
+  const prerequisitesOf = id => new Set(conceptById.get(id).prerequisites);
+  const integral = prerequisitesOf('x-numerical-integral');
+  assert.ok(integral.has('k-calculus-integral'), '梯形累积依赖积分与分段求和的含义');
+  assert.ok(integral.has('x-numerical-error'), '近似结果比较需要误差与参考值概念');
+  const ancestry = id => {
+    const all = new Set();
+    const visit = current => { for (const from of conceptById.get(current).prerequisites) if (!all.has(from)) { all.add(from); visit(from); } };
+    visit(id); return all;
+  };
+  assert.ok(!ancestry('x-numerical-integral').has('x-bisection-method'), '梯形积分不需要先学二分求根');
+  assert.ok(!prerequisitesOf('x-optics-imaging').has('x-optics-lens'), '像素尺度换算不以薄透镜公式为必需前提');
+  assert.ok(!prerequisitesOf('x-fluids-continuity').has('x-fluids-buoyancy'), '流量守恒不依赖前一节的浮力问题');
+  assert.ok(!prerequisitesOf('x-security-identity').has('x-security-input'), '资源权限不由输入显示章节的先后顺序推导');
+  for (const [id, from] of [
+    ['x-fixed-iteration', 'k-derivative'],
+    ['x-physics-motion-application', 'k-vector-direction'],
+    ['x-optics-lens', 'k-relations-equations'],
+    ['x-clustering-distance', 'k-geometry-distance'],
+    ['x-causal-graph', 'k-discrete-graphs'],
+    ['x-causal-adjustment', 'k-data-grouping'],
+  ]) {
+    assert.ok(prerequisitesOf(id).has(from), `${id}需要明确基础${from}`);
+    assert.ok(edges.some(edge => edge.from === from && edge.to === id && edge.type === '前置' && edge.explanation?.length >= 15));
+  }
+  assert.ok(edges.some(edge => edge.from === 'x-bisection-method' && edge.to === 'k-binary-search' && edge.type === '关联'), '两种二分方法是类比关联，不是互相先修或直接应用');
+  assert.ok(edges.some(edge => edge.from === 'k-function-model' && edge.to === 'x-optics-lens' && edge.type === '应用'), '应用边应从函数知识指向光学用途');
+  assert.ok(!edges.some(edge => edge.from === 'x-optics-lens' && edge.to === 'k-function-model' && edge.type === '应用'));
+});
+
 test('题目四个选项、整数答案及全部学习跳转均有效', () => {
   for (const item of questions) {
     assert.ok(subjectIds.has(item.subject));
@@ -128,7 +162,9 @@ test('题目四个选项、整数答案及全部学习跳转均有效', () => {
     assert.equal(item.courseId, node.courseId);
     assert.equal(item.chapterId, node.chapterId);
   }
-  for (const course of courses) assert.equal(questions.filter((item) => item.courseId === course.id).length, 2, `${course.id}应有两道练习`);
+  for (const course of courses) for (const chapter of course.chapters) {
+    assert.ok(questions.some(item => item.courseId === course.id && item.chapterId === chapter.id), `${course.id}/${chapter.id}缺少练习`);
+  }
 });
 
 test('可计算练习的正确选项与独立验算一致', () => {

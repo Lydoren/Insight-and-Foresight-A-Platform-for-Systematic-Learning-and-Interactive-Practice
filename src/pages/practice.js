@@ -4,6 +4,7 @@ import {
 } from '../core/context.js';
 import { workspaceHero } from '../components/workspace-hero.js';
 import { courseArt } from '../components/course-art.js';
+import { questionFigure } from '../components/question-figure.js';
 
 const modes = [['all', '专项练习'], ['test', '阶段检测'], ['wrong', '错题复习']];
 const pad = (number) => String(number).padStart(2, '0');
@@ -104,12 +105,13 @@ function paper(question, list) {
     + (course?.level ? ' · ' + esc(course.level) : '') + '</span></div>'
     + '<p class="pv-course-name">' + esc(course?.title || '') + '</p>'
     + '<h2 id="pv-question-title">' + esc(question.title) + '</h2>'
-    + '<p class="pv-prompt">' + esc(question.prompt) + '</p>' + choices(question)
+    + '<p class="pv-prompt">' + esc(question.prompt) + '</p>' + questionFigure(question) + choices(question)
     + '<div class="pv-paper-actions">'
     + button('check-answer', (view.checked ? icon('check') + '已检查' : '检查答案 ' + icon('arrow')),
       'pv-check-button', view.checked ? 'disabled' : '')
     + (view.practiceMode !== 'test' && hintCount ? button('hint', icon('help')
       + (shownHints >= hintCount ? '提示已展开' : '分步提示'), 'pv-hint-button', shownHints >= hintCount ? 'disabled' : '') : '')
+    + button('previous-question', '上一题', 'pv-previous-button', view.question === 0 ? 'disabled' : '')
     + button('next-question', (view.question === list.length - 1 ? '回到本组第一题' : '下一题') + icon('arrow'), 'pv-next-button')
     + '</div>'
     + (shownHints && view.practiceMode !== 'test' ? '<section class="pv-hints" aria-label="分步提示"><h3>'
@@ -118,13 +120,17 @@ function paper(question, list) {
     + (view.checked ? '<section class="pv-feedback feedback' + (view.choice !== question.answer ? ' incorrect' : '')
       + '" role="status"><h3>' + icon(view.choice === question.answer ? 'check' : 'help')
       + (view.choice === question.answer ? '回答正确' : '再检查一下你的思路')
-      + '</h3><p>' + esc(question.explanation) + '</p></section>' : '')
+      + '</h3><ol class="pv-reasoning">' + (question.reasoning || question.explanation.split('。').filter(Boolean))
+        .map(step => '<li>' + esc(step) + '</li>').join('') + '</ol>'
+      + link(learnHref(question.courseId, question.chapterId), '回到本节检查推理 ' + icon('arrow'), 'pv-feedback-link') + '</section>' : '')
     + '<p class="pv-record-note">' + (saved && !view.checked ? '上次记录：' + (saved.correct ? '回答正确' : '需要复习')
       : view.checked ? '本次答案已记录。理解解析后，可以继续下一题。' : '先独立作答，再查看解析。') + '</p></article>';
 }
 
 function support(question, list, selectedConcept) {
   const position = question ? view.question + 1 : 0;
+  const answered = list.filter(item => state.answers[item.id]);
+  const correctCount = answered.filter(item => state.answers[item.id].correct).length;
   const concept = question ? nodeBy(question.concept) : selectedConcept;
   const course = question ? courseBy(question.courseId) : null;
   const chapter = course?.chapters.find((item) => item.id === question.chapterId);
@@ -133,11 +139,17 @@ function support(question, list, selectedConcept) {
     + '<div class="pv-position-track" role="progressbar" aria-label="题目位置" aria-valuemin="0" aria-valuemax="'
     + Math.max(1, list.length) + '" aria-valuenow="' + position + '"><span style="width:'
     + (list.length ? position / list.length * 100 : 0) + '%"></span></div>'
-    + (list.length ? '<div class="pv-position-dots" aria-hidden="true">' + list.map((_, index) =>
-      '<span class="' + (index === view.question ? 'current' : '') + '"></span>').join('') + '</div>' : '')
+    + '<div class="pv-score-summary"><span><strong>' + answered.length + '</strong>已答</span><span><strong>'
+    + correctCount + '</strong>答对</span><span><strong>' + (answered.length - correctCount) + '</strong>待复习</span></div>'
+    + (list.length ? '<div class="pv-answer-grid" role="group" aria-label="题目答题卡">' + list.map((item, index) =>
+      button('practice-jump', index + 1, 'pv-answer-number' + (index === view.question ? ' current' : '')
+      + (state.answers[item.id] ? state.answers[item.id].correct ? ' done' : ' review' : ''),
+      'data-value="' + index + '" aria-label="第 ' + (index + 1) + ' 题：' + esc(item.title)
+      + (state.answers[item.id] ? state.answers[item.id].correct ? '，已答对' : '，待复习' : '，未作答') + '"'
+      + (index === view.question ? ' aria-current="true"' : ''))).join('') + '</div><p class="pv-grid-legend">点击题号切换 · ● 已答对 · ○ 待复习</p>' : '')
     + '</section><section class="pv-support-card pv-knowledge-card"><div class="pv-panel-heading">'
     + icon('book') + '<h2>知识提示</h2></div>'
-    + (concept ? '<h3>' + esc(concept.label) + '</h3><p>' + esc(concept.description) + '</p>'
+    + (concept ? '<h3>' + esc(concept.label) + '</h3><p>' + esc(view.practiceMode === 'test' && !view.checked ? '先独立完成这道题。检查答案后可查看知识解释。' : concept.description) + '</p>'
       : '<p>答题后可以查看完整解析，并回到课程复习。</p>')
     + '</section>'
     + (question ? '<section class="pv-support-card pv-related-card"><div class="pv-panel-heading">'

@@ -1,6 +1,7 @@
 // Course-first geometry keeps every label inside its own card. All connections
 // consume content edges; adjacency in this layout never invents a relationship.
 export const courseLabels = {
+  'math-numerical':'数值计算与近似','cs-security':'输入与数据保护','physics-optics':'光学与成像','physics-fluids':'流体与压力','data-clustering':'聚类与相似性','data-causality':'因果与干预',
   'math-basics':'基础数学与函数','math-geometry':'几何与向量','math-linear':'线性代数','math-calculus':'微积分','math-probability':'概率与统计','math-discrete':'离散数学与优化','math-modeling':'数学建模',
   'cs-programming':'编程基础','cs-algorithms':'数据结构与算法','cs-data':'数据处理与分析','cs-web':'网页与交互','cs-database':'数据管理','cs-systems':'系统与网络','cs-engineering':'软件测试与工程',
   'physics-motion':'力与运动','physics-waves':'振动与波','physics-circuits':'电路与测量','physics-thermal':'热与能量','physics-control':'系统与控制','physics-engineering':'工程建模与设计',
@@ -65,7 +66,11 @@ export function createGraphLayout(nodes, visibleSubjects, courses, { compact = f
   const points = new Map(), panels = [], groups = [];
   const specs = visibleSubjects.map(subject => {
     const subjectCourses = courses.filter(course => course.subject === subject.id && nodes.some(node => node.courseId === course.id));
-    const rowCounts = subjectCourses.length > 6 ? (compact ? [3, 2, subjectCourses.length - 5] : [3, subjectCourses.length - 3]) : subjectCourses.length > 3 ? [3, subjectCourses.length - 3] : [Math.max(subjectCourses.length, 1)];
+    // Keep a bounded column count as the curriculum grows. Putting all
+    // remaining courses in the last row makes eight-course labels collide.
+    const rowCounts = [];
+    for (let offset = 0; offset < subjectCourses.length; offset += 3) rowCounts.push(Math.min(3, subjectCourses.length - offset));
+    if (!rowCounts.length) rowCounts.push(1);
     const maxCount = Math.max(2, ...subjectCourses.map(course => nodes.filter(node => node.courseId === course.id).length));
     const cardHeight = 40 + maxCount * 38;
     return { subject, subjectCourses, rowCounts, cardHeight, height: 74 + rowCounts.length * (cardHeight + 18) };

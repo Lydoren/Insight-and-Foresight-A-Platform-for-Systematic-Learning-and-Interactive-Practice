@@ -4,13 +4,13 @@ import { subjects, courses, knowledge, edges } from '../src/content/index.js';
 import { selectOverviewNodes, createGraphLayout, selectVisibleEdges, graphEdgePath, shortNodeLabel } from '../src/tools/graph-layout.js';
 
 const counts = nodes => subjects.map(subject => nodes.filter(node => node.subject === subject.id).length);
-const resetView = view => Object.assign(view, { graphSubject:'all', graphSearch:'', graphAll:false, graphNode:null, graphZoom:1 });
+const resetView = view => Object.assign(view, { graphSubject:'all', graphSearch:'', graphAll:false, graphNode:null, graphZoom:1, graphMode:'network' });
 
 test('overview covers every real course with its first chapter and one connected concept', () => {
   const overview = selectOverviewNodes(knowledge, courses, edges, 'k-derivative');
-  assert.equal(overview.length, 52);
-  assert.deepEqual(counts(overview), [14,14,12,12]);
-  assert.equal(new Set(overview.map(node => node.id)).size, 52);
+  assert.equal(overview.length, courses.length * 2);
+  assert.deepEqual(counts(overview), subjects.map(subject => courses.filter(course => course.subject === subject.id).length * 2));
+  assert.equal(new Set(overview.map(node => node.id)).size, courses.length * 2);
   for (const course of courses) {
     const items = overview.filter(node => node.courseId === course.id);
     assert.equal(items.length, 2, course.id);
@@ -23,9 +23,9 @@ test('overview covers every real course with its first chapter and one connected
 test('a deep-linked concept stays visible without changing course or subject counts', () => {
   for (const node of knowledge) {
     const items = selectOverviewNodes(knowledge, courses, edges, node.id);
-    assert.equal(items.length, 52);
+    assert.equal(items.length, courses.length * 2);
     assert.ok(items.includes(node), node.id);
-    assert.deepEqual(counts(items), [14,14,12,12]);
+    assert.deepEqual(counts(items), subjects.map(subject => courses.filter(course => course.subject === subject.id).length * 2));
   }
 });
 
@@ -102,24 +102,26 @@ test('graph UI preserves search, detail destinations, complete subject views and
     const {graph}=await import('../src/pages/knowledge.js');
     resetView(view);
     const overview=graph();
-    assert.equal((overview.match(/class="graph-node kg-node/g)||[]).length,52);
-    assert.equal((overview.match(/class="kg-course-group"/g)||[]).length,26);
-    assert.match(overview,/14 个知识点 \/ 7 门课程/);
-    assert.match(overview,/12 个知识点 \/ 6 门课程/);
+    assert.equal((overview.match(/class="graph-node kg-node/g)||[]).length,courses.length * 2);
+    assert.equal((overview.match(/class="kg-course-group"/g)||[]).length,courses.length);
+    for (const subject of subjects) {
+      const count = courses.filter(course => course.subject === subject.id).length;
+      assert.ok(overview.includes(`${count * 2} 个知识点 / ${count} 门课程`));
+    }
     assert.match(overview,/href="#\/learn\/math-calculus\/derivative"/);
     assert.match(overview,/href="#\/experiments\/derivative"/);
     assert.match(overview,/href="#\/practice\//);
     assert.match(overview,/tabindex="0" aria-label="导数：某一点的变化/);
     view.graphAll=true;
-    assert.equal((graph().match(/class="graph-node kg-node/g)||[]).length,104);
+    assert.equal((graph().match(/class="graph-node kg-node/g)||[]).length,knowledge.length);
     for (const [i,subject] of subjects.entries()) {
       resetView(view); view.graphSubject=subject.id;
       const html=graph();
-      assert.equal((html.match(/class="graph-node kg-node/g)||[]).length,[28,28,24,24][i]);
+      assert.equal((html.match(/class="graph-node kg-node/g)||[]).length,knowledge.filter(node => node.subject === subject.id).length);
       assert.match(html,/本学科全部知识点已展开/);
     }
     resetView(view);view.graphSearch='微积分';
-    assert.equal((graph().match(/class="graph-node kg-node/g)||[]).length,4);
+    assert.ok((graph().match(/class="graph-node kg-node/g)||[]).length >= courses.find(course => course.id === 'math-calculus').chapters.length);
     view.graphSearch='不存在的超长搜索词';
     const empty=graph();assert.match(empty,/暂未找到相关知识点/);assert.equal(empty.includes('NaN'),false);
     resetView(view);

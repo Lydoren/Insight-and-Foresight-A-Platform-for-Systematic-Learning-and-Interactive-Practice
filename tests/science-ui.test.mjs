@@ -20,9 +20,10 @@ function fixture() {
     },
     remove() { this.removed = true; },
   };
-  const host = { replaceChildren(child) { this.child = child; } };
+  let created = 0;
+  const host = { replaceChildren(child) { this.child = child; }, append() {}, querySelector(selector) { return root.querySelector(selector); } };
   return {
-    host, root, listeners, document: { createElement() { return root; } },
+    host, root, listeners, document: { createElement() { return created++ === 0 ? root : { append() {}, dataset: {}, remove() {} }; } },
     click(action) { listeners.get('click')?.({ target: { closest: () => ({ dataset: { action } }) } }); },
     input(key, value) { listeners.get('input')?.({ target: { dataset: { parameter: key }, value: String(value), matches: () => false } }); },
     data(value) { const input = root.querySelector('[data-dataset]'); input.value = value; listeners.get('input')?.({ target: input }); },
@@ -127,8 +128,8 @@ test('a false save result reports failure and permits retry', async () => {
   } finally { globalThis.document = original; }
 });
 
-test('unified lab entry exposes eleven definitions and dispatches old/new experiments', () => {
-  assert.equal(Object.keys(labDefinitions).length, 11);
+test('unified lab entry exposes twenty-four definitions and dispatches existing experiments', () => {
+  assert.equal(Object.keys(labDefinitions).length, 24);
   assert.equal(labDefinitions.derivative.subject, 'math'); assert.equal(labDefinitions.sort.subject, 'cs');
   assert.equal(labDefinitions.motion.subject, 'physics'); assert.equal(labDefinitions.regression.subject, 'data');
   const original = globalThis.document;

@@ -1,0 +1,55 @@
+/* Interactive workbenches: charts retain actual data; layout follows the subject references. */
+.lab-extension{--lab-accent:#4c6a50;color:#263e37;min-width:0}
+.lab-header>span{font-size:12px;letter-spacing:.12em;color:var(--lab-accent)}
+.lab-header h3{font-size:30px;font-weight:650;margin:8px 0;line-height:1.4;letter-spacing:.01em}
+.lab-header>p{font-size:15px;color:#6c7b72;line-height:1.8;margin:0 0 24px}
+.lab-workspace{display:grid;grid-template-columns:minmax(0,1fr) 222px;gap:22px;align-items:start}
+.lab-visual{color:var(--lab-accent);min-width:0;background:linear-gradient(155deg,#fffefa,#f7f8f2);border-radius:9px;overflow:hidden;padding:12px 9px 16px}
+.subject-cs .lab-visual{background-color:#f8fbfe;background-image:linear-gradient(#d8e2ec44 1px,transparent 1px),linear-gradient(90deg,#d8e2ec44 1px,transparent 1px);background-size:28px 28px}
+.subject-physics .lab-visual{background:linear-gradient(135deg,#fffefa,#f9f1e6)}
+.subject-data .lab-visual{background:linear-gradient(135deg,#fffefa,#f0f8f4)}
+.lab-visual svg{display:block;width:100%;height:auto;max-height:430px;overflow:visible}
+.lab-axis{font-size:13px;fill:#6b7b74;font-family:'Noto Sans SC',sans-serif}
+.lab-plot-caption{font-size:12px;color:#78877e;line-height:1.8;margin:8px 14px 0}
+.lab-controls{background:#f4f6f0;border-radius:9px;padding:22px 18px}
+.subject-cs .lab-controls{background:#edf3f9}.subject-physics .lab-controls{background:#f6eee1}.subject-data .lab-controls{background:#edf5f1}
+.lab-controls h4{font-size:16px;font-weight:600;margin:0 0 23px;color:var(--lab-accent)}
+.lab-field{display:block;margin:0 0 24px;min-width:0}
+.lab-field>span{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#52665d}
+.lab-field output{font-size:15px;color:var(--lab-accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lab-field input[type=range]{display:block;width:100%;accent-color:var(--lab-accent);cursor:pointer;margin:13px 0 5px;height:22px}
+.lab-field>small{display:flex;justify-content:space-between;color:#8a968e;font-size:10px}
+.lab-field select{width:100%;margin-top:10px;border:1px solid #cbd7ce;background:#fffefa;padding:10px 7px;border-radius:5px;font:inherit;font-size:13px;color:#344e42}
+.lab-controls button{width:100%;font-size:12px;padding:10px 7px;margin:4px 0 0;min-height:42px;border-color:#c9d5ca}
+.lab-extension button.primary{background:var(--lab-accent);border-color:var(--lab-accent);color:#fff}
+.lab-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:19px 0}
+.lab-metrics>div{min-width:0;padding:16px 18px;background:#f2f5ee;border-radius:8px;box-shadow:inset 0 1px 0 #fff}
+.subject-cs .lab-metrics>div{background:#edf3f9}.subject-physics .lab-metrics>div{background:#f7f0e5}.subject-data .lab-metrics>div{background:#eaf4ef}
+.lab-metrics span{display:block;font-size:12px;color:#6b7d73;margin-bottom:7px}
+.lab-metrics strong{display:block;font-size:25px;line-height:1.5;color:var(--lab-accent);font-weight:550;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.lab-metrics small{font-size:12px;font-weight:400;margin-left:5px}
+.lab-theory{font-size:12px;line-height:1.9;color:#7a857e;margin:16px 0 24px;padding-left:13px;border-left:2px solid var(--lab-accent)}
+.lab-formula{font-size:15px;color:var(--lab-accent);line-height:1.8;margin-bottom:7px}
+.lab-observation{display:grid;gap:12px;margin-top:24px;border-top:1px solid #e5e8df;padding-top:22px;color:#53665b}
+.lab-observation h4,.lab-observation>label:not(.sr-only){font-size:16px;font-weight:600;margin:0 0 6px;color:#334f3e}
+.lab-observation p{font-size:13px;line-height:1.8;margin:0}
+.lab-observation textarea{display:block;resize:vertical;min-height:84px;width:100%;padding:13px 15px;border:1px solid #dce3d9;border-radius:6px;color:#344c3e;background:#fffefa;font:inherit;font-size:14px;line-height:1.8}
+.lab-observation textarea:focus{outline:2px solid var(--lab-accent,#55755b);outline-offset:2px}
+.lab-observation>div:last-child{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+.lab-observation button{font-size:13px}.lab-save-status{font-size:12px;color:#627b68}
+.lab-queue{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:10px 16px;padding:15px;background:#edf3f9;border-radius:7px;font-size:13px}
+.lab-queue b{padding:10px 15px;background:#3468a0;color:#fff;border-radius:5px}
+.lab-hash-keys{font-size:13px;line-height:1.8;padding:10px 15px;color:#577799}
+.lab-buckets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px 15px}
+.lab-buckets>div{display:flex;align-items:center;gap:7px;min-height:40px;padding:7px;border-radius:5px;background:#edf2f8;font-size:13px;flex-wrap:wrap}
+.lab-buckets span{font-size:11px;color:#7890a8;width:16px}.lab-buckets b{font-weight:500;color:#315f8f;background:#dce8f4;padding:6px 9px;border-radius:4px}.lab-buckets i{font-style:normal;color:#7a91a6}.lab-buckets small{color:#9aa8b5}
+.lab-matrix{width:calc(100% - 28px);border-collapse:separate;border-spacing:3px;margin:10px 14px;color:#376365;font-size:12px}
+.lab-matrix caption{text-align:left;margin:10px 0;color:#62817a;font-size:12px}
+.lab-matrix th{font-weight:500;padding:10px 4px}
+.lab-matrix td{padding:13px 8px;text-align:center;background:#e0eeeb;border-radius:3px}
+.lab-matrix td.correct{background:#c3e0d9}.lab-matrix b{display:block;font-size:25px;font-weight:550;margin-bottom:4px}
+.lab-source{font-size:12px;line-height:1.9;padding:0 16px;color:#647e73}.lab-source summary{cursor:pointer}
+.lab-source p{margin-top:8px}
+@media(max-width:1150px){.lab-workspace{grid-template-columns:minmax(0,1fr) 195px;gap:13px}.lab-controls{padding:17px 13px}.lab-buckets{grid-template-columns:1fr}.lab-header h3{font-size:27px}}
+@media(max-width:760px){.lab-workspace{grid-template-columns:1fr}.lab-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;padding:20px}.lab-controls h4{grid-column:1/-1;margin:0}.lab-field{margin:0}.lab-field>span{flex-wrap:wrap}.lab-controls button{align-self:end}.lab-header h3{font-size:25px}.lab-header>p{font-size:14px}.lab-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.lab-metrics>div{padding:13px}.lab-metrics strong{font-size:23px}.lab-visual{padding:5px 0 12px}.lab-buckets{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-axis{font-size:14px}.lab-observation{padding-top:19px}.lab-matrix{font-size:11px}.lab-matrix th{max-width:60px}}
+@media(max-width:380px){.lab-controls{grid-template-columns:1fr}.lab-buckets{grid-template-columns:1fr}}

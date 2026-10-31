@@ -11,6 +11,38 @@ function subjectTheme(id) {
 function subjectIcon(id) { return getSubject(id)?.visual.icon || 'book'; }
 function subjectLabel(id) { return getSubject(id)?.title || '综合学习'; }
 
+function workedFigure(chapter) {
+  if (chapter.id !== 'numerical-integral') return '';
+  return '<figure class="lesson-worked-figure"><svg viewBox="0 0 500 225" role="img" aria-label="在0到2上，用两个宽为1的梯形近似x平方曲线下的面积。梯形总面积为3，大于精确面积三分之八。">'
+    + '<path d="M50 190V150H450M50 30H450" class="worked-grid"/>'
+    + '<path d="M50 190L250 150V190ZM250 190V150L450 30V190Z" class="worked-area"/>'
+    + '<path d="M50 190H470M50 200V15" class="worked-axis"/>'
+    + '<path d="M50 190Q250 190 450 30" class="worked-curve"/>'
+    + '<path d="M50 190L250 150L450 30M250 150V190M450 30V190" class="worked-trapezoid"/>'
+    + '<g class="worked-points"><circle cx="50" cy="190" r="4"/><circle cx="250" cy="150" r="4"/><circle cx="450" cy="30" r="4"/></g>'
+    + '<g class="worked-labels"><text x="45" y="214">0</text><text x="245" y="214">1</text><text x="445" y="214">2</text><text x="28" y="155">1</text><text x="28" y="35">4</text><text x="476" y="195">x</text><text x="60" y="25">y</text><text x="300" y="110">y = x²</text></g></svg>'
+    + '<figcaption><span><i></i>曲线 y = x²</span><span><i class="trapezoid-key"></i>梯形上边</span><strong>2 等分：T = 3</strong></figcaption></figure>';
+}
+
+function reasoningSection(chapter) {
+  const depth = chapter.depth;
+  if (!depth) return '';
+  return '<section class="lesson-worked" aria-label="推演例题"><div class="lesson-worked-heading"><h2>'
+    + icon('target') + '推演例题</h2><span>从条件到结论</span></div><p class="lesson-case">' + esc(depth.scenario) + '</p>'
+    + workedFigure(chapter) + '<ol class="lesson-reasoning">' + depth.steps.map((step, i) => '<li><span class="lesson-step-number">'
+      + (i + 1) + '</span><p>' + esc(step) + '</p></li>').join('') + '</ol></section>'
+    + '<div class="lesson-depth-pair"><section class="lesson-misconception"><h3>常见误区</h3><p>'
+    + esc(depth.mistake) + '</p></section><section class="lesson-transfer"><h3>换个场景试试</h3><p>'
+    + esc(depth.transfer) + '</p><small>先写出条件、步骤和判断依据，再用笔记记录你的结论。</small></section></div>';
+}
+
+function keyPointsSection(chapter) {
+  const repeated = new Set([...(chapter.depth?.steps || []), chapter.depth?.mistake, chapter.depth?.transfer]);
+  const points = chapter.keyPoints.filter(point => !repeated.has(point));
+  return points.length ? '<h3>这一节的要点</h3><ul class="key-points">'
+    + points.map(point => '<li>' + esc(point) + '</li>').join('') + '</ul>' : '';
+}
+
 export function lesson(courseId, chapterId) {
   const course = courseBy(courseId);
   const chapter = course?.chapters.find((item) => item.id === chapterId) || course?.chapters[0];
@@ -48,9 +80,8 @@ export function lesson(courseId, chapterId) {
     + '<h1>' + esc(chapter.title) + '</h1>' + chapter.body.map((paragraph) => '<p>' + esc(paragraph) + '</p>').join('')
     + (chapter.formula ? '<div class="formula">' + esc(chapter.formula) + '</div>' : '')
     + (chapter.simulation ? '<div id="simulation-host"></div>' : '')
-    + '<div class="example"><strong>' + icon('target') + '理解与应用</strong><p>'
-    + esc(chapter.example || '尝试用自己的语言解释这一节的核心概念，并举出一个新的例子。') + '</p></div>'
-    + '<h3>这一节的要点</h3><ul class="key-points">' + chapter.keyPoints.map((point) => '<li>' + esc(point) + '</li>').join('') + '</ul>'
+    + reasoningSection(chapter)
+    + keyPointsSection(chapter)
     + '<div class="lesson-actions">' + button('complete', state.completed.includes(key) ? icon('check') + ' 已完成本节' : '完成本节', 'primary', 'data-key="' + esc(key) + '"')
     + button('bookmark', icon('bookmark') + (state.bookmarks.includes(key) ? ' 已收藏' : ' 收藏本节'), 'secondary', 'data-key="' + esc(key) + '"')
     + link(practiceHref, '巩固练习 ' + icon('arrow'), 'button')
@@ -60,4 +91,3 @@ export function lesson(courseId, chapterId) {
     + button('note-tab', icon('notes') + '我的笔记', view.noteTab ? 'active' : '', 'data-value="true" aria-pressed="' + !!view.noteTab + '"')
     + '</div>' + (view.noteTab ? notes : related) + '</aside></div></div>';
 }
-

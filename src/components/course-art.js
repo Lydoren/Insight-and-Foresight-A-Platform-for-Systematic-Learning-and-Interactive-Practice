@@ -1,4 +1,5 @@
 import { icon } from './ui.js';
+import { courseDiagram } from './course-diagrams.js';
 
 // Each rectangle contains one illustration only. The boards are 1536 × 1024;
 // their page headings, course captions and neighbouring artwork stay outside
@@ -34,7 +35,7 @@ export const courseArtRegions = Object.freeze({
 
 export function courseArt(courseId) {
   const region = Object.hasOwn(courseArtRegions, courseId) ? courseArtRegions[courseId] : null;
-  if (!region) return '<span class="cv-course-art-fallback">' + icon('book') + '</span>';
+  if (!region) return courseDiagram(courseId) || '<span class="cv-course-art-fallback">' + icon('book') + '</span>';
   const [x, y, width, height] = region.box;
   const clipId = 'course-art-clip-' + courseId;
   return '<svg class="cv-course-illustration" viewBox="' + region.box.join(' ')

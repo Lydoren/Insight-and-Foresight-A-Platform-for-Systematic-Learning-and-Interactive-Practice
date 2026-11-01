@@ -1,175 +1,181 @@
 # 仓库目录指南
 
-本目录“知微见远——系统学习与交互实践的学习平台”是唯一正式项目目录。功能与运行方法见 [README](../README.md)，数据流与扩展规则见 [ARCHITECTURE](../ARCHITECTURE.md)，资源来源与许可见 [素材清单](ASSETS.md)。
+本目录是源码仓库根目录。`index.html`、`src/`、`assets/` 共同构成网页；测试、预览脚本和文档服务后续维护。本轮参考图、临时脚本和验收截图放在项目外的 `准备/2026-11-01-逐实验参考与连续界面/`，不随源码提交；上一轮及更早准备目录同样排除。
 
 ## 根目录
 
-| 路径 | 职责 | 是否进入源码仓库 |
+| 文件 / 目录 | 职责 | 是否随源码提交 |
 | --- | --- | --- |
-| `index.html` | 唯一网页入口；加载样式和 app.js | 是 |
-| `src/` | 直接在浏览器运行的代码、教学内容和样式 | 是 |
-| `assets/` | 在用图片、字体、标志、字体许可 | 是 |
-| `scripts/serve.mjs` | 仅监听本机的静态预览服务 | 是 |
-| `tests/` | 验证内容、计算和保存逻辑的 Node 测试 | 是 |
-| `docs/`、`README.md`、`ARCHITECTURE.md` | 使用入口、维护结构、素材说明 | 是 |
-| `package.json` | 启动和测试命令，无第三方运行时依赖 | 是 |
-| `.gitignore` | 本地数据、日志、缓存和测试产物排除规则 | 是 |
-| `.nojekyll` | 静态托管兼容标记 | 是 |
-| `.git/` | 本地版本管理内部数据 | 不作为项目文件上传 |
+| index.html | 页面入口、元信息、字体/模块样式的加载顺序 | 是 |
+| src/ | 全部产品代码与教学内容 | 是 |
+| assets/ | 30 个在用资源：23 张 PNG、1 个标志 SVG、3 个字体和 3 份字体许可 | 是 |
+| scripts/serve.mjs | 限本机的静态预览，供 npm run dev 使用 | 是 |
+| tests/ | Node 内置测试，无第三方框架 | 是 |
+| docs/、README.md、ARCHITECTURE.md | 使用、架构、目录和素材说明 | 是 |
+| package.json | 模块类型、启动/测试脚本、禁止误发 npm 包 | 是 |
+| .gitignore | 排除本地数据、日志、缓存、测试产物 | 是 |
+| .nojekyll | GitHub Pages 静态文件兼容标记 | 是 |
+| .git/ | 本地版本历史与远端配置 | 由 Git 管理，不作为网页文件上传 |
 
-静态网站运行所需为 `index.html`、`src/`、`assets/` 及适用的 `.nojekyll`。测试、脚本和说明虽不参与页面运行，仍是源码维护所必需，不能为了减少部署体积从仓库删除。
+当前没有 node_modules、构建输出目录或运行时依赖。不能将整个“暂定”父目录作为本仓库内容上传。
 
-## src：协调与状态
+## src/core 与入口
 
 | 文件 | 职责 |
 | --- | --- |
-| `app.js` | hash 路由、导航、全局事件、答题动作、实验挂载与清理 |
-| `core/context.js` | 内容入口、state/view、共享查询与页面工具 |
-| `core/storage.js` | 记录校验、兼容、本地保存、JSON 与文本导出 |
-| `core/subjects.js` | 学科名称、颜色、插画与图标的统一配置 |
-
-个人记录只经过统一状态和存储模块，不写入课程定义或源码文件夹。
+| app.js | hash 路由、全局点击/输入事件、页面渲染、实验挂载与清理 |
+| core/context.js | 内容、state/view、公共查询、页面辅助工具的共享入口 |
+| core/storage.js | localStorage 读取、校验、旧记录兼容、保存和导出 |
+| core/subjects.js | 学科视觉注册：颜色、图标、卡片区域、阶段图标 |
+| core/navigation.js | 当前会话内保存/恢复筛选、页面滚动、局部滚动、展开项和焦点；不持久化学习记录 |
 
 ## src/content：教学内容
 
 | 文件 | 职责 |
 | --- | --- |
-| `index.js` | 聚合学科、课程、知识节点、关系、题目与项目，供全站使用 |
-| `base.js` | 首批数学与计算机内容；保留既有实体 ID |
-| `physics.js` | 首批物理与工程内容 |
-| `data.js` | 首批数据科学内容 |
-| `curriculum-extension.js` | 应用章节、新课程、知识节点/联系和实验绑定 |
-| `curriculum-advanced.js` | 本轮 8 门课程与已有课程深化，补充章节、知识节点、关系与实验绑定 |
-| `course-system.js` | 四系列的学习阶段、入门条件、成果目标、建议课程先修与排序 |
-| `lesson-depth.js` | 分步例题、误区解释与迁移任务 |
-| `practice-expansion.js` | 上一轮原创练习；通过章节引用建立题目关系 |
-| `advanced-questions.js` | 本轮 217 道原创题，校验章节映射并追加新 ID，合并后共 481 道 |
-| `transfer.js` | 12 项双情境迁移训练：条件、已知量、结果、关系选择、解释要求与学习引用 |
+| index.js | 公共聚合入口；全站课程、知识、关系、题目和项目从此读取 |
+| base.js、physics.js、data.js | 基础四学科内容 |
+| curriculum-extension.js | 课程与应用章扩充、知识节点、关系和实验绑定 |
+| curriculum-advanced.js | 进一步深化到 40 课程、240 章/知识点 |
+| lesson-depth.js | 分步推演、常见误区与迁移任务 |
+| course-cases.js | 40 个综合案例，每门课程末章一个；包含推导、模型限制和延伸任务 |
+| practice-expansion.js、advanced-questions.js | 前两层题库扩充及章节映射 |
+| reasoning-questions.js | 本轮 160 道推理题；与既有题目合计 641 题 |
+| course-system.js | 四系列各三阶段、入门条件、完成目标、建议先修 |
+| transfer.js | 聚合 24 个双情境训练，保留旧任务 ID |
+| transfer-scenarios.js | 本轮新增 12 项应用情境和数值、单位、图形数据 |
 
-以上均为实际运行数据，不是准备材料。维护时从内容源修改，页面数量、图谱和题库跟随公共聚合结果；不手动复制一份页面专用课程列表。
+这些文件是运行数据，不是准备材料。维护时修改公共内容源，页面数量、知识图谱和题库跟随聚合结果，不能另建页面专用课程副本。
 
-## src/pages：页面
+## src/pages：页面与交互组织
 
-| 文件 | 对应页面 |
+| 文件 | 对应页面 / 职责 |
 | --- | --- |
-| `catalog.js` | 首页、课程中心、学科系列 |
-| `learning.js` | 章节正文、推演例题、迁移任务、笔记、收藏和内嵌实验 |
-| `knowledge.js` | 四种图谱视图切换、关系网/知识树、搜索筛选、共用详情与学习入口 |
-| `knowledge-views.js` | 学习路线与概念邻域的页面组织，复用共用节点详情 |
-| `experiments.js` | 独立实验标题、学科切换、目录和相关课程；计算交给 labs |
-| `practice.js` | 学科/课程/概念与作答状态过滤、题干搜索、材料、提示解析与稳定复习队列 |
-| `transfer.js` | 迁移训练目录、双情境作答、检查、保存草稿、导出与相关学习入口 |
-| `projects.js` | 项目目录、工作簿、调查样例处理与报告导出 |
-| `account.js` | 学习概览、计划、笔记、作品、实验记录、阅读设置与导出 |
-| `tools.js` | 全站搜索、CSV/TSV 分析界面及操作 |
+| catalog.js | 首页、课程中心；重导出 series 页面 |
+| series.js | 四个学科体系、独立透明主图、阶段导航、连续课程行、进度、继续学习和相关入口 |
+| learning.js | 章节、推演、综合案例、迁移任务、笔记、收藏和内嵌实验 |
+| knowledge.js | 五种图谱的切换、关系网/知识树、共用筛选和节点详情 |
+| knowledge-views.js | 学习路线与概念邻域 |
+| knowledge-matrix.js | 课程联系矩阵、单元格选择、原始关系与章节入口 |
+| experiments.js | 连续实验工作台、学科切换、目录、相关课程；计算与绘图交给 labs |
+| practice.js | 连续练习界面、范围与状态过滤、题干搜索、材料、解析与稳定复习队列 |
+| transfer.js | 连续迁移目录、双情境作答、检查、草稿保存、导出 |
+| projects.js | 连续项目目录、筛选、原创调查样例及处理函数 |
+| project-workbook.js | 五阶段工作簿、字段保存、独立检查表、完成状态和报告导出 |
+| account.js | 概览、计划、笔记、作品、实验记录、阅读设置与导出 |
+| tools.js | 全站搜索与 CSV/TSV 分析界面 |
 
 ## src/components：展示组件
 
 | 文件 | 职责 |
 | --- | --- |
-| `ui.js` | 基础 SVG 图标、链接、文字转义 |
-| `course-art.js` | 课程 ID 到插画板或知识示意的映射 |
-| `course-diagrams.js` | 数值计算、安全等扩充课程及本轮 8 门课程的学科 SVG |
-| `knowledge-tree.js` | 可展开的学科/课程/章节树、状态和当前节点标记 |
-| `question-figure.js` | 与题干一致的图表、已知量、代码或流程材料，无对应数据时不套用泛图 |
-| `transfer-figures.js` | 以各训练情境的实际已知量绘制示意、流程和表格 |
-| `workspace-hero.js` | 练习和项目页面共用页头与四科学科雕塑 |
-| `project-art.js` | 项目 ID 到两张项目插画板独立区域的映射 |
+| ui.js | SVG 图标、链接、文字转义 |
+| course-art.js、course-diagrams.js | 课程到插画区域或学科 SVG 的映射 |
+| knowledge-tree.js | 原生可展开课程树和学习状态 |
+| question-figure.js | 与题干匹配的图表、已知量、代码或流程 |
+| transfer-art.js | 24 个迁移任务各自对应的装饰场景图 |
+| transfer-figures.js、transfer-applied-figures.js | 根据真实情境数据绘制教学图、流程和表格 |
+| workspace-hero.js | 练习等工作区的共用页头与四科学科雕塑 |
+| project-art.js | 10 个项目对应两张图板的独立插画区域 |
 
-展示组件不定义正确答案、不代替实验计算。教学图与装饰插画分开：图表需要对应真实题干或模型，不能只为填充空白而使用无关图形。
+装饰插画与教学图分开：展示组件不定义答案、不代替模型。题目图与已知量必须一致，无对应数据时不套用不相关图形。
 
 ## src/labs：交互实验
 
 | 文件 | 职责 |
 | --- | --- |
-| `index.js` | 40 个实验的统一注册、挂载/缩略图分发、旧实验观察记录接入 |
-| `simulations.js` | 首批数学和计算机实验的计算、步骤、交互与 SVG |
-| `science-models.js` | 运动、单摆、电路、回归和样本统计的纯计算 |
-| `science.js` | 上述物理/数据实验的图形、控件、保存和清理 |
-| `extension-models.js` | 数值计算、数据结构/算法、物理和统计扩充实验的纯模型 |
-| `extension-config.js` | 参数边界、默认值、公式、指标、模型假设和观察引导 |
-| `extension.js` | 扩充实验工作台、动态图表、结果、观察、重置与保存 |
-| `advanced-models.js` | 本轮 16 个过程实验的纯模型，按参数与步数计算状态 |
-| `advanced-config.js` | 过程实验的控件边界、默认参数、公式、指标、假设与观察引导 |
-| `advanced-visuals.js` | 根据模型输出绘制函数、逻辑电路、传输过程、物理装置和统计图形 |
-| `advanced.js` | 过程实验工作台、模型/图形/时间轴连接、当前快照保存与清理 |
-| `playback.js` | 可取消的帧驱动播放、暂停、前后步、进度定位、速度与减弱动画支持 |
-| `simulations.css`、`science.css`、`extension.css`、`advanced.css` | 对应实验内部布局；独立页与章节内实验共用 |
+| index.js | 48 个实验统一注册、挂载/缩略图分发、旧实验观察记录接入 |
+| simulations.js | 首批数学和计算机模型、步骤、交互与 SVG；旧出口保持兼容 |
+| science-models.js、science.js | 运动、单摆、电路、回归、样本统计的模型与界面 |
+| extension-models.js | 数值、算法、物理和统计扩充模型 |
+| extension-config.js | 参数边界、默认值、公式、指标、假设和观察引导 |
+| extension.js | 13 个扩充实验的工作台、播放/定位/速度控制、图形、重置与快照保存 |
+| advanced-models.js、advanced-config.js、advanced-visuals.js | 过程实验模型/配置/图形聚合入口 |
+| inquiry-models.js | 新增 8 个实验和升级向量合成的确定性模型 |
+| inquiry-config.js | 对应参数、假设、指标和明确课程/章节链接 |
+| inquiry-visuals.js | 模型驱动的数学坐标、算法状态、物理仪器和样本对照图 |
+| advanced.js | 25 个过程配置的工作台、图形、时间轴、快照和清理 |
+| scenes.js | labScene(type, parameters, result) 统一绘图分发；未匹配时返回 null |
+| scenes-math.js、scenes-cs.js、scenes-physics.js、scenes-data.js | 每学科 12 个模型驱动科学场景；透明 SVG/HTML，不改数值模型和学习记录 |
+| playback.js | 可取消的播放、暂停、前后步、定位、速度和减弱动画支持 |
+| simulations.css、science.css、extension.css、advanced.css | 各实验内部布局；独立页与章节内实验共用 |
 
-参数变化必须重新计算结果。清理函数释放本实验监听和定时器，保存回调提供数据快照；页面不能绕过模型将读数写死。
+参数变化必须重新计算结果。挂载层将模型结果交给 scenes 绘图，原有 visual 函数保留兼容回退。保存回调提供快照，清理函数释放监听和计时器；页面不得绕过模型把读数写死。
 
-## src/tools：计算与查询
+播放含义按实验区分：抛体、冷却等表示实际时间；共振、透镜等扫描频率或物距；算法显示执行步骤。25 个 advanced 配置与 13 个 extension 实验使用共用播放控制；运动/单摆及二分查找/排序保留原有播放，不能将所有实验描述为物理时间演示。
+
+## src/tools：纯计算与查询
 
 | 文件 | 职责 |
 | --- | --- |
-| `data-analysis.js` | CSV/TSV 解析、数值概况和安全 CSV 导出 |
-| `analysis-model.js` | 表格准备、变量配对、关系分析 |
-| `search-index.js` | 课程、知识、项目和笔记等搜索条目 |
-| `planning.js` | 计划输入、日期、过滤、排序与统计 |
-| `graph-layout.js` | 关系网节点选择、课程分组、坐标和真实关系路径 |
-| `knowledge-tree.js` | 课程树的数据组织、搜索筛选和节点路径 |
-| `knowledge-views.js` | 按真实阶段组织学习路线，提取当前概念的直接前置/应用/关联节点 |
-| `transfer.js` | 输入解析、结果容差比较、关系选择校验、流程完成状态与文本导出；不判开放解释质量 |
+| data-analysis.js | CSV/TSV 解析、数值概况、安全 CSV 导出 |
+| analysis-model.js | 表格准备、变量配对和关系分析 |
+| search-index.js | 课程、知识、项目、笔记等搜索条目 |
+| planning.js | 计划日期、过滤、排序与统计 |
+| graph-layout.js | 关系网覆盖、课程分组、坐标与实际边 |
+| knowledge-tree.js | 树的数据组织、搜索和节点路径 |
+| knowledge-views.js | 学习阶段组织与概念直接邻域提取 |
+| knowledge-matrix.js | 按课程聚合已有知识关系、去重和单元格选择 |
+| transfer.js | 数值解析、容差、关系选择、流程检查与文本导出 |
+| project-workflow.js | 五阶段定义、10 个项目的交付标准、检查示例、完整性校验与报告文本 |
 
-`src/tools/` 属于产品运行代码；根目录 `scripts/` 属于开发工具，二者不能混放。
+src/tools 属于产品运行代码；根目录 scripts 属于开发工具，不混放。
 
 ## 样式职责
 
-`index.html` 中的顺序是当前加载顺序。文件后缀 v2/v3/v4 表示改版来源，不表示旧文件可删除。
+index.html 中的顺序是加载顺序。文件后缀代表改版来源，不表示旧文件可以整份删除。
 
-| 文件 | 当前负责范围 |
+| 文件 | 负责范围 |
 | --- | --- |
-| `src/styles.css` | 全局字体、颜色、导航和基础组件 |
-| `styles/catalog-v2.css`、`catalog-v3.css` | 首页/系列基础、课程中心卡片与插画 |
-| `styles/home.css` | 首页标题、主图与学科卡片分区 |
-| `styles/learning-v2.css` | 章节页、深入讲解区域 |
-| `styles/knowledge-v2.css` | 关系网、知识树与共用详情 |
-| `styles/knowledge-views.css` | 学习路线、概念邻域及相应窄屏布局 |
-| `styles/account-v2.css`、`workspaces-v3.css` | 我的学习及相关工作区 |
-| `styles/tools.css` | 搜索与数据分析 |
-| `styles/workspace-v4.css` | 共用学科页头、雕塑、标题字体 |
-| `styles/experiments-v4.css` | 实验详情整体布局、目录与学科主题 |
-| `styles/practice-v4.css` | 练习布局、题目材料、学科表现与答题状态 |
-| `styles/projects-v4.css` | 项目目录与工作簿 |
-| `styles/transfer.css` | 迁移训练目录、双情境对照、学科主题、作答与反馈 |
-| `labs/*.css` | 各实验内部图形和控件 |
+| src/styles.css | 字体、全局颜色、导航、基础组件与通用页面规则 |
+| styles/catalog-v2.css、catalog-v3.css | 首页/课程目录基础及课程插画卡片 |
+| styles/home.css | 首页标题字体、主图、文字与学科卡片分区 |
+| styles/series.css | 透明学科主图、阶段导航、连续课程行与进度 |
+| styles/learning-v2.css | 章节、例题与深入讲解 |
+| styles/knowledge-v2.css | 关系网、知识树、筛选和详情 |
+| styles/knowledge-views.css | 学习路线与概念邻域 |
+| styles/knowledge-matrix.css | 课程矩阵、单元格和关系详情 |
+| styles/account-v2.css、workspaces-v3.css | 我的学习及工作区布局 |
+| styles/tools.css | 搜索和数据分析 |
+| styles/workspace-v4.css | 共用页头、学科雕塑与基础布局 |
+| styles/experiments-v4.css | 连续实验目录、透明科学图、参数与指标区及四科主题；#main 作用域覆盖旧面板样式 |
+| styles/practice-v4.css | 连续练习目录、题目材料、选项与作答状态 |
+| styles/projects-v4.css | 连续项目目录与五阶段工作簿 |
+| styles/transfer.css | 连续迁移目录、双情境、作答与反馈 |
+| styles/reading.css | 最后加载的跨页面阅读与交互节奏：标题、字号、正文、学习案例和窄屏 |
+| labs/*.css | 实验内部图形与控制项 |
 
-一个旧样式文件可能同时含仍在使用的规则与待合并规则。后续去重必须比较实际计算样式及桌面/窄屏截图，不应按文件版本号删除。
+局部规则可能通过后加载文件覆盖。后续合并应逐条核对 DOM 消费、选择器优先级及桌面/窄屏计算样式；不能只因名称含 v2 就删除整个文件。
 
 ## tests：维护验证
 
-测试使用 Node 内置工具，无需额外测试框架。执行 `npm test` 读取当前全部测试模块；数量随功能增加，不在文档固定。
+执行 npm test 运行全部测试，不需额外测试框架。
 
 | 测试模块 | 主要验证 |
 | --- | --- |
-| `content.test.mjs` | 内容规模、稳定 ID、章节/题目/实验引用、先修无环、可计算答案 |
-| `practice-expansion.test.mjs` | 上一轮题库覆盖、题图对应与答案解析一致性 |
-| `advanced-questions.test.mjs` | 本轮题量/章节映射、独立算术验算、题图数据、稳定筛选与搜索范围 |
-| `course-system.test.mjs` | 四系列阶段、建议先修顺序、旧 ID 兼容、章节算例与每章至少两题 |
-| `simulations.test.mjs` | 数学/算法计算、步骤、保存和播放清理 |
-| `science-models.test.mjs`、`science-ui.test.mjs` | 物理/统计边界、控件、保存与清理 |
-| `extension-models.test.mjs`、`extension-ui.test.mjs` | 新实验独立验算、极端参数、光线几何、重置、保存失败和快照隔离 |
-| `advanced-labs.test.mjs`、`advanced-labs-ui.test.mjs` | 40 实验注册、本轮模型独立验算、参数边界、时间轴、快照、失败反馈与清理 |
-| `graph-layout.test.mjs` | 关系网覆盖、坐标、连线与详情入口 |
-| `knowledge-tree.test.mjs` | 全课程树、筛选、搜索、层级路径与原生展开结构 |
-| `knowledge-views.test.mjs` | 路线阶段覆盖/搜索与概念直接邻域，不虚构传递关系 |
-| `transfer.test.mjs` | 训练引用、独立结果验算、输入容差、完成条件、导出、图形说明与旧存储兼容 |
-| `data-analysis.test.mjs` | 解析格式、缺失值、统计口径与导出 |
-| `tools.test.mjs` | 配对分析、搜索范围与匹配 |
-| `planning.test.mjs` | 日期、筛选排序、稳定 ID 与统计 |
-| `storage.test.mjs` | 记录校验兼容、损坏数据、导出和本地服务器边界 |
+| content、course-system | 内容规模、ID、引用、先修无环、阶段和章节覆盖 |
+| course-cases | 40 案例覆盖、末章挂载、结构和独立计算 |
+| practice-expansion、advanced-questions、reasoning-questions | 题库覆盖、答案、材料、解析和稳定映射 |
+| simulations、science-models、science-ui | 既有模型、控件、保存与清理 |
+| extension-models、extension-ui | 扩充模型、极端参数、光线几何和保存失败 |
+| advanced-labs、advanced-labs-ui、inquiry-models | 48 实验注册、独立手算、全部参数边界、播放、快照和清理 |
+| scenes-math、scenes-cs、scenes-physics、scenes-data | 四科学科图形的参数边界、模型状态与几何一致性；不替代真实浏览器外观验收 |
+| graph-layout、knowledge-tree、knowledge-views、knowledge-matrix | 节点覆盖、真实关系、层级、筛选和矩阵聚合 |
+| transfer | 24 项训练引用、数值、容差、完成条件、导出与旧记录兼容 |
+| project-workflow、project-workflow-ui | 工作簿阶段完整性、自查状态、旧笔记、自动保存、导出与失败反馈 |
+| data-analysis、tools、planning、storage | 解析统计、搜索、计划、保存校验及兼容 |
 
-轻量 DOM 替身测试验证交互绑定，不证明浏览器布局。视觉、焦点、实际导航和手机页面需要单独验收；教学效果也不能由测试通过推断。
+以上名称对应 tests 下的 `.test.mjs` 文件。轻量 DOM 替身测试验证绑定和状态，不证明浏览器外观；真实导航、焦点、手机页面需单独验收，也不能从测试通过推断教学效果。
 
-## 提交范围与准备目录
+## 提交范围
 
-正式仓库保留上面列出的运行、测试和维护文件。以下内容放在项目外或明确排除：
+保留运行、测试和必要维护文件。以下不纳入正式仓库：
 
-- 本轮参考图、生成提示词、方案、课程审查过程、验收资料：同级 `准备/2026-10-31-系统进阶第二轮/`。上一轮资料保留在 `准备/2026-10-31-课程与交互升级/`，不覆盖历史过程记录。
-- 学习记录导出、笔记、个人原始数据：用户自有资料，不作为教学内容上传。
-- 日志、缓存、覆盖率、浏览器测试报告、安装目录：开发产物，不进入源码仓库。
-- 密钥、令牌、真实账户信息：不写入项目文件或远端地址。
+- 页面参考图、生成提示词、方案、审查过程、退役素材、临时脚本和验收资料：同级 `准备/2026-11-01-逐实验参考与连续界面/`。本轮 55 张参考图由 48 张逐实验图、4 张学科系列图和 3 张目录/练习图组成，不累加历史参考图；上一轮 `准备/2026-11-01-学习体验升级/` 及更早准备目录同样排除。
+- 学习记录导出、笔记和个人原始数据：用户自有资料，不作为课程上传。
+- 安装目录、日志、缓存、覆盖率、截图和浏览器报告：开发产物。
+- 密钥、令牌、真实账户信息：不写入文件或远端地址。
 
-远端为 [项目 GitHub 仓库](https://github.com/Lydoren/Insight-and-Foresight-A-Platform-for-Systematic-Learning-and-Interactive-Practice)。版本维护以本目录为根；提交前检查差异与测试，推送前核对目标分支并保留已有历史。不要把“暂定”父目录或其他仓库嵌入本仓库。
+目标远端为 [项目 GitHub 仓库](https://github.com/Lydoren/Insight-and-Foresight-A-Platform-for-Systematic-Learning-and-Interactive-Practice)。提交状态以 Git 历史和远端分支为准。发布时以本目录为根，检查差异、测试与目标分支，保留已有历史。
 
-公开仓库、网页托管、软件许可分别决定。当前没有为整个项目新增开源 LICENSE，字体许可只覆盖对应字体；资源分发须保留已有版权与许可说明。
+公开仓库、网页托管和软件许可分别决定。当前没有为整个项目新增开源 LICENSE；字体许可只覆盖对应字体，资源分发保留已有版权和许可说明。

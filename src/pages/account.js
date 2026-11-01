@@ -196,7 +196,9 @@ export function experimentsHTML() {
 }
 
 function experimentResult(record) {
-  const definition = advancedDefinitions[record.type] || extensionDefinitions[record.type], result = record.result || {};
+  const definition = advancedDefinitions[record.type] || extensionDefinitions[record.type];
+  const savedResult = record.result || {};
+  const result = record.type === 'vector' ? { x:savedResult.sum?.[0], y:savedResult.sum?.[1], length:savedResult.magnitude, ...savedResult } : savedResult;
   const valueText = (value, unit) => value === null || value === undefined ? '未定义'
     : typeof value === 'number' ? (unit === '%' ? value * 100 : value).toLocaleString('zh-CN', { maximumFractionDigits: 3 }) + (unit ? ' ' + unit : '')
       : String(value);

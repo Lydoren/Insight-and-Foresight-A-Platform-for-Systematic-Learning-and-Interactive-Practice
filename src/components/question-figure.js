@@ -58,6 +58,7 @@ function figureFor(question) {
 }
 
 export function questionFigure(question) {
+  if (question.id.startsWith('qr-')) return '';
   const figure=figureFor(question);
   if(!figure)return '';
   return '<figure class="pv-question-figure subject-'+esc(question.subject)+'"><figcaption>'+esc(figure.label)+'</figcaption>'+figure.body+'</figure>';

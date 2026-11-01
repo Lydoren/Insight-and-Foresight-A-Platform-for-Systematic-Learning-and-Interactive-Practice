@@ -3,6 +3,7 @@ import {
   learnHref, button, title, pills, crumb, persist, missing, subjectList, getSubject,
 } from '../core/context.js';
 import { coursePosition } from '../content/course-system.js';
+import { courseArt } from '../components/course-art.js';
 
 function subjectTheme(id) {
   const visual = getSubject(id)?.visual;
@@ -42,6 +43,16 @@ function keyPointsSection(chapter) {
   const points = chapter.keyPoints.filter(point => !repeated.has(point));
   return points.length ? '<h3>这一节的要点</h3><ul class="key-points">'
     + points.map(point => '<li>' + esc(point) + '</li>').join('') + '</ul>' : '';
+}
+
+function caseStudySection(chapter, course) {
+  const study = chapter.caseStudy;
+  if (!study) return '';
+  return '<section class="lesson-case-study" aria-label="综合应用"><header><span>综合应用</span><h2>' + esc(study.title) + '</h2></header>'
+    + '<div class="lesson-case-intro"><p>' + esc(study.scenario) + '</p><div class="lesson-case-art" aria-hidden="true">' + courseArt(course.id) + '</div></div>'
+    + '<h3>建立方法，核对结果</h3><ol class="lesson-reasoning">' + study.steps.map((step,i)=>'<li><span class="lesson-step-number">'+(i+1)+'</span><p>'+esc(step)+'</p></li>').join('') + '</ol>'
+    + '<section class="lesson-model-boundary"><h3>方法的边界</h3><p>' + esc(study.mistake) + '</p></section>'
+    + '<details class="lesson-understanding"><summary>检查理解</summary><p>' + esc(study.transfer) + '</p>' + link('#/practice/'+course.subject,'进入练习 '+icon('arrow'),'text-link') + '</details></section>';
 }
 
 export function lesson(courseId, chapterId) {
@@ -86,7 +97,7 @@ export function lesson(courseId, chapterId) {
     + '<h1>' + esc(chapter.title) + '</h1>' + chapter.body.map((paragraph) => '<p>' + esc(paragraph) + '</p>').join('')
     + (chapter.formula ? '<div class="formula">' + esc(chapter.formula) + '</div>' : '')
     + (chapter.simulation ? (chapter.simulation === 'split' ? '<p class="lesson-simulation-context">先用这个实验比较随机留出与按时间留出。它展示划分边界，不执行本节讨论的完整交叉验证。</p>' : chapter.simulation === 'spring' ? '<p class="lesson-simulation-context">实验采用理想无阻尼水平弹簧，观察周期与能量变化；不包含阻尼或外部驱动。</p>' : chapter.simulation === 'dfs' ? '<p class="lesson-simulation-context">实验展示深度优先的访问与回退；它可以探索可达节点，不保证得到本节广度优先例题中的最短路径。</p>' : '') + '<div id="simulation-host"></div>' : '')
-    + reasoningSection(chapter)
+    + (chapter.caseStudy ? '<details class="lesson-foundation"><summary>回顾基础推演</summary>' + reasoningSection(chapter) + '</details>' + caseStudySection(chapter,course) : reasoningSection(chapter))
     + keyPointsSection(chapter)
     + '<div class="lesson-actions">' + button('complete', state.completed.includes(key) ? icon('check') + ' 已完成本节' : '完成本节', 'primary', 'data-key="' + esc(key) + '"')
     + button('bookmark', icon('bookmark') + (state.bookmarks.includes(key) ? ' 已收藏' : ' 收藏本节'), 'secondary', 'data-key="' + esc(key) + '"')

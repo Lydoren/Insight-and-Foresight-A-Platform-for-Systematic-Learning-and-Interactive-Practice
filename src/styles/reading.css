@@ -1,0 +1,64 @@
+/* Shared reading and interaction rhythm. Existing OFL fonts stay self-hosted. */
+html { scroll-behavior:auto; }
+h1,h2,h3,h4 { letter-spacing:0; }
+.page-heading h1,.workspace-hero h1,.exp-page-header h1,.transfer-page h1,.pw-title h1 { font-family:NotoSC,sans-serif; font-weight:550; letter-spacing:.015em; }
+.page-heading p,.workspace-description { color:#486157; }
+.workspace-hero { grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr); min-height:280px; gap:28px; }
+.workspace-hero h1 { font-family:NotoSC,sans-serif; font-weight:550; line-height:1.35; font-size:clamp(38px,4vw,56px); }
+.workspace-art { height:290px; max-height:290px; }
+.workspace-hero .workspace-hero-actions .button { font-size:15px; min-height:44px; padding:10px 18px; }
+.workspace-subject-tag,.workspace-hero-actions .text-link { font-size:14px; }
+.breadcrumb { font-size:14px; margin-bottom:20px; }
+.cv-catalog .cv-course-card .cv-course-copy p { font-size:15px; line-height:1.8; }
+.cv-catalog .cv-course-card .cv-course-subject,.cv-course-meta { font-size:14px; }
+.cv-catalog .cv-subject-card--catalog .cv-subject-copy p { font-size:15px; }
+.cv-catalog .cv-subject-card--catalog .cv-subject-art { height:170px; }
+.cv-catalog .cv-subject-card--catalog { grid-template-rows:auto 170px auto; }
+.cv-catalog h1 { font-weight:550; }
+.lesson-page .lesson-main h1 { font-size:34px; font-weight:550; line-height:1.5; }
+.lesson-page .lesson-main p { font-size:17px; line-height:1.95; color:#314e42; }
+.lesson-page .lesson-series p,.lesson-page .outline a,.lesson-page .lesson-aside p,.lesson-page .concept-link { font-size:15px; }
+.lesson-page .concept-link small { display:none; }
+.lesson-page .lesson-route-context>p:last-of-type { display:none; }
+.lesson-page .lesson-worked-heading>span,.lesson-page .lesson-transfer>small { display:none; }
+.lesson-foundation,.lesson-understanding { padding:18px 0; border-block:1px solid #dce5d9; margin:22px 0; }
+.lesson-foundation>summary,.lesson-understanding>summary { font-size:16px; color:var(--learning-accent); cursor:pointer; font-weight:550; }
+.lesson-case-study { margin:30px 0; }
+.lesson-case-study>header>span { display:block; font-size:15px; color:var(--learning-accent); margin-bottom:9px; }
+.lesson-case-study h2 { font-size:28px; font-weight:550; }
+.lesson-case-intro { display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:20px; align-items:center; background:var(--learning-soft); padding:23px; border-radius:12px; margin:22px 0; }
+.lesson-case-intro p { margin:0; }
+.lesson-case-art { height:160px; }
+.lesson-case-art svg { width:100%; height:100%; }
+.lesson-case-study .lesson-reasoning { margin:22px 0; }
+.lesson-case-study .lesson-reasoning li { margin:20px 0; align-items:flex-start; }
+.lesson-model-boundary { background:#edf1f3; border-radius:12px; padding:20px 23px; margin:25px 0; }
+.lesson-model-boundary h3 { font-size:19px; font-weight:550; }
+.lesson-model-boundary p { margin:0; }
+.lesson-page .lesson-actions { gap:12px; padding-top:18px; }
+.lesson-page .lesson-aside label { font-size:16px; }
+.lesson-page .note-field { font-size:16px; min-height:240px; line-height:1.8; }
+.practice-v4 .workspace-hero { min-height:220px; }
+.practice-v4 .workspace-art { height:230px; max-height:230px; }
+.practice-v4 .pv-course-button { font-size:15px; padding:12px; min-height:68px; }
+.practice-v4 .pv-course-icon { width:48px; height:48px; }
+.practice-v4 .pv-course-button small,.practice-v4 .pv-subject-tab small,.practice-v4 .pv-match-count,.practice-v4 .pv-question-label { font-size:14px; }
+.practice-v4 .pv-prompt { font-size:19px; line-height:1.9; }
+.practice-v4 .pv-choice-text { font-size:17px; line-height:1.8; }
+.practice-v4 .pv-choice { min-height:76px; }
+.practice-v4 .pv-question-figure { min-height:260px; }
+.practice-v4 .pv-question-figure svg { min-height:250px; }
+.practice-v4 .pv-paper h2 { font-weight:550; font-size:27px; }
+.practice-v4 .pv-hints,.practice-v4 .pv-feedback { font-size:16px; line-height:1.9; }
+.practice-v4 .pv-filter-bar { gap:14px; }
+.practice-v4 .pv-search input { font-size:15px; }
+.practice-v4 .pv-status-filter { font-size:14px; min-height:40px; }
+.practice-v4 .pv-panel-heading h2 { font-size:17px; }
+.kg-subject-filters .pill,.kg-mode-switch button { font-size:15px; min-height:42px; }
+.kg-detail p,.kg-detail .kg-relation,.kr-course p,.kn-detail p { font-size:15px; line-height:1.8; }
+.my-layout .small,.my-layout small,.note-item time { font-size:14px; }
+.my-layout p,.plan-item,.settings-list label { line-height:1.85; }
+:where(.system-course,.tr-task-card,.pj-card) { transition:box-shadow .18s ease; }
+:where(.system-course,.tr-task-card,.pj-card):hover { box-shadow:0 10px 28px #173f3810; }
+@media(max-width:1000px){.lesson-case-intro{grid-template-columns:1fr}.lesson-case-art{height:180px}.workspace-art{height:260px;max-height:260px}}
+@media(max-width:760px){.workspace-hero{grid-template-columns:1fr;min-height:0;gap:10px}.workspace-hero h1{font-size:38px}.workspace-art{height:220px;max-height:220px}.practice-v4 .workspace-hero{min-height:0}.practice-v4 .workspace-art{height:200px;max-height:200px}.lesson-page .lesson-main h1{font-size:28px}.lesson-page .lesson-main p{font-size:16px}.lesson-case-study h2{font-size:24px}.lesson-case-intro{padding:18px}.lesson-page .outline a{font-size:14px}.practice-v4 .pv-choice-text{font-size:16px}.practice-v4 .pv-question-figure{min-height:200px}.practice-v4 .pv-question-figure svg{min-height:190px}.breadcrumb{font-size:13px}.cv-catalog .cv-subject-card--catalog{grid-template-rows:auto 140px auto}.cv-catalog .cv-subject-card--catalog .cv-subject-art{height:140px}}

@@ -1,11 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-
-// Import as ESM without requiring a package.json or any external dependency.
-const source = await readFile(new URL('../src/labs/simulations.js', import.meta.url), 'utf8');
-const { derivativeSlope, vectorSum, transformPoint, binarySearchSteps, sortSteps, miniSVG, mountSimulation } =
-  await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+import { derivativeSlope, vectorSum, transformPoint, binarySearchSteps, sortSteps, miniSVG, mountSimulation } from '../src/labs/simulations.js';
 
 test('x² secant slope agrees with the difference quotient, including negative h', () => {
   for (const a of [-3, 0, 1, 2.5]) for (const h of [-2, -0.25, 0.25, 2]) {

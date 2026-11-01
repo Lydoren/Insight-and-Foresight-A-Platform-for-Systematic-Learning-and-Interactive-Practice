@@ -7,6 +7,8 @@ import { chapterDepth } from './lesson-depth.js';
 import { buildExtraQuestions } from './practice-expansion.js';
 import { deepenCurriculum } from './curriculum-advanced.js';
 import { buildAdvancedQuestions } from './advanced-questions.js';
+import { addCourseCases } from './course-cases.js';
+import { buildReasoningQuestions } from './reasoning-questions.js';
 
 const series = [base, physics, data];
 
@@ -14,9 +16,9 @@ export const subjects = [...base.subjects, physics.subject, data.subject].map(su
   ? { ...subject, description: '从编程、算法、数据、网页和系统出发，进一步学习测试、输入校验与数据保护。通过推演、实验和迁移任务把可执行步骤组织成可靠作品。' } : subject);
 const expanded = expandCurriculum(series.flatMap(item => item.courses), series.flatMap(item => item.knowledge), series.flatMap(item => item.edges));
 const deepened = deepenCurriculum(expanded.courses, expanded.knowledge, expanded.edges);
-export const courses = deepened.courses.map(course => ({ ...course, chapters: course.chapters.map(chapter => ({ ...chapter, depth: chapterDepth(chapter) })) }));
+export const courses = addCourseCases(deepened.courses.map(course => ({ ...course, chapters: course.chapters.map(chapter => ({ ...chapter, depth: chapterDepth(chapter) })) })));
 export const knowledge = deepened.knowledge;
 export const edges = deepened.edges;
 const existingQuestions = [...series.flatMap((item) => item.questions), ...buildExtraQuestions(courses)];
-export const questions = [...existingQuestions, ...buildAdvancedQuestions(courses, existingQuestions)];
+export const questions = [...existingQuestions, ...buildAdvancedQuestions(courses, existingQuestions), ...buildReasoningQuestions(courses)];
 export const projects = series.flatMap((item) => item.projects);

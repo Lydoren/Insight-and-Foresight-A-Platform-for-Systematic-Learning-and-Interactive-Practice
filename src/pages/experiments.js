@@ -1,4 +1,4 @@
-import { courses, subjectList, getSubject, icon, esc, link, view, button, learnHref } from '../core/context.js';
+import { courses, subjectList, icon, esc, link, view, button, learnHref } from '../core/context.js';
 import { labDefinitions } from '../labs/index.js';
 import { advancedDefinitions } from '../labs/advanced-config.js';
 import { extensionDefinitions } from '../labs/extension-config.js';
@@ -14,6 +14,8 @@ function relatedChapters(type) {
   const chapters = courses.flatMap((course) => course.chapters
     .filter((chapter) => chapter.simulation === type)
     .map((chapter) => ({ course, chapter })));
+  const explicit=advancedDefinitions[type];
+  if(explicit?.courseId){const course=courses.find(c=>c.id===explicit.courseId),chapter=course?.chapters.find(c=>c.id===explicit.chapterId);if(course&&chapter&&!chapters.some(x=>x.chapter.id===chapter.id))chapters.push({course,chapter});}
   if (!chapters.length) return '';
   return '<section class="exp-related" aria-label="相关课程"><h2>' + icon('book') + '相关课程</h2><div>'
     + chapters.slice(0, 3).map(({ course, chapter }) => link(learnHref(course.id, chapter.id),
@@ -25,7 +27,6 @@ export function labs() {
   const entries = Object.entries(labDefinitions);
   if (!Object.hasOwn(labDefinitions, view.lab)) view.lab = entries[0][0];
   const selected = labDefinitions[view.lab];
-  const selectedSubject = getSubject(selected.subject);
   const intro = advancedDefinitions[view.lab]?.intro || extensionDefinitions[view.lab]?.intro || ({derivative:'让割线逐渐靠近切线，理解瞬时变化率。',vector:'改变两个向量的分量，观察合成结果。',function:'调节系数，看抛物线的形状与位置如何变化。',matrix:'把矩阵作用到平面，观察方向、长度与面积的变化。',binary:'逐步缩小查找范围，读懂每次比较的作用。',sort:'逐步比较元素，观察不同排序方法的过程。',motion:'改变初速度与加速度，对照位置和速度图像。',pendulum:'改变摆长与振幅，观察周期和近似条件。',circuit:'搭配电阻并切换连接方式，比较电压和电流。',regression:'把观测数据放进坐标系，比较拟合值与残差。',sampling:'用同一组观测，比较均值和两种方差口径。'}[view.lab]);
   const groups = subjectList.map((subject) => ({
     subject,
@@ -48,18 +49,14 @@ export function labs() {
       + esc(subject.title) + '<small>' + items.length + '</small></h2><div class="exp-directory-items">'
       + items.map(([id, lab], index) => button('lab', '<span class="exp-item-index">'
         + String(index + 1).padStart(2, '0') + '</span><span>' + esc(lab.label) + '</span>'
-        + (view.lab === id ? icon('arrow') : ''), 'exp-lab-option' + (view.lab === id ? ' active' : ''),
+        , 'exp-lab-option' + (view.lab === id ? ' active' : ''),
         'data-value="' + id + '" aria-pressed="' + (view.lab === id) + '"')).join('')
       + '</div></section>').join('') + '</aside>';
 
-  return '<div class="page experiments-v4 subject-' + selected.subject + '">'
-    + '<div class="exp-top-row"><div class="exp-page-heading"><div><div class="breadcrumb">' + link('#/home','首页') + '<span>/</span>' + link('#/experiments','实验中心') + '<span>/</span>' + esc(selectedSubject.title)
-    + '</div><h1>' + esc(selected.label) + '</h1><p>' + esc(intro) + '</p></div></div><div class="exp-top-tools">' + shortcuts + link('#/me/experiments', icon('notes') + '我的实验记录', 'text-link') + '</div></div>'
+  return '<div class="page experiments-v4 subject-' + selected.subject + '" data-lab="' + view.lab + '">'
     + '<div class="exp-layout">' + directory + '<div class="exp-main">'
-    + '<section class="exp-station" aria-labelledby="exp-current-title"><header class="exp-station-heading">'
-    + '<span class="exp-current-subject">' + icon(selectedSubject.visual.icon) + esc(selectedSubject.title)
-    + '<span>/</span>' + esc(selected.label) + '</span><span class="exp-live-label"><i></i>交互实验</span></header>'
-    + '<h2 id="exp-current-title" class="sr-only">' + esc(selected.label) + '</h2><div id="simulation-host"></div></section>'
+    + '<header class="exp-page-heading"><div><h1>' + esc(selected.label) + '</h1><p>' + esc(intro) + '</p></div><div class="exp-heading-tools">' + shortcuts + link('#/me/experiments','实验记录','text-link') + '</div></header>'
+    + '<section class="exp-station" aria-label="' + esc(selected.label) + '工作台"><div id="simulation-host"></div></section>'
     + relatedChapters(view.lab) + '</div></div><section class="exp-analysis-entry"><div class="exp-analysis-icon">'
     + icon('table') + '</div><div><h2>用自己的数据，继续探索</h2><p>检查缺失值、选择变量、绘制图像，并保存分析摘要。</p></div>'
     + link('#/analysis', '打开数据分析 ' + icon('arrow'), 'button secondary') + '</section></div>';

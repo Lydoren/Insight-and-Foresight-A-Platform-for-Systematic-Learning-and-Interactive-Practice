@@ -33,11 +33,12 @@ export const courseArtRegions = Object.freeze({
   'data-communication': { board: 'data',    box: [1021, 545, 493, 357] },
 });
 
+let artworkInstance = 0;
 export function courseArt(courseId) {
   const region = Object.hasOwn(courseArtRegions, courseId) ? courseArtRegions[courseId] : null;
   if (!region) return courseDiagram(courseId) || '<span class="cv-course-art-fallback">' + icon('book') + '</span>';
   const [x, y, width, height] = region.box;
-  const clipId = 'course-art-clip-' + courseId;
+  const clipId = 'course-art-clip-' + courseId + '-' + (++artworkInstance);
   return '<svg class="cv-course-illustration" viewBox="' + region.box.join(' ')
     + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">'
     + '<defs><clipPath id="' + clipId + '" clipPathUnits="userSpaceOnUse">'

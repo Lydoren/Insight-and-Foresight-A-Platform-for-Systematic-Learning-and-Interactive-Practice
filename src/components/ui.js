@@ -12,6 +12,7 @@ bookmark:'M5 2h14v20l-7-5-7 5z', home:'m2 10 10-8 10 8M5 8v13h14V8M10 21v-8h4v8'
 expand:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6', settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
 calendar:'M3 5h18v17H3zM7 2v6m10-6v6M3 10h18m-14 4h2m3 0h2m3 0h2m-12 4h2m3 0h2',
 science:'M4 3h16M12 3l6 13M21 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M12 5v15',
+wave:'M2 8c3-8 7 8 10 0s7 8 10 0M2 16c3-8 7 8 10 0s7 8 10 0',
 data:'M3 21h18M5 17v-5m5 5V8m5 9V4m5 13V2',
 table:'M3 4h18v16H3zM3 9h18M8 4v16M14 9v11M3 14h18',
 save:'M4 3h13l3 3v15H4zM8 3v6h8V3M8 21v-7h8v7',

@@ -4,13 +4,14 @@ import { transferTasks } from '../src/content/transfer.js';
 import { courses, knowledge } from '../src/content/index.js';
 import { labDefinitions } from '../src/labs/index.js';
 import { transferFigure } from '../src/components/transfer-figures.js';
+import { transferArt } from '../src/components/transfer-art.js';
 import { numericAnswer, evaluateTransfer, transferStatus, exportTransferText } from '../src/tools/transfer.js';
 import { createDefaultState, loadState, saveState } from '../src/core/storage.js';
 
-test('twelve paired tasks have valid course, chapter, concept and experiment destinations', () => {
-  assert.equal(transferTasks.length, 12);
-  assert.equal(new Set(transferTasks.map(t => t.id)).size, 12);
-  for (const subject of ['math', 'cs', 'physics', 'data']) assert.equal(transferTasks.filter(t => t.subject === subject).length, 3);
+test('twenty-four paired tasks have valid course, chapter, concept and experiment destinations', () => {
+  assert.equal(transferTasks.length, 24);
+  assert.equal(new Set(transferTasks.map(t => t.id)).size, 24);
+  for (const subject of ['math', 'cs', 'physics', 'data']) assert.equal(transferTasks.filter(t => t.subject === subject).length, 6);
   for (const task of transferTasks) {
     const course = courses.find(c => c.id === task.courseId);
     assert.ok(course?.chapters.some(ch => ch.id === task.chapterId), task.id);
@@ -34,6 +35,13 @@ test('scenario answers agree with independently calculated quantities', () => {
     'weighted-context': [(20 * 70 + 30 * 90) / 50, (2 * 3 + 12) / 3],
     'precision-context': [100 * 8 / (8 + 2), 100 * 8 / (8 + 2)],
     'stratified-context': [.5 * 90 + .5 * 50, .5 * 80 + .5 * 60],
+    'scale-context': [800*900/1200,7.5*200/100], 'budget-context': [.8*2+.2*3,4*10+1*20],
+    'route-context': [Math.min(3+4,2+7),Math.min(8+3,4+5)], 'pagination-context': [Math.ceil(53/20),53%8],
+    'cache-context': [3,5], 'retry-context': [new Set(['R1','R1','R2']).size,10-new Set(['M1','M2','M1']).size],
+    'power-context': [500*120,500*10*.6], 'buoyancy-context': [1000*10*.003,1000*.02-5],
+    'thermal-path-context': [20/4,20/(4+6)], 'sampling-context': [100*600/1000,50*200/1000],
+    'forecast-context': [(Math.abs(18-20)+Math.abs(35-30)+Math.abs(37-40))/3,(10+10)/2],
+    'lift-context': [100*(25/100-20/100),100*(100-80)/100],
   };
   for (const task of transferTasks) task.scenes.forEach((scene, i) => assert.ok(Math.abs(scene.answer - expected[task.id][i]) < 1e-10, task.id));
 });
@@ -43,6 +51,11 @@ test('numeric entry rejects empty, partial, nonfinite and nonnumeric inputs', ()
   assert.equal(numericAnswer(' -1.25e2 '), -125);
   assert.equal(numericAnswer('.5'), .5);
   assert.equal(numericAnswer('0'), 0);
+});
+
+test('cache scenarios agree with an independent access-order simulation',()=>{
+  const task=transferTasks.find(t=>t.id==='cache-context');
+  for(const scene of task.scenes){let order=[],misses=0;for(const key of scene.details.keys){const index=order.indexOf(key);if(index<0){misses++;if(order.length===scene.details.capacity)order.shift();}else order.splice(index,1);order.push(key);}assert.equal(scene.answer,misses);}
 });
 
 test('completion requires checking both results, the relationship and recording an open explanation', () => {
@@ -98,6 +111,12 @@ test('scene artwork provides meaningful accessible descriptions and unique SVG I
     ids.push(...Array.from(markup.matchAll(/\sid="([^"]+)"/g), m => m[1]));
   }
   assert.equal(new Set(ids).size, ids.length);
+});
+
+test('each training has its own clipped decorative scene and applied diagrams are nonempty',()=>{
+ const regions=new Set();
+ for(const task of transferTasks){const html=transferArt(task),box=html.match(/viewBox="([^"]+)"/)[1],file=html.match(/href="([^"]+)"/)[1];regions.add(file+box);assert.ok(html.includes('<clipPath'));assert.ok(html.includes('aria-hidden="true"'));for(const scene of task.scenes){const markup=transferFigure(task,scene);assert.ok(markup.includes('<text')||markup.includes('<table')||markup.includes('<code'),task.id);}}
+ assert.equal(regions.size,24);
 });
 
 test('legacy records gain transfer storage, drafts round-trip and malformed fields are isolated', () => {

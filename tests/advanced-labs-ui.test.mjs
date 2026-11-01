@@ -8,7 +8,7 @@ function fixture(){
  const dispatch=(name,target)=>Promise.all([...(listeners.get(name)||[])].map(fn=>fn({target})));
  return{root,listeners,host:{innerHTML:'',firstElementChild:root},click(action){return dispatch('click',{closest:s=>s==='[data-advanced-action]'?{dataset:{advancedAction:action}}:null});},seek(n){return dispatch('input',{dataset:{},value:String(n),matches:s=>s==='[data-playback-range]'});},input(k,v){return dispatch('input',{dataset:{advancedParam:k},value:String(v),matches:()=>false});}};
 }
-test('16个新实验挂载、时间轴、保存快照和卸载清理',async()=>{
+test('所有过程实验挂载、时间轴、保存快照和卸载清理',async()=>{
  for(const [type,c] of Object.entries(advancedDefinitions)){
   const dom=fixture(),records=[],cleanup=mountAdvanced(dom.host,type,{onSave:r=>{records.push(r);return true;}});
   assert.match(dom.root.querySelector('.advanced-visual').innerHTML,/role="img"/);

@@ -1,6 +1,6 @@
 # 架构与扩展
 
-项目为单入口静态应用。浏览器直接加载源代码，没有构建产物、业务后端或数据库。内容规模与运行方法见 [README](README.md)，逐文件职责见 [仓库指南](docs/REPOSITORY_GUIDE.md)。
+项目是单入口静态应用。浏览器直接加载源代码，没有构建产物、业务后端或数据库。内容规模与运行方法见 [README](README.md)，文件职责见 [仓库指南](docs/REPOSITORY_GUIDE.md)。
 
 ## 数据如何到达页面
 
@@ -8,144 +8,151 @@
 flowchart TD
   Entry[index.html] --> App[app.js 路由与事件]
   App --> Pages[pages 页面组织]
+  App --> Navigation[core/navigation 会话内位置与筛选]
   Pages --> Context[core/context 内容与状态入口]
   Context --> Content[content/index 内容聚合]
-  Content --> Base[基础学科模块]
-  Content --> Curriculum[curriculum-extension 课程扩充]
-  Content --> Advanced[curriculum-advanced 课程深化]
-  Content --> Depth[lesson-depth 分步讲解]
-  Content --> Questions[practice-expansion 与 advanced-questions 题库]
-  Pages --> Systems[content/course-system 学习阶段与建议先修]
-  Pages --> Transfer[content/transfer 对照情境训练]
+  Content --> Curriculum[基础内容与两轮课程扩充]
+  Content --> Depth[lesson-depth 与 course-cases]
+  Content --> Questions[分层扩充题库与 reasoning-questions]
+  Pages --> Systems[course-system 学习阶段与先修]
+  Pages --> Transfer[transfer 与 transfer-scenarios]
   Pages --> Components[components 展示组件]
-  Pages --> Tools[tools 查询与布局计算]
+  Pages --> Tools[tools 查询 布局 校验]
   Context --> Storage[core/storage 本地记录]
   App --> Labs[labs/index 实验注册与清理]
   Labs --> Models[纯计算模型]
-  Labs --> Workbench[控件 图形 观察记录]
+  Models --> Scenes[labs/scenes 四科学科绘图]
+  Scenes --> Workbench
+  Labs --> Workbench[参数 图形 播放 观察]
   Workbench --> Storage
 ~~~
 
-`app.js` 协调 hash 路由、全局事件和实验挂载；`pages/` 输出页面结构；`core/context.js` 汇总共享状态、内容和工具。页面不反向导入 app.js；同一功能的分视图可拆到相邻模块，例如 knowledge.js 调用 knowledge-views.js。内容层不操作 DOM，不访问用户记录；计算模型与布局查询可独立测试。
+`app.js` 协调 hash 路由、全局事件和实验挂载；`pages/` 输出页面结构；`core/context.js` 汇总共享状态、内容和工具。页面不反向导入 app.js。独立功能按职责拆分，例如 catalog.js 重导出 series.js，projects.js 调用 project-workbook.js，knowledge.js 调用各图谱视图。
 
-一次学习沿着“学科 → 课程 → 章节 → 知识点 → 实验/练习 → 迁移训练/项目 → 学习记录”连接，各入口引用相同稳定 ID。不能为图谱、题库或实验另建一套课程目录。
+内容层不操作 DOM、不访问用户记录；模型与查询可以独立测试。一次学习沿着“学科 → 课程 → 章节 → 知识点 → 实验/练习 → 迁移训练/项目 → 学习记录”连接，各入口复用稳定 ID，不为图谱、题库或实验另建课程目录。
 
-## 内容的聚合方式
+## 内容聚合
 
-`content/index.js` 聚合全站共用的课程、知识、关系、题目与项目：
+`content/index.js` 是课程、知识、关系、题目和项目的公共出口：
 
-1. 从 `base.js`、`physics.js`、`data.js` 读取原有学科、课程、知识、关系和项目。
-2. `curriculum-extension.js` 为原课程增加应用章，定义新增课程，补充知识节点、先修/应用关系及实验绑定。
-3. `curriculum-advanced.js` 在此基础上深化原课程并加入 8 门课程，最终形成每系列 10 门、每门 6 章的内容，并补齐知识节点与关系。
-4. `lesson-depth.js` 为章节提供分步推演、误区与迁移任务；新章节自带的深入内容同样通过此接口读取。
-5. `practice-expansion.js` 与 `advanced-questions.js` 依次扩充题库。后者的 `buildAdvancedQuestions(courses, existingQuestions)` 检查真实章节映射并追加新 ID，保留原有题目。选项位置变化时同步计算正确答案位置。
+1. `base.js`、`physics.js`、`data.js` 提供基础学科内容。
+2. `curriculum-extension.js` 扩充课程、应用章、知识节点、关系和实验绑定。
+3. `curriculum-advanced.js` 继续深化，形成每系列 10 门、每门 6 章的结构。
+4. `lesson-depth.js` 为章节提供分步推演、误区与迁移任务。
+5. `course-cases.js` 按课程 ID 配置 40 个综合案例，挂到各课程末章的 `caseStudy`，不增加或替换章节 ID。
+6. `practice-expansion.js`、`advanced-questions.js`、`reasoning-questions.js` 依次扩充基础题库，最终共 641 题。新增推理题使用 `qr-` ID，选择题选项轮换时同步换算答案位置。
 
-`content/course-system.js` 单独声明四个系列各自的三个学习阶段、入门条件、成果目标及建议课程先修，供系列页和学习路线共用。它组织已有课程，不复制课程正文。`content/transfer.js` 定义 12 项成对情境训练，并引用公共课程、章节、知识点和实验 ID。
+`course-system.js` 声明四个系列的三个学习阶段、入门条件、完成目标和建议课程先修，供 series.js 和学习路线共用。它只组织课程，不复制正文。`transfer.js` 聚合旧训练与 `transfer-scenarios.js` 的新增情境，共 24 项，均引用公共实体。
 
-章节 `depth` 结构为 `{ scenario, steps, mistake, transfer }`，分别提供算例情境、推演步骤、误区和迁移任务；页面按字段渲染，不把内容规则写在 CSS 或装饰图中。
-
-现有课程、章节、知识点、题目和项目 ID 保持不变；新增实体使用新 ID。旧深链接、完成记录、笔记、收藏与答案继续对应原内容。
-
-| 实体 | 关键字段与约束 |
+| 实体 | 主要结构与约束 |
 | --- | --- |
-| subject | 唯一 ID、名称、说明和学习阶段 |
+| subject | 唯一 ID、名称、说明；外观由 core/subjects.js 补充 |
 | course | subject、title、level、summary、chapters、concepts |
-| chapter | 正文、公式、例子、要点、concepts、depth，可选 simulation |
-| knowledge | 指回 courseId/chapterId；声明 prerequisites，可选 experiment |
-| edge | from、to、type；区分前置、关联、应用，跨学科联系有解释 |
+| chapter | 正文、公式、例子、要点、concepts、depth；可选 simulation、caseStudy |
+| depth / caseStudy | scenario、steps、mistake、transfer；案例另有 title |
+| knowledge | courseId/chapterId、prerequisites、可选 experiment |
+| edge | from、to、type；区分前置、关联、应用；跨学科联系给出解释 |
 | question | courseId/chapterId/concept、题干、选项、答案、提示、解析 |
-| project | concepts、阶段任务、输入、成果和检查要求 |
-| transfer task | 两个 scenes、各自已知量/结果/单位、关系选项、开放解释、课程/知识/实验引用 |
+| project | concepts、五阶段任务、输入、成果和检查要求 |
+| transfer task | 两个 scenes、已知量/结果/单位、关系选项、开放解释及公共引用 |
 
-章节归属与知识先修是不同关系。每章属于一门课程，但知识点可能有多个先修。先修关系不得成环，跨学科边不能只因名称相近就建立。项目的参与学科由其知识引用推导，旧 `subject=both` 保留兼容。
+章节归属与知识先修不同：每章属于一门课程，知识点可能有多个先修。先修不得成环，跨学科边不能只因名称相近而建立。项目参与学科由知识引用推导，旧 `subject=both` 继续兼容。已有实体 ID 不改名，新增内容使用新 ID。
 
-## 知识图谱的四种视图
+## 五种知识图谱
 
-- **关系网**：`tools/graph-layout.js` 负责概览选择、课程分组、坐标和实际边；`pages/knowledge.js` 负责筛选、画布和节点详情。概览控制画面密度，完整模式展示全部知识点，关系说明始终可在详情查看。
-- **知识树**：`tools/knowledge-tree.js` 按学科、课程、章节构建层级并筛选；`components/knowledge-tree.js` 渲染可展开的原生 details/summary。支持搜索、展开全部、收起课程、节点选择与学习状态。
-- **学习路线**：`pages/knowledge-views.js` 与 `tools/knowledge-views.js` 读取 course-system，将课程按三个阶段排列，展开后查看章节及完成情况。阶段是建议安排，不是自动生成的个性化路径。
-- **概念邻域**：显示当前概念的直接前置、后续/应用和相关联系。只读取已有 edges，不生成未定义的传递边；点击相邻节点可继续探索。
+| 视图 | 数据与实现 | 表达的含义 |
+| --- | --- | --- |
+| 关系网 | tools/graph-layout.js、pages/knowledge.js | 真实知识点关系；概览控制密度，完整模式展示全部节点 |
+| 知识树 | tools/knowledge-tree.js、components/knowledge-tree.js | 学科、课程、章节的组织层级；支持展开、搜索与节点选择 |
+| 学习路线 | tools/knowledge-views.js、pages/knowledge-views.js | course-system 的三个建议阶段，包含章节完成情况 |
+| 概念邻域 | 同上 | 当前概念直接前置、后续/应用与关联；不生成传递边 |
+| 课程联系矩阵 | tools/knowledge-matrix.js、pages/knowledge-matrix.js | 按来源/去向课程聚合已有知识点边；单元格查看原始关系和章节入口 |
 
-四种视图共用知识节点与详情。知识树的父子连接表达课程组织，学习路线表达建议顺序，都不冒充概念之间的先修或因果关系。跨学科关系仍可在节点详情中查看。
+矩阵按 `[fromId,toId]` 保存选择，重复知识边按 from/to/type 去重。对角线代表同一课程内部关系，混合关系以分色表示；空白表示未配置直接关系，不证明绝对无关。关联边按原始存储方向放置，不据此推出先修方向。
 
-视图、展开路径、搜索词属于临时 `view`；完成/复习标记来自已有学习记录，不代表经过验证的知识掌握诊断。
+五种视图共享公共知识点和课程。树的层级、路线的阶段和矩阵的聚合均不冒充因果关系或整门课程先修。完成/复习标记来自学习记录，不代表经过验证的能力诊断。
 
-## 实验的模型与界面
+## 实验模型与界面
 
-`labs/index.js` 统一注册实验名称和学科，并分发挂载、缩略图和清理：
+`labs/index.js` 统一注册 48 个实验，分发挂载、缩略图与清理。各层有明确职责：
 
-- `simulations.js` 保留首批数学、算法模型与界面。
-- `science-models.js` 与 `science.js` 分离物理、回归和样本统计的计算与控件。
-- `extension-models.js` 提供数值积分、梯度下降、栈队列、BFS、哈希、调度、抛体、透镜、冷却、直方图、置信区间、离群点和分类阈值的纯函数。
-- `extension-config.js` 定义控件边界、默认值、公式、假设、指标与观察引导。
-- `extension.js` 将参数送入模型，再绘制 SVG/HTML、更新读数、重置并保存快照；`extension.css` 支持独立页和章节内嵌实验。
-- `advanced-models.js`、`advanced-config.js`、`advanced-visuals.js` 分别提供本轮 16 个过程实验的计算、参数/假设配置和模型驱动图形；`advanced.js` 组织工作台、结果与记录，`advanced.css` 负责其内部样式。
-- `playback.js` 为这 16 个实验提供播放/暂停、前后一步、定位、重播和 0.5×/1×/2× 速度。播放推进模型状态；调参后重新开始，减弱动画设置降低播放频率。此接口不表示所有旧实验都已有统一时间轴。
+- `simulations.js`：首批数学、算法模型与界面；部分旧实现仍作为兼容出口。
+- `science-models.js` / `science.js`：物理、回归和样本统计的纯计算与工作台。
+- `extension-models.js` / `extension-config.js` / `extension.js`：13 个扩充实验的模型、参数与假设、工作台、播放控制和保存。
+- `advanced-models.js` / `advanced-config.js` / `advanced-visuals.js`：过程实验聚合入口，包含原有 16 个模型及 inquiry 系列。
+- `inquiry-models.js` / `inquiry-config.js` / `inquiry-visuals.js`：新增 8 个实验及升级后的向量合成，共 9 组确定性模型、配置和学科图形。
+- `advanced.js` / `playback.js`：25 个过程配置共用工作台、播放/暂停、单步、进度定位、重播与速度控制；调参会重新开始，清理会停止播放。
+- `scenes.js`：统一的 `labScene(type, parameters, result)` 绘图分发入口。`scenes-math.js`、`scenes-cs.js`、`scenes-physics.js`、`scenes-data.js` 各覆盖 12 个实验，接收实际参数和模型结果，返回 SVG/HTML；未知类型返回 null。它们不定义学习记录，也不替代数值模型。
 
-统一接口为 `mountSimulation(host, type, { onSave }) → cleanup`。保存通过 `onSave({ type, parameters, result })` 回传；观察文本位于 `result.observation`；过程实验还在 parameters.step 中保存当前步数。app.js 添加保存时间并写入存储，返回保存是否成功。未定义结果使用 null，不伪装成零；模型假设随界面显示。
+挂载层先计算模型结果，再交给 scenes 绘制图形；参数、指标、播放和记录由工作台负责。原有 visual 函数继续保留兼容回退，不删除既有模型或更换实体 ID。四科场景使用透明背景，与参数、指标和记录组成连续页面。
 
-“我的实验记录”展示参数、计算结果和观察，并保留完整 JSON 详情以便复查。结果格式化复用实验配置，不修改存储中的原始快照。
+向量采用等比例坐标和真实平移；计算机实验显示实际数组/动态规划状态；RC 显示理想电路的响应；共振用驱动频率扫描而非假装时间振动；数据实验明确使用期望数量和已知入样率。13 个 extension 实验也接入共用播放控制，其中抛体、冷却沿物理时间推进，其余扫描配置参数或算法步骤。science 的运动/单摆与 simulations 的二分查找/排序保留原有播放。静态调参实验不据此获得物理时间轴，播放语义必须按实验说明。
 
-离开页面调用 cleanup 释放监听与计时器。同一实验内切换笔记等状态可保留挂载节点和参数。已有实验的观察框通过统一入口补充，不复制原模型。
+统一接口为 `mountSimulation(host, type, { onSave }) → cleanup`。保存调用 `onSave({ type, parameters, result })`，观察文本位于 `result.observation`；过程状态保存在 `parameters.step`。app.js 增加时间并写入存储，回传保存是否成功。未定义结果使用 null，不伪装为零。
 
-## 迁移训练
+“我的实验记录”复用配置格式化参数、结果和观察，同时保留完整 JSON。格式化不得改变原快照，旧字段需要兼容。离开页面调用 cleanup 释放监听与计时器；适用的同页更新保留挂载节点和参数。新增实验可在配置中指定课程/章节，不必覆盖章节已有 simulation。
 
-`pages/transfer.js` 提供目录、双情境工作台、作答、草稿保存与文本导出；`components/transfer-figures.js` 按各情境的实际已知量绘图。`tools/transfer.js` 单独执行数值解析、容差比较、关系选择校验与导出文本组织。
+## 迁移训练与项目工作簿
 
-每项训练完成需要先检查两个结果与共同关系，并写下解释。这个状态只表示活动流程完成：解释非空不等于推理正确，系统不对开放解释自动判分。修改作答后会撤销上次检查状态；参考解释只在检查之后显示。
+`pages/transfer.js` 组织目录、双情境作答、检查、保存和导出。`components/transfer-art.js` 使用装饰图；`transfer-figures.js` 与 `transfer-applied-figures.js` 根据真实已知量生成教学图。`tools/transfer.js` 执行数值解析、容差比较、关系选择校验和文本导出。
 
-## 页面路由
+训练完成需要检查两次结果、共同关系并写解释。解释非空只表示流程记录齐全，不表示推理已被判正确。修改作答撤销上次检查，参考解释在检查之后显示。
+
+`pages/projects.js` 负责目录和调查样例，`pages/project-workbook.js` 负责工作簿、输入保存和操作，`tools/project-workflow.js` 负责五阶段定义、10 个项目的交付标准、记录校验与 Markdown 报告。
+
+工作簿依次组织需求、方案、执行、检查和交付。检查表包含条件、预期、实际和自查结论；至少一行完整，且所有已填写行均标为符合预期，才能完成检查阶段。系统校验的是记录齐全及自查状态，不自动执行作品或判定质量。修改内容会撤销完成状态。旧数字键阶段笔记保留在“原阶段记录”中并进入导出，新字段放在原 notes 对象的 `wf-` 键下。
+
+## 路由与使用连续性
 
 | 路由 | 用途 |
 | --- | --- |
-| `#/home`、`#/courses`、`#/series/:subject` | 首页、课程中心、学科路径 |
-| `#/learn/:course/:chapter` | 章节、推演、内嵌实验、笔记和收藏 |
-| `#/map`、`#/map/:subject`、`#/map/node/:id` | 原关系网、学科筛选、节点详情 |
-| `#/map/tree`、`#/map/route`、`#/map/neighborhood` | 知识树、学习路线、概念邻域；可追加学科 ID，原节点深链接仍有效 |
+| `#/home`、`#/courses`、`#/series/:subject` | 首页、课程中心、学科体系 |
+| `#/learn/:course/:chapter` | 章节、例题、综合案例、内嵌实验和笔记 |
+| `#/map`、`#/map/:subject`、`#/map/node/:id` | 关系网、学科筛选、节点详情 |
+| `#/map/tree`、`#/map/route`、`#/map/neighborhood`、`#/map/matrix` | 其余图谱视图；支持追加学科 ID |
 | `#/experiments/:type` | 独立实验工作台 |
-| `#/practice/:subject` | 学科练习；课程筛选在页面中进行 |
-| `#/practice/question/:id`、`#/practice/concept/:id` | 直达题目或概念练习 |
-| `#/transfer`、`#/transfer/:id` | 迁移训练目录与双情境工作台 |
-| `#/projects/:subject`、`#/project/:id` | 项目列表与工作簿 |
-| `#/search`、`#/analysis` | 全站搜索、CSV/TSV 分析 |
+| `#/practice/:subject` | 学科练习；课程在页面筛选 |
+| `#/practice/question/:id`、`#/practice/concept/:id` | 题目或概念练习深链接 |
+| `#/transfer`、`#/transfer/:id` | 迁移目录与双情境训练 |
+| `#/projects/:subject`、`#/project/:id` | 项目目录与工作簿 |
+| `#/search`、`#/analysis` | 搜索、CSV/TSV 分析 |
 | `#/me`、`#/me/plan`、`#/me/notes`、`#/me/works` | 学习概览、计划、笔记、作品 |
 | `#/me/experiments`、`#/me/data`、`#/me/settings` | 实验记录、数据导出、阅读设置 |
 
-hash 路由无需服务器重写；资源路径相对 index.html。新增路径不得占用现有实体 ID 或破坏原链接。
+hash 路由无需服务器重写；资源相对 index.html，适合静态站点子路径。新增路径不得占用实体 ID 或破坏旧深链接。
 
-## 学习记录与答题状态
+`core/navigation.js` 用内存 Map 记录最多 60 个路由的临时视图、页面和局部滚动、展开项及可定位焦点。app.js 在切换或重绘时调用捕获/恢复；它不写学习记录，刷新后不保证保留。恢复焦点、列表筛选与实验挂载分别处理，避免一次保存或检查使用户突然跳走。
 
-`state` 是可持久化记录，`view` 是筛选条件、当前题号、选择和界面模式。存储 key 保持 `zhiwei-learning-v1`。
+## 持久化与临时状态
+
+`state` 是学习记录，`view` 是当前筛选、题目选择和界面模式。存储 key 保持 `zhiwei-learning-v1`。
 
 | 字段 | 含义 |
 | --- | --- |
-| completed / notes / bookmarks | 按 courseId/chapterId 关联章节 |
-| answers | 题目最近选择、正误和时间 |
-| experiments | 类型、参数、结果、观察与时间 |
-| projects | 工作簿阶段、文本、处理选择与完成状态 |
-| transfers | 按训练 ID 保存两个输入、关系选择、开放解释、检查状态与保存时间 |
-| plan | 稳定 ID、文本、完成状态；可选日期、课程与预计分钟数 |
-| analysisRecords | 数据来源、行列概况、参数和统计摘要 |
+| completed / notes / bookmarks | 章节完成、笔记、收藏 |
+| answers | 最近选择、正误、时间 |
+| experiments | 实验类型、参数、结果、观察和时间 |
+| projects | 阶段、notes（含 wf- 字段）、调查处理选择、完成状态 |
+| transfers | 两次输入、关系选择、解释、检查与保存时间 |
+| plan | 稳定 ID、文本、状态；可选日期、课程与预计分钟 |
+| analysisRecords | 来源、行列概况、参数与统计摘要 |
 | settings / lastLesson | 阅读偏好与继续学习位置 |
 
-`storage.js` 校验和兼容已存数据；旧记录没有 transfers 时补为 {}，原完成、笔记、收藏、答案、计划等继续保留。保存失败须明确反馈。计划操作使用稳定 ID，不能用筛选后的下标更新。CSV 原始行不进入分析记录；导入原始数据仅保留在本次内存。JSON 导出是备份，目前没有导入恢复功能。
+`storage.js` 校验并兼容已有数据。保存失败须反馈；计划操作按稳定 ID，不用筛选后的数组下标。CSV 原始数据仅存于当前内存，不进入分析记录。JSON 导出目前是备份，没有导入恢复功能。
 
-`pages/practice.js` 负责学科/课程/概念过滤、题干搜索、作答状态筛选和本轮题目队列；app.js 处理选择、检查、提示、保存与下一题。状态筛选和错题复习在进入时保存题目 ID 快照，检查后不会因状态改变而跳走；切换学习范围会重置不再适用的筛选。搜索不索引答案与解析。已检查选项锁定，阶段检测在检查前隐藏提示和关联概念引导。`question-figure.js` 根据实际题目提供图表/代码材料，不为没有匹配材料的题目套不相关图形。
+练习的状态筛选与错题复习保存本轮题目 ID 快照，检查后不会因状态改变而跳题。已检查选项锁定，阶段检测检查前隐藏提示与概念引导。搜索不索引答案和解析；题图只在与实际题干匹配时出现。
 
-## 扩展约定
+## 样式和扩展约定
 
-1. 新课程/章节先写内容与稳定 ID，再登记 course-system 的阶段/建议先修、知识引用、练习和必要实验。测试应核对新增内容实际规模与有效链接。
-2. 新实验先实现独立模型和边界验算，再配置控件、图形、保存与清理；不能把示意图数字硬编码为结果。
-3. 新学科统一配置 `core/subjects.js`；课程、图谱、练习和项目复用现有页面。按主题补充插画或代码绘制的知识示意，避免复用不相干素材。
-4. 新页面先将参考图片和方案放到项目外准备目录，再实现可操作页面。图中示意数值须以真实数据替换，窄屏重新排列而非压缩整张截图。
-5. 新持久字段通过 storage 校验并考虑旧记录；未来接入服务端时更换存储适配，不让课程文件绑定某个数据库或登录服务。
+全局样式由 styles.css 提供，各页面与 labs 样式按 index.html 的顺序加载。series.css、knowledge-matrix.css 分别负责新模块；reading.css 最后统一标题、正文大小、色彩对比和阅读间距。v2/v3/v4 文件仍包含有效规则，合并前必须检查具体选择器、层叠与断点，不能整份按名称删除。
 
-学科视觉由 `core/subjects.js` 统一管理。`course-art.js` 使用已有插画板，数值计算、安全、光学等扩充课程及本轮 8 门课程由 `course-diagrams.js` 提供与知识特点对应的原创 SVG；`workspace-hero.js` 仍供练习和项目页共用；实验详情使用独立工作台。
+学科系列使用四张独立透明 PNG 主图和连续课程行；练习、迁移训练、项目目录与工作簿用留白和细分隔线区分内容。实验独立页由 `#main .experiments-v4` 作用域统一覆盖旧工作台面板底色，保留科学图内必要的器件、区域和网格，避免学科样式重新带回多层卡片。
 
-## 样式与验证边界
+本轮 48 个实验各有独立参考图，另有 4 张学科系列图和 3 张目录/练习图，共 55 张，位于项目外的 `准备/2026-11-01-逐实验参考与连续界面/`。这些设计和验收资料不作为运行资源上传；模型的数值、几何与科学条件优先于生成图中的错误。
 
-`src/styles.css` 是全局基础；`styles/` 管理页面样式，`labs/` 管理实验内部样式。index.html 的加载顺序是实际层叠顺序；v2/v3/v4 不是可按编号淘汰的备份。调整样式需要逐页核对实际引用和不同屏宽，不以文件名判断冗余。
-
-Node 内置测试覆盖课程阶段与先修、内容/答案引用、每章题量、树状筛选、关系布局、学习路线与直接邻域、实验数值/图形/播放边界、迁移训练校验、交互保存/清理、数据解析、搜索、计划、存储兼容和预览服务路径。浏览器验收检查真实点击、键盘、保存与外观。教学效果、诊断准确度和知识迁移能力仍需学科审校与学习者研究，不由功能测试替代。
-
-本轮设计图片、提示词和验收资料保存在同级 `准备/2026-10-31-系统进阶第二轮/`；上一轮 `准备/2026-10-31-课程与交互升级/` 保留历史资料，均不混入正式项目。源码仓库保留维护需要的测试、脚本和文档；精简静态发布范围时使用部署文件清单，不删除维护材料。
+1. 新课程先定义稳定 ID，再补学习阶段、先修、案例、知识引用、练习和必要实验；测试核对规模和链接。
+2. 新实验先做独立模型与边界验算，再绘制该实验的独立参考图；在对应学科 scenes 模块实现图形，配置控件、保存与清理，图中数字来自模型。
+3. 新学科补 core/subjects.js 的视觉和公共内容，不复制页面骨架；示意和插画须符合该学科内容。
+4. 新界面先在项目外准备目录生成参考图，再实现可操作 DOM 和图形；生成图的错误数字和占位文字不能照搬。
+5. 新持久字段经 storage 校验并兼容旧记录；未来接入服务端时替换存储适配，避免课程文件绑定数据库或登录服务。
+6. 测试、参考图与验收分别回答计算/行为、设计意图和真实浏览器效果；均不能单独证明教学有效性。

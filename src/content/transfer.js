@@ -1,3 +1,4 @@
+import { appliedTransferTasks } from './transfer-scenarios.js';
 // Original paired scenarios. Values are checked locally; explanations remain open work.
 const scene=(title,text,label,answer,unit,figure,details)=>({title,text,label,answer,unit,figure,details});
 export const transferTasks=[
@@ -27,4 +28,5 @@ export const transferTasks=[
  scenes:[scene('质量检验','检验标记10件有缺陷，其中8件真的有缺陷。求查准率。','查准率',80,'%','confusion',{tp:8,fp:2,fn:2,tn:88}),scene('模型识别','共有10个实际正例，模型找到8个，漏掉2个。求查全率。','查全率',80,'%','confusion',{tp:8,fp:2,fn:2,tn:88})],choices:['两个指标永远相同','分母分别是预测正例数和实际正例数','准确率能代替所有指标'],choice:1,explanation:'本例两个百分比相同，为什么仍是不同指标？增加误报时哪个指标先受影响？',reason:'查准率8/(8+2)=80%，查全率8/(8+2)=80%；前者分母来自预测，后者来自真实标签。只增加误报会降低查准率，不改变查全率。',focus:['明确正类代表什么','区分预测标签与真实标签','指标相同的数值不代表相同的含义']},
  {id:'stratified-context',subject:'data',title:'比较之前，先对齐条件',theme:'分层与公平比较',summary:'把不同人群占比统一后，再比较总体结果。',courseId:'data-causality',chapterId:'causal-adjustment',lab:'confounding',concept:'x-causal-adjustment',
  scenes:[scene('相同人群比例','方案A在容易组成功率90%，困难组50%。按两组各占50%计算标准化成功率。','标准化成功率',70,'%','weighted',{headers:['组别','权重','成功率'],rows:[['容易',0.5,90],['困难',0.5,50]]}),scene('另一种方案','方案B在容易组成功率80%，困难组60%。同样按两组各占50%计算。','标准化成功率',70,'%','weighted',{headers:['组别','权重','成功率'],rows:[['容易',0.5,80],['困难',0.5,60]]})],choices:['两组比例不同也总能直接比总体','标准化一次就证明了因果作用','统一权重便于比较，但还需讨论遗漏的混杂因素'],choice:2,explanation:'两种方案标准化结果相同，能否说明对每一组的作用相同，或已经证明因果？',reason:'A为0.5×90%+0.5×50%=70%；B为0.5×80%+0.5×60%=70%。分层效果不同，标准化也不能自动排除未观测混杂。',focus:['比较对象是否可比','两边使用同一套权重','统计调整不能单独保证因果结论']},
+ ...appliedTransferTasks,
 ];

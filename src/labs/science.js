@@ -1,4 +1,5 @@
 import { motion, pendulum, circuit, regression, sampling } from './science-models.js';
+import {labScene} from './scenes.js';
 import { parseCSV, numericSummary } from '../tools/data-analysis.js';
 
 const COPPER = '#a36a3d';
@@ -169,7 +170,7 @@ export function mountScience(host, type, { onSave } = {}) {
   const refreshSave = () => { q('[data-action="save"]').disabled = busy || dirty || !snapshot; };
   const update = () => {
     const view = config.render(config.subject === 'data' ? applied : parameters);
-    q('.science-visual').innerHTML = view.visual; q('.science-metrics').innerHTML = view.metrics;
+    q('.science-visual').innerHTML = labScene(type,config.subject === 'data' ? applied : parameters,view.result) ?? view.visual; q('.science-metrics').innerHTML = view.metrics;
     q('.science-formula').textContent = view.detail; q('.science-assumptions').textContent = view.assumption;
     config.fields.forEach(([key, , , , , , unit]) => { q(`[data-output="${key}"]`).textContent = `${number(parameters[key])} ${unit}`; q(`[data-parameter="${key}"]`).value = parameters[key]; });
     const play = q('[data-action="play"]');

@@ -11,7 +11,22 @@ const text = (x,y,value,{size=18,color=INK,anchor='start',weight=400,mono=false,
 const line = (x1,y1,x2,y2,color='#c8d5cf',width=1,extra='') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" ${extra}/>`;
 const dot = (x,y,r=5,color=TEAL,extra='') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" ${extra}/>`;
 const path = (points,color=TEAL,width=2.5,extra='') => `<polyline points="${points.map(([x,y])=>x+','+y).join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" ${extra}/>`;
-const frame = (type,title,body,height=500) => `<svg class="lab-scene data-scene" data-scene="${type}" viewBox="0 0 840 ${height}" role="img" aria-label="${esc(title)}" xmlns="http://www.w3.org/2000/svg" font-family="NotoSC,sans-serif"><title>${esc(title)}</title>${body}</svg>`;
+const frame = (type,title,body,height=500) => materialFrame(type,title,body,height);
+let materialSequence=0;
+function materialFrame(type,title,body,height=500){
+ let hash=2166136261;for(const c of body)hash=Math.imul(hash^c.charCodeAt(0),16777619);const id='data-material-'+type+'-'+(hash>>>0).toString(36);
+ let defs=`<filter id="${id}-shadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="2" dy="4" stdDeviation="2" flood-color="#264d47" flood-opacity=".22"/></filter>`;
+ const colors=[TEAL,BLUE,COPPER,'#79958a'];
+ colors.forEach((c,i)=>{defs+=`<linearGradient id="${id}-bar-${i}" x2="1" y2="1"><stop stop-color="#dfefdf" stop-opacity=".8"/><stop offset=".22" stop-color="${c}" stop-opacity=".5"/><stop offset="1" stop-color="${c}"/></linearGradient><radialGradient id="${id}-bead-${i}" cx="28%" cy="25%"><stop stop-color="#f0fff7"/><stop offset=".32" stop-color="${c}"/><stop offset="1" stop-color="#234945"/></radialGradient>`;});
+ body=body.replace(/<rect\b[^>]*\/>/g,tag=>{
+  const attr=k=>tag.match(new RegExp(k+'="([^"]+)"'))?.[1],x=+attr('x'),y=+attr('y'),w=+attr('width'),h=+attr('height'),i=colors.indexOf(attr('fill'));
+  if(i<0||![x,y,w,h].every(Number.isFinite)||w<8||h<1)return tag;
+  return `<g filter="url(#${id}-shadow)">${tag.replace('fill="'+colors[i]+'"','fill="url(#'+id+'-bar-'+i+')"')}<path d="M${x} ${y}l5 -5h${w}l-5 5Z" fill="#dcece5" opacity=".7"/><path d="M${x+w} ${y}l5 -5v${h}l-5 5Z" fill="${colors[i]}" opacity=".7"/><path d="M${x+2} ${y+2}v${Math.max(0,h-4)}" stroke="#effcf3" stroke-width="2" opacity=".7"/></g>`;
+ });
+ body=body.replace(/<circle\b[^>]*\/>/g,tag=>{const i=colors.findIndex(c=>tag.includes('fill="'+c+'"'));return i<0?tag:tag.replace('fill="'+colors[i]+'"','fill="url(#'+id+'-bead-'+i+')" filter="url(#'+id+'-shadow)"');});
+ return `<svg class="lab-scene data-scene" data-scene="${type}" viewBox="0 0 840 ${height}" role="img" aria-label="${esc(title)}" xmlns="http://www.w3.org/2000/svg" font-family="NotoSC,sans-serif"><title>${esc(title)}</title><defs>${defs}</defs>${body}</svg>`;
+}
+
 const scaleFor = (values,includeZero=false) => {
   const list = values.filter(Number.isFinite); if(includeZero)list.push(0);
   let min = Math.min(...list), max = Math.max(...list);

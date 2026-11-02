@@ -23,7 +23,7 @@ const continuity = !scroll && !sync ? capturePage() : null;
 let [route='home',a,b]=current();const expectedType=route==='learn'?(courseBy(a)?.chapters.find(ch=>ch.id===b)||courseBy(a)?.chapters[0])?.simulation:route==='experiments'?(isLab(a)?a:view.lab):null;const nextKey=expectedType?[route,a,b,expectedType].join('/') : null;const preserved=cleanup&&nextKey===simulationKey?document.querySelector('#simulation-host'):null;if(cleanup&&!preserved){cleanup();cleanup=null;simulationKey=null;}let section=route;
 if(route==='series'||route==='learn')section='courses';if(route==='project')section='projects';if(route==='analysis')section='experiments';
 if(sync){
-if(route==='map'){if(['tree','route','neighborhood','matrix'].includes(a)){view.graphMode=a;view.graphSubject=isSubjectId(b)?b:'all';}else if(a==='node'){if(view.graphMode==='matrix')view.graphMode='neighborhood';view.graphNode=b;view.graphSearch='';view.graphSubject='all';if(view.graphMode==='tree')view.graphTreeOpen=[...new Set([...(view.graphTreeOpen||[]),...treePath(nodeBy(b))])];}else if(isSubjectId(a))view.graphSubject=a;else view.graphSubject='all';}
+if(route==='map'){if(['tree','route','neighborhood','matrix','panorama'].includes(a)){view.graphMode=a;view.graphSubject=isSubjectId(b)?b:'all';}else if(a==='node'){if(['matrix','panorama'].includes(view.graphMode))view.graphMode='neighborhood';view.graphNode=b;view.graphSearch='';view.graphSubject='all';if(view.graphMode==='tree')view.graphTreeOpen=[...new Set([...(view.graphTreeOpen||[]),...treePath(nodeBy(b))])];}else if(isSubjectId(a))view.graphSubject=a;else view.graphSubject='all';}
 if(route==='experiments'&&isLab(a))view.lab=a;
 if(route==='practice'){view.practiceStatus='all';view.practiceFilterIds=null;view.practiceSearch='';view.practiceConcept=null;if(a==='concept'){const n=nodeBy(b);if(n){view.practiceConcept=b;view.practiceSubject=n.subject;view.practiceMode='all';view.practiceCourse=null;view.question=0;}}else if(a==='question'){const q=questions.find(x=>x.id===b);if(q){view.practiceSubject=q.subject;view.practiceMode='all';view.practiceCourse=null;view.question=questions.filter(x=>x.subject===q.subject).findIndex(x=>x.id===q.id);}}else if(isSubjectId(a)){view.practiceSubject=a;view.practiceMode='all';view.practiceCourse=null;view.question=0;}view.choice=null;view.checked=false;view.hints=0;}
 if(route==='projects')view.projectSubject=isSubjectId(a)?a:'all';
@@ -45,6 +45,8 @@ if(handleProjectAction(action,el,render)||handleTransferAction(action,el,render)
 if(action==='course-subject'){view.subject=value;render();}
 else if(action==='course-level'){view.level=value;render();}
 else if(action==='series-stage'){view.seriesStages={...(view.seriesStages||{}),[el.dataset.subject]:value};render();}
+else if(action==='panorama-course'){view.panoramaCourse=value;render();}
+else if(action==='panorama-zoom'){view.panoramaZoom=Number(value);render();}
 else if(action==='matrix-cell'){view.matrixFrom=el.dataset.from;view.matrixTo=el.dataset.to;render();}
 else if(action==='note-tab'){view.noteTab=value==='true';render();}
 else if(action==='complete'){if(!state.completed.includes(key))state.completed.push(key);persist('已记录本节完成情况');render();}
@@ -52,7 +54,7 @@ else if(action==='bookmark'){state.bookmarks=state.bookmarks.includes(key)?state
 else if(action==='save-note'){state.notes[key]=document.querySelector('#lesson-note').value;persist('笔记已保存');}
 else if(action==='graph-subject'){view.graphSubject=value;if(value!=='all')view.graphTreeOpen=[...(view.graphTreeOpen||[]),'subject:'+value];render();}
 else if(action==='graph-node'){view.graphNode=value;if(view.graphMode==='neighborhood'){view.graphSearch='';view.graphSubject='all';}if(view.graphMode==='tree')view.graphTreeOpen=[...new Set([...(view.graphTreeOpen||[]),...treePath(nodeBy(value))])];render();if(view.graphMode==='tree')document.querySelector('.kt-leaf[data-value="'+CSS.escape(value)+'"]')?.focus({preventScroll:true});}
-else if(action==='graph-view'){view.graphMode=['tree','route','neighborhood','matrix'].includes(value)?value:'network';const scope=isSubjectId(view.graphSubject)?'/'+view.graphSubject:'';history.replaceState(null,'',view.graphMode==='network'?'#/map'+scope:'#/map/'+view.graphMode+scope);renderedHash=location.hash;render();}
+else if(action==='graph-view'){view.graphMode=['tree','route','neighborhood','matrix','panorama'].includes(value)?value:'network';const scope=isSubjectId(view.graphSubject)?'/'+view.graphSubject:'';history.replaceState(null,'',view.graphMode==='network'?'#/map'+scope:'#/map/'+view.graphMode+scope);renderedHash=location.hash;render();}
 else if(action==='tree-expand'){view.graphTreeOpen=[...new Set(courses.flatMap(course=>['subject:'+course.subject,'course:'+course.id]))];render();}
 else if(action==='tree-collapse'){view.graphTreeOpen=[...new Set(courses.map(course=>'subject:'+course.subject))];render();}
 else if(action==='graph-all'){view.graphAll=!view.graphAll;view.graphZoom=1;render();}
@@ -96,5 +98,5 @@ document.addEventListener('submit',event=>{handleAccountSubmit(event,render);});
 document.addEventListener('toggle',event=>{const element=event.target;if(!element.isConnected||!element.matches?.('details[data-tree-key]')||view.graphSearch)return;const opened=new Set(view.graphTreeOpen||[]);if(element.open)opened.add(element.dataset.treeKey);else opened.delete(element.dataset.treeKey);view.graphTreeOpen=[...opened];},true);
 document.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.classList.contains('graph-node')){event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
 if('scrollRestoration' in history)history.scrollRestoration='manual';
-window.addEventListener('hashchange',()=>{rememberPage(renderedHash,view);renderedHash=location.hash||'#/home';const previous=recalledPage(renderedHash,view);render(!previous,!previous);if(previous)restorePage(previous,{focus:false});else if(!document.body.classList.contains('reduce-motion')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)main.animate([{opacity:.65},{opacity:1}],{duration:140});});
+window.addEventListener('hashchange',()=>{rememberPage(renderedHash,view);renderedHash=location.hash||'#/home';const previous=recalledPage(renderedHash,view);render(!previous,!previous);if(previous)restorePage(previous,{focus:false});});
 render(false,true);

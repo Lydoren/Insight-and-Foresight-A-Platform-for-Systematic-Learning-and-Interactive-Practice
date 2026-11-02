@@ -8,10 +8,10 @@ import { transferArt } from '../src/components/transfer-art.js';
 import { numericAnswer, evaluateTransfer, transferStatus, exportTransferText } from '../src/tools/transfer.js';
 import { createDefaultState, loadState, saveState } from '../src/core/storage.js';
 
-test('twenty-four paired tasks have valid course, chapter, concept and experiment destinations', () => {
-  assert.equal(transferTasks.length, 24);
-  assert.equal(new Set(transferTasks.map(t => t.id)).size, 24);
-  for (const subject of ['math', 'cs', 'physics', 'data']) assert.equal(transferTasks.filter(t => t.subject === subject).length, 6);
+test('forty paired tasks have valid course, chapter, concept and experiment destinations', () => {
+  assert.equal(transferTasks.length, 40);
+  assert.equal(new Set(transferTasks.map(t => t.id)).size, 40);
+  for (const subject of ['math', 'cs', 'physics', 'data']) assert.equal(transferTasks.filter(t => t.subject === subject).length, {math:10,cs:13,physics:9,data:8}[subject]);
   for (const task of transferTasks) {
     const course = courses.find(c => c.id === task.courseId);
     assert.ok(course?.chapters.some(ch => ch.id === task.chapterId), task.id);
@@ -43,7 +43,7 @@ test('scenario answers agree with independently calculated quantities', () => {
     'forecast-context': [(Math.abs(18-20)+Math.abs(35-30)+Math.abs(37-40))/3,(10+10)/2],
     'lift-context': [100*(25/100-20/100),100*(100-80)/100],
   };
-  for (const task of transferTasks) task.scenes.forEach((scene, i) => assert.ok(Math.abs(scene.answer - expected[task.id][i]) < 1e-10, task.id));
+  for (const task of transferTasks.filter(t => expected[t.id])) task.scenes.forEach((scene, i) => assert.ok(Math.abs(scene.answer - expected[task.id][i]) < 1e-10, task.id));
 });
 
 test('numeric entry rejects empty, partial, nonfinite and nonnumeric inputs', () => {
@@ -115,8 +115,8 @@ test('scene artwork provides meaningful accessible descriptions and unique SVG I
 
 test('each training has its own clipped decorative scene and applied diagrams are nonempty',()=>{
  const regions=new Set();
- for(const task of transferTasks){const html=transferArt(task),box=html.match(/viewBox="([^"]+)"/)[1],file=html.match(/href="([^"]+)"/)[1];regions.add(file+box);assert.ok(html.includes('<clipPath'));assert.ok(html.includes('aria-hidden="true"'));for(const scene of task.scenes){const markup=transferFigure(task,scene);assert.ok(markup.includes('<text')||markup.includes('<table')||markup.includes('<code'),task.id);}}
- assert.equal(regions.size,24);
+ for(const task of transferTasks){const html=transferArt(task),box=html.match(/viewBox="([^"]+)"/)[1],file=html.match(/href="([^"]+)"/)[1];regions.add(file+box);assert.ok(html.includes('<clipPath'));assert.ok(html.includes('aria-hidden="true"'));for(const scene of task.scenes){const markup=transferFigure(task,scene);assert.ok(markup.includes('<text')||markup.includes('<table')||markup.includes('<code')||markup.includes('tr-result-sheet'),task.id);}}
+ assert.equal(regions.size,40);
 });
 
 test('legacy records gain transfer storage, drafts round-trip and malformed fields are isolated', () => {

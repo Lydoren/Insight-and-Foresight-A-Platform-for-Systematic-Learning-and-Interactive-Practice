@@ -26,12 +26,12 @@ test('all real concept neighborhoods resolve valid unique neighbors', () => {
   }
 });
 
-test('learning route covers all ten courses of each subject in explicit stage order', () => {
+test('learning route covers all courses of each subject in explicit stage order', () => {
   for (const [subject, system] of Object.entries(learningSystems)) {
     const groups = routeGroups(system, courses);
-    assert.equal(groups.length, 3);
+    assert.equal(groups.length, system.stages.length);
     const ordered = groups.flatMap(g => g.courses);
-    assert.equal(ordered.length, 10);
+    assert.equal(ordered.length, courses.filter(c=>c.subject===subject).length);
     assert.ok(ordered.every(course => course.subject === subject));
     assert.deepEqual(ordered.map(c => c.id), system.stages.flatMap(s => s.courseIds));
   }

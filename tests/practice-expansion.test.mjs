@@ -17,7 +17,7 @@ test('每个实际章节都有对应练习，新增练习的题干不重复', ()
   assert.equal(extra.length,212);
   assert.equal(new Set(extra.map(q=>q.prompt)).size,extra.length);
   // This regression counts the original + first expansion corpus, excluding later authored sets.
-  assert.deepEqual(Object.fromEntries(['math','cs','physics','data'].map(s=>[s,questions.filter(q=>q.subject===s && !/^(qa|qr)-/.test(q.id)).length])),{math:68,cs:68,physics:64,data:64});
+  assert.deepEqual(Object.fromEntries(['math','cs','physics','data'].map(s=>[s,questions.filter(q=>q.subject===s && !/^(qa|qr|qn)-/.test(q.id)).length])),{math:68,cs:68,physics:64,data:64});
 });
 
 test('数学新题按单位、向量、矩阵、微积分和计数定义独立验算', () => {

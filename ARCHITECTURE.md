@@ -11,7 +11,7 @@ flowchart TD
   App --> Navigation[core/navigation 会话内位置与筛选]
   Pages --> Context[core/context 内容与状态入口]
   Context --> Content[content/index 内容聚合]
-  Content --> Curriculum[基础内容与两轮课程扩充]
+  Content --> Curriculum[基础内容与分层课程扩充]
   Content --> Depth[lesson-depth 与 course-cases]
   Content --> Questions[分层扩充题库与 reasoning-questions]
   Pages --> Systems[course-system 学习阶段与先修]
@@ -38,11 +38,12 @@ flowchart TD
 1. `base.js`、`physics.js`、`data.js` 提供基础学科内容。
 2. `curriculum-extension.js` 扩充课程、应用章、知识节点、关系和实验绑定。
 3. `curriculum-advanced.js` 继续深化，形成每系列 10 门、每门 6 章的结构。
-4. `lesson-depth.js` 为章节提供分步推演、误区与迁移任务。
-5. `course-cases.js` 按课程 ID 配置 40 个综合案例，挂到各课程末章的 `caseStudy`，不增加或替换章节 ID。
-6. `practice-expansion.js`、`advanced-questions.js`、`reasoning-questions.js` 依次扩充基础题库，最终共 641 题。新增推理题使用 `qr-` ID，选择题选项轮换时同步换算答案位置。
+4. `curriculum-202611.js` 增加12门、72章、216题与16项迁移训练；`curriculum-nov-depth.js`、`curriculum-nov-contexts.js`、`curriculum-nov-cases.js`、`curriculum-nov-transfers.js`分别维护推演、独立题干条件、综合案例和配对情境。
+5. `lesson-depth.js` 为章节提供分步推演、误区与迁移任务。
+6. `course-cases.js` 按课程 ID 配置 52 个综合案例，挂到各课程末章的 `caseStudy`，不增加或替换章节 ID。
+7. `practice-expansion.js`、`advanced-questions.js`、`reasoning-questions.js` 依次扩充基础题库，加上 curriculum-202611.js 的 216 题后共 857 题。前一层推理题使用 `qr-` ID，本轮新增题使用 `qn-` ID，选择题选项轮换时同步换算答案位置。
 
-`course-system.js` 声明四个系列的三个学习阶段、入门条件、完成目标和建议课程先修，供 series.js 和学习路线共用。它只组织课程，不复制正文。`transfer.js` 聚合旧训练与 `transfer-scenarios.js` 的新增情境，共 24 项，均引用公共实体。
+`course-system.js` 声明四个系列的四个学习阶段、入门条件、完成目标和建议课程先修，供 series.js 和学习路线共用。它只组织课程，不复制正文。`transfer.js` 聚合旧训练、`transfer-scenarios.js` 与 `curriculum-nov-transfers.js` 的情境，共 40 项，均引用公共实体。
 
 | 实体 | 主要结构与约束 |
 | --- | --- |
@@ -58,31 +59,34 @@ flowchart TD
 
 章节归属与知识先修不同：每章属于一门课程，知识点可能有多个先修。先修不得成环，跨学科边不能只因名称相近而建立。项目参与学科由知识引用推导，旧 `subject=both` 继续兼容。已有实体 ID 不改名，新增内容使用新 ID。
 
-## 五种知识图谱
+## 六种知识图谱
 
 | 视图 | 数据与实现 | 表达的含义 |
 | --- | --- | --- |
 | 关系网 | tools/graph-layout.js、pages/knowledge.js | 真实知识点关系；概览控制密度，完整模式展示全部节点 |
 | 知识树 | tools/knowledge-tree.js、components/knowledge-tree.js | 学科、课程、章节的组织层级；支持展开、搜索与节点选择 |
-| 学习路线 | tools/knowledge-views.js、pages/knowledge-views.js | course-system 的三个建议阶段，包含章节完成情况 |
+| 学习路线 | tools/knowledge-views.js、pages/knowledge-views.js | course-system 的四个建议阶段，包含章节完成情况 |
 | 概念邻域 | 同上 | 当前概念直接前置、后续/应用与关联；不生成传递边 |
 | 课程联系矩阵 | tools/knowledge-matrix.js、pages/knowledge-matrix.js | 按来源/去向课程聚合已有知识点边；单元格查看原始关系和章节入口 |
 
+| 学科全景 | tools/knowledge-panorama.js、pages/knowledge-panorama.js | 按学科和阶段定位全部课程；连线仅使用 courseDependencies 中明确配置的课程先修 |
+
 矩阵按 `[fromId,toId]` 保存选择，重复知识边按 from/to/type 去重。对角线代表同一课程内部关系，混合关系以分色表示；空白表示未配置直接关系，不证明绝对无关。关联边按原始存储方向放置，不据此推出先修方向。
 
-五种视图共享公共知识点和课程。树的层级、路线的阶段和矩阵的聚合均不冒充因果关系或整门课程先修。完成/复习标记来自学习记录，不代表经过验证的能力诊断。
+六种视图共享公共知识点和课程。树的层级、路线的阶段和矩阵的聚合均不冒充因果关系或整门课程先修。完成/复习标记来自学习记录，不代表经过验证的能力诊断。
 
 ## 实验模型与界面
 
-`labs/index.js` 统一注册 48 个实验，分发挂载、缩略图与清理。各层有明确职责：
+`labs/index.js` 统一注册 64 个实验，分发挂载、缩略图与清理。各层有明确职责：
 
 - `simulations.js`：首批数学、算法模型与界面；部分旧实现仍作为兼容出口。
 - `science-models.js` / `science.js`：物理、回归和样本统计的纯计算与工作台。
 - `extension-models.js` / `extension-config.js` / `extension.js`：13 个扩充实验的模型、参数与假设、工作台、播放控制和保存。
 - `advanced-models.js` / `advanced-config.js` / `advanced-visuals.js`：过程实验聚合入口，包含原有 16 个模型及 inquiry 系列。
 - `inquiry-models.js` / `inquiry-config.js` / `inquiry-visuals.js`：新增 8 个实验及升级后的向量合成，共 9 组确定性模型、配置和学科图形。
-- `advanced.js` / `playback.js`：25 个过程配置共用工作台、播放/暂停、单步、进度定位、重播与速度控制；调参会重新开始，清理会停止播放。
-- `scenes.js`：统一的 `labScene(type, parameters, result)` 绘图分发入口。`scenes-math.js`、`scenes-cs.js`、`scenes-physics.js`、`scenes-data.js` 各覆盖 12 个实验，接收实际参数和模型结果，返回 SVG/HTML；未知类型返回 null。它们不定义学习记录，也不替代数值模型。
+- `tactile-math-cs-*.js`、`tactile-physics-data-*.js`：16个新增实验，分别拆分参数配置、纯数值模型和材质场景；通过 advanced 聚合。统一播放接口为整数 step 和 totalSteps，连续内部进度由适配器换算。
+- `advanced.js` / `playback.js`：41 个过程配置共用工作台、播放/暂停、单步、进度定位、重播与速度控制；调参会重新开始，清理会停止播放。
+- `scenes.js`：统一的 `labScene(type, parameters, result)` 绘图分发入口。`scenes-math.js`、`scenes-cs.js`、`scenes-physics.js`、`scenes-data.js` 保留各12个原实验并与新增场景共同覆盖各16个实验，接收实际参数和模型结果，返回 SVG/HTML；未知类型返回 null。它们不定义学习记录，也不替代数值模型。
 
 挂载层先计算模型结果，再交给 scenes 绘制图形；参数、指标、播放和记录由工作台负责。原有 visual 函数继续保留兼容回退，不删除既有模型或更换实体 ID。四科场景使用透明背景，与参数、指标和记录组成连续页面。
 
@@ -109,7 +113,7 @@ flowchart TD
 | `#/home`、`#/courses`、`#/series/:subject` | 首页、课程中心、学科体系 |
 | `#/learn/:course/:chapter` | 章节、例题、综合案例、内嵌实验和笔记 |
 | `#/map`、`#/map/:subject`、`#/map/node/:id` | 关系网、学科筛选、节点详情 |
-| `#/map/tree`、`#/map/route`、`#/map/neighborhood`、`#/map/matrix` | 其余图谱视图；支持追加学科 ID |
+| `#/map/tree`、`#/map/route`、`#/map/neighborhood`、`#/map/matrix`、`#/map/panorama` | 其余图谱视图；支持追加学科 ID |
 | `#/experiments/:type` | 独立实验工作台 |
 | `#/practice/:subject` | 学科练习；课程在页面筛选 |
 | `#/practice/question/:id`、`#/practice/concept/:id` | 题目或概念练习深链接 |
@@ -148,7 +152,7 @@ hash 路由无需服务器重写；资源相对 index.html，适合静态站点�
 
 学科系列使用四张独立透明 PNG 主图和连续课程行；练习、迁移训练、项目目录与工作簿用留白和细分隔线区分内容。实验独立页由 `#main .experiments-v4` 作用域统一覆盖旧工作台面板底色，保留科学图内必要的器件、区域和网格，避免学科样式重新带回多层卡片。
 
-本轮 48 个实验各有独立参考图，另有 4 张学科系列图和 3 张目录/练习图，共 55 张，位于项目外的 `准备/2026-11-01-逐实验参考与连续界面/`。这些设计和验收资料不作为运行资源上传；模型的数值、几何与科学条件优先于生成图中的错误。
+本轮 64 个实验各有独立参考图，另有4张学科系列、4张练习和1张学科全景图，位于项目外 `准备/2026-11-02-学科体系与实体实验/`。准备资料不作为运行资源；修订与参考差异保留在验收记录，不把生成图中的占位数值当作计算依据。
 
 1. 新课程先定义稳定 ID，再补学习阶段、先修、案例、知识引用、练习和必要实验；测试核对规模和链接。
 2. 新实验先做独立模型与边界验算，再绘制该实验的独立参考图；在对应学科 scenes 模块实现图形，配置控件、保存与清理，图中数字来自模型。

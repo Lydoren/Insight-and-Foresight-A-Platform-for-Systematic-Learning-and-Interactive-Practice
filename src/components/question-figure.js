@@ -1,4 +1,5 @@
 import { esc } from './ui.js';
+import { courseArt } from './course-art.js';
 
 const svg = (label, body) => '<svg viewBox="0 0 600 230" role="img" aria-label="' + esc(label) + '"><title>' + esc(label) + '</title>' + body + '</svg>';
 const line = (x1,y1,x2,y2,extra='') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${extra}/>`;
@@ -8,10 +9,11 @@ const table = (heads, rows) => '<table><thead><tr>' + heads.map(x=>'<th scope="c
 const cards = (items) => '<div class="qf-values">' + items.map(([name,value])=>'<div><small>'+esc(name)+'</small><strong>'+esc(value)+'</strong></div>').join('') + '</div>';
 
 function figureFor(question) {
+  if(question.id.startsWith('qn-'))return {label:'学习主题',body:courseArt(question.courseId)};
   if(question.id.startsWith('qa-')) return advancedFigure(question);
   if (question.id === 'q-math-units') return {
     label: '容量刻度', body: svg('量杯已知容量750毫升；换算关系1升等于1000毫升',
-      '<path class="qf-fill" d="M200 72H350V190H200Z"/><path class="qf-main" fill="none" d="M200 30V190H350V30"/>'
+      '<defs><linearGradient id="qf-measuring-glass"><stop stop-color="#e0efe9" stop-opacity=".7"/><stop offset=".3" stop-color="#ffffff" stop-opacity=".2"/><stop offset=".8" stop-color="#8fb3aa" stop-opacity=".28"/><stop offset="1" stop-color="#c5e0da" stop-opacity=".7"/></linearGradient><linearGradient id="qf-measuring-water"><stop stop-color="#a6c8bb"/><stop offset=".5" stop-color="#dcebe3"/><stop offset="1" stop-color="#83ada0"/></linearGradient></defs><ellipse cx="275" cy="203" rx="93" ry="9" fill="#264c3918"/><path d="M200 30V190Q275 211 350 190V30" fill="url(#qf-measuring-glass)" stroke="#8fa79d" stroke-width="2"/><path d="M201 72V189Q275 208 349 189V72Z" fill="url(#qf-measuring-water)"/><ellipse cx="275" cy="72" rx="74" ry="11" fill="#d7e9e0" stroke="#8cae9e"/><ellipse cx="275" cy="30" rx="75" ry="11" fill="#ffffff45" stroke="#8fa79d"/><path d="M214 42V182" stroke="white" opacity=".75" stroke-width="5"/>'
       + [250,500,750,1000].map((v,i)=>line(332,150-i*39,350,150-i*39)+text(368,155-i*39,v+' mL')).join('')
       + text(60,55,'已知容量')+text(60,86,'750 mL','class="qf-em"')+text(60,150,'换算关系')+text(60,180,'1 L = 1000 mL')) };
   if (question.id === 'q-math-function') return { label:'函数关系', body: cards([['函数','y = 3x + 2'],['起点 x','2'],['终点 x','5']]) };

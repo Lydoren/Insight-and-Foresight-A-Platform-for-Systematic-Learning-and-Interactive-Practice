@@ -1,6 +1,6 @@
 # 仓库目录指南
 
-本目录是源码仓库根目录。`index.html`、`src/`、`assets/` 共同构成网页；测试、预览脚本和文档服务后续维护。本轮参考图、临时脚本和验收截图放在项目外的 `准备/2026-11-01-逐实验参考与连续界面/`，不随源码提交；上一轮及更早准备目录同样排除。
+本目录是源码仓库根目录。`index.html`、`src/`、`assets/` 共同构成网页；测试、预览脚本和文档服务后续维护。本轮参考图、临时脚本和验收截图放在项目外的 `准备/2026-11-02-学科体系与实体实验/`，不随源码提交；上一轮及更早准备目录同样排除。
 
 ## 根目录
 
@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | index.html | 页面入口、元信息、字体/模块样式的加载顺序 | 是 |
 | src/ | 全部产品代码与教学内容 | 是 |
-| assets/ | 30 个在用资源：23 张 PNG、1 个标志 SVG、3 个字体和 3 份字体许可 | 是 |
+| assets/ | 32 个在用资源：25 张 PNG、1 个标志 SVG、3 个字体和 3 份字体许可 | 是 |
 | scripts/serve.mjs | 限本机的静态预览，供 npm run dev 使用 | 是 |
 | tests/ | Node 内置测试，无第三方框架 | 是 |
 | docs/、README.md、ARCHITECTURE.md | 使用、架构、目录和素材说明 | 是 |
@@ -37,13 +37,14 @@
 | base.js、physics.js、data.js | 基础四学科内容 |
 | curriculum-extension.js | 课程与应用章扩充、知识节点、关系和实验绑定 |
 | curriculum-advanced.js | 进一步深化到 40 课程、240 章/知识点 |
+| curriculum-202611.js、curriculum-nov-depth.js、curriculum-nov-contexts.js、curriculum-nov-cases.js、curriculum-nov-transfers.js | 新增12课程/72章，推演、独立题干、案例与16项应用迁移；保持内容层纯数据 |
 | lesson-depth.js | 分步推演、常见误区与迁移任务 |
-| course-cases.js | 40 个综合案例，每门课程末章一个；包含推导、模型限制和延伸任务 |
+| course-cases.js | 52 个综合案例，每门课程末章一个；包含推导、模型限制和延伸任务 |
 | practice-expansion.js、advanced-questions.js | 前两层题库扩充及章节映射 |
-| reasoning-questions.js | 本轮 160 道推理题；与既有题目合计 641 题 |
-| course-system.js | 四系列各三阶段、入门条件、完成目标、建议先修 |
-| transfer.js | 聚合 24 个双情境训练，保留旧任务 ID |
-| transfer-scenarios.js | 本轮新增 12 项应用情境和数值、单位、图形数据 |
+| reasoning-questions.js | 前一轮160道推理题；当前完整题库857题 |
+| course-system.js | 四系列各四阶段、入门条件、完成目标、建议先修 |
+| transfer.js | 聚合 40 个双情境训练，保留旧任务 ID |
+| transfer-scenarios.js | 前一轮新增 12 项应用情境和数值、单位、图形数据 |
 
 这些文件是运行数据，不是准备材料。维护时修改公共内容源，页面数量、知识图谱和题库跟随聚合结果，不能另建页面专用课程副本。
 
@@ -54,8 +55,9 @@
 | catalog.js | 首页、课程中心；重导出 series 页面 |
 | series.js | 四个学科体系、独立透明主图、阶段导航、连续课程行、进度、继续学习和相关入口 |
 | learning.js | 章节、推演、综合案例、迁移任务、笔记、收藏和内嵌实验 |
-| knowledge.js | 五种图谱的切换、关系网/知识树、共用筛选和节点详情 |
+| knowledge.js | 六种图谱的切换、关系网/知识树、共用筛选和节点详情 |
 | knowledge-views.js | 学习路线与概念邻域 |
+| knowledge-panorama.js | 第六种图谱，学科与阶段全景、课程选择、缩放及章节入口 |
 | knowledge-matrix.js | 课程联系矩阵、单元格选择、原始关系与章节入口 |
 | experiments.js | 连续实验工作台、学科切换、目录、相关课程；计算与绘图交给 labs |
 | practice.js | 连续练习界面、范围与状态过滤、题干搜索、材料、解析与稳定复习队列 |
@@ -73,9 +75,8 @@
 | course-art.js、course-diagrams.js | 课程到插画区域或学科 SVG 的映射 |
 | knowledge-tree.js | 原生可展开课程树和学习状态 |
 | question-figure.js | 与题干匹配的图表、已知量、代码或流程 |
-| transfer-art.js | 24 个迁移任务各自对应的装饰场景图 |
+| transfer-art.js | 40 个迁移任务各自对应的装饰场景图 |
 | transfer-figures.js、transfer-applied-figures.js | 根据真实情境数据绘制教学图、流程和表格 |
-| workspace-hero.js | 练习等工作区的共用页头与四科学科雕塑 |
 | project-art.js | 10 个项目对应两张图板的独立插画区域 |
 
 装饰插画与教学图分开：展示组件不定义答案、不代替模型。题目图与已知量必须一致，无对应数据时不套用不相关图形。
@@ -84,7 +85,7 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| index.js | 48 个实验统一注册、挂载/缩略图分发、旧实验观察记录接入 |
+| index.js | 64 个实验统一注册、挂载/缩略图分发、旧实验观察记录接入 |
 | simulations.js | 首批数学和计算机模型、步骤、交互与 SVG；旧出口保持兼容 |
 | science-models.js、science.js | 运动、单摆、电路、回归、样本统计的模型与界面 |
 | extension-models.js | 数值、算法、物理和统计扩充模型 |
@@ -94,9 +95,10 @@
 | inquiry-models.js | 新增 8 个实验和升级向量合成的确定性模型 |
 | inquiry-config.js | 对应参数、假设、指标和明确课程/章节链接 |
 | inquiry-visuals.js | 模型驱动的数学坐标、算法状态、物理仪器和样本对照图 |
-| advanced.js | 25 个过程配置的工作台、图形、时间轴、快照和清理 |
+| advanced.js | 41 个过程配置的工作台、图形、时间轴、快照和清理 |
 | scenes.js | labScene(type, parameters, result) 统一绘图分发；未匹配时返回 null |
 | scenes-math.js、scenes-cs.js、scenes-physics.js、scenes-data.js | 每学科 12 个模型驱动科学场景；透明 SVG/HTML，不改数值模型和学习记录 |
+| tactile-math-cs-*.js、tactile-physics-data-*.js | 新增16实验的配置、纯模型和材质SVG；整数step契约 |
 | playback.js | 可取消的播放、暂停、前后步、定位、速度和减弱动画支持 |
 | simulations.css、science.css、extension.css、advanced.css | 各实验内部布局；独立页与章节内实验共用 |
 
@@ -115,6 +117,7 @@
 | graph-layout.js | 关系网覆盖、课程分组、坐标与实际边 |
 | knowledge-tree.js | 树的数据组织、搜索和节点路径 |
 | knowledge-views.js | 学习阶段组织与概念直接邻域提取 |
+| knowledge-panorama.js | 第六种图谱，学科与阶段全景、课程选择、缩放及章节入口 |
 | knowledge-matrix.js | 按课程聚合已有知识关系、去重和单元格选择 |
 | transfer.js | 数值解析、容差、关系选择、流程检查与文本导出 |
 | project-workflow.js | 五阶段定义、10 个项目的交付标准、检查示例、完整性校验与报告文本 |
@@ -158,10 +161,10 @@ index.html 中的顺序是加载顺序。文件后缀代表改版来源，不表
 | practice-expansion、advanced-questions、reasoning-questions | 题库覆盖、答案、材料、解析和稳定映射 |
 | simulations、science-models、science-ui | 既有模型、控件、保存与清理 |
 | extension-models、extension-ui | 扩充模型、极端参数、光线几何和保存失败 |
-| advanced-labs、advanced-labs-ui、inquiry-models | 48 实验注册、独立手算、全部参数边界、播放、快照和清理 |
+| advanced-labs、advanced-labs-ui、inquiry-models | 64 实验注册、独立手算、全部参数边界、播放、快照和清理 |
 | scenes-math、scenes-cs、scenes-physics、scenes-data | 四科学科图形的参数边界、模型状态与几何一致性；不替代真实浏览器外观验收 |
 | graph-layout、knowledge-tree、knowledge-views、knowledge-matrix | 节点覆盖、真实关系、层级、筛选和矩阵聚合 |
-| transfer | 24 项训练引用、数值、容差、完成条件、导出与旧记录兼容 |
+| transfer | 40 项训练引用、数值、容差、完成条件、导出与旧记录兼容 |
 | project-workflow、project-workflow-ui | 工作簿阶段完整性、自查状态、旧笔记、自动保存、导出与失败反馈 |
 | data-analysis、tools、planning、storage | 解析统计、搜索、计划、保存校验及兼容 |
 
@@ -171,7 +174,7 @@ index.html 中的顺序是加载顺序。文件后缀代表改版来源，不表
 
 保留运行、测试和必要维护文件。以下不纳入正式仓库：
 
-- 页面参考图、生成提示词、方案、审查过程、退役素材、临时脚本和验收资料：同级 `准备/2026-11-01-逐实验参考与连续界面/`。本轮 55 张参考图由 48 张逐实验图、4 张学科系列图和 3 张目录/练习图组成，不累加历史参考图；上一轮 `准备/2026-11-01-学习体验升级/` 及更早准备目录同样排除。
+- 页面参考图、生成提示词、方案、审查过程、退役素材、临时脚本和验收资料：同级 `准备/2026-11-02-学科体系与实体实验/`。本轮73张有效页面参考图由64张逐实验图、4张学科图、4张练习图和1张学科全景图组成，不累加历史参考图；上一轮 `准备/2026-11-01-学习体验升级/` 及更早准备目录同样排除。
 - 学习记录导出、笔记和个人原始数据：用户自有资料，不作为课程上传。
 - 安装目录、日志、缓存、覆盖率、截图和浏览器报告：开发产物。
 - 密钥、令牌、真实账户信息：不写入文件或远端地址。
@@ -179,3 +182,5 @@ index.html 中的顺序是加载顺序。文件后缀代表改版来源，不表
 目标远端为 [项目 GitHub 仓库](https://github.com/Lydoren/Insight-and-Foresight-A-Platform-for-Systematic-Learning-and-Interactive-Practice)。提交状态以 Git 历史和远端分支为准。发布时以本目录为根，检查差异、测试与目标分支，保留已有历史。
 
 公开仓库、网页托管和软件许可分别决定。当前没有为整个项目新增开源 LICENSE；字体许可只覆盖对应字体，资源分发保留已有版权和许可说明。
+
+本轮新增样式：`subject-tactile.css`负责学科/练习的实体插图与连续布局，`knowledge-panorama.css`负责学科全景。两者由index.html在原基础样式后加载。已退役的8张旧主图与无人引用的workspace-hero.js保存在项目外准备目录。

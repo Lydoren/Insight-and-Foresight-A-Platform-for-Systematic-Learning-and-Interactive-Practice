@@ -5,7 +5,7 @@ import {buildKnowledgeMatrix,matrixKey,matrixSelection} from '../src/tools/knowl
 
 test('全部课程矩阵逐条对应真实知识边，不把课程组织关系变成先修',()=>{
   const matrix=buildKnowledgeMatrix(courses,knowledge,edges);
-  assert.equal(matrix.courses.length,40);
+  assert.equal(matrix.courses.length,courses.length);
   const originalKeys=new Set(edges.map(edge=>JSON.stringify([edge.from,edge.to,edge.type])));
   assert.equal(matrix.relationCount,originalKeys.size);
   assert.equal([...matrix.cells.values()].reduce((sum,cell)=>sum+cell.count,0),originalKeys.size);
@@ -23,10 +23,10 @@ test('全部课程矩阵逐条对应真实知识边，不把课程组织关系�
   assert.equal(matrix.crossCourseCount,cross.length);
 });
 
-test('学科矩阵只显示该科10门课，搜索按课程名称，空范围不伪造节点',()=>{
+test('学科矩阵只显示该科全部课程，搜索按课程名称，空范围不伪造节点',()=>{
   for(const subject of ['math','cs','physics','data']){
     const matrix=buildKnowledgeMatrix(courses,knowledge,edges,{subject});
-    assert.equal(matrix.courses.length,10);
+    assert.equal(matrix.courses.length,courses.filter(c=>c.subject===subject).length);
     assert.ok(matrix.courses.every(c=>c.subject===subject));
     for(const cell of matrix.cells.values()) assert.ok(cell.relations.every(r=>r.from.subject===subject&&r.to.subject===subject));
   }

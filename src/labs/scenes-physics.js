@@ -195,5 +195,10 @@ const titles={motion:'运动小车与位置、速度曲线',pendulum:'单摆与�
 export function physicsScene(type,p,r){
  if(!Object.hasOwn(renderers,type))return null;
  const id='physics-'+type+'-'+(++sequence);
- return wrap(type,titles[type],renderers[type](p,r,id),id);
+  let body=renderers[type](p,r,id);
+ // Apparatus-specific physical supports leave model curves and coordinates intact.
+ const wood=(x,y,w)=>`<ellipse cx="${x+w/2}" cy="${y+18}" rx="${w*.47}" ry="11" fill="#58412e" opacity=".12"/><path d="M${x} ${y}h${w}l12 10H${x+12}Z" fill="#cca579"/><path d="M${x+12} ${y+10}h${w}v12H${x+12}Z" fill="#8e603c"/><path d="M${x+25} ${y+16}h${w-32}" stroke="#d4ad80" opacity=".6"/>`;
+ const support={motion:()=>wood(45,147,800),spring:()=>wood(45,187,800),pendulum:()=>wood(55,444,320),circuit:()=>wood(70,430,750),rc:()=>wood(42,440,340),resonance:()=>wood(65,440,260),induction:()=>wood(55,402,320),lens:()=>wood(70,434,760),projectile:()=>wood(55,453,780),cooling:()=>wood(50,430,310),buoyancy:()=>`<ellipse cx="450" cy="438" rx="275" ry="14" fill="#576f69" opacity=".13"/><ellipse cx="450" cy="235" rx="267" ry="13" fill="#bbdbe0" opacity=".2"/><path d="M191 83V420" stroke="#fff" stroke-width="5" opacity=".75"/><path d="M708 85V420" stroke="#7e9e9c" stroke-width="5" opacity=".4"/>`,waves:()=>`<path d="M70 450H835L850 463H85Z" fill="#cbdde1" opacity=".5"/><path d="M85 463H850V472H85Z" fill="#839e9f" opacity=".35"/>`};
+ body=(support[type]?.()??'')+body;
+ return wrap(type,titles[type],body,id);
 }

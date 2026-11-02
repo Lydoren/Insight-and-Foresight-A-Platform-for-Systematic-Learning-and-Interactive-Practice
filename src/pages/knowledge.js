@@ -6,6 +6,7 @@ import { selectOverviewNodes, createGraphLayout, selectVisibleEdges, graphEdgePa
 import { buildKnowledgeTree, treeNodes, treePath } from '../tools/knowledge-tree.js';
 import { alternateGraph } from './knowledge-views.js';
 import { matrixGraph } from './knowledge-matrix.js';
+import { panoramaGraph } from './knowledge-panorama.js';
 import { renderKnowledgeTree } from '../components/knowledge-tree.js';
 
 const fallbackColors = { accent: '#59705a', soft: '#e7ede1' };
@@ -71,7 +72,7 @@ function renderDetail(selected, nodes) {
 
 function graphModeSwitch() {
  const mode=view.graphMode||'network';
- const items=[['network','关系网'],['tree','知识树'],['route','学习路线'],['neighborhood','概念邻域'],['matrix','联系矩阵']];
+ const items=[['network','关系网'],['tree','知识树'],['route','学习路线'],['neighborhood','概念邻域'],['matrix','联系矩阵'],['panorama','学科全景']];
  return '<div class="kg-view-switch" aria-label="图谱视图">'+items.map(([id,label])=>button('graph-view',label,mode===id?'active':'','data-value="'+id+'" aria-pressed="'+(mode===id)+'"')).join('')+'</div>';
 }
 
@@ -92,6 +93,7 @@ function treeGraph(activeSubject, query) {
 }
 
 export function graph() {
+  if (view.graphMode === 'panorama') return panoramaGraph(graphModeSwitch());
   if (view.graphMode === 'matrix') return matrixGraph(graphModeSwitch());
   const activeSubject = subjects.some((subject) => subject.id === view.graphSubject) ? view.graphSubject : 'all';
   const query = (view.graphSearch || '').trim().toLocaleLowerCase();

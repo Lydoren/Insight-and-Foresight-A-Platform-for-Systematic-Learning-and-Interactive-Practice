@@ -1,11 +1,13 @@
 import {appliedSceneBody} from './transfer-applied-figures.js';
 import {esc} from './ui.js';
+import {transferArt} from './transfer-art.js';
 const text=(x,y,value,size=12)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'">'+esc(value)+'</text>';
 const arrow=(x1,y1,x2,y2,id)=>'<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#'+id+'-arrow)"/>';
 const table=(headers,rows)=>'<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 function svg(body,id,label){return '<svg viewBox="0 0 420 245" role="img" aria-label="'+esc(label)+'"><defs><linearGradient id="'+id+'-glass" x1="0" x2="1"><stop stop-color="#92c7cf" stop-opacity=".2"/><stop offset=".4" stop-color="#ecf9fa" stop-opacity=".5"/><stop offset="1" stop-color="#77adb5" stop-opacity=".4"/></linearGradient><linearGradient id="'+id+'-metal"><stop stop-color="#b6bcb7"/><stop offset=".3" stop-color="#f5f7f1"/><stop offset=".6" stop-color="#a6aea6"/><stop offset="1" stop-color="#64766c"/></linearGradient><linearGradient id="'+id+'-copper"><stop stop-color="#714620"/><stop offset=".4" stop-color="#e0b883"/><stop offset=".6" stop-color="#b47c42"/><stop offset="1" stop-color="#6c492d"/></linearGradient><marker id="'+id+'-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10" fill="currentColor"/></marker></defs>'+body+'</svg>';}
 export function transferFigure(task,scene,index=0){
  const d=scene.details,id='tf-'+task.id+'-'+index;let body='';
+ if(scene.figure==='result')return '<div class="tr-result-sheet" role="img" aria-label="'+esc(scene.title)+'的情境示意，数值以题干为准"><div class="tr-result-art">'+transferArt(task)+'</div><div class="tr-result-notes"><strong>'+esc(scene.title)+'</strong><p>计算单位：'+esc(scene.unit||'按题意')+'</p><span>已知量 → 关系 → 结果</span></div></div>';
  const applied=appliedSceneBody(scene,id);if(applied!==null)return '<div class="tr-scene-figure">'+svg(applied,id,scene.title+'：'+scene.text)+'</div>';
  if(scene.figure==='weighted')return '<div class="tr-data-figure">'+table(d.headers,d.rows)+svg(d.rows.map((r,i)=>'<rect x="'+(80+i*165)+'" y="'+(200-r[1]/Math.max(...d.rows.map(row=>row[1]))*125)+'" width="65" height="'+(r[1]/Math.max(...d.rows.map(row=>row[1]))*125)+'" rx="3" fill="currentColor" opacity="'+(.6+i*.3)+'"/>'+text(90+i*165,225,r[0])+text(98+i*165,58,r[1])).join('')+'<path d="M50 200H370" fill="none" stroke="#b1c6bd"/>'+text(20,26,d.headers[1]),id,'各组'+d.headers[1]+'对照，柱高从零起按实际值绘制')+'</div>';
  if(scene.figure==='linear'){

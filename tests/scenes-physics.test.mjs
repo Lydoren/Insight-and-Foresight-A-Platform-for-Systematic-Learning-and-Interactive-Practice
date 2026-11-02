@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {physicsScene} from '../src/labs/scenes-physics.js';
+import {labScene} from '../src/labs/scenes.js';
 import {motion,pendulum,circuit} from '../src/labs/science-models.js';
 import {extensionModels} from '../src/labs/extension-models.js';
 import {extensionDefinitions} from '../src/labs/extension-config.js';
@@ -18,7 +19,7 @@ for(const [id,definition] of Object.entries(labDefinitions).filter(([,d])=>d.sub
  test(id+' renders model defaults and every UI parameter limit',()=>{
   const config=advancedDefinitions[id]||extensionDefinitions[id],base=science[id]?.base||defaultParameters(config),bounds=science[id]?.bounds||Object.fromEntries(config.fields.map(([key,,min,max])=>[key,[min,max]])),model=science[id]?.model||advancedModels[id]||extensionModels[id];
   const variants=[base,...Object.entries(bounds).flatMap(([key,values])=>values.map(value=>({...base,[key]:value})))];
-  for(const p of variants){const first=model(p,0),steps=advancedDefinitions[id]?[0,Math.floor(first.totalSteps/2),first.totalSteps]:[0];for(const step of steps)checkSvg(physicsScene(id,p,model(p,step)),id);}
+  for(const p of variants){const first=model(p,0),steps=advancedDefinitions[id]?[0,Math.floor(first.totalSteps/2),first.totalSteps]:[0];for(const step of steps)checkSvg(labScene(id,p,model(p,step)),id);}
  });
 }
 test('unknown scene leaves dispatch to other subjects',()=>assert.equal(physicsScene('vector',{},{}),null));

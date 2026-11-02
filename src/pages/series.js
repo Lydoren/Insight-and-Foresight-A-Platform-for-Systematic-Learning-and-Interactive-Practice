@@ -24,7 +24,7 @@ export function series(id) {
   const selected = view.seriesStages?.[id];
   const stage = system.stages.find(s => s.id === selected) || system.stages.find(s => s.courseIds.includes(next.id)) || system.stages[0];
   const done = list.reduce((sum, c) => sum + completedCount(c), 0), total = countChapters(list);
-  const hero = '<img class="system-hero-art" src="assets/series-' + id + '-scene.png" alt="" width="1536" height="1024">';
+  const hero = '<img class="system-hero-art" src="assets/series-' + id + '-tactile.png" alt="" width="1536" height="1024">';
   const experiment = list.flatMap(c => c.chapters).find(ch => ch.simulation)?.simulation;
   return '<div class="page catalog-v2 system-series" data-subject="' + esc(id) + '" style="--subject-accent:' + subject.visual.accent + ';--subject-soft:' + subject.visual.soft + '">'
     + '<header class="system-hero"><div class="system-hero-copy">' + link('#/courses','课程中心','system-back') + '<h1>' + esc(subject.title) + '</h1><p>' + esc(system.title) + '</p>' + link(learnHref(next.id,nextChapter.id), (saved || done ? '继续学习' : '开始学习') + icon('arrow'),'button primary') + '</div>' + hero + '</header>'

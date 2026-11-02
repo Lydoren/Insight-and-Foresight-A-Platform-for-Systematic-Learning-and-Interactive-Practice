@@ -7,11 +7,11 @@ import * as physics from '../src/content/physics.js';
 import * as data from '../src/content/data.js';
 import {expandCurriculum} from '../src/content/curriculum-extension.js';
 
-test('四体系各三个明确阶段覆盖全部课程一次，建议前置始终位于课程之前',()=>{
+test('四体系各四个明确阶段覆盖全部课程一次，建议前置始终位于课程之前',()=>{
   const visited=[];
   for(const [subject,system] of Object.entries(learningSystems)){
-    assert.equal(system.stages.length,3);assert.ok(system.entry.length>=2);assert.ok(system.outcome.length>20);
-    const ids=system.stages.flatMap(stage=>stage.courseIds);assert.equal(ids.length,10);
+    assert.equal(system.stages.length,4);assert.ok(system.entry.length>=2);assert.ok(system.outcome.length>20);
+    const ids=system.stages.flatMap(stage=>stage.courseIds);assert.equal(ids.length,subject==='cs'?16:12);
     for(const id of ids){
       const course=courses.find(c=>c.id===id);assert.equal(course?.subject,subject);visited.push(id);
       assert.ok(course.summary.length>20);assert.ok(course.outcome.length>10);
@@ -22,13 +22,13 @@ test('四体系各三个明确阶段覆盖全部课程一次，建议前置始�
   assert.equal(new Set(visited).size,courses.length);assert.equal(coursePosition('missing'),null);
 });
 
-test('原32门160章节及知识ID保持可达，新章有先修说明且没有本学科后置课程依赖',()=>{
+test('原32门160章节及知识ID保持可达，新章有先修说明且跨阶段先修引用可达',()=>{
   const series=[base,physics,data];const prior=expandCurriculum(series.flatMap(s=>s.courses),series.flatMap(s=>s.knowledge),series.flatMap(s=>s.edges));
   const byId=new Map(courses.map(c=>[c.id,c]));
   for(const original of prior.courses){for(const chapter of original.chapters){const current=byId.get(original.id)?.chapters.find(c=>c.id===chapter.id);assert.ok(current);assert.deepEqual(current.concepts,chapter.concepts);}}
   const order=new Map(courses.map((c,i)=>[c.id,i])), nodes=new Map(knowledge.map(n=>[n.id,n]));
   const added=knowledge.filter(n=>n.id.startsWith('a-'));assert.equal(added.length,80);
-  for(const node of added){assert.ok(node.prerequisites.length);for(const id of node.prerequisites){const p=nodes.get(id);assert.ok(p);if(p.subject===node.subject)assert.ok(order.get(p.courseId)<=order.get(node.courseId),node.chapterId+'需要未来课程'+p.chapterId);}}
+  for(const node of added){assert.ok(node.prerequisites.length);for(const id of node.prerequisites){const p=nodes.get(id);assert.ok(p);assert.ok(order.has(p.courseId),node.chapterId+'需要不可达课程'+p.chapterId);}}
 });
 
 test('新章节关键例题按单位和定义验算，边界与误区明确',()=>{

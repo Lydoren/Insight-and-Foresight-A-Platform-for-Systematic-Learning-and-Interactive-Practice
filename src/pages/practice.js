@@ -2,7 +2,6 @@ import {
   courses, questions, icon, esc, link, state, view, courseBy, nodeBy,
   learnHref, button, subjectList, getSubject,
 } from '../core/context.js';
-import { workspaceHero } from '../components/workspace-hero.js';
 import { courseArt } from '../components/course-art.js';
 import { questionFigure } from '../components/question-figure.js';
 
@@ -112,14 +111,15 @@ function paper(question, list) {
   const course = courseBy(question.courseId);
   const hintCount = question.hints.length;
   const shownHints = Math.min(view.hints, hintCount);
+  const figure=questionFigure(question);
   return '<article class="pv-paper practice-question" aria-labelledby="pv-question-title" data-question="' + esc(question.id) + '">'
     + '<div class="pv-paper-meta"><span class="pv-paper-position"><strong>' + pad(view.question + 1)
     + '</strong><span> / ' + pad(list.length) + '</span></span><span class="pv-question-type">单选'
     + (course?.level ? ' · ' + esc(course.level) : '') + '</span></div>'
     + '<p class="pv-course-name">' + esc(course?.title || '') + '</p>'
     + '<h2 id="pv-question-title">' + esc(question.title) + '</h2>'
-    + '<p class="pv-prompt">' + esc(question.prompt) + '</p>' + questionFigure(question)
-    + '<p class="pv-thinking-cue">' + icon('help') + ({math:'先明确变量与范围，再检查计算和单位。',cs:'逐步追踪输入、状态变化与边界条件。',physics:'先画出研究对象，区分已知量与模型假设。',data:'先核对样本、分母与比较口径，再解释数值。'}[question.subject] || '先独立判断，再检查推理。') + '</p>' + choices(question)
+    + '<p class="pv-prompt">' + esc(question.prompt) + '</p>' + '<div class="pv-response-body'+(figure?' illustrated':'')+'">'+figure
+    + choices(question)+'</div>'
     + '<div class="pv-paper-actions">'
     + button('check-answer', (view.checked ? icon('check') + '已检查' : '检查答案 ' + icon('arrow')),
       'pv-check-button', view.checked ? 'disabled' : '')
@@ -184,8 +184,7 @@ export function practice() {
   const mode = modes.find(([id]) => id === view.practiceMode)?.[1] || '专项练习';
   return '<div class="page practice-v4 subject-' + esc(subject) + '" style="--learning-accent:' + visual.accent
     + ';--learning-soft:' + visual.soft + ';--practice-accent:' + visual.accent + ';--practice-soft:' + visual.soft + '">'
-    + workspaceHero({ title: '练习中心', description: view.practiceConcept
-      ? '围绕一个概念，检查理解并练习迁移。' : '练习、检查、理解，再向前一步。', subject, kicker: mode })
+    + '<header class="practice-tactile-hero"><div><h1>练习中心</h1><p>' + esc(getSubject(subject)?.title || '专项练习') + ' · ' + esc(mode) + '</p></div><img src="assets/practice-' + esc(subject) + '-tactile.png" alt="" width="1536" height="1024"></header>'
     + '<div class="pv-toolbar">' + subjectTabs(subject) + modeTabs() + '</div>'
     + filterBar(list)
     + '<div class="pv-layout">' + directory(subject, selectedConcept) + paper(question, list)

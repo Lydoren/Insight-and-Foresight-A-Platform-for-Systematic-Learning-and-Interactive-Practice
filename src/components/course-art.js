@@ -1,5 +1,6 @@
 import { icon } from './ui.js';
 import { courseDiagram } from './course-diagrams.js';
+const novemberCourses=['math-complex','math-optimization','cs-sequences','cs-trees','cs-graphs','cs-architecture','cs-memory','cs-compilers','physics-statics','physics-transport','data-exploration','data-evaluation'];
 
 // Each rectangle contains one illustration only. The boards are 1536 × 1024;
 // their page headings, course captions and neighbouring artwork stay outside
@@ -35,6 +36,12 @@ export const courseArtRegions = Object.freeze({
 
 let artworkInstance = 0;
 export function courseArt(courseId) {
+  const novelIndex=novemberCourses.indexOf(courseId);
+  if(novelIndex>=0){
+    const x=novelIndex%4*384,y=Math.floor(novelIndex/4)*(1024/3),h=1024/3;
+    const clipId='course-nov-'+courseId+'-'+(++artworkInstance);
+    return '<svg class="cv-course-illustration" viewBox="'+[x,y,384,h].join(' ')+'" aria-hidden="true" focusable="false"><defs><clipPath id="'+clipId+'"><rect x="'+x+'" y="'+y+'" width="384" height="'+h+'"/></clipPath></defs><g clip-path="url(#'+clipId+')"><image href="assets/course-nov-board.png" width="1536" height="1024"/></g></svg>';
+  }
   const region = Object.hasOwn(courseArtRegions, courseId) ? courseArtRegions[courseId] : null;
   if (!region) return courseDiagram(courseId) || '<span class="cv-course-art-fallback">' + icon('book') + '</span>';
   const [x, y, width, height] = region.box;

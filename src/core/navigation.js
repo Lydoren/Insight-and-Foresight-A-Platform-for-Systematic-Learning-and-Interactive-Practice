@@ -1,7 +1,7 @@
 // UI continuity only: learning records remain in storage.js.
-const scrollAreas = ['.km-scroll', '.kg-viewport', '.outline', '.lesson-chapter-links', '.exp-directory', '.main-nav', '.pv-directory', '.kg-view-switch'];
+const scrollAreas = ['.km-scroll', '.kp-viewport', '.kg-viewport', '.outline', '.lesson-chapter-links', '.exp-directory', '.main-nav', '.pv-directory', '.kg-view-switch'];
 const pageHistory = new Map();
-const viewKeys = ['subject','level','search','globalSearch','searchType','graphSearch','graphSubject','graphZoom','graphNode','graphMode','graphAll','graphTreeOpen','matrixFrom','matrixTo','lab','practiceSubject','practiceMode','practiceCourse','practiceStatus','practiceFilterIds','practiceSearch','practiceConcept','question','choice','checked','hints','reviewIds','projectSubject','projectStatus','transferSubject','transferFilter','seriesStages','noteTab','accountPlanStatus','accountPlanWhen','accountPlanSort','accountNotesQuery','accountNotesCourse'];
+const viewKeys = ['subject','level','search','globalSearch','searchType','graphSearch','graphSubject','graphZoom','graphNode','graphMode','graphAll','graphTreeOpen','matrixFrom','matrixTo','panoramaCourse','panoramaZoom','lab','practiceSubject','practiceMode','practiceCourse','practiceStatus','practiceFilterIds','practiceSearch','practiceConcept','question','choice','checked','hints','reviewIds','projectSubject','projectStatus','transferSubject','transferFilter','seriesStages','noteTab','accountPlanStatus','accountPlanWhen','accountPlanSort','accountNotesQuery','accountNotesCourse'];
 function focusSelector(el) {
   if (!el || el === document.body || el.id === 'main') return null;
   if (el.id) return '#' + CSS.escape(el.id);

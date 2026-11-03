@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | index.html | 页面入口、元信息、字体/模块样式的加载顺序 | 是 |
 | src/ | 全部产品代码与教学内容 | 是 |
-| assets/ | 32 个在用资源：25 张 PNG、1 个标志 SVG、3 个字体和 3 份字体许可 | 是 |
+| assets/ | 33 个在用资源：26 张 PNG、1 个标志 SVG、3 个字体和 3 份字体许可 | 是 |
 | scripts/serve.mjs | 限本机的静态预览，供 npm run dev 使用 | 是 |
 | tests/ | Node 内置测试，无第三方框架 | 是 |
 | docs/、README.md、ARCHITECTURE.md | 使用、架构、目录和素材说明 | 是 |
@@ -45,6 +45,7 @@
 | course-system.js | 四系列各四阶段、入门条件、完成目标、建议先修 |
 | transfer.js | 聚合 40 个双情境训练，保留旧任务 ID |
 | transfer-scenarios.js | 前一轮新增 12 项应用情境和数值、单位、图形数据 |
+| studies.js | 8 个专题、24 个深入环节、数值检查与已有课程/实验引用 |
 
 这些文件是运行数据，不是准备材料。维护时修改公共内容源，页面数量、知识图谱和题库跟随聚合结果，不能另建页面专用课程副本。
 
@@ -66,12 +67,15 @@
 | project-workbook.js | 五阶段工作簿、字段保存、独立检查表、完成状态和报告导出 |
 | account.js | 概览、计划、笔记、作品、实验记录、阅读设置与导出 |
 | tools.js | 全站搜索与 CSV/TSV 分析界面 |
+| studies.js | 专题目录、三环节学习页、自动保存、检查、导出与相关学习入口 |
+| review.js | 到期/全部复习清单、学科筛选、回忆、要点和 1/3/7 天排期 |
 
 ## src/components：展示组件
 
 | 文件 | 职责 |
 | --- | --- |
 | ui.js | SVG 图标、链接、文字转义 |
+| study-art.js | 八个专题及复习的独立装饰图裁切，不承载计算结果 |
 | course-art.js、course-diagrams.js | 课程到插画区域或学科 SVG 的映射 |
 | knowledge-tree.js | 原生可展开课程树和学习状态 |
 | question-figure.js | 与题干匹配的图表、已知量、代码或流程 |
@@ -184,3 +188,7 @@ index.html 中的顺序是加载顺序。文件后缀代表改版来源，不表
 公开仓库、网页托管和软件许可分别决定。当前没有为整个项目新增开源 LICENSE；字体许可只覆盖对应字体，资源分发保留已有版权和许可说明。
 
 本轮新增样式：`subject-tactile.css`负责学科/练习的实体插图与连续布局，`knowledge-panorama.css`负责学科全景。两者由index.html在原基础样式后加载。已退役的8张旧主图与无人引用的workspace-hero.js保存在项目外准备目录。
+
+## 专题与复习维护
+
+`tools/studies.js` 负责答案核对、进度和导出，`tools/review.js` 负责纯队列与日历排期。两者可独立测试。`styles/studies.css` 组织专题目录、详情与复习页面，`tests/studies-review.test.mjs` 覆盖内容引用、计算、检索、排期与旧数据兼容。2026-11-03 参考图、素材提示、测试日志与验收截图在项目外的 `准备/2026-11-03-专题研习与复习工作台/`，不提交到源码仓库。

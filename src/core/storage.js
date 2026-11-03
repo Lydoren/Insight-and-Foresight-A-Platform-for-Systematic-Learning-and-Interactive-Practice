@@ -12,6 +12,8 @@ export function createDefaultState() {
     analysisRecords: [],
     projects: {},
     transfers: {},
+    studies: {},
+    reviews: {},
     plan: [],
     lastLesson: null,
     settings: { largeText: false, reducedMotion: false },
@@ -214,6 +216,28 @@ function normalizeTransfers(value) {
   return records;
 }
 
+function normalizeStudyRecords(value) {
+  const records={}; if(!isRecord(value))return records;
+  for(const [key,item] of Object.entries(value).slice(0,1000)) {
+    if(!isLessonKey(key)||key.length>240||!isRecord(item))continue;
+    const record={answer:typeof item.answer==='string'?item.answer.slice(0,64):'',reflection:typeof item.reflection==='string'?item.reflection.slice(0,5000):'',checked:item.checked===true};
+    if(isISOString(item.updatedAt))record.updatedAt=item.updatedAt;
+    records[key]=record;
+  }
+  return records;
+}
+function normalizeReviewRecords(value) {
+  const records={}; if(!isRecord(value))return records;
+  for(const [key,item] of Object.entries(value).slice(0,2000)) {
+    if(!isLessonKey(key)||key.length>240||!isRecord(item))continue;
+    const record={recall:typeof item.recall==='string'?item.recall.slice(0,5000):''};
+    if(isDateOnly(item.dueDate))record.dueDate=item.dueDate;
+    if(isISOString(item.reviewedAt))record.reviewedAt=item.reviewedAt;
+    records[key]=record;
+  }
+  return records;
+}
+
 function lastLesson(value) {
   if (isLessonKey(value)) return value;
   if (!isRecord(value)) return null;
@@ -251,6 +275,8 @@ function normalizeState(value) {
   }
   state.projects = normalizeProjects(value.projects);
   state.transfers = normalizeTransfers(value.transfers);
+  state.studies = normalizeStudyRecords(value.studies);
+  state.reviews = normalizeReviewRecords(value.reviews);
   state.lastLesson = lastLesson(value.lastLesson);
   if (isRecord(value.settings)) {
     for (const key of Object.keys(state.settings)) {

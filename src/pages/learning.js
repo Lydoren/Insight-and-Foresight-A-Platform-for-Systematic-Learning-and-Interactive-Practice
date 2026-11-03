@@ -4,6 +4,7 @@ import {
 } from '../core/context.js';
 import { coursePosition } from '../content/course-system.js';
 import { courseArt } from '../components/course-art.js';
+import { studiesForCourse } from '../content/studies.js';
 
 function subjectTheme(id) {
   const visual = getSubject(id)?.visual;
@@ -99,9 +100,11 @@ export function lesson(courseId, chapterId) {
     + (chapter.simulation ? (chapter.simulation === 'split' ? '<p class="lesson-simulation-context">先用这个实验比较随机留出与按时间留出。它展示划分边界，不执行本节讨论的完整交叉验证。</p>' : chapter.simulation === 'spring' ? '<p class="lesson-simulation-context">实验采用理想无阻尼水平弹簧，观察周期与能量变化；不包含阻尼或外部驱动。</p>' : chapter.simulation === 'dfs' ? '<p class="lesson-simulation-context">实验展示深度优先的访问与回退；它可以探索可达节点，不保证得到本节广度优先例题中的最短路径。</p>' : '') + '<div id="simulation-host"></div>' : '')
     + (chapter.caseStudy ? '<details class="lesson-foundation"><summary>回顾基础推演</summary>' + reasoningSection(chapter) + '</details>' + caseStudySection(chapter,course) : reasoningSection(chapter))
     + keyPointsSection(chapter)
+    + '<section class="lesson-study-links"><h3>把这门课连起来学</h3>' + studiesForCourse(course.id).map(item=>link('#/study/'+item.id,esc(item.title)+' '+icon('arrow'))).join('') + '</section>'
     + '<div class="lesson-actions">' + button('complete', state.completed.includes(key) ? icon('check') + ' 已完成本节' : '完成本节', 'primary', 'data-key="' + esc(key) + '"')
     + button('bookmark', icon('bookmark') + (state.bookmarks.includes(key) ? ' 已收藏' : ' 收藏本节'), 'secondary', 'data-key="' + esc(key) + '"')
     + link(practiceHref, '巩固练习 ' + icon('arrow'), 'button')
+    + button('review-add','加入复习','secondary','data-key="'+esc(key)+'"') + link('#/review','复习工作台','text-link')
     + (next ? link(learnHref(course.id, next.id), '下一节 ' + icon('arrow'), 'text-link') : (nextCourse ? link(learnHref(nextCourse.id),'建议下一课：'+esc(nextCourse.title)+' '+icon('arrow'),'text-link') : link('#/series/' + course.subject, '返回课程体系', 'text-link')))
     + '</div></article><aside class="lesson-aside"><div class="tabs">'
     + button('note-tab', '相关知识', !view.noteTab ? 'active' : '', 'data-value="false" aria-pressed="' + !view.noteTab + '"')

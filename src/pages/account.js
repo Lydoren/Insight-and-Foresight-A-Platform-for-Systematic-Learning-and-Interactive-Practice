@@ -261,6 +261,7 @@ export function myLearning(tab = 'overview') {
     + (state.settings.reducedMotion ? 'checked' : '') + '>减少界面动效</label></div></section>';
   return '<div class="page account-v2 account-tab-' + tab + '"><div class="av-layout"><nav class="av-nav" aria-label="我的学习">'
     + myLinks.map(([id, label, glyph]) => link('#/me/' + id, icon(glyph) + '<span>' + label + '</span>', tab === id ? 'active' : '')).join('')
+    + link('#/review',icon('clock')+'<span>复习工作台</span>') + link('#/studies',icon('book')+'<span>专题研习</span>')
     + '</nav><div class="av-main">' + (tab !== 'plan' ? '<header class="av-page-heading"><h1>' + (tab === 'overview' ? '我的学习' : title)
       + '</h1><p>' + (tab === 'overview' ? '把每一次理解，积累成看得见的进步。' : '整理自己的学习过程，接着向前一步。') + '</p></header>' : '')
     + body + '</div></div></div>';

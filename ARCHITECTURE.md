@@ -31,6 +31,18 @@ flowchart TD
 
 内容层不操作 DOM、不访问用户记录；模型与查询可以独立测试。一次学习沿着“学科 → 课程 → 章节 → 知识点 → 实验/练习 → 迁移训练/项目 → 学习记录”连接，各入口复用稳定 ID，不为图谱、题库或实验另建课程目录。
 
+## 专题与复习
+
+`content/studies.js` 是八个专题及 24 个深入环节的纯数据源，按稳定的 courseId/chapterId/lab 引用已有内容。`tools/studies.js` 负责严格数值解析、核对、进度和 Markdown 导出；`pages/studies.js` 负责目录、环节导航、输入和保存。专题不是课程副本，也不自动标记课程完成。公开解释不被自动评分。
+
+`tools/review.js` 由 completed、bookmarks、answers 与 reviews 计算去重的章节清单。错题发生时间晚于 reviewedAt 时覆盖未来 dueDate 的暂缓状态；其他情况由本地日历日期判断到期。用户选择 1/3/7 天间隔，这是手动复习安排，不是学习效果预测算法。`pages/review.js` 管理筛选、回忆、要点展示和排期；原题仍在练习中心完成。
+
+两模块共享 `zhiwei-learning-v1`，在旧 schema 上增加 `studies[专题/环节] = {answer, reflection, checked, updatedAt?}` 与 `reviews[课程/章节] = {recall, dueDate?, reviewedAt?}`。存储层限制长度、校验日期并拒绝非法结构；没有新增 key 迁移或重置旧字段。`checked` 必须配合当前答案再次计算才能表示数值通过。
+
+路由：`#/studies`、`#/studies/subject/:subject`、`#/study/:id/:step?`、`#/review`。课程/章节提供进入专题和加入复习入口，搜索索引加入 8 个专题及 24 个环节。导航缓存保留复习筛选、选中章节与局部滚动。
+
+`components/study-art.js` 用 SVG 裁切单个九格插画图板；8 个专题与复习各用独立区域，图像仅作装饰。`styles/studies.css` 负责三类连续布局及手机适配，字体继续使用本地 NotoSC。参考图和运行页面的插画、字号、内容长度存在差异，不能称为像素级一致。
+
 ## 内容聚合
 
 `content/index.js` 是课程、知识、关系、题目和项目的公共出口：

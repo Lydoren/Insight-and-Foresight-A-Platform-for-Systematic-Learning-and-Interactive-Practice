@@ -1,3 +1,4 @@
+import { studyChallenges } from '../content/study-challenges.js';
 export const studyKey = (study, step) => study.id + '/' + step.id;
 
 export function checkStudyAnswer(step, value) {
@@ -20,5 +21,5 @@ export function studyMarkdown(study, records = {}) {
     return '## '+step.title+'\n\n检查题：'+step.check+'\n\n我的答案：'+(record.answer||'未填写')+' '+step.unit
       +'\n\n核对状态：'+(checked?'数值通过（不代表能力认证）':'尚未通过')+'\n\n我的解释：\n'+(record.reflection||'未记录')
       +'\n\n进一步尝试：'+step.challenge+'\n\n方法边界：'+step.boundary+'\n';
-  }).join('\n');
+  }).join('\n')+'\n## 综合挑战记录\n\n任务：'+(studyChallenges[study.id]?.question||'')+'\n\n我的推导与验证：\n'+(records[study.id+'/capstone']?.reflection||'未记录')+'\n';
 }

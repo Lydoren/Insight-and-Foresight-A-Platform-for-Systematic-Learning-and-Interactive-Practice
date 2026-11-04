@@ -192,3 +192,16 @@ index.html 中的顺序是加载顺序。文件后缀代表改版来源，不表
 ## 专题与复习维护
 
 `tools/studies.js` 负责答案核对、进度和导出，`tools/review.js` 负责纯队列与日历排期。两者可独立测试。`styles/studies.css` 组织专题目录、详情与复习页面，`tests/studies-review.test.mjs` 覆盖内容引用、计算、检索、排期与旧数据兼容。2026-11-03 参考图、素材提示、测试日志与验收截图在项目外的 `准备/2026-11-03-专题研习与复习工作台/`，不提交到源码仓库。
+
+## 方法对照与综合挑战维护
+
+| 文件 | 职责 |
+| --- | --- |
+| src/content/comparisons.js | 四科对照定义、参数、课程引用、方法边界 |
+| src/tools/comparisons.js | 积分、查找、仪表负载与预测的纯计算 |
+| src/pages/comparisons.js | 四科路由共用工作台、交互、保存与导出 |
+| src/styles/comparisons.css | 双列连续布局、窄屏适配与综合挑战样式 |
+| src/content/study-challenges.js | 八个专题的综合挑战与参考推导 |
+| tests/comparisons.test.mjs | 独立公式、全参数边界、内容引用和保存兼容 |
+
+本轮准备资料位于项目外 `准备/2026-11-04-方法对照与综合挑战/`。正式目录没有复制整页参考图、验收截图或临时开发脚本；运行素材复用已有学科插画。

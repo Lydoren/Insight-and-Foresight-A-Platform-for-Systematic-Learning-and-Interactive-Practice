@@ -172,3 +172,11 @@ hash 路由无需服务器重写；资源相对 index.html，适合静态站点�
 4. 新界面先在项目外准备目录生成参考图，再实现可操作 DOM 和图形；生成图的错误数字和占位文字不能照搬。
 5. 新持久字段经 storage 校验并兼容旧记录；未来接入服务端时替换存储适配，避免课程文件绑定数据库或登录服务。
 6. 测试、参考图与验收分别回答计算/行为、设计意图和真实浏览器效果；均不能单独证明教学有效性。
+
+## 方法对照与综合挑战
+
+`content/comparisons.js` 定义四科方法、参数范围、模型假设和关联课程；`tools/comparisons.js` 独立计算真实结果；`pages/comparisons.js` 组织图形、表格、参数更新、判断保存和 Markdown 导出。`#/compare/:subject` 支持 math/cs/physics/data，样式在 `styles/comparisons.css`，复用现有学科插画与字体。
+
+`state.comparisons[subject]` 保存整数参数与最多 5000 字的 reflection，storage 校验范围；旧记录缺少此字段时使用空对象。输入参数后点击“更新对照”生效，判断自动保存。该模块不改变实验完成状态。
+
+`content/study-challenges.js` 以专题 ID 定义八个末尾任务，复用专题详情页面。解释存在 `state.studies[专题ID+'/capstone'].reflection`，参考推导默认收起。专题导出包含综合挑战记录，数值环节进度仍只统计原有检查题。新增模块继续分离内容、计算、页面和保存，不引入后端或新依赖。

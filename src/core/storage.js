@@ -12,6 +12,7 @@ export function createDefaultState() {
     analysisRecords: [],
     projects: {},
     transfers: {},
+    comparisons: {},
     studies: {},
     reviews: {},
     plan: [],
@@ -216,6 +217,16 @@ function normalizeTransfers(value) {
   return records;
 }
 
+function normalizeComparisons(value) {
+  const records={};if(!isRecord(value))return records;
+  for(const id of ['math','cs','physics','data']){
+    const item=value[id];if(!isRecord(item))continue;
+    const limits={math:[2,24],cs:[2,128],physics:[1,100],data:[0,12]}[id];
+    if(!Number.isInteger(item.parameter)||item.parameter<limits[0]||item.parameter>limits[1])continue;
+    records[id]={parameter:item.parameter,reflection:typeof item.reflection==='string'?item.reflection.slice(0,5000):''};
+  }
+  return records;
+}
 function normalizeStudyRecords(value) {
   const records={}; if(!isRecord(value))return records;
   for(const [key,item] of Object.entries(value).slice(0,1000)) {
@@ -275,6 +286,7 @@ function normalizeState(value) {
   }
   state.projects = normalizeProjects(value.projects);
   state.transfers = normalizeTransfers(value.transfers);
+  state.comparisons = normalizeComparisons(value.comparisons);
   state.studies = normalizeStudyRecords(value.studies);
   state.reviews = normalizeReviewRecords(value.reviews);
   state.lastLesson = lastLesson(value.lastLesson);

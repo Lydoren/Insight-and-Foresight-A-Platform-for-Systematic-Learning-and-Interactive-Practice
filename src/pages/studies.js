@@ -2,8 +2,14 @@ import { state, courses, esc, icon, link, courseBy, learnHref, missing, saveStat
 import { getSubject, isSubjectId } from '../core/subjects.js';
 import { studies, studyBy } from '../content/studies.js';
 import { studyKey, studyProgress, checkStudyAnswer, studyMarkdown } from '../tools/studies.js';
+import { studyChallenges } from '../content/study-challenges.js';
 import { studyArt } from '../components/study-art.js';
 
+function capstone(item){
+ const c=studyChallenges[item.id];if(!c)return '';
+ const record=state.studies[item.id+'/capstone']||{};
+ return '<section class="study-capstone"><h3>综合挑战</h3><p>'+esc(c.question)+'</p><label for="study-capstone">我的推导与验证</label><textarea id="study-capstone" maxlength="5000">'+esc(record.reflection||'')+'</textarea><p id="capstone-status" role="status" class="study-status">填写后自动保存</p><details><summary>对照参考推导</summary><ol>'+c.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol><h3>自查标准</h3><ul>'+c.checks.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></details>'+link('#/compare/'+item.subject,'动手比较两种方法 '+icon('arrow'),'text-link')+'</section>';
+}
 const theme=id=>'--study-accent:'+getSubject(id).visual.accent+';--study-soft:'+getSubject(id).visual.soft;
 const action=(name,text,id,extra='class="secondary"')=>'<button type="button" data-action="'+name+'" data-id="'+esc(id)+'" '+extra+'>'+text+'</button>';
 export function studyCatalog(subject='all') {
@@ -11,7 +17,7 @@ export function studyCatalog(subject='all') {
   const list=studies.filter(item=>subject==='all'||item.subject===subject);
   // Interleave subjects so the first screen expresses all four disciplines.
   const ordered=subject==='all'?[...list.filter((_,i)=>i%2===0),...list.filter((_,i)=>i%2===1)]:list;
-  return '<div class="page study-page study-directory"><header class="study-heading"><div><h1>专题研习</h1><p>把几门课，学成一条线。</p></div>'+link('#/review','复习工作台 '+icon('arrow'),'text-link')+'</header>'
+  return '<div class="page study-page study-directory"><header class="study-heading"><div><h1>专题研习</h1><p>把几门课，学成一条线。</p></div>'+link('#/compare','方法对照 '+icon('arrow'),'text-link')+link('#/review','复习工作台 '+icon('arrow'),'text-link')+'</header>'
     +'<nav class="study-filters" aria-label="专题学科">'+[['all','全部'],...['math','cs','physics','data'].map(id=>[id,getSubject(id).title])].map(([id,label])=>link(id==='all'?'#/studies':'#/studies/subject/'+id,esc(label),'study-filter'+(subject===id?' active':''))).join('')+'</nav>'
     +'<div class="study-list">'+ordered.map(item=>{const done=studyProgress(item,state.studies);return '<article class="study-row" style="'+theme(item.subject)+'"><div class="study-discipline">'+esc(getSubject(item.subject).title)+'</div><div class="study-row-art" aria-hidden="true">'+studyArt(item.id)+'</div><div class="study-row-copy"><h2>'+link('#/study/'+item.id,esc(item.title))+'</h2><p>'+esc(item.summary)+'</p></div><div class="study-row-entry">'+link('#/study/'+item.id,(done?'继续研习':'开始研习')+' '+icon('arrow'),'text-link')+'<span>'+done+' / 3 项检查通过</span></div></article>';}).join('')+'</div></div>';
 }
@@ -34,7 +40,7 @@ export function studyDetail(id,stepId) {
     +'<label for="study-reflection">'+esc(step.explanation)+'</label><textarea id="study-reflection" maxlength="5000" placeholder="用自己的语言写下依据与条件…">'+esc(record.reflection||'')+'</textarea>'
     +'<p id="study-save-status" class="study-status" role="status">'+(record.updatedAt?'已有保存记录':'填写后自动保存')+'</p>'+action('study-save','保存记录',id,'class="secondary"')+'</section>'
     +'<section class="study-challenge"><h3>进一步尝试</h3><p>'+esc(step.challenge)+'</p></section>'
-    +'<div class="study-next">'+(next?link('#/study/'+id+'/'+next.id,'下一环节：'+esc(next.title)+' '+icon('arrow'),'button primary'):link('#/review','安排一次复习 '+icon('arrow'),'button primary'))+'</div></article>'
+    +(!next?capstone(item):'')+'<div class="study-next">'+(next?link('#/study/'+id+'/'+next.id,'下一环节：'+esc(next.title)+' '+icon('arrow'),'button primary'):link('#/review','安排一次复习 '+icon('arrow'),'button primary'))+'</div></article>'
     +'<aside class="study-resources"><h2>关联课程</h2>'+link(learnHref(step.courseId,step.chapterId),'<span>本环节</span><strong>'+esc(primary.title)+'</strong>'+icon('arrow'),'study-resource')
     +'<h3>专题课程</h3>'+item.courseIds.filter(c=>c!==step.courseId).map(cid=>link(learnHref(cid),esc(courseBy(cid).title)+' '+icon('arrow'),'study-resource')).join('')
     +link('#/experiments/'+step.lab,'相关实验 '+icon('arrow'),'button primary')+link('#/practice/concept/'+primary.chapters.find(ch=>ch.id===step.chapterId).concepts[0],'相关练习 '+icon('arrow'),'text-link')
@@ -50,6 +56,7 @@ function collect(active) {
   return {...state.studies[active.key],answer:(document.querySelector('#study-answer')?.value||'').slice(0,64),reflection:(document.querySelector('#study-reflection')?.value||'').slice(0,5000),updatedAt:new Date().toISOString()};
 }
 export function handleStudyInput(event) {
+  if(event.target.id==='study-capstone'){const active=activeStudy();if(!active)return;state.studies[active.item.id+'/capstone']={answer:'',checked:false,reflection:event.target.value.slice(0,5000)};document.querySelector('#capstone-status').textContent=saveState(state)?'挑战记录已保存':'保存失败，请导出记录';return;}
   if(!['study-answer','study-reflection'].includes(event.target.id))return;
   const active=activeStudy();if(!active)return;
   const record=collect(active);

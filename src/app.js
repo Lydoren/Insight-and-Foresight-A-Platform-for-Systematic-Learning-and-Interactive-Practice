@@ -15,6 +15,8 @@ import { reviewPage, handleReviewAction, handleReviewInput, handleReviewChange }
 
 import { comparisonPage, handleComparisonSubmit, handleComparisonInput, handleComparisonAction } from './pages/comparisons.js';
 
+import { diagnosticPage, handleDiagnosticInput, handleDiagnosticSubmit, handleDiagnosticAction } from './pages/diagnostics.js';
+
 let cleanup = null;
 let simulationKey = null;
 let renderedHash = location.hash || '#/home';
@@ -26,7 +28,7 @@ function render(scroll=false,sync=false){
 const continuity = !scroll && !sync ? capturePage() : null;
 let [route='home',a,b]=current();const expectedType=route==='learn'?(courseBy(a)?.chapters.find(ch=>ch.id===b)||courseBy(a)?.chapters[0])?.simulation:route==='experiments'?(isLab(a)?a:view.lab):null;const nextKey=expectedType?[route,a,b,expectedType].join('/') : null;const preserved=cleanup&&nextKey===simulationKey?document.querySelector('#simulation-host'):null;if(cleanup&&!preserved){cleanup();cleanup=null;simulationKey=null;}let section=route;
 if(route==='series'||route==='learn')section='courses';if(route==='project')section='projects';if(route==='analysis')section='experiments';
-if(route==='compare')section='courses';
+if(route==='compare'||route==='diagnose')section='courses';
 if(route==='studies'||route==='study')section='courses';if(route==='review')section='me';
 if(sync){
 if(route==='map'){if(['tree','route','neighborhood','matrix','panorama'].includes(a)){view.graphMode=a;view.graphSubject=isSubjectId(b)?b:'all';}else if(a==='node'){if(['matrix','panorama'].includes(view.graphMode))view.graphMode='neighborhood';view.graphNode=b;view.graphSearch='';view.graphSubject='all';if(view.graphMode==='tree')view.graphTreeOpen=[...new Set([...(view.graphTreeOpen||[]),...treePath(nodeBy(b))])];}else if(isSubjectId(a))view.graphSubject=a;else view.graphSubject='all';}
@@ -36,7 +38,7 @@ if(route==='projects')view.projectSubject=isSubjectId(a)?a:'all';
 }
 header(section);applySettings();
 const pages={home:()=>home(),courses:()=>catalog(),series:()=>series(a),learn:()=>lesson(a,b),map:()=>graph(),experiments:()=>labs(),practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>projectCatalog(),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
-Object.assign(pages,{compare:()=>comparisonPage(a),studies:()=>studyCatalog(a==='subject'?b:'all'),study:()=>studyDetail(a,b),review:()=>reviewPage()});
+Object.assign(pages,{diagnose:()=>diagnosticPage(a,b),compare:()=>comparisonPage(a),studies:()=>studyCatalog(a==='subject'?b:'all'),study:()=>studyDetail(a,b),review:()=>reviewPage()});
 main.innerHTML=(Object.hasOwn(pages,route)?pages[route]:missing)();
 document.title=(main.querySelector('h1')?.textContent||'知微见远')+' · 知微见远';
 let simulation=null;if(route==='learn')simulation=(courseBy(a)?.chapters.find(ch=>ch.id===b)||courseBy(a)?.chapters[0])?.simulation;if(route==='experiments')simulation=view.lab;
@@ -49,7 +51,7 @@ function refreshInput(id){const el=document.getElementById(id),start=el?.selecti
 document.addEventListener('click',event=>{
 if(event.target.closest('.skip-link')){event.preventDefault();main.focus();return;}const el=event.target.closest('[data-action]');if(!el)return;const action=el.dataset.action,value=el.dataset.value,key=el.dataset.key,id=el.dataset.id;
 if(handleProjectAction(action,el,render)||handleTransferAction(action,el,render)||handleToolsAction(action,el,render)||handleAccountAction(action,el,render))return;
-if(handleComparisonAction(action,el,render))return;
+if(handleDiagnosticAction(action,el,render)||handleComparisonAction(action,el,render))return;
 if(handleStudyAction(action,el,render)||handleReviewAction(action,el,render))return;
 if(action==='course-subject'){view.subject=value;render();}
 else if(action==='course-level'){view.level=value;render();}
@@ -87,7 +89,7 @@ else if(action==='export-data'){if(!exportJSON(state))notify('当前浏览器无
 });
 document.addEventListener('input',event=>{
 if(event.isComposing)return;const el=event.target;handleTransferInput(event);handleProjectInput(event);
-handleStudyInput(event);handleReviewInput(event);handleComparisonInput(event);
+handleStudyInput(event);handleReviewInput(event);handleComparisonInput(event);handleDiagnosticInput(event);
 if(el.closest?.('#plan-form'))handleAccountChange(event);
 if(el.id==='global-search'){view.globalSearch=el.value;refreshInput(el.id);}
 if(el.id==='practice-search'){view.practiceSearch=el.value;resetQuestion();refreshInput(el.id);}
@@ -105,7 +107,7 @@ if(el.dataset.setting){state.settings[el.dataset.setting]=el.checked;applySettin
 if(el.name==='strategy'){const r=saveProject('survey');r.strategy=el.value;persist();render();}
 if(el.id==='survey-fill'){const r=saveProject('survey');persist();render();}
 });
-document.addEventListener('submit',event=>{if(handleComparisonSubmit(event,render))return;handleAccountSubmit(event,render);});
+document.addEventListener('submit',event=>{if(handleDiagnosticSubmit(event,render)||handleComparisonSubmit(event,render))return;handleAccountSubmit(event,render);});
 document.addEventListener('toggle',event=>{const element=event.target;if(!element.isConnected||!element.matches?.('details[data-tree-key]')||view.graphSearch)return;const opened=new Set(view.graphTreeOpen||[]);if(element.open)opened.add(element.dataset.treeKey);else opened.delete(element.dataset.treeKey);view.graphTreeOpen=[...opened];},true);
 document.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.classList.contains('graph-node')){event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
 if('scrollRestoration' in history)history.scrollRestoration='manual';

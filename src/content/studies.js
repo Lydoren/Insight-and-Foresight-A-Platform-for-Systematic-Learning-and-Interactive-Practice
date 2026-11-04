@@ -1,3 +1,4 @@
+import { studyExtensions } from './study-extensions.js';
 // Original guided studies. References point to the existing curriculum; no copies of chapters.
 const step = (id, title, courseId, chapterId, lab, problem, relation, reasoning, boundary, check, answer, unit, explanation, challenge) =>
   ({ id, title, courseId, chapterId, lab, problem, relation, reasoning, boundary, check, answer, unit, explanation, challenge });
@@ -252,6 +253,8 @@ export const studies = [
     ],
   },
 ];
+
+for (const study of studies) { const extra=studyExtensions[study.id]; if(extra){ const {source,...step}=extra; study.steps.push({...study.steps[source],...step}); } }
 
 export const studyBy = id => studies.find(item => item.id === id);
 export const studiesForCourse = id => studies.filter(item => item.courseIds.includes(id));

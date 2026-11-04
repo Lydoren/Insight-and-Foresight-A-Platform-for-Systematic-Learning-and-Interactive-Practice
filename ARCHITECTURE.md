@@ -33,13 +33,13 @@ flowchart TD
 
 ## 专题与复习
 
-`content/studies.js` 是八个专题及 24 个深入环节的纯数据源，按稳定的 courseId/chapterId/lab 引用已有内容。`tools/studies.js` 负责严格数值解析、核对、进度和 Markdown 导出；`pages/studies.js` 负责目录、环节导航、输入和保存。专题不是课程副本，也不自动标记课程完成。公开解释不被自动评分。
+`content/studies.js` 是八个专题及 32 个深入环节的纯数据源，按稳定的 courseId/chapterId/lab 引用已有内容。`tools/studies.js` 负责严格数值解析、核对、进度和 Markdown 导出；`pages/studies.js` 负责目录、环节导航、输入和保存。专题不是课程副本，也不自动标记课程完成。公开解释不被自动评分。
 
 `tools/review.js` 由 completed、bookmarks、answers 与 reviews 计算去重的章节清单。错题发生时间晚于 reviewedAt 时覆盖未来 dueDate 的暂缓状态；其他情况由本地日历日期判断到期。用户选择 1/3/7 天间隔，这是手动复习安排，不是学习效果预测算法。`pages/review.js` 管理筛选、回忆、要点展示和排期；原题仍在练习中心完成。
 
 两模块共享 `zhiwei-learning-v1`，在旧 schema 上增加 `studies[专题/环节] = {answer, reflection, checked, updatedAt?}` 与 `reviews[课程/章节] = {recall, dueDate?, reviewedAt?}`。存储层限制长度、校验日期并拒绝非法结构；没有新增 key 迁移或重置旧字段。`checked` 必须配合当前答案再次计算才能表示数值通过。
 
-路由：`#/studies`、`#/studies/subject/:subject`、`#/study/:id/:step?`、`#/review`。课程/章节提供进入专题和加入复习入口，搜索索引加入 8 个专题及 24 个环节。导航缓存保留复习筛选、选中章节与局部滚动。
+路由：`#/studies`、`#/studies/subject/:subject`、`#/study/:id/:step?`、`#/review`。课程/章节提供进入专题和加入复习入口，搜索索引加入 8 个专题及 32 个环节。导航缓存保留复习筛选、选中章节与局部滚动。
 
 `components/study-art.js` 用 SVG 裁切单个九格插画图板；8 个专题与复习各用独立区域，图像仅作装饰。`styles/studies.css` 负责三类连续布局及手机适配，字体继续使用本地 NotoSC。参考图和运行页面的插画、字号、内容长度存在差异，不能称为像素级一致。
 
@@ -180,3 +180,13 @@ hash 路由无需服务器重写；资源相对 index.html，适合静态站点�
 `state.comparisons[subject]` 保存整数参数与最多 5000 字的 reflection，storage 校验范围；旧记录缺少此字段时使用空对象。输入参数后点击“更新对照”生效，判断自动保存。该模块不改变实验完成状态。
 
 `content/study-challenges.js` 以专题 ID 定义八个末尾任务，复用专题详情页面。解释存在 `state.studies[专题ID+'/capstone'].reflection`，参考推导默认收起。专题导出包含综合挑战记录，数值环节进度仍只统计原有检查题。新增模块继续分离内容、计算、页面和保存，不引入后端或新依赖。
+
+## 问题诊断与专题深化
+
+路由为 `#/diagnose/:subject/:case?`（缺省数学第一例），四科共用一个连续工作台。`content/diagnostics.js` 是八个原创案例的证据、待核查结论、原因选项、修正数值、参考推导和专题引用；`tools/diagnostics.js` 严格解析数值并核对原因，提供纯 Markdown 导出；`pages/diagnostics.js` 负责选择案例、输入、反馈和保存。开放验证文字只保存，不被自动评判。
+
+`state.diagnostics[caseId]` 保存 choice、answer、reflection、checked、updatedAt；storage 校验选项范围、限制答案 64 字、解释 5000 字并拒绝危险键。更改原因或数值会撤销旧检查并立即更新页面状态，写解释不改变数值检查结果。导出和旧记录采用原有存储适配，未引入后端或代码执行服务。全站搜索仅索引案例标题、条件与待检查主张，不索引参考推导。
+
+`content/study-extensions.js` 为八个专题定义第四环节，在 `studies.js` 中按专题 ID 组合；每项复用同专题中已有的课程、章节和实验引用，原三个环节的 ID 与记录保持不变。进度分母取实际环节数。综合挑战仍位于末环节，原 capstone 记录键不变。
+
+`components/discipline-art.js` 从 2172×724 四格图板中显示单科的 1086×362 区域；图板作为装饰，不用于读取电路连接或数据值。`styles/diagnostics.css` 在既有样式后加载，组织诊断页及方法对照的局部插画尺寸。增加案例修改内容文件即可，增加学科则需扩充学科注册、诊断学科选择和图板映射。

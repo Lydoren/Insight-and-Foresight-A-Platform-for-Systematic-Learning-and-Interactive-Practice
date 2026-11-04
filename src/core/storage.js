@@ -13,6 +13,7 @@ export function createDefaultState() {
     projects: {},
     transfers: {},
     comparisons: {},
+    diagnostics: {},
     studies: {},
     reviews: {},
     plan: [],
@@ -217,6 +218,16 @@ function normalizeTransfers(value) {
   return records;
 }
 
+function normalizeDiagnostics(value) {
+  const records={};if(!isRecord(value))return records;
+  for(const [id,item] of Object.entries(value).slice(0,200)){
+    if(!isIdentifier(id)||id.length>100||!isRecord(item))continue;
+    const record={choice:Number.isInteger(item.choice)&&item.choice>=0&&item.choice<3?item.choice:null,answer:typeof item.answer==='string'?item.answer.slice(0,64):'',reflection:typeof item.reflection==='string'?item.reflection.slice(0,5000):'',checked:item.checked===true};
+    if(isISOString(item.updatedAt))record.updatedAt=item.updatedAt;
+    records[id]=record;
+  }
+  return records;
+}
 function normalizeComparisons(value) {
   const records={};if(!isRecord(value))return records;
   for(const id of ['math','cs','physics','data']){
@@ -287,6 +298,7 @@ function normalizeState(value) {
   state.projects = normalizeProjects(value.projects);
   state.transfers = normalizeTransfers(value.transfers);
   state.comparisons = normalizeComparisons(value.comparisons);
+  state.diagnostics = normalizeDiagnostics(value.diagnostics);
   state.studies = normalizeStudyRecords(value.studies);
   state.reviews = normalizeReviewRecords(value.reviews);
   state.lastLesson = lastLesson(value.lastLesson);

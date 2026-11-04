@@ -45,7 +45,7 @@
 | course-system.js | 四系列各四阶段、入门条件、完成目标、建议先修 |
 | transfer.js | 聚合 40 个双情境训练，保留旧任务 ID |
 | transfer-scenarios.js | 前一轮新增 12 项应用情境和数值、单位、图形数据 |
-| studies.js | 8 个专题、24 个深入环节、数值检查与已有课程/实验引用 |
+| studies.js | 8 个专题、32 个深入环节、数值检查与已有课程/实验引用 |
 
 这些文件是运行数据，不是准备材料。维护时修改公共内容源，页面数量、知识图谱和题库跟随聚合结果，不能另建页面专用课程副本。
 
@@ -67,7 +67,7 @@
 | project-workbook.js | 五阶段工作簿、字段保存、独立检查表、完成状态和报告导出 |
 | account.js | 概览、计划、笔记、作品、实验记录、阅读设置与导出 |
 | tools.js | 全站搜索与 CSV/TSV 分析界面 |
-| studies.js | 专题目录、三环节学习页、自动保存、检查、导出与相关学习入口 |
+| studies.js | 专题目录、四环节学习页、自动保存、检查、导出与相关学习入口 |
 | review.js | 到期/全部复习清单、学科筛选、回忆、要点和 1/3/7 天排期 |
 
 ## src/components：展示组件
@@ -205,3 +205,18 @@ index.html 中的顺序是加载顺序。文件后缀代表改版来源，不表
 | tests/comparisons.test.mjs | 独立公式、全参数边界、内容引用和保存兼容 |
 
 本轮准备资料位于项目外 `准备/2026-11-04-方法对照与综合挑战/`。正式目录没有复制整页参考图、验收截图或临时开发脚本；运行素材复用已有学科插画。
+
+## 问题诊断与专题深化维护
+
+| 文件 | 职责 |
+| --- | --- |
+| src/content/diagnostics.js | 八个诊断案例、原始材料、原因、数值、推导与专题关联 |
+| src/tools/diagnostics.js | 严格数值解析、原因与结果核对、记录导出 |
+| src/pages/diagnostics.js | 共用四科工作台、自动保存、反馈、案例切换 |
+| src/content/study-extensions.js | 八个专题新增第四环节；由 studies.js 聚合 |
+| src/components/discipline-art.js | 四科横向插画的裁切与唯一 SVG clip ID |
+| src/styles/diagnostics.css | 诊断桌面/手机布局及方法对照实体图尺寸 |
+| assets/diagnostic-scenes.png | 唯一在用的四科实体图板，2172×724 |
+| tests/diagnostics.test.mjs、diagnostics-ui.test.mjs | 独立答案验算、引用、搜索、存储兼容、改答撤销、转义与失败反馈 |
+
+准备目录 `准备/2026-11-04-问题诊断与学科质感/` 存放四张参考图、两版素材原稿、提示词、修改脚本、测试日志和验收对照。正式目录没有复制这些过程材料，没有新增依赖或独立课程副本。

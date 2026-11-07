@@ -1,3 +1,4 @@
+import { courseRouteEntry } from '../content/course-paths.js';
 import {
   courses, subjects, knowledge, icon, esc, link, state, view,
   courseBy, learnHref, search, crumb, missing,
@@ -54,20 +55,22 @@ export function subjectCard(id, variant = 'home') {
     + ' 章节</span><span class="cv-subject-enter">进入系列 ' + icon('arrow') + '</span></div></a>';
 }
 
-export function courseCard(course, { layout = 'catalog', index } = {}) {
+export function courseCard(course, { layout = 'catalog', index, routeEntry } = {}) {
   const subject = getSubject(course.subject);
   const visual = subject?.visual || { accent: '#59705a', soft: '#e7ede1' };
   const completed = course.chapters.filter((chapter) => state.completed.includes(course.id + '/' + chapter.id)).length;
+  const group = routeEntry?.unit;
+  const target = group ? '#/routes/' + routeEntry.subject + '/' + routeEntry.stage.id : learnHref(course.id);
   return '<a class="cv-course-card cv-course-card--' + layout + '" data-course="' + esc(course.id)
-    + '" href="' + learnHref(course.id)
+    + '" href="' + target
     + '" style="--subject-accent:' + visual.accent + ';--subject-soft:' + visual.soft + ';">'
     + '<div class="cv-course-art" aria-hidden="true">' + courseArt(course.id) + '</div>'
     + '<div class="cv-course-copy">'
     + (Number.isInteger(index) ? '<span class="cv-course-order">' + String(index + 1).padStart(2, '0') + '</span>' : '')
     + '<span class="cv-course-subject">' + esc(subject?.title || '') + '</span>'
-    + '<h3>' + esc(course.title) + '</h3><p>' + esc(course.summary) + '</p>'
+    + '<h3>' + esc(group?.title || course.title) + '</h3><p>' + esc(group?.summary || course.summary) + '</p>'
     + '<div class="cv-course-meta"><span>' + course.chapters.length + ' 章节'
-    + (course.level ? ' · ' + esc(course.level) : '') + '</span>' + icon('arrow') + '</div></div>'
+    + (group ? ' · ' + group.extensions.length + ' 条应用分支' : course.level ? ' · ' + esc(course.level) : '') + '</span>' + icon('arrow') + '</div></div>'
     + (completed ? '<span class="cv-course-progress" aria-label="已完成 ' + completed + ' / '
       + course.chapters.length + ' 章节"><span style="width:' + completed / course.chapters.length * 100
       + '%"></span></span>' : '')
@@ -99,7 +102,7 @@ export function home() {
     + '<div class="cv-section-heading"><h2 id="cv-subject-title">探索学习体系</h2>'
     + link('#/courses', '查看课程 ' + icon('arrow'), 'text-link') + '</div>'
     + '<div class="cv-subject-grid">' + subjects.map((subject) => subjectCard(subject.id)).join('')
-    + '</div></section>' + resumeLesson() + '<nav class="study-crosslinks" aria-label="深入学习">' + link('#/studies','专题研习 '+icon('arrow')) + '<span>把概念、推导与验证连起来</span>' + link('#/compare','方法对照 '+icon('arrow')) + link('#/diagnose','问题诊断 '+icon('arrow')) + link('#/review','复习工作台 '+icon('arrow')) + '</nav></div>';
+    + '</div></section>' + resumeLesson() + '<nav class="study-crosslinks" aria-label="深入学习">' + link('#/studies','专题研习 '+icon('arrow')) + '<span>把概念、推导与验证连起来</span>' + link('#/compare','方法对照 '+icon('arrow')) + link('#/diagnose','问题诊断 '+icon('arrow')) + link('#/validate','验证工作台 '+icon('arrow')) + link('#/review','复习工作台 '+icon('arrow')) + '</nav></div>';
 }
 
 export function catalog() {
@@ -117,14 +120,16 @@ export function catalog() {
     return terms.every((term) => text.includes(term));
   });
   const levels = [...new Set(courses.map((course) => course.level).filter(Boolean))];
-  const list = selected === 'all' ? interleave(filtered) : filtered;
+  const grouped = !terms.length && view.level === 'all';
+  const entries = grouped ? filtered.filter(course => courseRouteEntry(course.id)?.unit.courseId === course.id) : filtered;
+  const list = selected === 'all' ? interleave(entries) : entries;
   const direction = [['all', '全部'], ...subjects.map((subject) => [subject.id, subject.title])];
   return '<div class="page catalog-v2 cv-catalog">'
     + '<section class="cv-subject-grid cv-subject-grid--catalog" aria-label="学科系列">'
     + subjects.map((subject) => subjectCard(subject.id, 'catalog')).join('') + '</section>'
     + '<div class="cv-catalog-heading"><h1>课程中心</h1>'
     + search('course-search', '搜索课程、章节、知识点', view.search || '') + '</div>'
-    + '<nav class="study-crosslinks" aria-label="课程拓展">' + link('#/studies','专题研习 '+icon('arrow')) + '<span>选一条主线，深入理解几门相关课程</span>' + link('#/compare','方法对照 '+icon('arrow')) + link('#/diagnose','问题诊断 '+icon('arrow')) + link('#/review','复习工作台 '+icon('arrow')) + '</nav>'
+    + '<nav class="study-crosslinks" aria-label="课程拓展">' + link('#/routes' + (selected === 'all' ? '' : '/' + selected), '课程路线 ' + icon('arrow')) + link('#/studies','专题研习 '+icon('arrow')) + '<span>选一条主线，深入理解几门相关课程</span>' + link('#/compare','方法对照 '+icon('arrow')) + link('#/diagnose','问题诊断 '+icon('arrow')) + link('#/validate','验证工作台 '+icon('arrow')) + link('#/review','复习工作台 '+icon('arrow')) + '</nav>'
     + '<div class="cv-filter-bar"><div class="cv-filter-group" role="group" aria-label="学科方向">'
     + '<span class="cv-filter-label">学科方向</span>' + filterButtons(direction, selected, 'course-subject')
     + '</div><div class="cv-filter-group cv-filter-group--level" role="group" aria-label="课程难度">'
@@ -132,9 +137,12 @@ export function catalog() {
     + filterButtons([['all', '全部'], ...levels.map((level) => [level, level])], view.level, 'course-level')
     + '</div></div>'
     + '<p class="cv-result-count" role="status">' + (selected === 'all' ? '全部学科' : esc(getSubject(selected).title))
-    + ' · ' + filtered.length + ' 门课程'
+    + ' · ' + (grouped ? entries.length + ' 个主入口 · ' + filtered.length + ' 门课程' : filtered.length + ' 门课程')
     + (terms.length ? ' · 搜索“' + esc(view.search) + '”' : '') + '</p>'
-    + '<div class="cv-course-grid">' + (list.map((course) => courseCard(course)).join('')
+    + '<div class="cv-course-grid">' + (list.map(course => {
+      const entry = grouped ? courseRouteEntry(course.id) : null;
+      return courseCard(course, { routeEntry: entry?.unit.extensions.length ? entry : null });
+    }).join('')
       || '<div class="cv-empty"><h2>没有找到匹配的课程</h2><p>试试更简短的关键词，或调整学科与难度。</p></div>')
     + '</div></div>';
 }

@@ -3,7 +3,10 @@ let serial=0;
 const f=n=>Number(n.toFixed(3));
 export function newScene(type,p={},r={}){
  if(!definitions[type])return null;
- const id='tactile-'+(++serial),c=definitions[type].subject==='math'?'#42745a':'#437eb5',X=x=>420+x*85,Y=y=>245-y*47;
+ const isMath=definitions[type].subject==='math';
+ const id='tactile-'+(++serial),c=isMath?'#42745a':'#437eb5',X=x=>420+x*85,Y=y=>245-y*47;
+ const surface=isMath?['#fffdf2','#e8eee1','#a6baaa']:['#edf7fb','#bad4e6','#7cabc7'];
+ const rail=isMath?['#eef3e6','#c3d5c4','#93a999']:['#f0f4ef','#bcc8c7','#738689'];
  const txt=(x,y,t)=>`<text x="${x}" y="${y}" fill="#193b3a" font-size="18" text-anchor="middle">${t}</text>`;
  const wire=(x,y,a,b)=>`<path d="M${x} ${y}L${a} ${b}" stroke="#a08043" stroke-width="5" fill="none"/><path d="M${x} ${y-1}L${a} ${b-1}" stroke="#f2deb0" stroke-width="1"/>`;
  const block=(x,y,w,h,label)=>`<g filter="url(#${id}-shadow)"><path d="M${x} ${y}l10 -9h${w}v${h}l-10 9Z" fill="#a5b4b3"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="url(#${id}-porcelain)" stroke="#8d9c98"/><path d="M${x+5} ${y+5}h${w-10}" stroke="white" stroke-width="2"/>${txt(x+w/2,y+h/2+6,label)}</g>`;
@@ -35,5 +38,5 @@ export function newScene(type,p={},r={}){
  }
 
 
- return `<svg class="lab-scene tactile-scene" viewBox="0 0 840 500" role="img" aria-label="${definitions[type].label}"><title>${definitions[type].label}</title><defs><linearGradient id="${id}-porcelain" x2=".3" y2="1"><stop stop-color="#fffef6"/><stop offset=".48" stop-color="#e9e7db"/><stop offset="1" stop-color="#bfc8c2"/></linearGradient><radialGradient id="${id}-ball" cx=".3" cy=".25"><stop stop-color="#e9fff8"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="#183f39"/></radialGradient><linearGradient id="${id}-wood" x2="0" y2="1"><stop stop-color="#b38e60"/><stop offset=".2" stop-color="#725132"/><stop offset="1" stop-color="#503c2c"/></linearGradient><filter id="${id}-shadow" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="2" dy="5" stdDeviation="3" flood-opacity=".2"/></filter></defs><path d="M40 445L65 424H790L812 445V467H40Z" fill="url(#${id}-wood)" filter="url(#${id}-shadow)"/><path d="M55 445H802M65 451H790M70 459H780" stroke="#c49c63" opacity=".35"/><rect x="66" y="60" width="710" height="355" rx="8" fill="#def2e8" fill-opacity=".09" stroke="#b5c8be"/><path d="M70 68H768" stroke="white" stroke-width="3" opacity=".8"/>${body}</svg>`;
+ return `<svg class="lab-scene tactile-scene" viewBox="0 0 840 500" role="img" aria-label="${definitions[type].label}"><title>${definitions[type].label}</title><defs><linearGradient id="${id}-porcelain" x2=".3" y2="1"><stop stop-color="${surface[0]}"/><stop offset=".48" stop-color="${surface[1]}"/><stop offset="1" stop-color="${surface[2]}"/></linearGradient><radialGradient id="${id}-ball" cx=".3" cy=".25"><stop stop-color="#e9fff8"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="#183f39"/></radialGradient><linearGradient id="${id}-rail" x2="0" y2="1"><stop stop-color="${rail[0]}"/><stop offset=".36" stop-color="${rail[1]}"/><stop offset="1" stop-color="${rail[2]}"/></linearGradient><filter id="${id}-shadow" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="2" dy="5" stdDeviation="3" flood-opacity=".2"/></filter></defs><path d="M40 450L63 438H789L812 450V465H40Z" fill="url(#${id}-rail)" filter="url(#${id}-shadow)"/><path d="M56 451H796" stroke="#fafff6" stroke-width="2" opacity=".8"/><rect x="66" y="60" width="710" height="355" rx="8" fill="#def2e8" fill-opacity=".09" stroke="#b5c8be"/><path d="M70 68H768" stroke="white" stroke-width="3" opacity=".8"/>${body}</svg>`;
 }

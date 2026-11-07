@@ -40,7 +40,7 @@ test('module imports without window and defaults do not share mutable collection
   a.notes['math/derivative'] = 'note';
   assert.deepEqual(b, {
     version: 1, completed: [], notes: {}, bookmarks: [], answers: {},
-    experiments: [], analysisRecords: [], projects: {}, transfers: {}, comparisons: {}, diagnostics: {}, studies: {}, reviews: {}, plan: [], lastLesson: null,
+    experiments: [], analysisRecords: [], projects: {}, transfers: {}, comparisons: {}, diagnostics: {}, validations: {}, studies: {}, reviews: {}, plan: [], lastLesson: null,
     settings: { largeText: false, reducedMotion: false },
   });
 });

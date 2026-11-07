@@ -6,7 +6,28 @@ const fmt=v=>v===null||!Number.isFinite(v)?'—':Math.abs(v)>1e5?Number(v).toExp
 let serial=0;
 const text=(x,y,value,extra='')=>`<text x="${x}" y="${y}" ${extra}>${esc(value)}</text>`;
 const line=(x,y,a,b,extra='')=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" ${extra}/>`;
-function frame(title,body){const id='math-material-'+(++serial);return `<svg class="lab-scene math-scene" viewBox="0 0 840 550" role="img" aria-label="${esc(title)}"><title>${esc(title)}</title><defs><linearGradient id="${id}-metal"><stop stop-color="#5e543c"/><stop offset=".25" stop-color="#e0c58a"/><stop offset=".5" stop-color="#a28a51"/><stop offset=".7" stop-color="#f3dfb3"/><stop offset="1" stop-color="#6d6143"/></linearGradient><linearGradient id="${id}-wood" x2="0" y2="1"><stop stop-color="#b8996b"/><stop offset=".15" stop-color="#7e5e3c"/><stop offset="1" stop-color="#51402d"/></linearGradient><filter id="${id}-shadow"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-opacity=".19"/></filter></defs><g filter="url(#${id}-shadow)"><path d="M28 508L46 492H803L822 508V532H28Z" fill="url(#${id}-wood)"/><path d="M40 512H812M52 520H799" stroke="#c1a06a" opacity=".45"/><rect x="36" y="16" width="774" height="467" rx="5" fill="#e4f4e9" fill-opacity=".14" stroke="#b5c4b6"/><path d="M42 20H805V476" stroke="white" stroke-width="3" fill="none" opacity=".75"/>${[30,810].map(x=>`<ellipse cx="${x}" cy="492" rx="20" ry="7" fill="url(#${id}-metal)"/><rect x="${x-5}" y="180" width="10" height="312" rx="4" fill="url(#${id}-metal)"/><rect x="${x-12}" y="205" width="24" height="13" rx="3" fill="url(#${id}-metal)"/>`).join('')}</g><g fill="${INK}" font-family="NotoSC,sans-serif" font-size="18">${body}</g></svg>`;}
+function frame(title,body) {
+ const id='math-material-'+(++serial);
+ return `<svg class="lab-scene math-scene" viewBox="0 0 840 550" role="img" aria-label="${esc(title)}">
+  <title>${esc(title)}</title>
+  <defs>
+   <linearGradient id="${id}-glass" x2="1" y2="1">
+    <stop stop-color="#fffefa"/><stop offset=".55" stop-color="#f2f5e9"/><stop offset="1" stop-color="#e3ecdc"/>
+   </linearGradient>
+   <linearGradient id="${id}-edge" x2="0" y2="1">
+    <stop stop-color="#ebf3e5"/><stop offset="1" stop-color="#a2b4a1"/>
+   </linearGradient>
+  </defs>
+  <g aria-hidden="true">
+   <ellipse cx="420" cy="529" rx="370" ry="10" fill="#314f40" opacity=".09"/>
+   <rect x="23" y="22" width="794" height="499" rx="12" fill="url(#${id}-edge)" stroke="#aabaad"/>
+   <rect x="23" y="16" width="794" height="496" rx="12" fill="url(#${id}-glass)" stroke="#c1ccba"/>
+   <path d="M35 21H805" fill="none" stroke="#fffef8" stroke-width="2"/>
+   <path d="M36 518H804" fill="none" stroke="#6d8978" opacity=".26"/>
+  </g>
+  <g fill="${INK}" font-family="NotoSC,sans-serif" font-size="18">${body}</g>
+ </svg>`;
+}
 
 function plot(xmin,xmax,ymin,ymax,{square=false,xlabel='x',ylabel='y',left=58,right=802,top=30,bottom=442}={}){
  if(square){const scale=Math.min((right-left)/(xmax-xmin),(bottom-top)/(ymax-ymin)),cx=(xmin+xmax)/2,cy=(ymin+ymax)/2; xmin=cx-(right-left)/scale/2;xmax=cx+(right-left)/scale/2;ymin=cy-(bottom-top)/scale/2;ymax=cy+(bottom-top)/scale/2;}
@@ -17,15 +38,21 @@ function plot(xmin,xmax,ymin,ymax,{square=false,xlabel='x',ylabel='y',left=58,ri
  for(let y=Math.ceil(ymin/sy)*sy;y<ymax+sy*.001;y+=sy)grid+=line(left,Y(y),right,Y(y),'stroke="#d5dfd7" stroke-width=".8"')+text(left-12,Y(y)+5,fmt(y),'text-anchor="end" fill="#63776c" font-size="15"');
  const xAxis=Y(Math.max(ymin,Math.min(ymax,0))),yAxis=X(Math.max(xmin,Math.min(xmax,0)));
  grid+=line(left,xAxis,right+7,xAxis,'stroke="#60786c" stroke-width="1.3"')+line(yAxis,bottom,yAxis,top-8,'stroke="#60786c" stroke-width="1.3"')+text(right,492,xlabel,'text-anchor="end" font-size="17"')+text(left,20,ylabel,'font-size="17"');
- const clip=`<defs><clipPath id="${id}"><rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}"/></clipPath></defs>`;
+ const materials=[[G,'#ebfff3','#59967d','#1e5340'],[B,'#f2fbff','#6e9dc7','#2b5583'],[A,'#fff8d9','#d4a14d','#755020']];
+ const beadDefs=materials.map(([,light,mid,dark],i)=>`<radialGradient id="${id}-bead-${i}" cx="28%" cy="23%" r="74%"><stop stop-color="${light}"/><stop offset=".40" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient>`).join('');
+ const clip=`<defs><clipPath id="${id}"><rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}"/></clipPath>${beadDefs}</defs>`;
  const path=(points,color=G,extra='')=>`<polyline points="${points.map(p=>[X(p.x??p[0])+1,Y(p.y??p[1])+2].join(',')).join(' ')}" fill="none" stroke="#647567" stroke-opacity=".22" stroke-width="6" stroke-linejoin="round"/><polyline points="${points.map(p=>[X(p.x??p[0]),Y(p.y??p[1])].join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
  const curve=(fn,color=G,extra='')=>path(Array.from({length:241},(_,i)=>{const x=xmin+(xmax-xmin)*i/240;return{x,y:fn(x)};}),color,extra);
- const dot=(x,y,color=G,size=6)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="${size}" fill="${color}" stroke="#f5f3ed" stroke-width="2"/><circle cx="${X(x)-size*.3}" cy="${Y(y)-size*.35}" r="${size*.28}" fill="#fffdf0" opacity=".75"/>`;
+ const dot=(x,y,color=G,size=6)=>{
+  const index=materials.findIndex(([key])=>key===color),px=X(x),py=Y(y);
+  const fill=index<0?color:`url(#${id}-bead-${index})`;
+  return `<ellipse cx="${px+1}" cy="${py+size*.78}" rx="${size*.92}" ry="${size*.25}" fill="#293f36" opacity=".19"/><circle cx="${px}" cy="${py}" r="${size}" fill="${fill}" stroke="${color}" stroke-width=".8"/>`;
+ };
  const arrow=(a,b,color)=>{const x=X(a[0]),y=Y(a[1]),u=X(b[0]),v=Y(b[1]),angle=Math.atan2(v-y,u-x),w=12;return Math.hypot(u-x,v-y)<1?dot(b[0],b[1],color):line(x,y,u,v,`stroke="${color}" stroke-width="6"`)+line(x-1,y-1,u-1,v-1,`stroke="#e0eed9" stroke-width="1.2" opacity=".65"`)+`<path d="M${u} ${v}L${u-w*Math.cos(angle-.42)} ${v-w*Math.sin(angle-.42)}L${u-w*.7*Math.cos(angle)} ${v-w*.7*Math.sin(angle)}L${u-w*Math.cos(angle+.42)} ${v-w*Math.sin(angle+.42)}Z" fill="${color}"/>`;};
  return {X,Y,grid,clip,curve,path,dot,arrow,wrap:body=>clip+grid+`<g clip-path="url(#${id})">${body}</g>`};
 }
 export function mathScene(type,p,r){
- if(type==='derivative'){const a=1,h=p.h,g=plot(-1.2,3.2,-1,8,{ylabel:'f(x) = x²'}),q=[1+h,(1+h)**2],s=2+h;return frame('割线斜率、切线极限与两点间距',g.wrap(g.curve(x=>x*x)+g.curve(x=>2*x-1,A,'stroke-dasharray="7 6"')+(h?g.curve(x=>s*(x-1)+1,B):'')+g.dot(1,1)+g.dot(...q,B)+line(g.X(1),g.Y(1),g.X(q[0]),g.Y(1),'stroke="#62796b" stroke-dasharray="4 4"')+line(g.X(q[0]),g.Y(1),g.X(q[0]),g.Y(q[1]),'stroke="#62796b" stroke-dasharray="4 4"'))+text(g.X(1)-15,g.Y(1)+48,'A (1, 1)','text-anchor="end"')+text(g.X(q[0])+12,g.Y(q[1])-15,`B (${fmt(q[0])}, ${fmt(q[1])})`,'fill="'+B+'"')+text(565,50,h?`割线斜率 ${fmt(s)}`:'h = 0 · 显示切线极限','fill="'+B+'"')+text(565,80,'切线斜率 2','fill="'+A+'"'));}
+ if(type==='derivative'){const a=1,h=p.h,g=plot(-1.2,3.2,-1,8,{ylabel:'f(x) = x²'}),q=[1+h,(1+h)**2],s=2+h;return frame('割线斜率、切线极限与两点间距',g.wrap(g.curve(x=>x*x)+g.curve(x=>2*x-1,A,'stroke-dasharray="7 6"')+(h?g.curve(x=>s*(x-1)+1,B):'')+g.dot(1,1,A,8)+g.dot(...q,A,8)+line(g.X(1),g.Y(1),g.X(q[0]),g.Y(1),'stroke="#62796b" stroke-dasharray="4 4"')+line(g.X(q[0]),g.Y(1),g.X(q[0]),g.Y(q[1]),'stroke="#62796b" stroke-dasharray="4 4"'))+text(g.X(1)-15,g.Y(1)+48,'A (1, 1)','text-anchor="end"')+text(g.X(q[0])+12,g.Y(q[1])-15,`B (${fmt(q[0])}, ${fmt(q[1])})`,'fill="'+B+'"')+text(565,50,h?`割线斜率 ${fmt(s)}`:'h = 0 · 显示切线极限','fill="'+B+'"')+text(565,80,'切线斜率 2','fill="'+A+'"'));}
  if(type==='function'){const {a,b,c}=p,g=plot(-4,4,-12,12,{ylabel:'f(x)'}),v=r.vertex;return frame('二次函数的开口、顶点与纵轴交点',g.wrap(g.curve(x=>a*x*x+b*x+c)+g.dot(0,c,B)+(v?g.dot(...v):''))+text(260,20,`f(x) = ${fmt(a)}x² + ${fmt(b)}x + ${fmt(c)}`,'fill="'+G+'"')+text(600,20,v?`顶点 (${v.map(fmt).join(', ')})`:'a = 0 · '+r.kind)+(v&&v[1]>-11&&v[1]<11?text(g.X(v[0])+14,g.Y(v[1])+28,'顶点','fill="'+G+'"'):''));}
  if(type==='matrix'){const points=r.transformed,xs=points.map(q=>q[0]),ys=points.map(q=>q[1]),g=plot(Math.min(-.5,...xs)-.3,Math.max(1.5,...xs)+.5,Math.min(-.5,...ys)-.3,Math.max(1.5,...ys)+.3,{square:true});const polygon=(list,c,dash=false)=>`<polygon points="${list.map(q=>[g.X(q[0]),g.Y(q[1])].join(',')).join(' ')}" fill="${c}" fill-opacity=".09" stroke="${c}" stroke-width="2.5" ${dash?'stroke-dasharray="7 5"':''}/>`;return frame('单位正方形与矩阵变换后的图形，坐标等比例',g.wrap(polygon(r.original,B,true)+polygon(points,G)+g.arrow([0,0],points[1],G)+g.arrow([0,0],points[3],G)+points.map(q=>g.dot(...q,G,5)).join(''))+text(80,50,`M = [ ${fmt(p.a)}  ${fmt(p.b)} ; ${fmt(p.c)}  ${fmt(p.d)} ]`)+points.map((q,i)=>text(g.X(q[0])+12,g.Y(q[1])+(i===0?27:-15),`P${i} (${q.map(fmt).join(', ')})`)).join(''));}
  if(type==='vector'||type==='projection'){

@@ -1,7 +1,8 @@
 import {
-  courses, subjects, questions, projects, miniSVG, icon, esc, link, state, view,
+  courses, subjects, questions, projects, icon, esc, link, state, view,
   labNames, courseBy, lessonKey, learnHref, button, lastHref, notify, persist, downloadText,
 } from '../core/context.js';
+import { disciplineArt } from '../components/discipline-art.js';
 import { getSubject } from '../core/subjects.js';
 import { advancedDefinitions } from '../labs/advanced-config.js';
 import { extensionDefinitions } from '../labs/extension-config.js';
@@ -78,17 +79,21 @@ function planToolbar() {
       'account-plan-when', options.when, '')
     + '<span>' + selectPlans(plans(), options).length + ' 项安排</span></div></div>';
 }
-function nextCourseHTML() {
+function planCourse() {
   const last = state.lastLesson, lastId = typeof last === 'string' ? last.split('/')[0] : last?.courseId;
   const recent = courseBy(lastId);
   const course = recent || courses.find((item) => item.chapters.some((chapter) => state.completed.includes(lessonKey(item, chapter)))) || courses[0];
+  return { course, recent };
+}
+
+function nextCourseHTML(course, recent) {
   if (!course) return '';
   const chapter = course.chapters.find((item) => !state.completed.includes(lessonKey(course, item))) || course.chapters[0];
   if (!chapter) return '';
   const subject = getSubject(course.subject);
   return '<section class="av-card av-next-course"><h2>' + (recent ? '继续这门课程' : '从这里开始')
-    + '</h2><p>沿着课程顺序，完成下一步的理解与练习。</p><div class="av-next-art" aria-hidden="true">'
-    + miniSVG(chapter.simulation || subject?.visual.simulation || 'function') + '</div>'
+    + '</h2><p>沿着课程顺序，完成下一步的理解与练习。</p><div class="av-next-art validation-art" aria-hidden="true">'
+    + disciplineArt(course.subject, 'validation') + '</div>'
     + '<span class="av-subject-tag">' + esc(subject?.title || '') + '</span><h3>' + esc(chapter.title)
     + '</h3><p>' + esc(course.title) + '</p>' + link(learnHref(course.id, chapter.id), '进入课程 '
       + icon('arrow'), 'button primary') + '</section>';
@@ -106,18 +111,14 @@ function planSummary() {
     + (stats.weekMinutes ? '<p class="av-small">本周待办已填写的预计时长：' + stats.weekMinutes + ' 分钟</p>' : '') + '</section>';
 }
 function planPage() {
-  return '<div class="av-plan-layout"><div class="av-plan-main"><header class="av-plan-hero">'
-    + '<svg class="av-plan-art" viewBox="0 0 850 220" aria-hidden="true"><circle cx="545" cy="63" r="35" fill="#ead9b7" opacity=".7"/>'
-    + '<path d="M0 203 130 152 220 177 350 69 435 122 515 87 604 158 720 43 850 112V220H0Z" fill="#d6e0d4"/>'
-    + '<path d="M90 220 240 139 343 173 460 109 585 170 694 85 850 158V220Z" fill="#b7cab9" opacity=".62"/>'
-    + '<path d="M270 220 430 173 522 190 654 128 755 166 850 139V220Z" fill="#719c8b" opacity=".52"/>'
-    + '<g fill="none" stroke="#526f65" opacity=".4"><path d="M435 195Q525-70 675 195M405 173Q580 31 790 195"/>'
-    + '<ellipse cx="603" cy="166" rx="151" ry="37"/><path d="M603 19V215"/></g></svg>'
-    + '<div><h1>学习计划</h1><p>把学习目标，安排到下一步。</p></div></header>'
+  const { course, recent } = planCourse();
+  return '<header class="av-plan-hero"><div><h1>学习计划</h1><p>把学习目标，安排到下一步。</p></div>'
+    + '<div class="av-plan-art validation-art">' + disciplineArt(course?.subject || 'math', 'validation') + '</div></header>'
+    + '<div class="av-plan-layout"><div class="av-plan-main">'
     + '<section class="av-card av-form-card" aria-label="新增学习计划">' + plansForm() + '</section>'
     + '<section class="av-card av-plan-list" aria-label="学习安排">' + planToolbar()
     + '<div class="av-tasks">' + planHTML() + '</div></section></div><aside class="av-plan-side">'
-    + planSummary() + nextCourseHTML() + '</aside></div>';
+    + planSummary() + nextCourseHTML(course, recent) + '</aside></div>';
 }
 
 function noteEntries(filtered = true) {

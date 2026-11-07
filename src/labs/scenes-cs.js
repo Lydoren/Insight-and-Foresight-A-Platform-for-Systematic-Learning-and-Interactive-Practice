@@ -17,9 +17,42 @@ const circle = (x,y,r,fill='none',stroke=BLUE,width=1.5,extra='') => {const id='
 
 const rect = (x,y,w,h,fill='none',stroke=RULE,extra='') => `<path d="M${x} ${y}l5 -5h${w}v${h}l-5 5" fill="#b6c5cc" stroke="#8f9ea6" opacity=".55"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill==='none'?'#f2f1e9':fill}" stroke="${stroke}" ${extra}/><path d="M${x+3} ${y+3}h${Math.max(0,w-6)}" stroke="white" opacity=".8"/>`;
 let serial = 0;
-function context(type) { const id = `cs-${type}-${++serial}`; return { id, arrow:`url(#${id}-arrow)`, pale:`url(#${id}-pale)`, strong:`url(#${id}-strong)` }; }
+function context(type) {
+  const id = `cs-${type}-${++serial}`;
+  return { id, arrow:`url(#${id}-arrow)`, pale:`url(#${id}-pale)`, strong:`url(#${id}-strong)` };
+}
+function rail(c,x,y,width,height) {
+  return `<g aria-hidden="true">
+   <rect x="${x+3}" y="${y+4}" width="${width-6}" height="${height}" rx="3" fill="#253d46" opacity=".13"/>
+   <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="3" fill="url(#${c.id}-alloy)" stroke="#88969a"/>
+   <path d="M${x+6} ${y+3}h${width-12}" stroke="#f8fbf6" stroke-width="2"/>
+   <path d="M${x+6} ${y+height-2}h${width-12}" stroke="#5e7177" opacity=".35"/>
+  </g>`;
+}
+function memoryCell(c,x,y,w,h,current,excluded) {
+  const fill=current?c.strong:excluded?`url(#${c.id}-muted)`:c.pale;
+  const edge=current?'#285a9a':excluded?'#a7afb0':'#557e9b';
+  return `<g>
+   <rect x="${x+3}" y="${y+4}" width="${w}" height="${h}" rx="7" fill="#203e4a" opacity=".18"/>
+   <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${fill}" stroke="${edge}" stroke-width="1.5"/>
+   <path d="M${x+6} ${y+h-5}V${y+10}Q${x+6} ${y+5} ${x+12} ${y+5}H${x+w-7}" fill="none" stroke="#f5fcff" stroke-width="2" opacity=".86"/>
+   <path d="M${x+9} ${y+h-6}H${x+w-9}" stroke="${edge}" stroke-width="2" opacity=".68"/>
+  </g>`;
+}
 function svg(c,type,title,body) {
-  return `<svg class="lab-scene cs-scene" data-scene="${type}" viewBox="0 0 840 500" role="img" aria-label="${esc(title)}" xmlns="http://www.w3.org/2000/svg" font-family="NotoSC,sans-serif" style="display:block;width:100%;height:auto;overflow:visible"><title>${esc(title)}</title><defs><linearGradient id="${c.id}-pale" x2="0" y2="1"><stop stop-color="#e7eff8"/><stop offset="1" stop-color="#c5dbf2"/></linearGradient><linearGradient id="${c.id}-strong" x2="0" y2="1"><stop stop-color="#679bda"/><stop offset="1" stop-color="#3565a1"/></linearGradient><marker id="${c.id}-arrow" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="8" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker><linearGradient id="${c.id}-wood" x2="0" y2="1"><stop stop-color="#bd9c6a"/><stop offset=".15" stop-color="#775438"/><stop offset="1" stop-color="#4d3b2c"/></linearGradient><filter id="${c.id}-shadow"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-opacity=".2"/></filter></defs><path d="M25 485L40 472H805L820 485V499H25Z" fill="url(#${c.id}-wood)" filter="url(#${c.id}-shadow)"/><path d="M40 485H805M52 490H795" stroke="#c7aa77" opacity=".5"/>${body}</svg>`;
+  return `<svg class="lab-scene cs-scene" data-scene="${type}" viewBox="0 0 840 500" role="img" aria-label="${esc(title)}" xmlns="http://www.w3.org/2000/svg" font-family="NotoSC,sans-serif" style="display:block;width:100%;height:auto;overflow:visible">
+   <title>${esc(title)}</title>
+   <defs>
+    <linearGradient id="${c.id}-pale" x2="0" y2="1"><stop stop-color="#f5fcff"/><stop offset=".26" stop-color="#b3d6e9"/><stop offset=".52" stop-color="#e1f1f7"/><stop offset="1" stop-color="#8db5cd"/></linearGradient>
+    <linearGradient id="${c.id}-strong" x2="0" y2="1"><stop stop-color="#edf7ff"/><stop offset=".26" stop-color="#7ba8e5"/><stop offset=".55" stop-color="#c7e0fa"/><stop offset="1" stop-color="#6b9ad2"/></linearGradient>
+    <linearGradient id="${c.id}-muted" x2="0" y2="1"><stop stop-color="#f4f5ef"/><stop offset=".5" stop-color="#e1e6e3"/><stop offset="1" stop-color="#c4cfcc"/></linearGradient>
+    <linearGradient id="${c.id}-alloy" x2="0" y2="1"><stop stop-color="#78878d"/><stop offset=".20" stop-color="#e5e8e2"/><stop offset=".43" stop-color="#b7c2c1"/><stop offset=".59" stop-color="#d5dcd6"/><stop offset="1" stop-color="#68797c"/></linearGradient>
+    <linearGradient id="${c.id}-brass"><stop stop-color="#85643d"/><stop offset=".36" stop-color="#ead6a4"/><stop offset=".62" stop-color="#be975b"/><stop offset="1" stop-color="#725030"/></linearGradient>
+    <marker id="${c.id}-arrow" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="8" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker>
+   </defs>
+   ${type==='binary'?'':rail(c,30,487,780,7)}
+   ${body}
+  </svg>`;
 }
 const arrow = (c,x,y,x2,y2,color=BLUE,width=2,extra='') => line(x,y,x2,y2,color,width,`marker-end="${c.arrow}" ${extra}`);
 const sequence = values => values.length ? values.map(letter).join(' → ') : '尚未访问';
@@ -28,6 +61,7 @@ function binaryScene(c,p,r) {
   const values=r.array || [], w=values.length ? 752/values.length : 752, X=i=>44+i*w, mid=r.mid;
   let body=text(44,42,'有序数组',18)+text(796,42,`查找目标 ${n(p.target ?? r.target)}`,18,BLUE,'end');
   if (!values.length) return svg(c,'binary','二分查找：数组为空',body+text(420,250,'数组为空，没有可查找的元素。',22,QUIET,'middle'));
+  body+=rail(c,34,253,772,29);
   const pointers=new Map();
   for (const [label,index] of [['low',r.low],['mid',mid],['high',r.high]]) if (Number.isInteger(index)) {
     const safe=Math.max(-.25,Math.min(values.length-.75,index));
@@ -35,16 +69,19 @@ function binaryScene(c,p,r) {
   }
   for (const [index,labels] of pointers) {
     const color=labels.includes('mid')?BLUE:INK, x=X(index)+w/2;
-    body+=text(x,94,labels.join(' / '),18,color,'middle')+arrow(c,x,104,x,147,color);
+    body+=text(x,94,labels.join(' / '),18,color,'middle')
+      +`<rect x="${x-6}" y="117" width="12" height="28" rx="3" fill="url(#${c.id}-brass)" stroke="#8f6b3c"/><path d="M${x-3} 121v20" stroke="#ffecc1" opacity=".75"/>`
+      +arrow(c,x,145,x,183,color);
   }
   values.forEach((v,i)=>{
     const excluded=i<r.low||i>r.high, current=i===mid;
     body+=`<g data-index="${i}" data-value="${v}" data-state="${current?'current':excluded?'excluded':'available'}">`+
-      numeric(X(i)+w/2,173,i,15,QUIET)+rect(X(i),188,w,69,current?c.pale:excluded?'#e5e6e2':'none',current?BLUE:RULE)+numeric(X(i)+w/2,232,v,27,excluded?'#8b9595':INK)+'</g>';
+      memoryCell(c,X(i)+3,188,w-6,68,current,excluded)+numeric(X(i)+w/2,231,v,27,excluded?'#52686b':INK)
+      +numeric(X(i)+w/2,307,i,15,QUIET)+'</g>';
   });
-  if (r.low<=r.high) body+=path(`M${X(r.low)+2} 271v8q0 7 7 7h${w*(r.high-r.low+1)-18}q7 0 7-7v-8`,BLUE,1.6)+text((X(r.low)+X(r.high)+w)/2,314,`当前查找区间 [${r.low}, ${r.high}]`,18,BLUE,'middle');
-  else body+=text(420,309,'low > high，搜索区间已空',20,BLUE,'middle');
-  body+=text(44,385,r.message || '先确定搜索区间，再进行比较。',20)+text(44,429,r.found?`找到目标：索引 ${r.index}`:r.done?'目标不在数组中。':'索引从 0 开始；边界表示本次比较前的区间。',17,QUIET);
+  if (r.low<=r.high) body+=path(`M${X(r.low)+2} 322v8q0 7 7 7h${w*(r.high-r.low+1)-18}q7 0 7-7v-8`,BLUE,1.6)+text((X(r.low)+X(r.high)+w)/2,365,`当前查找区间 [${r.low}, ${r.high}]`,18,BLUE,'middle');
+  else body+=text(420,360,'low > high，搜索区间已空',20,BLUE,'middle');
+  body+=text(44,411,r.message || '先确定搜索区间，再进行比较。',20)+text(44,451,r.found?`找到目标：索引 ${r.index}`:r.done?'目标不在数组中。':'索引从 0 开始；边界表示本次比较前的区间。',17,QUIET);
   return svg(c,'binary',`二分查找，目标${n(p.target??r.target)}，比较${r.comparisons}次，${r.message||''}`,body);
 }
 

@@ -12,18 +12,32 @@ const line = (x1,y1,x2,y2,color='#c8d5cf',width=1,extra='') => `<line x1="${x1}"
 const dot = (x,y,r=5,color=TEAL,extra='') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" ${extra}/>`;
 const path = (points,color=TEAL,width=2.5,extra='') => `<polyline points="${points.map(([x,y])=>x+','+y).join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" ${extra}/>`;
 const frame = (type,title,body,height=500) => materialFrame(type,title,body,height);
-let materialSequence=0;
 function materialFrame(type,title,body,height=500){
- let hash=2166136261;for(const c of body)hash=Math.imul(hash^c.charCodeAt(0),16777619);const id='data-material-'+type+'-'+(hash>>>0).toString(36);
- let defs=`<filter id="${id}-shadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="2" dy="4" stdDeviation="2" flood-color="#264d47" flood-opacity=".22"/></filter>`;
+ let hash=2166136261;
+ for(const char of body)hash=Math.imul(hash^char.charCodeAt(0),16777619);
+ const id='data-material-'+type+'-'+(hash>>>0).toString(36);
  const colors=[TEAL,BLUE,COPPER,'#79958a'];
- colors.forEach((c,i)=>{defs+=`<linearGradient id="${id}-bar-${i}" x2="1" y2="1"><stop stop-color="#dfefdf" stop-opacity=".8"/><stop offset=".22" stop-color="${c}" stop-opacity=".5"/><stop offset="1" stop-color="${c}"/></linearGradient><radialGradient id="${id}-bead-${i}" cx="28%" cy="25%"><stop stop-color="#f0fff7"/><stop offset=".32" stop-color="${c}"/><stop offset="1" stop-color="#234945"/></radialGradient>`;});
+ const defs=colors.map((color,index)=>`
+  <linearGradient id="${id}-bar-${index}" x2="1" y2="1">
+   <stop stop-color="#f7fff5" stop-opacity=".88"/><stop offset=".35" stop-color="${color}" stop-opacity=".64"/>
+   <stop offset="1" stop-color="${color}"/>
+  </linearGradient>
+  <radialGradient id="${id}-bead-${index}" cx="29%" cy="24%" r="77%">
+   <stop stop-color="#e8fff4"/><stop offset=".29" stop-color="${color}"/>
+   <stop offset=".81" stop-color="${color}"/><stop offset="1" stop-color="#1d4844"/>
+  </radialGradient>`).join('');
  body=body.replace(/<rect\b[^>]*\/>/g,tag=>{
-  const attr=k=>tag.match(new RegExp(k+'="([^"]+)"'))?.[1],x=+attr('x'),y=+attr('y'),w=+attr('width'),h=+attr('height'),i=colors.indexOf(attr('fill'));
-  if(i<0||![x,y,w,h].every(Number.isFinite)||w<8||h<1)return tag;
-  return `<g filter="url(#${id}-shadow)">${tag.replace('fill="'+colors[i]+'"','fill="url(#'+id+'-bar-'+i+')"')}<path d="M${x} ${y}l5 -5h${w}l-5 5Z" fill="#dcece5" opacity=".7"/><path d="M${x+w} ${y}l5 -5v${h}l-5 5Z" fill="${colors[i]}" opacity=".7"/><path d="M${x+2} ${y+2}v${Math.max(0,h-4)}" stroke="#effcf3" stroke-width="2" opacity=".7"/></g>`;
+  const attr=key=>tag.match(new RegExp(key+'="([^"]+)"'))?.[1];
+  const x=+attr('x'),y=+attr('y'),w=+attr('width'),h=+attr('height'),index=colors.indexOf(attr('fill'));
+  if(index<0||![x,y,w,h].every(Number.isFinite)||w<8||h<1||attr('opacity'))return tag;
+  // Inset reflections stay inside each bar, preserving the edges of adjacent bins.
+  return tag.replace('fill="'+colors[index]+'"','fill="url(#'+id+'-bar-'+index+')"')
+    +`<path d="M${x+2} ${y+h-1}V${y+1}H${x+w-2}" fill="none" stroke="#f1fff7" stroke-width="1.2" opacity=".68"/>`;
  });
- body=body.replace(/<circle\b[^>]*\/>/g,tag=>{const i=colors.findIndex(c=>tag.includes('fill="'+c+'"'));return i<0?tag:tag.replace('fill="'+colors[i]+'"','fill="url(#'+id+'-bead-'+i+')" filter="url(#'+id+'-shadow)"');});
+ body=body.replace(/<circle\b[^>]*\/>/g,tag=>{
+  const index=colors.findIndex(color=>tag.includes('fill="'+color+'"'));
+  return index<0?tag:tag.replace('fill="'+colors[index]+'"','fill="url(#'+id+'-bead-'+index+')"');
+ });
  return `<svg class="lab-scene data-scene" data-scene="${type}" viewBox="0 0 840 ${height}" role="img" aria-label="${esc(title)}" xmlns="http://www.w3.org/2000/svg" font-family="NotoSC,sans-serif"><title>${esc(title)}</title><defs>${defs}</defs>${body}</svg>`;
 }
 
@@ -59,10 +73,10 @@ function regressionScene(points,r) {
   const residuals=points.map((p,i)=>`<g data-observation="${i}" data-x="${p.x}" data-y="${p.y}" data-fitted="${fittedValues[i]}"><title>${esc('x='+number(p.x)+'，观测='+number(p.y)+'，拟合='+number(fittedValues[i])+'，残差='+number(residualValues[i]))}</title>`
     +line(a.X(p.x),a.Y(p.y),a.X(p.x),a.Y(fittedValues[i]),TEAL,1.4,'stroke-dasharray="5 5" opacity=".55"')+dot(a.X(p.x),a.Y(p.y),5.8,TEAL)+'</g>').join('');
   const equation='ŷ = '+number(r.slope,3)+'x '+(r.intercept<0?'−':'+')+' '+number(Math.abs(r.intercept),3);
-  const legend=dot(84,470,5,TEAL)+text(100,476,'观测数据',{size:16})+line(260,470,295,470,INK,2.5)+text(305,476,'拟合直线',{size:16})
+  const legend=dot(84,470,5,TEAL)+text(100,476,'观测数据',{size:16})+line(260,470,295,470,TEAL,2.5)+text(305,476,'拟合直线',{size:16})
     +line(480,460,480,480,TEAL,1.5,'stroke-dasharray="4 4"')+text(497,476,'竖直差值：残差 y − ŷ',{size:16});
   const rows=points.map((p,i)=>`<tr><th scope="row">${i+1}</th><td>${number(p.x)}</td><td>${number(p.y)}</td><td>${number(fittedValues[i])}</td><td>${number(residualValues[i])}</td><td>${number(residualValues[i]**2)}</td></tr>`).join('');
-  return frame('regression','最小二乘回归：'+equation+'；R² '+number(r.rSquared),a.body+path([[a.X(xd[0]),a.Y(predict(xd[0]))],[a.X(xd[1]),a.Y(predict(xd[1]))]],INK)+residuals+text(790,24,equation,{anchor:'end',size:20,mono:true})+legend)
+  return frame('regression','最小二乘回归：'+equation+'；R² '+number(r.rSquared),a.body+path([[a.X(xd[0]),a.Y(predict(xd[0]))],[a.X(xd[1]),a.Y(predict(xd[1]))]],TEAL)+residuals+text(790,24,equation,{anchor:'end',size:20,mono:true})+legend)
     +`<details class="data-scene-details"><summary>拟合值与残差 · ${points.length} 个观测</summary><table class="data-scene-table"><thead><tr><th scope="col">序号</th><th scope="col">x</th><th scope="col">观测 y</th><th scope="col">拟合 ŷ</th><th scope="col">残差 y − ŷ</th><th scope="col">残差平方</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row" colspan="5">残差平方和</th><td>${number(r.sumSquaredError)}</td></tr></tfoot></table></details>`;
 }
 
@@ -124,8 +138,12 @@ function bootstrapScene(p,r) {
   const a=axes({xd:[0,80],yd:[10,27],xTicks:ticks(0,80,8),yTicks:[10,13,16,19,22,25,27],xLabel:'重复次数',yLabel:'重抽样本均值',bottom:329});
   let body=a.body+line(a.left,a.Y(r.sourceMean),a.right,a.Y(r.sourceMean),COPPER,1.8,'stroke-dasharray="6 5"')
     +r.means.map((v,i)=>`<g data-resample="${i+1}" data-mean="${v}"><title>第${i+1}次均值 ${number(v)}</title>`+dot(a.X(i+1),a.Y(v),4.1)+ '</g>').join('')
-    +text(790,25,'原样本均值 '+number(r.sourceMean),{anchor:'end',size:19,color:COPPER})+text(70,420,'本次重抽 · 有放回',{size:18});
-  body+=r.sample.length?r.sample.map((v,i)=>dot(105+i*91,460,23,'#deece7')+text(105+i*91,467,v,{size:21,mono:true,anchor:'middle'})).join(''):text(420,197,'尚未开始重抽',{anchor:'middle',size:22,color:'#63827b'});
+    +text(790,25,'原样本均值 '+number(r.sourceMean),{anchor:'end',size:19,color:COPPER});
+  const hasResample=r.sample.length>0;
+  const displayed=hasResample?r.sample:r.source;
+  body+=text(70,420,hasResample?'本次重抽 · 有放回':'原样本 · 抽样前',{size:18});
+  body+=displayed.map((v,i)=>dot(105+i*91,460,23,'#deece7')+text(105+i*91,467,v,{size:21,mono:true,anchor:'middle'})).join('');
+  if(!hasResample)body+=text(420,197,'尚未开始重抽',{anchor:'middle',size:22,color:'#63827b'});
   return frame('bootstrap','自助抽样'+r.step+'次，均值平均'+number(r.estimate)+'，重抽标准差'+number(r.se),body);
 }
 

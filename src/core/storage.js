@@ -1,3 +1,5 @@
+import { validationSuites, isValidationValue } from '../content/validation.js';
+
 const STORAGE_KEY = 'zhiwei-learning-v1';
 const UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
@@ -14,6 +16,7 @@ export function createDefaultState() {
     transfers: {},
     comparisons: {},
     diagnostics: {},
+    validations: {},
     studies: {},
     reviews: {},
     plan: [],
@@ -228,6 +231,20 @@ function normalizeDiagnostics(value) {
   }
   return records;
 }
+function normalizeValidations(value) {
+  const records = {};
+  if (!isRecord(value)) return records;
+  for (const id of Object.keys(validationSuites)) {
+    const item = value[id];
+    if (!isRecord(item) || !isValidationValue(id, item.value)) continue;
+    records[id] = {
+      value: item.value,
+      reflection: typeof item.reflection === 'string' ? item.reflection.slice(0, 5000) : '',
+    };
+  }
+  return records;
+}
+
 function normalizeComparisons(value) {
   const records={};if(!isRecord(value))return records;
   for(const id of ['math','cs','physics','data']){
@@ -299,6 +316,7 @@ function normalizeState(value) {
   state.transfers = normalizeTransfers(value.transfers);
   state.comparisons = normalizeComparisons(value.comparisons);
   state.diagnostics = normalizeDiagnostics(value.diagnostics);
+  state.validations = normalizeValidations(value.validations);
   state.studies = normalizeStudyRecords(value.studies);
   state.reviews = normalizeReviewRecords(value.reviews);
   state.lastLesson = lastLesson(value.lastLesson);

@@ -7,13 +7,13 @@
 .exp-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:16px;font-weight:600;margin:7px 0 24px}.exp-directory-heading small{display:none}.exp-directory-group h2{display:none}.exp-directory-items{display:flex;flex-direction:column;gap:8px}
 .exp-lab-option{position:relative;display:block;text-align:left;width:100%;padding:9px 0 9px 15px;min-height:42px;border:0;border-radius:0;background:transparent;color:#334f44;font:400 15px/1.6 NotoSC,sans-serif;cursor:pointer;box-shadow:none}
 .exp-lab-option:hover{color:var(--exp-accent);background:transparent}.exp-lab-option.active{color:var(--exp-accent);font-weight:600;background:transparent}.exp-lab-option.active:before{content:'';position:absolute;top:11px;bottom:11px;left:0;width:3px;background:var(--exp-accent);border-radius:2px}.exp-item-index{display:none}
-.exp-main{min-width:0}.exp-page-heading{display:flex;gap:28px;align-items:start;justify-content:space-between;margin:0 0 24px}.exp-page-heading h1{font:600 clamp(29px,3vw,40px)/1.4 NotoSC,sans-serif;letter-spacing:.01em;color:var(--exp-deep);margin:0 0 8px}.exp-page-heading p{font-size:15px;line-height:1.8;margin:0;max-width:620px;color:#3e5b4d}
-.exp-heading-tools{display:flex;flex-direction:column;gap:16px;align-items:flex-end;flex-shrink:0;padding-top:10px}.exp-heading-tools>.text-link{font-size:13px;color:var(--exp-muted)}
+.exp-main{min-width:0}
+
 .exp-subject-switcher{display:flex;gap:22px;flex-wrap:nowrap;border:0;background:transparent;padding:0;border-radius:0}.exp-subject-option{padding:0 0 10px;border:0;border-bottom:2px solid transparent;background:none;color:#385349;border-radius:0;white-space:nowrap;min-height:0;font-size:15px}.exp-subject-option strong{font-weight:400}.exp-subject-option.active{border-color:var(--exp-accent);color:var(--exp-accent);background:none}.exp-subject-option.active strong{font-weight:600}.exp-subject-icon,.exp-subject-copy small,.exp-subject-count{display:none}
 #main .experiments-v4 .exp-station,#main .experiments-v4 #simulation-host,#main .experiments-v4 .lab-advanced,#main .experiments-v4 .lab-extension,#main .experiments-v4 .simulation,#main .experiments-v4 .simulation.science{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;min-width:0}
 #main .experiments-v4 .lab-header,#main .experiments-v4 .simulation-header,#main .experiments-v4 .science-header{display:none}
 #main .experiments-v4 .advanced-workspace,#main .experiments-v4 .lab-workspace,#main .experiments-v4 .science-workspace,#main .experiments-v4 .simulation-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:48px;align-items:start;padding:0;margin:0;border:0;background:transparent}
-#main .experiments-v4 .exp-subject-switcher{margin:0;padding:0}#main .experiments-v4 .exp-subject-option{min-height:0;padding:0 0 10px;font-size:15px}.exp-heading-tools>.text-link{position:absolute;right:0;top:44px}.exp-heading-tools{position:relative}.exp-page-heading{min-height:82px;margin-bottom:12px}
+#main .experiments-v4 .exp-subject-switcher{margin:0;padding:0}#main .experiments-v4 .exp-subject-option{min-height:0;padding:0 0 10px;font-size:15px}
 #main .experiments-v4 .advanced-main,#main .experiments-v4 .simulation-visual{min-width:0}
 #main .experiments-v4 .advanced-visual,#main .experiments-v4 .lab-visual,#main .experiments-v4 .science-visual,#main .experiments-v4 .simulation-canvas{padding:0;min-height:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden}
 #main .experiments-v4 .lab-scene,#main .experiments-v4 .advanced-diagram,#main .experiments-v4 .lab-visual>svg,#main .experiments-v4 .science-visual>svg,#main .experiments-v4 .simulation-canvas>svg{width:100%;height:auto;max-height:none;display:block;margin:0}
@@ -42,6 +42,84 @@
 #main .experiments-v4 .science-chart-pair{gap:20px}#main .experiments-v4 .science-chart-pair>div{background:none;border:0;padding:0}#main .experiments-v4 .science-track,#main .experiments-v4 .science-pendulum{background:none;border:0;max-width:none}#main .experiments-v4 .science-footer,#main .experiments-v4 .simulation-footer{border:0;background:none;padding:10px 0;display:flex;gap:20px}#main .experiments-v4 .simulation-target-form,#main .experiments-v4 .simulation-sort-choice{margin:0;padding:0;display:flex;gap:15px;align-items:center;font-size:15px;background:none}#main .experiments-v4 .simulation-target-form input{max-width:120px}
 #main .experiments-v4 .exp-related{display:flex;gap:28px;padding:24px 0;border:0;border-top:1px solid var(--exp-line);border-radius:0;background:none;margin-top:28px}#main .experiments-v4 .exp-related h2{font:600 16px NotoSC,sans-serif;white-space:nowrap;margin:0}#main .experiments-v4 .exp-related>div{display:flex;gap:30px;flex-wrap:wrap}#main .experiments-v4 .exp-related-link{display:flex;align-items:center;gap:18px}#main .experiments-v4 .exp-related-link small{display:block;font-size:13px;color:var(--exp-muted)}#main .experiments-v4 .exp-related-link strong{font-size:15px;font-weight:500}#main .experiments-v4 .exp-related-link .icon{width:18px}
 .exp-analysis-entry{margin:40px 0 0 210px;padding:28px 0;border-top:1px solid var(--exp-line);display:flex;gap:20px;align-items:center;background:none;border-radius:0}.exp-analysis-entry h2{font-size:21px;font-weight:550;margin:0 0 8px}.exp-analysis-entry p{font-size:14px;margin:0;color:var(--exp-muted)}.exp-analysis-entry>.button{margin-left:auto;white-space:nowrap;background:none;border:0}.exp-analysis-icon .icon{width:36px;height:36px}
-@media(max-width:1250px){#main .experiments-v4{padding:26px 26px 45px}.exp-layout{grid-template-columns:158px minmax(0,1fr);gap:24px}.exp-subject-switcher{gap:15px}.exp-page-heading{gap:15px}.exp-page-heading h1{font-size:32px}.exp-page-heading p{font-size:14px}#main .experiments-v4 .advanced-workspace,#main .experiments-v4 .lab-workspace,#main .experiments-v4 .science-workspace,#main .experiments-v4 .simulation-layout{grid-template-columns:minmax(0,1fr) 210px;gap:20px}#main .experiments-v4 .lab-controls,#main .experiments-v4 .science-controls,#main .experiments-v4 .simulation-controls{padding-left:18px}.exp-analysis-entry{margin-left:182px}.exp-subject-option{font-size:13px}}
-@media(max-width:1000px){.exp-page-heading{display:block}.exp-heading-tools{flex-direction:row;align-items:center;justify-content:space-between;margin:16px 0 0;padding:0}.exp-heading-tools .text-link{font-size:13px}.exp-layout{grid-template-columns:148px minmax(0,1fr);gap:22px}.exp-lab-option{font-size:14px}#main .experiments-v4 .advanced-workspace,#main .experiments-v4 .lab-workspace,#main .experiments-v4 .science-workspace,#main .experiments-v4 .simulation-layout{grid-template-columns:minmax(0,1fr) 185px}#main .experiments-v4 .lab-field>span,#main .experiments-v4 .simulation-field>label,#main .experiments-v4 .science-field>label{font-size:13px}#main .experiments-v4 .lab-timeline{gap:8px}#main .experiments-v4 .lab-timeline-track{min-width:120px}}
-@media(max-width:760px){#main .experiments-v4{padding:20px 18px 40px}.exp-layout{display:flex;flex-direction:column;gap:20px}.exp-directory{position:static;max-height:none;width:100%;border:0;border-bottom:1px solid var(--exp-line);padding:0 0 10px;overflow:visible}.exp-directory-heading{display:none}.exp-directory-items{flex-direction:row;overflow:auto;gap:20px}.exp-lab-option{width:auto;min-width:max-content;padding:7px 0;font-size:14px}.exp-lab-option.active:before{top:auto;bottom:0;width:100%;height:2px}.exp-main{width:100%}.exp-page-heading{margin-bottom:16px}.exp-page-heading h1{font-size:29px}.exp-subject-switcher{gap:16px;overflow:auto}.exp-subject-option{font-size:14px}.exp-heading-tools>.text-link{display:none}#main .experiments-v4 .advanced-workspace,#main .experiments-v4 .lab-workspace,#main .experiments-v4 .science-workspace,#main .experiments-v4 .simulation-layout{grid-template-columns:1fr;gap:16px}#main .experiments-v4 .lab-controls,#main .experiments-v4 .science-controls,#main .experiments-v4 .simulation-controls{border:0;border-top:1px solid var(--exp-line);padding:18px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:18px}#main .experiments-v4 .advanced-control-heading,#main .experiments-v4 .lab-controls>h4,#main .experiments-v4 .science-controls:before,#main .experiments-v4 .simulation-controls:before,#main .experiments-v4 .advanced-formula,#main .experiments-v4 .science-control-actions{grid-column:1/-1;margin:0}#main .experiments-v4 .lab-field,#main .experiments-v4 .simulation-field,#main .experiments-v4 .science-field{margin:0}#main .experiments-v4 .lab-controls select{width:100%}#main .experiments-v4 .lab-timeline{padding-top:12px}#main .experiments-v4 .lab-timeline-track{order:3;flex-basis:100%}#main .experiments-v4 .advanced-metrics,#main .experiments-v4 .lab-metrics,#main .experiments-v4 .science-metrics{flex-wrap:wrap;row-gap:20px}#main .experiments-v4 .advanced-metrics>div,#main .experiments-v4 .lab-metrics>div,#main .experiments-v4 .science-metric{flex-basis:50%;padding:0 10px}#main .experiments-v4 .advanced-metrics>div:nth-child(odd),#main .experiments-v4 .lab-metrics>div:nth-child(odd),#main .experiments-v4 .science-metric:nth-child(odd){border-left:0}#main .experiments-v4 .advanced-metrics strong,#main .experiments-v4 .lab-metrics strong,#main .experiments-v4 .science-metric strong{font-size:26px}#main .experiments-v4 .exp-related{display:block}#main .experiments-v4 .exp-related h2{margin-bottom:15px}.exp-analysis-entry{margin:30px 0 0;flex-wrap:wrap;gap:12px}.exp-analysis-entry>.button{margin-left:0}#main .experiments-v4 .science-controls>textarea,#main .experiments-v4 .science-controls>.science-data-label,#main .experiments-v4 .science-input-note{grid-column:1/-1}}
+@media(max-width:1250px){#main .experiments-v4{padding:26px 26px 45px}.exp-layout{grid-template-columns:158px minmax(0,1fr);gap:24px}.exp-subject-switcher{gap:15px}#main .experiments-v4 .advanced-workspace,#main .experiments-v4 .lab-workspace,#main .experiments-v4 .science-workspace,#main .experiments-v4 .simulation-layout{grid-template-columns:minmax(0,1fr) 210px;gap:20px}#main .experiments-v4 .lab-controls,#main .experiments-v4 .science-controls,#main .experiments-v4 .simulation-controls{padding-left:18px}.exp-analysis-entry{margin-left:182px}.exp-subject-option{font-size:13px}}
+@media(max-width:1000px){.exp-layout{grid-template-columns:148px minmax(0,1fr);gap:22px}.exp-lab-option{font-size:14px}#main .experiments-v4 .advanced-workspace,#main .experiments-v4 .lab-workspace,#main .experiments-v4 .science-workspace,#main .experiments-v4 .simulation-layout{grid-template-columns:minmax(0,1fr) 185px}#main .experiments-v4 .lab-field>span,#main .experiments-v4 .simulation-field>label,#main .experiments-v4 .science-field>label{font-size:13px}#main .experiments-v4 .lab-timeline{gap:8px}#main .experiments-v4 .lab-timeline-track{min-width:120px}}
+@media(max-width:760px){#main .experiments-v4{padding:20px 18px 40px}.exp-layout{display:flex;flex-direction:column;gap:20px}.exp-directory{position:static;max-height:none;width:100%;border:0;border-bottom:1px solid var(--exp-line);padding:0 0 10px;overflow:visible}.exp-directory-heading{display:none}.exp-directory-items{flex-direction:row;overflow:auto;gap:20px}.exp-lab-option{width:auto;min-width:max-content;padding:7px 0;font-size:14px}.exp-lab-option.active:before{top:auto;bottom:0;width:100%;height:2px}.exp-main{width:100%}.exp-subject-switcher{gap:16px;overflow:auto}.exp-subject-option{font-size:14px}#main .experiments-v4 .advanced-workspace,#main .experiments-v4 .lab-workspace,#main .experiments-v4 .science-workspace,#main .experiments-v4 .simulation-layout{grid-template-columns:1fr;gap:16px}#main .experiments-v4 .lab-controls,#main .experiments-v4 .science-controls,#main .experiments-v4 .simulation-controls{border:0;border-top:1px solid var(--exp-line);padding:18px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:18px}#main .experiments-v4 .advanced-control-heading,#main .experiments-v4 .lab-controls>h4,#main .experiments-v4 .science-controls:before,#main .experiments-v4 .simulation-controls:before,#main .experiments-v4 .advanced-formula,#main .experiments-v4 .science-control-actions{grid-column:1/-1;margin:0}#main .experiments-v4 .lab-field,#main .experiments-v4 .simulation-field,#main .experiments-v4 .science-field{margin:0}#main .experiments-v4 .lab-controls select{width:100%}#main .experiments-v4 .lab-timeline{padding-top:12px}#main .experiments-v4 .lab-timeline-track{order:3;flex-basis:100%}#main .experiments-v4 .advanced-metrics,#main .experiments-v4 .lab-metrics,#main .experiments-v4 .science-metrics{flex-wrap:wrap;row-gap:20px}#main .experiments-v4 .advanced-metrics>div,#main .experiments-v4 .lab-metrics>div,#main .experiments-v4 .science-metric{flex-basis:50%;padding:0 10px}#main .experiments-v4 .advanced-metrics>div:nth-child(odd),#main .experiments-v4 .lab-metrics>div:nth-child(odd),#main .experiments-v4 .science-metric:nth-child(odd){border-left:0}#main .experiments-v4 .advanced-metrics strong,#main .experiments-v4 .lab-metrics strong,#main .experiments-v4 .science-metric strong{font-size:26px}#main .experiments-v4 .exp-related{display:block}#main .experiments-v4 .exp-related h2{margin-bottom:15px}.exp-analysis-entry{margin:30px 0 0;flex-wrap:wrap;gap:12px}.exp-analysis-entry>.button{margin-left:0}#main .experiments-v4 .science-controls>textarea,#main .experiments-v4 .science-controls>.science-data-label,#main .experiments-v4 .science-input-note{grid-column:1/-1}}
+
+
+/* The subject banner and live surface share layout, while the renderers own the model geometry. */
+#main .experiments-v4 {
+  --exp-surface: #f1f4ea;
+}
+#main .experiments-v4.subject-cs { --exp-surface: #edf2f6; }
+#main .experiments-v4.subject-physics { --exp-surface: #f6eee3; }
+#main .experiments-v4.subject-data { --exp-surface: #ecf5f1; }
+.exp-layout { grid-template-columns: 196px minmax(0, 1fr); gap: 28px; }
+.exp-directory-heading { gap: 8px; margin-bottom: 14px; font-size: 20px; }
+.exp-directory-heading small { display: inline; font-size: 13px; color: var(--exp-muted); white-space: nowrap; }
+.exp-directory-items { gap: 3px; }
+.exp-lab-option {
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px;
+  padding: 7px 6px 7px 10px;
+  border-radius: 5px;
+}
+.exp-lab-option.active { background: var(--exp-soft); color: var(--exp-deep); }
+.exp-item-index { display: inline; font-size: 12px; color: var(--exp-muted); }
+.exp-mobile-directory { display: none; }
+.exp-heading-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--exp-line);
+}
+.exp-heading-tools > .text-link { white-space: nowrap; font-size: 14px; }
+#main .experiments-v4 .exp-subject-option { padding: 10px 6px; font-size: 16px; }
+.exp-page-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 15px 0 13px;
+  margin: 0 0 14px;
+  min-height: 164px;
+  border-bottom: 1px solid var(--exp-line);
+}
+.exp-page-heading h1 {
+  font: 650 clamp(30px, 3.8vw, 50px)/1.27 NotoSC,sans-serif;
+  margin: 4px 0 8px;
+  color: var(--exp-deep);
+}
+.exp-page-heading p { margin: 0; font-size: 16px; line-height: 1.65; }
+.exp-page-heading .exp-heading-subject { color: var(--exp-muted); font-size: 14px; }
+#main .experiments-v4 :is(.advanced-visual,.lab-visual,.science-visual,.simulation-canvas) {
+  background: linear-gradient(155deg, #fbfaf5, var(--exp-surface));
+  border: 1px solid var(--exp-line);
+  border-radius: 7px;
+}
+#main .experiments-v4 :is(.lab-controls,.science-controls,.simulation-controls) {
+  min-width: 0;
+}
+#main .experiments-v4 .exp-analysis-entry { margin-left: 224px; }
+@media (max-width: 1250px) {
+  .exp-layout { grid-template-columns: 160px minmax(0, 1fr); gap: 22px; }
+  #main .experiments-v4 .exp-analysis-entry { margin-left: 182px; }
+}
+@media (max-width: 760px) {
+  .exp-layout { gap: 12px; }
+  .exp-directory { padding-bottom: 12px; }
+  .exp-directory-group { display: none; }
+  .exp-mobile-directory { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
+  .exp-mobile-directory select { width: min(100%, 250px); padding: 8px; font-size: 15px; }
+  .exp-heading-tools { flex-wrap: wrap; gap: 8px; }
+  #main .experiments-v4 .exp-subject-switcher { flex-wrap: wrap; gap: 4px 7px; }
+  #main .experiments-v4 .exp-subject-option { font-size: 14px; padding: 6px 3px; }
+  .exp-heading-tools > .text-link { padding: 0 0 8px; }
+  .exp-page-heading { grid-template-columns: 1fr; min-height: 0; gap: 8px; padding: 10px 0; }
+  .exp-page-heading h1 { font-size: 32px; }
+  .exp-page-heading p { font-size: 15px; }
+  #main .experiments-v4 .exp-analysis-entry { margin-left: 0; }
+}

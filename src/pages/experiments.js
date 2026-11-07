@@ -1,4 +1,5 @@
 import { courses, subjectList, icon, esc, link, view, button, learnHref } from '../core/context.js';
+import { disciplineArt } from '../components/discipline-art.js';
 import { labDefinitions } from '../labs/index.js';
 import { advancedDefinitions } from '../labs/advanced-config.js';
 import { extensionDefinitions } from '../labs/extension-config.js';
@@ -42,8 +43,12 @@ export function labs() {
       'data-value="' + (selected.subject === subject.id ? view.lab : items[0][0]) + '" aria-pressed="'
       + (selected.subject === subject.id) + '"')).join('') + '</nav>';
 
+  const currentGroup = groups.find(({ subject }) => subject.id === selected.subject);
+  const mobileDirectory = '<label class="exp-mobile-directory" for="exp-mobile-lab">选择实验<select id="exp-mobile-lab">'
+    + currentGroup.items.map(([id, item]) => '<option value="' + id + '"' + (id === view.lab ? ' selected' : '') + '>'
+      + esc(item.label) + '</option>').join('') + '</select></label>';
   const directory = '<aside class="exp-directory" aria-label="全部实验"><div class="exp-directory-heading">'
-    + '<span>实验目录</span><small>' + entries.length + ' 个实验</small></div>'
+    + '<span>实验目录</span><small>' + currentGroup.items.length + ' 项</small></div>' + mobileDirectory
     + groups.filter(({ subject }) => subject.id === selected.subject).map(({ subject, items }) => '<section class="exp-directory-group exp-theme-' + subject.id
       + (selected.subject === subject.id ? ' is-current' : '') + '"><h2>' + icon(subject.visual.icon)
       + esc(subject.title) + '<small>' + items.length + '</small></h2><div class="exp-directory-items">'
@@ -55,7 +60,10 @@ export function labs() {
 
   return '<div class="page experiments-v4 subject-' + selected.subject + '" data-lab="' + view.lab + '">'
     + '<div class="exp-layout">' + directory + '<div class="exp-main">'
-    + '<header class="exp-page-heading"><div><h1>' + esc(selected.label) + '</h1><p>' + esc(intro) + '</p></div><div class="exp-heading-tools">' + shortcuts + link('#/me/experiments','实验记录','text-link') + '</div></header>'
+    + '<div class="exp-heading-tools">' + shortcuts + link('#/me/experiments','实验记录','text-link') + '</div>'
+    + '<header class="exp-page-heading"><div><p class="exp-heading-subject">' + esc(currentGroup.subject.title)
+    + ' · ' + subjectNotes[selected.subject] + '</p><h1>' + esc(selected.label) + '</h1><p>' + esc(intro) + '</p></div>'
+    + '<div class="curriculum-apparatus">' + disciplineArt(selected.subject, 'experiment') + '</div></header>'
     + '<section class="exp-station" aria-label="' + esc(selected.label) + '工作台"><div id="simulation-host"></div></section>'
     + relatedChapters(view.lab) + '</div></div><section class="exp-analysis-entry"><div class="exp-analysis-icon">'
     + icon('table') + '</div><div><h2>用自己的数据，继续探索</h2><p>检查缺失值、选择变量、绘制图像，并保存分析摘要。</p></div>'

@@ -31,13 +31,13 @@ const bound=(values,pad=.08)=>{let lo=Math.min(0,...values),hi=Math.max(0,...val
 function selected(g,x,y,color=COPPER){return line(g.X(x),g.top+g.height,g.X(x),g.Y(y),color,1,'stroke-dasharray="5 5"')+dot(g.X(x),g.Y(y),color,6,'data-selected-point="true"');}
 function resistor(x,y,width,id,label){return line(x-25,y,x,y,COPPER,3)+line(x+width,y,x+width+25,y,COPPER,3)+`<rect x="${x}" y="${y-16}" width="${width}" height="32" rx="9" fill="url(#${id}-metal)" stroke="#87643c" stroke-width="1.5"/><path d="M${x+8} ${y-10}H${x+width-8}" stroke="#f7e3bd" stroke-width="2"/>`+text(x+width/2,y-35,label,{anchor:'middle',size:20});}
 function springWire(x1,x2,y,id){let d=`M${x1} ${y}H${x1+18}`;const start=x1+18,end=x2-18,turns=14,unit=(end-start)/turns;for(let i=0;i<turns;i++)d+=` C${start+unit*i+unit*.2} ${y-25},${start+unit*i+unit*.5} ${y+25},${start+unit*(i+1)} ${y}`;return path(d+`H${x2}`,`url(#${id}-metal)`,6)+path(d+`H${x2}`,'#fff4d1',1.1,'opacity=".6"');}
-function wrap(type,title,body,id){return `<svg class="lab-scene physics-scene" data-physics-scene="${type}" viewBox="0 0 900 520" width="900" height="520" style="display:block;width:100%;height:auto;overflow:visible" role="img" aria-label="${esc(title)}" xmlns="http://www.w3.org/2000/svg"><title>${esc(title)}</title><defs><linearGradient id="${id}-metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0d5a4"/><stop offset=".22" stop-color="#c29a60"/><stop offset=".5" stop-color="#80562d"/><stop offset=".72" stop-color="#c99c62"/><stop offset="1" stop-color="#e9ca97"/></linearGradient><radialGradient id="${id}-sphere" cx="30%" cy="25%"><stop stop-color="#fff2cf"/><stop offset=".45" stop-color="#bd8a4f"/><stop offset="1" stop-color="#75502f"/></radialGradient><linearGradient id="${id}-glass" x2="1" y2="1"><stop stop-color="#f8fcfc" stop-opacity=".08"/><stop offset=".5" stop-color="#b1d5da" stop-opacity=".22"/><stop offset="1" stop-color="#7fb5c1" stop-opacity=".35"/></linearGradient></defs>${body}</svg>`;}
+function wrap(type,title,body,id){return `<svg class="lab-scene physics-scene" data-physics-scene="${type}" viewBox="0 0 900 520" width="900" height="520" style="display:block;width:100%;height:auto;overflow:visible" role="img" aria-label="${esc(title)}" xmlns="http://www.w3.org/2000/svg"><title>${esc(title)}</title><defs><linearGradient id="${id}-metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0d5a4"/><stop offset=".22" stop-color="#c29a60"/><stop offset=".5" stop-color="#80562d"/><stop offset=".72" stop-color="#c99c62"/><stop offset="1" stop-color="#e9ca97"/></linearGradient><linearGradient id="${id}-turned"><stop stop-color="#795531"/><stop offset=".2" stop-color="#bf9556"/><stop offset=".43" stop-color="#f6dfae"/><stop offset=".62" stop-color="#c59a59"/><stop offset="1" stop-color="#6f492b"/></linearGradient><linearGradient id="${id}-stone" x2="0" y2="1"><stop stop-color="#fff9e7"/><stop offset=".51" stop-color="#e6d5b6"/><stop offset="1" stop-color="#beab8d"/></linearGradient><radialGradient id="${id}-sphere" cx="28%" cy="24%" r="75%"><stop stop-color="#fff8df"/><stop offset=".23" stop-color="#e9c785"/><stop offset=".60" stop-color="#b78039"/><stop offset=".85" stop-color="#75502f"/><stop offset="1" stop-color="#b98c54"/></radialGradient><linearGradient id="${id}-glass" x2="1" y2="1"><stop stop-color="#f8fcfc" stop-opacity=".08"/><stop offset=".5" stop-color="#b1d5da" stop-opacity=".22"/><stop offset="1" stop-color="#7fb5c1" stop-opacity=".35"/></linearGradient></defs>${body}</svg>`;}
 function motionScene(p,r,id){
  const pos=t=>(p.initialPosition||0)+p.initialVelocity*t+.5*p.acceleration*t*t,vel=t=>p.initialVelocity+p.acceleration*t;
  const turning=p.acceleration?-p.initialVelocity/p.acceleration:0,range=bound([pos(0),pos(10),...(turning>0&&turning<10?[pos(turning)]:[])]),speedRange=bound([vel(0),vel(10)]),X=x=>55+(x-range[0])/(range[1]-range[0])*790,cx=X(r.position);
- let body=line(55,145,845,145,'#909184',8)+line(55,139,845,139,'#ddd8c8',3);
+ let body=`<ellipse cx="450" cy="158" rx="391" ry="9" fill="#413d30" opacity=".10"/><rect x="55" y="138" width="790" height="13" rx="4" fill="url(#${id}-metal)" stroke="#a39172"/>`+line(60,140,840,140,'#eee6d1',2);
  for(let i=0;i<=5;i++){const val=range[0]+(range[1]-range[0])*i/5;body+=line(X(val),151,X(val),161)+text(X(val),181,n(val,1),{anchor:'middle',size:15,mono:true});}
- body+=`<g data-cart-position="${r.position}" transform="translate(${cx},0)"><rect x="-35" y="97" width="70" height="35" rx="4" fill="url(#${id}-metal)" stroke="#7a5c34"/><path d="M-26 103H26" stroke="#f7dfb6" stroke-width="2"/>${[-23,23].map(x=>`<circle cx="${x}" cy="136" r="10" fill="#3f4c43"/><circle cx="${x}" cy="136" r="4" fill="#c9c9ba"/>`).join('')}</g>`;
+ body+=`<g data-cart-position="${r.position}" transform="translate(${cx},0)"><ellipse cx="0" cy="148" rx="36" ry="5" fill="#3d382b" opacity=".18"/><rect x="-35" y="97" width="70" height="35" rx="4" fill="url(#${id}-metal)" stroke="#7a5c34"/><path d="M-26 103H26" stroke="#f7dfb6" stroke-width="2"/>${[-23,23].map(x=>`<circle cx="${x}" cy="136" r="10" fill="#3f4c43"/><circle cx="${x}" cy="136" r="4" fill="#c9c9ba"/>`).join('')}</g>`;
  const dir=r.velocity<0?-1:1,av=p.acceleration<0?-1:1;
  body+=arrow(cx,69,cx+dir*Math.min(90,Math.abs(r.velocity)*9),69,BLUE)+text(cx,48,'v = '+n(r.velocity)+' m/s',{anchor:'middle',color:BLUE,size:18});
  if(p.acceleration)body+=arrow(cx,207,cx+av*Math.min(65,Math.abs(p.acceleration)*28),207,COPPER);
@@ -47,17 +47,43 @@ function motionScene(p,r,id){
  return body;
 }
 function pendulumScene(p,r,id){
- const period=r.period,angle=r.angleDegrees??p.amplitudeDegrees*Math.cos(2*Math.PI*p.time/period),theta=angle*Math.PI/180,amp=p.amplitudeDegrees*Math.PI/180,L=Math.min(220,190*Math.sqrt(p.length)),cx=440,cy=45,x=cx+L*Math.sin(theta),y=cy+L*Math.cos(theta);
- let body=line(cx-80,cy-12,cx+80,cy-12,COPPER,4);for(let i=-70;i<=70;i+=14)body+=line(cx+i,cy-13,cx+i+9,cy-24,COPPER,1);
- body+=line(cx,cy,cx,cy+L+28,'#a6b8ad',1.2,'stroke-dasharray="5 5"');
+ const period=r.period,angle=r.angleDegrees??p.amplitudeDegrees*Math.cos(2*Math.PI*p.time/period);
+ const theta=angle*Math.PI/180,amp=p.amplitudeDegrees*Math.PI/180,L=Math.min(220,190*Math.sqrt(p.length));
+ const cx=440,cy=45,x=cx+L*Math.sin(theta),y=cy+L*Math.cos(theta);
+ // The translated group changes only the composition, not the pivot, arc or angle.
+ const stand=`<g aria-hidden="true">
+   <ellipse cx="221" cy="445" rx="180" ry="14" fill="#56452c" opacity=".13"/>
+   <rect x="61" y="421" width="318" height="21" rx="10" fill="url(#${id}-stone)" stroke="#b5a17f"/>
+   <path d="M74 425H365" stroke="#fff8e4" stroke-width="2"/>
+   <ellipse cx="105" cy="416" rx="36" ry="8" fill="url(#${id}-metal)" stroke="#9c753b"/>
+   <rect x="94" y="107" width="22" height="308" rx="7" fill="url(#${id}-turned)" stroke="#8e632f"/>
+   <rect x="89" y="100" width="32" height="23" rx="5" fill="url(#${id}-metal)" stroke="#835a2e"/>
+   <rect x="112" y="111" width="151" height="13" rx="5" fill="url(#${id}-metal)" stroke="#926b37"/>
+   <path d="M122 113H258" stroke="#fff2ce" stroke-width="1.5"/>
+  </g>`;
  const left=[cx-L*Math.sin(amp),cy+L*Math.cos(amp)],right=[cx+L*Math.sin(amp),cy+L*Math.cos(amp)];
- body+=path(`M${left[0]} ${left[1]}A${L} ${L} 0 0 0 ${right[0]} ${right[1]}`,'#b9b7a4',1.4,'stroke-dasharray="4 5"')+line(cx,cy,x,y,COPPER,2.8)+dot(cx,cy,INK,4)+`<circle data-angle-degrees="${angle}" cx="${x}" cy="${y}" r="15" fill="url(#${id}-sphere)" stroke="#8d663d"/>`;
+ const dialRadius=95;
+ const dialPoint=degrees=>[cx+dialRadius*Math.sin(degrees*Math.PI/180),cy+dialRadius*Math.cos(degrees*Math.PI/180)];
+ let dial=path(`M${dialPoint(-30).join(' ')}A${dialRadius} ${dialRadius} 0 0 0 ${dialPoint(30).join(' ')}`,'#997f5c',1.3);
+ for(let degrees=-30;degrees<=30;degrees+=10){
+  const [outerX,outerY]=dialPoint(degrees),ratio=(dialRadius-7)/dialRadius;
+  dial+=line(outerX,outerY,cx+(outerX-cx)*ratio,cy+(outerY-cy)*ratio,'#997f5c',1.2);
+ }
+ let swing=line(cx,cy,cx,cy+L+25,'#9d9f88',1.1,'stroke-dasharray="5 5"')+dial;
+ swing+=path(`M${left[0]} ${left[1]}A${L} ${L} 0 0 0 ${right[0]} ${right[1]}`,'#ad9a7e',1.4,'stroke-dasharray="4 5"');
+ swing+=line(cx,cy,x,y,'#54462e',2.2)
+   +`<circle cx="${cx}" cy="${cy}" r="12" fill="url(#${id}-sphere)" stroke="#79532c"/><circle cx="${cx}" cy="${cy}" r="4" fill="#69502e"/>`
+   +`<circle data-angle-degrees="${angle}" cx="${x}" cy="${y}" r="15" fill="url(#${id}-sphere)" stroke="#785128"/>`;
  const ar=60,ax=cx+ar*Math.sin(theta),ay=cy+ar*Math.cos(theta);
- if(Math.abs(angle)>.01)body+=path(`M${cx} ${cy+ar}A${ar} ${ar} 0 0 ${angle>0?0:1} ${ax} ${ay}`,TEAL,1.5);
- body+=text(cx+80,110,'L = '+n(p.length)+' m',{color:COPPER})+text(cx+85,143,'θ = '+n(angle)+'°',{color:TEAL})+text(cx,cy+L+36,'T ≈ '+n(period)+' s',{anchor:'middle'});
- const max=Math.max(p.amplitudeDegrees,1)*1.1,g=plot([65,322,780,135],[0,10],[-max,max],'时间 t / s','摆角 θ / °',{nx:5,ny:2});
- body+=g.markup+curve(g,samples(0,10,t=>p.amplitudeDegrees*Math.cos(2*Math.PI*t/period),300))+selected(g,p.time,angle);
- return body;
+ if(Math.abs(angle)>.01)swing+=path(`M${cx} ${cy+ar}A${ar} ${ar} 0 0 ${angle>0?0:1} ${ax} ${ay}`,TEAL,1.5);
+ const max=Math.max(p.amplitudeDegrees,1)*1.1;
+ const g=plot([481,179,354,229],[0,10],[-max,max],'时间 t / s','摆角 θ / °',{nx:5,ny:2});
+ const graph=g.markup+curve(g,samples(0,10,t=>p.amplitudeDegrees*Math.cos(2*Math.PI*t/period),300),'y',TEAL)+selected(g,p.time,angle,TEAL);
+ return stand+`<g transform="translate(-210 72)">${swing}</g>`
+   +text(160,76,'L = '+n(p.length)+' m',{color:COPPER})
+   +text(160,376,'θ = '+n(angle)+'°',{color:TEAL})
+   +text(225,478,'T ≈ '+n(period)+' s',{anchor:'middle'})
+   +graph;
 }
 function circuitScene(p,r,id){
  const parallel=r.connection==='parallel',bodyY=parallel?400:365;
@@ -134,7 +160,12 @@ function inductionScene(p,r,id){
  let body='';for(let y=105;y<=365;y+=52)body+=arrow(50,y,380,y,'#7ca6b3',1.6);
  body+=text(58,65,'磁场 B →',{color:BLUE,size:19})+line(cx,60,cx,405,'#9ea79b',1.2,'stroke-dasharray="5 5"');
  // Front projection of a coil rotating about a vertical axis. Depth offsets are schematic.
- for(let i=0;i<4;i++){const d=i*4;body+=path(`M${cx-span+d} ${cy-115-d}L${cx+span+d} ${cy-90-d}V${cy+115-d}L${cx-span+d} ${cy+90-d}Z`,`url(#${id}-metal)`,4);}
+ // Object-bounding-box gradients cannot paint the zero-width edge-on projection.
+ const coilStroke=Math.abs(span)<1e-8?'#9d6234':`url(#${id}-metal)`;
+ for(let i=0;i<4;i++){
+  const d=i*4,turn=`M${cx-span+d} ${cy-115-d}L${cx+span+d} ${cy-90-d}V${cy+115-d}L${cx-span+d} ${cy+90-d}Z`;
+  body+=path(turn,coilStroke,4)+path(turn,'#e8c48d',1,'opacity=".7"');
+ }
  const nx=Math.cos(a),ny=-Math.sin(a);body+=arrow(cx,cy,cx+125*nx,cy+75*ny,TEAL,2.4)+text(cx+130*nx,cy+75*ny-10,'n',{color:TEAL,size:20});
  const px=180,py=452,ra=49;
  body+=arrow(px,py,px+ra+17,py,BLUE,1.7)+arrow(px,py,px+ra*Math.cos(a),py-ra*Math.sin(a),TEAL,1.8)+text(55,493,'俯视夹角 θ = '+n((a*180/Math.PI)%360)+'°',{size:17});

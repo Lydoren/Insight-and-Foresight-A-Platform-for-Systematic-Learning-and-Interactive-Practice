@@ -135,11 +135,11 @@
 .account-v2 .av-plan-layout { grid-template-columns: minmax(0, 1fr) 286px; gap: 22px; }
 .account-v2 .av-plan-main,
 .account-v2 .av-plan-side { gap: 20px; }
-.account-v2 .av-plan-hero { min-height: 190px; padding: 26px 0 26px 30px; background: #e6eade; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 15px; align-items: center; }
-.account-v2 .av-plan-hero > div { grid-column: 1; grid-row: 1; min-width: 0; }
+.account-v2 .av-plan-hero { min-height: 220px; padding: 12px 0 20px; margin-bottom: 20px; border-bottom: 1px solid var(--line); border-radius: 0; background: none; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; align-items: center; }
+.account-v2 .av-plan-hero > div:first-child { grid-column: 1; grid-row: 1; min-width: 0; }
 .account-v2 .av-plan-hero h1 { font-size: 43px; }
 .account-v2 .av-plan-hero p { font-size: 21px; }
-.account-v2 .av-plan-art { position: static; grid-column: 2; grid-row: 1; width: 100%; height: 150px; opacity: .72; mask-image: none; }
+.account-v2 .av-plan-art { position: static; grid-column: 2; grid-row: 1; width: 100%; height: auto; opacity: 1; mask-image: none; }
 .account-v2 .av-plan-form label { font-size: 14px; font-weight: 500; gap: 9px; }
 .account-v2 .av-plan-form input,
 .account-v2 .av-plan-form select { height: 46px; font-size: 14px; background: #f8f9f3; border-color: #d8ded2; }
@@ -162,7 +162,7 @@
 .account-v2 .av-subject-tag { font-size: 12px; }
 .account-v2 .av-next-course { padding: 24px; }
 .account-v2 .av-next-course > p { font-size: 14px; }
-.account-v2 .av-next-course .av-next-art { margin: 22px 0; height: 150px; background: #e8eee2; }
+.account-v2 .av-next-course .av-next-art { margin: 18px 0; height: auto; background: none; }
 .account-v2 .av-next-course > h3 { padding-top: 8px; clear: both; }
 .account-v2 .av-next-course .av-subject-tag { float: none; }
 .account-v2 .av-ring > div { background: var(--workspace-paper); }
@@ -196,8 +196,8 @@
   .account-v2 .av-progress-subject > .icon { width: 20px; height: 20px; padding: 8px; }
   .account-v2 .av-progress-subject strong { font-size: 13px; }
   .account-v2 .av-plan-layout { grid-template-columns: minmax(0, 1fr) 245px; gap: 17px; }
-  .account-v2 .av-plan-hero { padding: 24px; grid-template-columns: minmax(0, 1fr); gap: 9px; }
-  .account-v2 .av-plan-art { grid-column: 1; grid-row: 2; height: 96px; }
+
+
 }
 @media (max-width: 1100px) {
   .account-v2 .av-overview-grid { grid-template-columns: minmax(0, 1fr); }
@@ -269,10 +269,10 @@
   .account-v2 .av-progress-row { grid-template-columns: 126px minmax(0, 1fr) auto; gap: 10px; font-size: 12px; padding-block: 16px; }
   .account-v2 .av-progress-subject strong { font-size: 13px; }
   .account-v2 .av-number-grid strong { font-size: 31px; }
-  .account-v2 .av-plan-hero { padding: 24px 24px 15px; min-height: 170px; gap: 12px; }
+  .account-v2 .av-plan-hero { padding: 12px 0; min-height: 0; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .account-v2 .av-plan-hero h1 { font-size: 36px; }
   .account-v2 .av-plan-hero p { font-size: 18px; }
-  .account-v2 .av-plan-art { width: 100%; height: 84px; opacity: .7; }
+  .account-v2 .av-plan-art { grid-column: 1; grid-row: 2; }
   .account-v2 .av-task { padding: 18px 13px; }
   .account-v2 .av-task-copy h3 { font-size: 16px; }
   .account-v2 .av-week button,

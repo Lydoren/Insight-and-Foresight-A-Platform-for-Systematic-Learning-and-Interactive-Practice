@@ -1,4 +1,4 @@
-export function buildSearchIndex({ courses, knowledge, questions, projects, labs, subjects = [], notes = {}, transfers = [], studies = [], diagnostics = [] }) {
+export function buildSearchIndex({ courses, knowledge, questions, projects, labs, subjects = [], notes = {}, transfers = [], studies = [], diagnostics = [], teachingPlans = {} }) {
   const entries = [];
   const add = (type, id, title, text, href, subject) => entries.push({ type, id, title, text: text || '', href, subject, subjectTitle: subjects.find(s => s.id === subject)?.title || (subject === 'both' ? '数学 计算机 跨学科' : '') });
   for (const c of courses) {
@@ -11,6 +11,12 @@ export function buildSearchIndex({ courses, knowledge, questions, projects, labs
   for (const task of transfers) add('transfers', task.id, task.title, [task.theme, task.summary, ...task.scenes.map(scene => scene.title + ' ' + scene.text)].join(' '), '#/transfer/' + task.id, task.subject);
   for (const p of projects) add('projects', p.id, p.title, p.description || p.summary || p.goal, '#/project/' + p.id, p.subject);
   for (const item of diagnostics) add('diagnostics',item.id,item.title,item.intro+' '+item.claim,'#/diagnose/'+item.subject+'/'+item.id,item.subject);
+  for (const [subject, plan] of Object.entries(teachingPlans)) {
+    for (const [stageId, { task }] of Object.entries(plan.stages)) {
+      const id = subject + '/' + stageId;
+      add('practicum', id, task.title + ' · ' + plan.title, task.scenario + ' ' + task.prompt, '#/practicum/' + id, subject);
+    }
+  }
   for (const study of studies) {
     add('studies',study.id,study.title,study.summary+' '+study.goal,'#/study/'+study.id,study.subject);
     for(const step of study.steps) add('studies',study.id+'/'+step.id,step.title+' · '+study.title,[step.problem,step.relation,...step.reasoning,step.boundary].join(' '),'#/study/'+study.id+'/'+step.id,study.subject);

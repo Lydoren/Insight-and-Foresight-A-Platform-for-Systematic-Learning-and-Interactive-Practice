@@ -1,4 +1,6 @@
 import { validationSuites, isValidationValue } from '../content/validation.js';
+import { learningSystems } from '../content/course-system.js';
+import { practicumRecord } from '../tools/practicum.js';
 
 const STORAGE_KEY = 'zhiwei-learning-v1';
 const UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
@@ -17,6 +19,7 @@ export function createDefaultState() {
     comparisons: {},
     diagnostics: {},
     validations: {},
+    practicum: {},
     studies: {},
     reviews: {},
     plan: [],
@@ -245,6 +248,20 @@ function normalizeValidations(value) {
   return records;
 }
 
+function normalizePracticum(value) {
+  const records = {};
+  if (!isRecord(value)) return records;
+  for (const [subject, { stages }] of Object.entries(learningSystems)) {
+    for (const stage of stages) {
+      const key = subject + '/' + stage.id;
+      if (Object.hasOwn(value, key) && isRecord(value[key])) {
+        records[key] = practicumRecord(value[key]);
+      }
+    }
+  }
+  return records;
+}
+
 function normalizeComparisons(value) {
   const records={};if(!isRecord(value))return records;
   for(const id of ['math','cs','physics','data']){
@@ -317,6 +334,7 @@ function normalizeState(value) {
   state.comparisons = normalizeComparisons(value.comparisons);
   state.diagnostics = normalizeDiagnostics(value.diagnostics);
   state.validations = normalizeValidations(value.validations);
+  state.practicum = normalizePracticum(value.practicum);
   state.studies = normalizeStudyRecords(value.studies);
   state.reviews = normalizeReviewRecords(value.reviews);
   state.lastLesson = lastLesson(value.lastLesson);

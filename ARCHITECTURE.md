@@ -199,6 +199,8 @@ hash 路由无需服务器重写；资源相对 index.html，适合静态站点�
 
 ## 课程路线与实验工作台
 
-`#/routes/:subject/:stage?` 读取 `content/course-paths.js` 的课程分组。课程中心默认显示主入口，学科页在同组下展开应用分支。课程搜索和难度筛选仍以原课程为粒度。共用讲解映射以原章节键定位基础说明，本节应用、练习、记录与章节直达链接保留。
+`#/routes/:subject/:stage?` 读取 `content/course-paths.js` 的课程分组，以及 `content/teaching-plans.js` 的阶段大纲。课程中心默认显示主入口，学科页在同组下展开应用分支。课程搜索和难度筛选仍以原课程为粒度。共用讲解映射以原章节键定位基础说明，本节应用、练习、记录与章节直达链接保留。
+
+`#/practicum/:subject/:stage?` 与课程路线共用阶段 ID。`teaching-plans.js` 按阶段声明目标、学习顺序、任务、单位、数值范围容差、推导及课程和实验引用。`tools/practicum.js` 核对数值并导出整科记录，`pages/practicum.js` 管理交互。记录按 `subject/stage` 写入 `state.practicum`，读取时仅接受已注册阶段，正确性根据已核对答案重新计算。课程完成与实训记录分别保存。
 
 实验工作台通过同一个路由和视图覆盖 64 个实验。主图按学科从 `assets/experiment-scenes.png` 取图格，控制区和实时场景由原四套挂载模块及各学科渲染文件提供。主图只用于辨识学科，实时图形按计算结果绘制。

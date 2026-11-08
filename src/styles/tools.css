@@ -9,4 +9,7 @@
 
 
 
-.main-nav .icon{width:19px;height:19px;margin-right:9px}.header-inner{gap:20px}.main-nav{gap:22px}@media(min-width:1001px) and (max-width:1280px){.main-nav .icon{display:none}}@media(max-width:700px){.main-nav .icon{width:17px;height:17px;margin-right:6px}}
+.main-nav .icon{width:19px;height:19px;margin-right:9px}.header-inner{gap:20px}.main-nav{gap:22px}@media(min-width:1001px) and (max-width:1360px){.main-nav .icon{display:none}}@media(max-width:700px){.main-nav .icon{width:17px;height:17px;margin-right:6px}}
+
+@media (min-width: 1001px) and (max-width: 1120px) { #header .header-inner { gap: 14px; } .main-nav { gap: 14px; } }
+@media (min-width: 1361px) and (max-width: 1420px) { .main-nav { gap: 17px; } }

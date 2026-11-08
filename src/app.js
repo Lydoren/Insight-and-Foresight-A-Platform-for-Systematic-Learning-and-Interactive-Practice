@@ -20,13 +20,14 @@ import { diagnosticPage, handleDiagnosticInput, handleDiagnosticSubmit, handleDi
 import { validationPage, handleValidationSubmit, handleValidationInput, handleValidationAction } from './pages/validation.js';
 
 import { courseRoutePage } from './pages/course-routes.js';
+import { practicumPage, handlePracticumAction, handlePracticumInput, handlePracticumSubmit } from './pages/practicum.js';
 
 let cleanup = null;
 let simulationKey = null;
 let renderedHash = location.hash || '#/home';
 const isLab = id => Object.hasOwn(labNames, id);
 
-function header(section){document.querySelector('#header').innerHTML='<div class="header-inner">'+link('#/home','<img src="assets/logo.svg" alt=""><span>知微见远</span>','brand')+'<nav class="main-nav" aria-label="主要导航">'+navItems.map(([id,label])=>link('#/'+id,icon({home:'home',courses:'book',map:'graph',experiments:'flask',practice:'file',transfer:'target',projects:'cube'}[id])+label,section===id?'active':'')).join('')+'</nav>'+link('#/search','<span class="sr-only">全站搜索</span>'+icon('search'),'header-search')+link('#/me','我的学习','user-link'+(section==='me'?' active':''))+link('#/me/settings','<span class="sr-only">阅读设置</span>'+icon('user'),'avatar')+'</div>';document.querySelector('#footer').innerHTML='<span>知微见远 · 系统学习与交互实践平台</span>';}
+function header(section){document.querySelector('#header').innerHTML='<div class="header-inner">'+link('#/home','<img src="assets/logo.svg" alt=""><span>知微见远</span>','brand')+'<nav class="main-nav" aria-label="主要导航">'+navItems.map(([id,label])=>link('#/'+id,icon({home:'home',courses:'book',map:'graph',experiments:'flask',practice:'file',transfer:'target',practicum:'check',projects:'cube'}[id])+label,section===id?'active':'')).join('')+'</nav>'+link('#/search','<span class="sr-only">全站搜索</span>'+icon('search'),'header-search')+link('#/me','我的学习','user-link'+(section==='me'?' active':''))+link('#/me/settings','<span class="sr-only">阅读设置</span>'+icon('user'),'avatar')+'</div>';document.querySelector('#footer').innerHTML='<span>知微见远 · 系统学习与交互实践平台</span>';}
 
 function render(scroll=false,sync=false){
 const continuity = !scroll && !sync ? capturePage() : null;
@@ -42,7 +43,7 @@ if(route==='projects')view.projectSubject=isSubjectId(a)?a:'all';
 }
 header(section);applySettings();
 const pages={home:()=>home(),courses:()=>catalog(),series:()=>series(a),learn:()=>lesson(a,b),map:()=>graph(),experiments:()=>labs(),practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>projectCatalog(),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
-Object.assign(pages,{routes:()=>courseRoutePage(a,b),validate:()=>validationPage(a),diagnose:()=>diagnosticPage(a,b),compare:()=>comparisonPage(a),studies:()=>studyCatalog(a==='subject'?b:'all'),study:()=>studyDetail(a,b),review:()=>reviewPage()});
+Object.assign(pages,{routes:()=>courseRoutePage(a,b),practicum:()=>practicumPage(a,b),validate:()=>validationPage(a),diagnose:()=>diagnosticPage(a,b),compare:()=>comparisonPage(a),studies:()=>studyCatalog(a==='subject'?b:'all'),study:()=>studyDetail(a,b),review:()=>reviewPage()});
 main.innerHTML=(Object.hasOwn(pages,route)?pages[route]:missing)();
 document.title=(main.querySelector('h1')?.textContent||'知微见远')+' · 知微见远';
 let simulation=null;if(route==='learn')simulation=(courseBy(a)?.chapters.find(ch=>ch.id===b)||courseBy(a)?.chapters[0])?.simulation;if(route==='experiments')simulation=view.lab;
@@ -56,7 +57,7 @@ document.addEventListener('click',event=>{
 if(event.target.closest('.skip-link')){event.preventDefault();main.focus();return;}const el=event.target.closest('[data-action]');if(!el)return;const action=el.dataset.action,value=el.dataset.value,key=el.dataset.key,id=el.dataset.id;
 if(handleProjectAction(action,el,render)||handleTransferAction(action,el,render)||handleToolsAction(action,el,render)||handleAccountAction(action,el,render))return;
 if(handleValidationAction(action)||handleDiagnosticAction(action,el,render)||handleComparisonAction(action,el,render))return;
-if(handleStudyAction(action,el,render)||handleReviewAction(action,el,render))return;
+if(handleStudyAction(action,el,render)||handleReviewAction(action,el,render)||handlePracticumAction(action))return;
 if(action==='course-subject'){view.subject=value;render();}
 else if(action==='course-level'){view.level=value;render();}
 else if(action==='series-stage'){view.seriesStages={...(view.seriesStages||{}),[el.dataset.subject]:value};render();}
@@ -93,7 +94,7 @@ else if(action==='export-data'){if(!exportJSON(state))notify('当前浏览器无
 });
 document.addEventListener('input',event=>{
 if(event.isComposing)return;const el=event.target;handleTransferInput(event);handleProjectInput(event);
-handleStudyInput(event);handleReviewInput(event);handleComparisonInput(event);handleDiagnosticInput(event);handleValidationInput(event);
+handleStudyInput(event);handleReviewInput(event);handleComparisonInput(event);handleDiagnosticInput(event);handleValidationInput(event);handlePracticumInput(event);
 if(el.closest?.('#plan-form'))handleAccountChange(event);
 if(el.id==='global-search'){view.globalSearch=el.value;refreshInput(el.id);}
 if(el.id==='practice-search'){view.practiceSearch=el.value;resetQuestion();refreshInput(el.id);}
@@ -112,9 +113,25 @@ if(el.dataset.setting){state.settings[el.dataset.setting]=el.checked;applySettin
 if(el.name==='strategy'){const r=saveProject('survey');r.strategy=el.value;persist();render();}
 if(el.id==='survey-fill'){const r=saveProject('survey');persist();render();}
 });
-document.addEventListener('submit',event=>{if(handleValidationSubmit(event,render)||handleDiagnosticSubmit(event,render)||handleComparisonSubmit(event,render))return;handleAccountSubmit(event,render);});
+document.addEventListener('submit',event=>{if(handlePracticumSubmit(event,render)||handleValidationSubmit(event,render)||handleDiagnosticSubmit(event,render)||handleComparisonSubmit(event,render))return;handleAccountSubmit(event,render);});
 document.addEventListener('toggle',event=>{const element=event.target;if(!element.isConnected||!element.matches?.('details[data-tree-key]')||view.graphSearch)return;const opened=new Set(view.graphTreeOpen||[]);if(element.open)opened.add(element.dataset.treeKey);else opened.delete(element.dataset.treeKey);view.graphTreeOpen=[...opened];},true);
 document.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.classList.contains('graph-node')){event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
 if('scrollRestoration' in history)history.scrollRestoration='manual';
-window.addEventListener('hashchange',()=>{rememberPage(renderedHash,view);renderedHash=location.hash||'#/home';const previous=recalledPage(renderedHash,view);render(!previous,!previous);if(previous)restorePage(previous,{focus:false});});
+window.addEventListener('hashchange', () => {
+  rememberPage(renderedHash, view);
+  const [, lastRoute, lastSubject] = renderedHash.split('/');
+  renderedHash = location.hash || '#/home';
+  const [route, subject, stage] = current();
+  const previous = recalledPage(renderedHash, view);
+  const switchStage = (route === 'routes' || route === 'practicum') && stage
+    && route === lastRoute && subject === lastSubject;
+  render(!previous && !switchStage, !previous);
+  if (previous) {
+    restorePage(previous, { focus: false });
+  } else if (switchStage) {
+    const heading = main.querySelector('.teaching-content h2');
+    heading?.scrollIntoView({ block: 'nearest' });
+    heading?.focus({ preventScroll: true });
+  }
+});
 render(false,true);

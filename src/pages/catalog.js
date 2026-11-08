@@ -102,7 +102,7 @@ export function home() {
     + '<div class="cv-section-heading"><h2 id="cv-subject-title">探索学习体系</h2>'
     + link('#/courses', '查看课程 ' + icon('arrow'), 'text-link') + '</div>'
     + '<div class="cv-subject-grid">' + subjects.map((subject) => subjectCard(subject.id)).join('')
-    + '</div></section>' + resumeLesson() + '<nav class="study-crosslinks" aria-label="深入学习">' + link('#/studies','专题研习 '+icon('arrow')) + '<span>把概念、推导与验证连起来</span>' + link('#/compare','方法对照 '+icon('arrow')) + link('#/diagnose','问题诊断 '+icon('arrow')) + link('#/validate','验证工作台 '+icon('arrow')) + link('#/review','复习工作台 '+icon('arrow')) + '</nav></div>';
+    + '</div></section>' + resumeLesson() + '<nav class="study-crosslinks" aria-label="深入学习">' + link('#/studies','专题研习 '+icon('arrow')) + '<span>把概念、推导与验证连起来</span>' + link('#/compare','方法对照 '+icon('arrow')) + link('#/diagnose','问题诊断 '+icon('arrow')) + link('#/validate','验证工作台 '+icon('arrow')) + link('#/practicum','综合实训 '+icon('arrow')) + link('#/review','复习工作台 '+icon('arrow')) + '</nav></div>';
 }
 
 export function catalog() {
@@ -129,7 +129,7 @@ export function catalog() {
     + subjects.map((subject) => subjectCard(subject.id, 'catalog')).join('') + '</section>'
     + '<div class="cv-catalog-heading"><h1>课程中心</h1>'
     + search('course-search', '搜索课程、章节、知识点', view.search || '') + '</div>'
-    + '<nav class="study-crosslinks" aria-label="课程拓展">' + link('#/routes' + (selected === 'all' ? '' : '/' + selected), '课程路线 ' + icon('arrow')) + link('#/studies','专题研习 '+icon('arrow')) + '<span>选一条主线，深入理解几门相关课程</span>' + link('#/compare','方法对照 '+icon('arrow')) + link('#/diagnose','问题诊断 '+icon('arrow')) + link('#/validate','验证工作台 '+icon('arrow')) + link('#/review','复习工作台 '+icon('arrow')) + '</nav>'
+    + '<nav class="study-crosslinks" aria-label="课程拓展">' + link('#/routes' + (selected === 'all' ? '' : '/' + selected), '课程路线 ' + icon('arrow')) + link('#/studies','专题研习 '+icon('arrow')) + '<span>选一条主线，深入理解几门相关课程</span>' + link('#/compare','方法对照 '+icon('arrow')) + link('#/diagnose','问题诊断 '+icon('arrow')) + link('#/validate','验证工作台 '+icon('arrow')) + link('#/practicum','综合实训 '+icon('arrow')) + link('#/review','复习工作台 '+icon('arrow')) + '</nav>'
     + '<div class="cv-filter-bar"><div class="cv-filter-group" role="group" aria-label="学科方向">'
     + '<span class="cv-filter-label">学科方向</span>' + filterButtons(direction, selected, 'course-subject')
     + '</div><div class="cv-filter-group cv-filter-group--level" role="group" aria-label="课程难度">'

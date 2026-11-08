@@ -10,7 +10,7 @@ export const state = loadState();
 let toastTimer = null;
 export const view={subject:'all',level:'all',search:'',graphSearch:'',graphSubject:'all',graphZoom:1,graphNode:null,lab:'vector',practiceSubject:'math',practiceMode:'all',question:0,choice:null,checked:false,hints:0,projectSubject:'all',projectLevel:'all',noteTab:false};
 export const main=document.querySelector('#main');
-export const navItems=[['home','首页'],['courses','课程中心'],['map','知识图谱'],['experiments','实验中心'],['practice','练习中心'],['transfer','迁移训练'],['projects','项目实践']];
+export const navItems=[['home','首页'],['courses','课程中心'],['map','知识图谱'],['experiments','实验中心'],['practice','练习中心'],['transfer','迁移训练'],['practicum','综合实训'],['projects','项目实践']];
 export const labNames=Object.fromEntries(Object.entries(labDefinitions).map(([id,lab])=>[id,lab.label]));
 export { labDefinitions };
 export const current=()=>location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);

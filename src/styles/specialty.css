@@ -1,0 +1,225 @@
+/* The reading desk uses paper, ruled divisions and the original subject artwork. */
+.teaching-specialty .teaching-hero {
+  grid-template-columns: minmax(0, 34%) minmax(0, 66%);
+  min-height: 238px;
+  border-bottom: 0;
+}
+.teaching-specialty .teaching-heading { padding-block: 14px; }
+.teaching-specialty .teaching-art {
+  height: clamp(170px, 17vw, 258px);
+  object-fit: contain;
+}
+.teaching-specialty .teaching-subtitle { max-width: 32ch; font-size: clamp(17px, 1.45vw, 22px); }
+.specialty-progress { margin: 10px 0 0; font-size: 15px; color: var(--teaching-accent); }
+.teaching-specialty .teaching-tabs { margin-bottom: 27px; }
+.teaching-specialty .teaching-layout {
+  grid-template-columns: minmax(180px, 20%) minmax(0, 1fr);
+  gap: clamp(18px, 2.15vw, 34px);
+}
+.specialty-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.72fr) minmax(250px, 1fr);
+  align-items: start;
+  gap: clamp(18px, 2.15vw, 34px);
+  min-width: 0;
+}
+.specialty-outline {
+  border-right: 1px solid var(--teaching-line);
+  padding-right: clamp(12px, 1.3vw, 20px);
+}
+.specialty-outline h2, .specialty-practice h2 {
+  margin: 0 0 14px;
+  color: var(--teaching-ink);
+  font-size: clamp(22px, 2.1vw, 30px);
+}
+.specialty-outline ol { margin: 0; padding: 0; list-style: none; }
+.specialty-stage { position: relative; padding-bottom: 14px; }
+.specialty-stage:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset: 21px auto 0 14px;
+  border-left: 1px solid var(--teaching-line);
+}
+.specialty-stage-title {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 10px;
+  align-items: start;
+  min-height: 32px;
+  text-decoration: none;
+  line-height: 1.5;
+}
+.specialty-stage-title > span {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: 29px;
+  background: var(--paper);
+  color: var(--teaching-accent);
+  border: 1px solid var(--teaching-accent);
+  border-radius: 50%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.specialty-stage-title strong { padding-top: 2px; }
+.specialty-stage.is-current .specialty-stage-title > span {
+  background: var(--teaching-accent);
+  color: white;
+}
+.specialty-stage.is-current .specialty-stage-title { color: var(--teaching-accent); }
+.specialty-stage ol { padding-left: 38px; }
+.specialty-stage ol a {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 6px;
+  line-height: 1.45;
+  font-size: 15px;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.specialty-stage ol a:hover, .specialty-stage ol a[aria-current] {
+  color: var(--teaching-accent);
+  background: var(--teaching-soft);
+}
+.specialty-stage ol a[aria-current] { font-weight: 700; }
+.specialty-done { color: var(--teaching-accent); }
+.specialty-done .icon { width: 15px; height: 15px; margin: 0; }
+.specialty-reading h2 { font-size: clamp(28px, 2.75vw, 42px); margin-bottom: 10px; }
+.specialty-lesson-index {
+  display: inline-block;
+  margin: 0 0 9px;
+  padding: 2px 8px;
+  color: var(--teaching-accent);
+  background: var(--teaching-soft);
+  font-weight: 650;
+}
+.specialty-intro { margin: 0 0 15px; line-height: 1.75; }
+.specialty-reading h3 { font-size: clamp(19px, 1.6vw, 24px); }
+.specialty-reading .specialty-outcome { margin-top: 16px; }
+.specialty-steps { padding-bottom: 13px; }
+.specialty-steps ol { margin: 0; padding-left: 1.4em; line-height: 1.72; }
+.specialty-steps li + li { margin-top: 5px; }
+.specialty-example { border-top: 1px solid var(--teaching-line); padding: 12px 0 6px; }
+.specialty-example p { margin: 0 0 6px; line-height: 1.66; }
+.specialty-example-result { color: var(--teaching-accent); }
+.specialty-code { margin: 8px 0 16px; }
+.specialty-inline {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 13px;
+}
+.specialty-languages { display: flex; gap: 8px; border-bottom: 1px solid var(--teaching-line); }
+.specialty-language {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 7px 10px;
+}
+.specialty-language[aria-pressed="true"] {
+  border-color: var(--teaching-accent);
+  color: var(--teaching-accent);
+  font-weight: 700;
+}
+.specialty-code pre {
+  margin: 8px 0;
+  overflow: auto;
+  max-height: 340px;
+  padding: 12px 14px;
+  color: var(--teaching-ink);
+  background: color-mix(in srgb, var(--teaching-soft) 55%, var(--paper));
+  border-radius: 5px;
+  font: 14px/1.6 JetBrains, ui-monospace, monospace;
+}
+.specialty-code pre:focus-visible { outline: 2px solid var(--teaching-accent); outline-offset: 3px; }
+.specialty-expected {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.specialty-expected code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.specialty-reading .specialty-practice-jump { display: none; }
+.specialty-lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+}
+.specialty-lesson-actions nav { display: flex; gap: 16px; }
+.specialty-practice {
+  border-left: 1px solid var(--teaching-line);
+  min-width: 0;
+  padding-left: clamp(16px, 2vw, 31px);
+  color: var(--teaching-ink);
+}
+.specialty-practice h2 { margin-bottom: 8px; }
+.specialty-practice fieldset {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+.specialty-practice legend { margin: 15px 0 8px; padding: 0; font-weight: 650; line-height: 1.64; }
+.specialty-option {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 9px 5px;
+  cursor: pointer;
+  line-height: 1.48;
+}
+.specialty-option input { margin: 0; flex: 0 0 auto; accent-color: var(--teaching-accent); }
+.specialty-option span { min-width: 0; overflow-wrap: anywhere; }
+.specialty-option:has(input:checked) { background: var(--teaching-soft); border-radius: 4px; }
+.specialty-practice form > button { width: 100%; justify-content: center; min-height: 43px; }
+.specialty-practice-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.specialty-practice-nav button:disabled { color: var(--teaching-ink); opacity: .45; cursor: default; }
+.teaching-specialty button.teaching-primary:hover {
+  background: color-mix(in srgb, var(--teaching-accent) 85%, #000);
+}
+.specialty-challenge {
+  margin-top: 16px;
+  padding: 13px 0 0;
+  border-top: 1px solid var(--teaching-line);
+}
+.specialty-challenge summary { color: var(--teaching-accent); font-weight: 650; cursor: pointer; }
+.specialty-challenge p { margin: 7px 0; }
+.specialty-challenge ol { margin: 0; padding-left: 1.35em; }
+.specialty-challenge li + li { border-top: 1px solid var(--teaching-line); }
+.specialty-challenge code { white-space: pre-wrap; overflow-wrap: anywhere; }
+#specialty-feedback:not(:empty) { margin-top: 16px; padding: 1px 10px; border-left: 2px solid var(--teaching-accent); }
+#specialty-feedback p { margin: 5px 0; }
+.specialty-verdict { font-weight: 700; color: var(--teaching-accent); }
+.specialty-verdict[data-correct="false"] { color: #85441b; }
+
+@media (max-width: 1140px) {
+  .specialty-body { grid-template-columns: minmax(0, 1fr); }
+  .specialty-practice { padding: 16px 0 0; border-left: 0; border-top: 1px solid var(--teaching-line); }
+  .specialty-practice form > button { width: auto; }
+  .specialty-reading .specialty-practice-jump { display: inline-flex; margin-bottom: 12px; }
+}
+
+@media (max-width: 750px) {
+  .teaching-specialty .teaching-hero { grid-template-columns: 1fr; min-height: 0; }
+  .teaching-specialty .teaching-heading { padding: 14px 2px 0; }
+  .teaching-specialty .teaching-art { height: auto; aspect-ratio: 3.3 / 1; }
+  .teaching-specialty .teaching-tabs { margin-bottom: 17px; }
+  .teaching-specialty .teaching-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .specialty-outline { border: 0; padding: 0; }
+  .specialty-outline > ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; }
+  .specialty-stage { padding: 0 0 6px; }
+  .specialty-stage::before { display: none; }
+  .specialty-stage-title { grid-template-columns: 25px 1fr; gap: 5px; }
+  .specialty-stage-title > span { min-height: 24px; }
+  .specialty-stage ol { padding-left: 29px; }
+  .specialty-stage:not(.is-current) ol { display: none; }
+  .specialty-stage ol a { padding-inline: 3px; }
+  .specialty-practice form > button { width: 100%; }
+}

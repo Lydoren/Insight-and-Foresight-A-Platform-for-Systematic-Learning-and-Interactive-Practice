@@ -1,6 +1,7 @@
 import { validationSuites, isValidationValue } from '../content/validation.js';
 import { learningSystems } from '../content/course-system.js';
 import { practicumRecord } from '../tools/practicum.js';
+import { specialties } from '../content/specialties.js';
 
 const STORAGE_KEY = 'zhiwei-learning-v1';
 const UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
@@ -20,6 +21,7 @@ export function createDefaultState() {
     diagnostics: {},
     validations: {},
     practicum: {},
+    specialty: {},
     studies: {},
     reviews: {},
     plan: [],
@@ -262,6 +264,30 @@ function normalizePracticum(value) {
   return records;
 }
 
+function normalizeSpecialty(value) {
+  const records = {};
+  if (!isRecord(value)) return records;
+  for (const [subject, series] of Object.entries(specialties)) {
+    for (const lesson of series.stages.flatMap(stage => stage.lessons)) {
+      const key = subject + '/' + lesson.id;
+      if (!Object.hasOwn(value, key) || !isRecord(value[key])) continue;
+      const record = value[key];
+      const answers = {};
+      if (isRecord(record.answers)) {
+        for (const question of lesson.questions) {
+          if (!Object.hasOwn(record.answers, question.id)) continue;
+          const choice = record.answers[question.id];
+          if (Number.isInteger(choice) && choice >= 0 && choice < question.options.length) {
+            answers[question.id] = choice;
+          }
+        }
+      }
+      records[key] = { completed: record.completed === true, answers };
+    }
+  }
+  return records;
+}
+
 function normalizeComparisons(value) {
   const records={};if(!isRecord(value))return records;
   for(const id of ['math','cs','physics','data']){
@@ -335,6 +361,7 @@ function normalizeState(value) {
   state.diagnostics = normalizeDiagnostics(value.diagnostics);
   state.validations = normalizeValidations(value.validations);
   state.practicum = normalizePracticum(value.practicum);
+  state.specialty = normalizeSpecialty(value.specialty);
   state.studies = normalizeStudyRecords(value.studies);
   state.reviews = normalizeReviewRecords(value.reviews);
   state.lastLesson = lastLesson(value.lastLesson);

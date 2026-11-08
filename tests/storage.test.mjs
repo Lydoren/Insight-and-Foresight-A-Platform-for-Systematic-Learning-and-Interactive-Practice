@@ -40,7 +40,7 @@ test('module imports without window and defaults do not share mutable collection
   a.notes['math/derivative'] = 'note';
   assert.deepEqual(b, {
     version: 1, completed: [], notes: {}, bookmarks: [], answers: {},
-    experiments: [], analysisRecords: [], projects: {}, transfers: {}, comparisons: {}, diagnostics: {}, validations: {}, practicum: {}, studies: {}, reviews: {}, plan: [], lastLesson: null,
+    experiments: [], analysisRecords: [], projects: {}, transfers: {}, comparisons: {}, diagnostics: {}, validations: {}, practicum: {}, specialty: {}, studies: {}, reviews: {}, plan: [], lastLesson: null,
     settings: { largeText: false, reducedMotion: false },
   });
 });
@@ -484,4 +484,27 @@ test('preview rejects raw/encoded traversal, Windows separators, nulls and bad e
   for (const pathname of ['/%00index.html', '/%ZZ', '/src/%0a/storage.js']) {
     assert.equal((await get(pathname)).status, 400, pathname);
   }
+});
+
+
+test('specialty records preserve legacy progress and reject unknown lessons, questions and choices', () => {
+  useStorage(memoryStorage({
+    [KEY]: JSON.stringify({
+      version: 1,
+      completed: ['math-calculus/derivative'],
+      specialty: {
+        'cs/linear-scan': { completed: true, answers: { 'scan-result': 1, 'scan-work': 4, invented: 2 } },
+        'cs/prefix-sum': { completed: 'true', answers: { 'prefix-interval': 0 } },
+        'cs/not-a-lesson': { completed: true, answers: {} },
+      },
+    }),
+  }));
+  const state = loadState();
+  assert.deepEqual(state.completed, ['math-calculus/derivative']);
+  assert.deepEqual(state.specialty, {
+    'cs/linear-scan': { completed: true, answers: { 'scan-result': 1 } },
+    'cs/prefix-sum': { completed: false, answers: { 'prefix-interval': 0 } },
+  });
+  assert.equal(saveState(state), true);
+  assert.deepEqual(loadState(), state);
 });

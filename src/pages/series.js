@@ -4,6 +4,7 @@ import { learningSystems, courseDependencies } from '../content/course-system.js
 import { coursePaths, stageCourseIds } from '../content/course-paths.js';
 import { routeApplications } from './course-routes.js';
 import { courseArt } from '../components/course-art.js';
+import { specialties } from '../content/specialties.js';
 
 const completedCount = course => course.chapters.filter(ch => state.completed.includes(course.id + '/' + ch.id)).length;
 const countChapters = list => list.reduce((sum, course) => sum + course.chapters.length, 0);
@@ -34,7 +35,7 @@ export function series(id) {
     + '<header class="system-hero"><div class="system-hero-copy">' + link('#/courses','课程中心','system-back') + '<h1>' + esc(subject.title) + '</h1><p>' + esc(system.title) + '</p>' + link(learnHref(next.id,nextChapter.id), (saved || done ? '继续学习' : '开始学习') + icon('arrow'),'button primary') + '</div>' + hero + '</header>'
     + '<section class="system-continue" aria-label="继续学习"><div class="system-continue-art" aria-hidden="true">' + courseArt(next.id) + '</div><div><span>' + (saved ? '上次学到' : '从这里开始') + '</span><h2>' + esc(next.title) + '</h2><p>' + esc(nextChapter.title) + '</p></div>' + progress(done,total) + link(learnHref(next.id,nextChapter.id),'进入章节 ' + icon('arrow'),'button secondary') + '</section>'
     + '<nav class="system-links" aria-label="系列学习入口">' + link('#/routes/'+id,'课程路线') + link('#/map/route/'+id,'知识先修图') + link('#/map/'+id,'知识图谱') + (experiment ? link('#/experiments/'+experiment,'交互实验') : '') + link('#/practice/'+id,'练习中心') + link('#/projects/'+id,'项目实践') + '</nav>'
-    + '<nav class="study-crosslinks" aria-label="深入学习">'+link('#/studies/subject/'+id,'本学科专题研习 '+icon('arrow'))+link('#/compare/'+id,'方法对照 '+icon('arrow'))+link('#/diagnose/'+id,'问题诊断 '+icon('arrow'))+link('#/validate/'+id,'验证工作台 '+icon('arrow'))+link('#/practicum/'+id,'综合实训 '+icon('arrow'))+link('#/walkthrough/'+id,'分步推演 '+icon('arrow'))+link('#/review','复习工作台 '+icon('arrow'))+'</nav>'
+    + '<nav class="study-crosslinks" aria-label="深入学习">'+link('#/studies/subject/'+id,'本学科专题研习 '+icon('arrow'))+link('#/compare/'+id,'方法对照 '+icon('arrow'))+link('#/diagnose/'+id,'问题诊断 '+icon('arrow'))+link('#/validate/'+id,'验证工作台 '+icon('arrow'))+link('#/practicum/'+id,'综合实训 '+icon('arrow'))+(specialties[id] ? link('#/specialty/'+id,esc(specialties[id].title)+' '+icon('arrow')) : '')+link('#/walkthrough/'+id,'分步推演 '+icon('arrow'))+link('#/review','复习工作台 '+icon('arrow'))+'</nav>'
     + '<div class="system-layout"><aside class="system-navigation"><h2>学习阶段</h2><div class="system-stage-nav" role="group" aria-label="选择学习阶段">' + stages.map((s,i) => {
       const coursesInStage = stageCourseIds(s).map(courseBy), finished = coursesInStage.reduce((sum,c)=>sum+completedCount(c),0);
       return '<button data-action="series-stage" data-subject="' + id + '" data-value="' + esc(s.id) + '" aria-pressed="' + (s.id === stage.id) + '" class="' + (s.id === stage.id ? 'active' : '') + '"><span class="system-stage-symbol">' + icon(subject.visual.stageIcons[i] || 'book') + '</span><span><strong>' + esc(s.title) + '</strong><small>' + finished + ' / ' + countChapters(coursesInStage) + ' 章</small></span>' + icon('arrow') + '</button>';

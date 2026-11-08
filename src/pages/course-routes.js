@@ -3,6 +3,7 @@ import { coursePaths, courseRouteEntry, stageCourseIds } from '../content/course
 import { courseDependencies } from '../content/course-system.js';
 import { teachingPlans } from '../content/teaching-plans.js';
 import { extensionForStage } from '../content/lesson-extensions.js';
+import { specialties } from '../content/specialties.js';
 import { teachingFrame, teachingNavigation, stepNumber } from '../components/teaching-layout.js';
 
 function stageProgress(stage) {
@@ -77,6 +78,7 @@ export function courseRoutePage(subject = 'math', stageId) {
       + '</nav></section>' : '',
     '<section class="teaching-section teaching-handoff"><h3>阶段检验</h3><p>' + esc(selected.goal) + '</p><p>' + esc(bridge) + '</p>',
     '<nav aria-label="课程路线相关入口">' + link('#/series/' + subject, '进入学科系列')
+      + (specialties[subject] ? link('#/specialty/' + subject, esc(specialties[subject].title) + ' ' + icon('arrow')) : '')
       + (stages[position + 1] ? link('#/routes/' + subject + '/' + stages[position + 1].id, '下一阶段 ' + icon('arrow')) : '')
       + '</nav></section></section>',
   ].join('');

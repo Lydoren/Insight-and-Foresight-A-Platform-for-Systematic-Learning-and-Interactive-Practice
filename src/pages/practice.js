@@ -4,6 +4,7 @@ import {
 } from '../core/context.js';
 import { courseArt } from '../components/course-art.js';
 import { questionFigure } from '../components/question-figure.js';
+import { specialties } from '../content/specialties.js';
 
 const modes = [['all', '专项练习'], ['test', '阶段检测'], ['wrong', '错题复习']];
 const pad = (number) => String(number).padStart(2, '0');
@@ -180,11 +181,12 @@ export function practice() {
   const question = currentQuestion();
   const selectedConcept = view.practiceConcept ? nodeBy(view.practiceConcept) : null;
   const subject = selectedConcept?.subject || view.practiceSubject;
+  const specialty = specialties[subject];
   const visual = getSubject(subject)?.visual || getSubject('math').visual;
   const mode = modes.find(([id]) => id === view.practiceMode)?.[1] || '专项练习';
   return '<div class="page practice-v4 subject-' + esc(subject) + '" style="--learning-accent:' + visual.accent
     + ';--learning-soft:' + visual.soft + ';--practice-accent:' + visual.accent + ';--practice-soft:' + visual.soft + '">'
-    + '<header class="practice-tactile-hero"><div><h1>练习中心</h1><p>' + esc(getSubject(subject)?.title || '专项练习') + ' · ' + esc(mode) + '</p></div><img src="assets/practice-' + esc(subject) + '-tactile.png" alt="" width="1536" height="1024"></header>'
+    + '<header class="practice-tactile-hero"><div><h1>练习中心</h1><p>' + esc(getSubject(subject)?.title || '专项练习') + ' · ' + esc(mode) + '</p>' + (specialty ? link('#/specialty/' + subject, (subject === 'cs' ? '算法练习' : esc(specialty.title) + '练习') + ' ' + icon('arrow'), 'text-link') : '') + '</div><img src="assets/practice-' + esc(subject) + '-tactile.png" alt="" width="1536" height="1024"></header>'
     + '<div class="pv-toolbar">' + subjectTabs(subject) + modeTabs() + '</div>'
     + filterBar(list)
     + '<div class="pv-layout">' + directory(subject, selectedConcept) + paper(question, list)

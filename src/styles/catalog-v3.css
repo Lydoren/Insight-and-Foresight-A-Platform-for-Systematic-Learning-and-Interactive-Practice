@@ -224,3 +224,20 @@
   .cv-catalog .cv-subject-card--catalog .cv-subject-copy h2 { font-size: 19px; }
   .cv-catalog .cv-subject-card--catalog { padding: 11px; }
 }
+
+
+.specialty-entry {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px 26px;
+  padding: 12px 0;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.specialty-entry a {
+  color: var(--green);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}

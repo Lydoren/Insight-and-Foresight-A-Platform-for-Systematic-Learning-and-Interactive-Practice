@@ -1,4 +1,4 @@
-export function buildSearchIndex({ courses, knowledge, questions, projects, labs, subjects = [], notes = {}, transfers = [], studies = [], diagnostics = [], teachingPlans = {}, walkthroughs = {}, lessonExtensions = [] }) {
+export function buildSearchIndex({ courses, knowledge, questions, projects, labs, subjects = [], notes = {}, transfers = [], studies = [], diagnostics = [], teachingPlans = {}, walkthroughs = {}, lessonExtensions = [], specialties = {} }) {
   const entries = [];
   const add = (type, id, title, text, href, subject) => entries.push({ type, id, title, text: text || '', href, subject, subjectTitle: subjects.find(s => s.id === subject)?.title || (subject === 'both' ? '数学 计算机 跨学科' : '') });
   for (const c of courses) {
@@ -23,6 +23,14 @@ export function buildSearchIndex({ courses, knowledge, questions, projects, labs
   for (const unit of lessonExtensions) {
     const key = unit.courseId + '/' + unit.chapterId;
     add('chapters', 'extension/' + key, unit.title + ' · 进阶讲解', unit.intro, '#/learn/' + key, unit.subject);
+  }
+  for (const [subject, series] of Object.entries(specialties)) {
+    for (const stage of series.stages) {
+      for (const lesson of stage.lessons) {
+        add('specialties', subject + '/' + lesson.id, lesson.title + ' · ' + series.title,
+          stage.title + ' ' + lesson.intro, '#/specialty/' + subject + '/' + lesson.id, subject);
+      }
+    }
   }
   for (const study of studies) {
     add('studies',study.id,study.title,study.summary+' '+study.goal,'#/study/'+study.id,study.subject);

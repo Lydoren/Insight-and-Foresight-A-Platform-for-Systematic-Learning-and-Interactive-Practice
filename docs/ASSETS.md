@@ -11,6 +11,8 @@
 | study-scenes.png | 1,940,077 | 八个专题与复习插画，九个独立区域；components/study-art.js |
 | practicum-math.jpg / practicum-cs.jpg | 55,400 / 84,295 | 数学曲面与计算机电路板，综合实训及课程路线 |
 | practicum-physics.jpg / practicum-data.jpg | 58,226 / 41,823 | 物理测量装置与数据玻璃直方图，综合实训及课程路线 |
+| walkthrough-math.jpg / walkthrough-cs.jpg | 46,681 / 90,969 | 数学曲面与计算机存储槽，分步推演 |
+| walkthrough-physics.jpg / walkthrough-data.jpg | 63,485 / 55,878 | 电容装置与分组样本，分步推演 |
 | practicum-route.jpg | 53,938 | 计算机课程路线的存储模块 |
 | experiment-scenes.png | 1,807,178 | 实验工作台及课程路线的四科实体图板 |
 | validation-scenes.png | 1,990,720 | 验证工作台、学习计划、数据分析的四科实体图板 |

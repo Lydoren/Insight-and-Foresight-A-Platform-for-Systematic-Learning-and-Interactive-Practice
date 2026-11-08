@@ -5,6 +5,19 @@ import {
 import { chapterConsolidations, coursePaths, courseRouteEntry, stageCourseIds } from '../content/course-paths.js';
 import { courseArt } from '../components/course-art.js';
 import { studiesForCourse } from '../content/studies.js';
+import { extensionForLesson } from '../content/lesson-extensions.js';
+
+function lessonExtension(unit) {
+  if (!unit) return '';
+  return '<section class="lesson-extension" aria-labelledby="lesson-extension-title">'
+    + '<p class="lesson-extension-label">进阶讲解</p><h2 id="lesson-extension-title">' + esc(unit.title) + '</h2>'
+    + '<p>' + esc(unit.intro) + '</p><ol>' + unit.steps.map(step => '<li>' + esc(step) + '</li>').join('')
+    + '</ol><p><strong>适用条件</strong> ' + esc(unit.boundary) + '</p>'
+    + '<p><strong>动手自查</strong> ' + esc(unit.check.prompt) + '</p><details><summary>核对参考答案</summary><p>'
+    + esc(unit.check.answer) + '</p></details>'
+    + (unit.walkthrough ? link('#/walkthrough/' + unit.subject + '/' + unit.walkthrough, '打开分步推演 ' + icon('arrow'), 'button') : '')
+    + '</section>';
+}
 
 function subjectTheme(id) {
   const visual = getSubject(id)?.visual;
@@ -108,7 +121,7 @@ export function lesson(courseId, chapterId) {
     + (chapter.formula ? '<div class="formula">' + esc(chapter.formula) + '</div>' : '')
     + (chapter.simulation ? (chapter.simulation === 'split' ? '<p class="lesson-simulation-context">先用这个实验比较随机留出与按时间留出。它展示划分边界，不执行本节讨论的完整交叉验证。</p>' : chapter.simulation === 'spring' ? '<p class="lesson-simulation-context">实验采用理想无阻尼水平弹簧，观察周期与能量变化；不包含阻尼或外部驱动。</p>' : chapter.simulation === 'dfs' ? '<p class="lesson-simulation-context">实验展示深度优先的访问与回退；它可以探索可达节点，不保证得到本节广度优先例题中的最短路径。</p>' : '') + '<div id="simulation-host"></div>' : '')
     + (chapter.caseStudy ? '<details class="lesson-foundation"><summary>回顾基础推演</summary>' + reasoningSection(chapter) + '</details>' + caseStudySection(chapter,course) : reasoningSection(chapter))
-    + keyPointsSection(chapter)
+    + keyPointsSection(chapter) + lessonExtension(extensionForLesson(key))
     + '<section class="lesson-study-links"><h3>把这门课连起来学</h3>' + studiesForCourse(course.id).map(item=>link('#/study/'+item.id,esc(item.title)+' '+icon('arrow'))).join('') + '</section>'
     + '<div class="lesson-actions">' + button('complete', state.completed.includes(key) ? icon('check') + ' 已完成本节' : '完成本节', 'primary', 'data-key="' + esc(key) + '"')
     + button('bookmark', icon('bookmark') + (state.bookmarks.includes(key) ? ' 已收藏' : ' 收藏本节'), 'secondary', 'data-key="' + esc(key) + '"')

@@ -1,0 +1,139 @@
+/* The subject object, condition selector and numbered trace follow the reference composition. */
+.teaching-walkthrough .teaching-art { object-fit: contain; }
+.walkthrough-content .teaching-scenario { font-size: clamp(17px, 1.3vw, 19px); line-height: 1.55; margin-bottom: 15px; }
+@media (min-width: 1050px) {
+  .teaching-walkthrough .teaching-hero { grid-template-columns: minmax(0, 35%) minmax(0, 65%); min-height: 304px; }
+  .teaching-walkthrough .teaching-art { height: clamp(205px, 20vw, 304px); }
+  .teaching-walkthrough .teaching-heading h1 { font-size: clamp(68px, 5.6vw, 88px); }
+  .walkthrough-conditions label { min-width: 155px; }
+}
+.teaching-walkthrough .teaching-sidebar [aria-current] {
+  background: var(--teaching-accent);
+  color: white;
+  border-radius: 4px;
+}
+.teaching-walkthrough .teaching-sidebar [aria-current] .teaching-index { color: inherit; }
+.walkthrough-conditions {
+  position: relative;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 14px 0 14px 106px;
+  border: 0;
+  border-block: 1px solid var(--teaching-line);
+}
+.walkthrough-conditions legend { position: absolute; inset: 21px auto auto 0; font-weight: 700; }
+.walkthrough-conditions div { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.walkthrough-conditions label {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 1px solid var(--teaching-line);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.walkthrough-conditions label:has(:checked) {
+  border-color: var(--teaching-accent);
+  background: var(--teaching-soft);
+  font-weight: 650;
+}
+.walkthrough-conditions input { accent-color: var(--teaching-accent); }
+.walkthrough-timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 16px 0 14px;
+  list-style: none;
+  text-align: center;
+}
+.walkthrough-timeline::before {
+  content: '';
+  position: absolute;
+  top: 39px;
+  left: 16.66%;
+  right: 16.66%;
+  border-top: 2px solid var(--teaching-line);
+}
+.walkthrough-timeline button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  border: 0;
+  padding: 0 3px;
+  background: transparent;
+  color: var(--teaching-ink);
+}
+.walkthrough-step span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1.5px solid var(--teaching-accent);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--teaching-accent);
+  font-size: 18px;
+  font-weight: 700;
+}
+.walkthrough-step[aria-current] span { background: var(--teaching-accent); color: white; }
+.walkthrough-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  padding: 14px 0;
+  border-block: 1px solid var(--teaching-line);
+}
+.walkthrough-result section { padding-right: 18px; }
+.walkthrough-result section + section {
+  border-left: 1px solid var(--teaching-line);
+  padding: 0 0 0 23px;
+}
+.walkthrough-result p { margin: 0 0 6px; }
+.walkthrough-result .walkthrough-expression {
+  color: var(--teaching-ink);
+  font-size: clamp(17px, 1.65vw, 24px);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.walkthrough-result output {
+  display: block;
+  color: var(--teaching-accent);
+  font-size: clamp(23px, 2.65vw, 36px);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.walkthrough-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0 20px;
+}
+.walkthrough-controls .button { min-width: 124px; }
+.walkthrough-controls button:disabled { opacity: .55; cursor: default; }
+.lesson-extension {
+  border-top: 2px solid var(--learning-accent);
+  padding: 18px 0;
+  margin: 20px 0 8px;
+}
+.lesson-extension h2 { margin: 4px 0 10px; }
+.lesson-extension-label { color: var(--learning-accent); font-weight: 700; margin: 0; }
+.lesson-extension ol { padding-left: 1.5em; }
+.lesson-extension li + li { margin-top: .55em; }
+.lesson-extension details { padding: 10px 0; }
+.lesson-extension summary { cursor: pointer; font-weight: 650; }
+.lesson-extension details p { margin-top: 8px; }
+
+@media (max-width: 750px) {
+  .walkthrough-conditions { padding: 34px 0 12px; }
+  .walkthrough-conditions legend { top: 7px; }
+  .walkthrough-conditions label { padding-inline: 8px; }
+  .walkthrough-result { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .walkthrough-result section { padding-right: 0; }
+  .walkthrough-result section + section { padding: 10px 0 0; border: 0; border-top: 1px solid var(--teaching-line); }
+  .walkthrough-controls .button { min-width: 0; }
+}

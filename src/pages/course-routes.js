@@ -2,6 +2,7 @@ import { courseBy, esc, icon, learnHref, link, missing, state } from '../core/co
 import { coursePaths, courseRouteEntry, stageCourseIds } from '../content/course-paths.js';
 import { courseDependencies } from '../content/course-system.js';
 import { teachingPlans } from '../content/teaching-plans.js';
+import { extensionForStage } from '../content/lesson-extensions.js';
 import { teachingFrame, teachingNavigation, stepNumber } from '../components/teaching-layout.js';
 
 function stageProgress(stage) {
@@ -55,6 +56,7 @@ export function courseRoutePage(subject = 'math', stageId) {
   const navigation = teachingNavigation({
     label: '学习阶段', route: 'routes', subject, stages, selected, stageLabel: stage => stage.title,
   });
+  const extension = extensionForStage(subject, selected.id);
   const objectiveRows = objectives.map(text => '<li>' + esc(text) + '</li>').join('');
   const content = [
     '<section class="teaching-content" aria-labelledby="route-stage-title">',
@@ -69,6 +71,10 @@ export function courseRoutePage(subject = 'math', stageId) {
     '<section><h3>容易混淆的地方</h3><p>' + esc(pitfall) + '</p></section></div>',
     '<section class="teaching-section"><h3>建议学习顺序</h3><ol class="route-sequence">'
       + sequence.map(sequenceRow).join('') + '</ol>' + stagePrerequisites(sequence) + '</section>',
+    extension ? '<section class="teaching-section teaching-handoff"><h3>进阶讲解</h3><p>' + esc(extension.intro)
+      + '</p><nav aria-label="阶段拓展">' + link(learnHref(extension.courseId, extension.chapterId), esc(extension.title) + ' ' + icon('arrow'))
+      + (extension.walkthrough ? link('#/walkthrough/' + subject + '/' + extension.walkthrough, '打开分步推演') : '')
+      + '</nav></section>' : '',
     '<section class="teaching-section teaching-handoff"><h3>阶段检验</h3><p>' + esc(selected.goal) + '</p><p>' + esc(bridge) + '</p>',
     '<nav aria-label="课程路线相关入口">' + link('#/series/' + subject, '进入学科系列')
       + (stages[position + 1] ? link('#/routes/' + subject + '/' + stages[position + 1].id, '下一阶段 ' + icon('arrow')) : '')

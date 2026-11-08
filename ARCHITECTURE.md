@@ -197,6 +197,10 @@ hash 路由无需服务器重写；资源相对 index.html，适合静态站点�
 
 `content/project-checks.js` 为十个工作簿提供三项建议检查。每项包含条件、预期结果与判读方法，展开时可参照填写现有检查栏。
 
+## 分步推演与进阶讲解
+
+`#/walkthrough/:subject/:case?` 读取 `content/walkthroughs.js` 的确定性模型。输入条件由案例声明，每次生成三步解释、算式或状态及结果。条件与步次只保存在当前页面会话。`content/lesson-extensions.js` 按已有课程、章节与阶段 ID 组织进阶讲解，供课程路线、章节和搜索使用。`components/teaching-layout.js` 统一课程路线、综合实训与分步推演的学科切换和导航，推演页采用自己的学科插画。
+
 ## 课程路线与实验工作台
 
 `#/routes/:subject/:stage?` 读取 `content/course-paths.js` 的课程分组，以及 `content/teaching-plans.js` 的阶段大纲。课程中心默认显示主入口，学科页在同组下展开应用分支。课程搜索和难度筛选仍以原课程为粒度。共用讲解映射以原章节键定位基础说明，本节应用、练习、记录与章节直达链接保留。

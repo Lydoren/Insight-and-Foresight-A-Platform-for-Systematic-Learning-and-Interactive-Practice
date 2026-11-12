@@ -39,10 +39,11 @@
 | curriculum-advanced.js | 进一步深化到 40 课程、240 章/知识点 |
 | curriculum-202611.js、curriculum-nov-depth.js、curriculum-nov-contexts.js、curriculum-nov-cases.js、curriculum-nov-transfers.js | 新增12课程/72章，推演、独立题干、案例与16项应用迁移；保持内容层纯数据 |
 | lesson-depth.js | 分步推演、常见误区与迁移任务 |
-| course-cases.js | 64 个综合案例，每门课程末章一个；包含推导、模型限制和延伸任务 |
+| course-cases.js | 77 个综合案例，每门课程末章一个；包含推导、模型限制和延伸任务 |
 | practice-expansion.js、advanced-questions.js | 前两层题库扩充及章节映射 |
 | reasoning-questions.js | 160 道推理题 |
-| core-curriculum.js、core-math.js、core-cs.js、core-physics.js、core-data-pipeline.js、core-data-statistics.js、core-data-training.js | 四科主干课程稿与适配层，补充 12 门课程、72 章、144 题。当前公共题库共 1001 题 |
+| core-curriculum.js、core-math.js、core-cs.js、core-physics.js、core-data-pipeline.js、core-data-statistics.js、core-data-training.js | 四科主干课程稿与适配层，补充 12 门课程、72 章、144 题。|
+| bridge-math.js、bridge-cs.js、bridge-physics.js、bridge-data.js、bridge-links.js | 四科衔接课、完整例题与章节先修映射。新增 13 门课程、78 章、156 题，公共题库共 1157 题 |
 | course-system.js | 四系列各四阶段、入门条件、完成目标、建议先修 |
 | transfer.js | 聚合 40 个双情境训练，保留旧任务 ID |
 | transfer-scenarios.js | 前一轮新增 12 项应用情境和数值、单位、图形数据 |
@@ -162,7 +163,7 @@ index.html 中的顺序是加载顺序。文件后缀代表改版来源，不表
 | 测试模块 | 主要验证 |
 | --- | --- |
 | content、course-system | 内容规模、ID、引用、先修无环、阶段和章节覆盖 |
-| course-cases | 40 案例覆盖、末章挂载、结构和独立计算 |
+| course-cases | 77 案例覆盖、末章挂载、结构和独立计算 |
 | practice-expansion、advanced-questions、reasoning-questions | 题库覆盖、答案、材料、解析和稳定映射 |
 | simulations、science-models、science-ui | 既有模型、控件、保存与清理 |
 | extension-models、extension-ui | 扩充模型、极端参数、光线几何和保存失败 |

@@ -4,9 +4,15 @@ import { physicsCore } from './core-physics.js';
 import { pipelineCore } from './core-data-pipeline.js';
 import { statisticsCore } from './core-data-statistics.js';
 import { trainingCore } from './core-data-training.js';
+import { mathBridges } from './bridge-math.js';
+import { csBridges } from './bridge-cs.js';
+import { physicsBridges } from './bridge-physics.js';
+import { dataBridges } from './bridge-data.js';
+import { connectCurriculumBridges } from './bridge-links.js';
 
 export const coreCourses = [
   ...mathCore, ...csCore, ...physicsCore, ...pipelineCore, ...statisticsCore, ...trainingCore,
+  ...mathBridges, ...csBridges, ...physicsBridges, ...dataBridges,
 ];
 export const coreCourseById = new Map(coreCourses.map(course => [course.id, course]));
 
@@ -19,9 +25,9 @@ export const coreCourseCases = Object.fromEntries(coreCourses.map(course => {
 }));
 
 export function appendCoreCurriculum(state, dependencies) {
-  const added = coreCourses.map(({ id, title, subject, summary, outcome, chapters }) => ({
+  const added = coreCourses.map(({ id, title, subject, summary, outcome, chapters, level = '进阶' }) => ({
     id, title, subject, summary, outcome,
-    level: '进阶',
+    level,
     prerequisiteCourseIds: dependencies[id],
     concepts: chapters.map(chapter => conceptId(id, chapter)),
     chapters: chapters.map((chapter, index) => ({
@@ -53,7 +59,7 @@ export function appendCoreCurriculum(state, dependencies) {
   const edges = nodes.flatMap(node => node.prerequisites.map(from => ({
     from, to: node.id, type: '前置', explanation: '先掌握前置章节的定义与适用条件，再进入「' + node.label + '」。',
   })));
-  return { courses, knowledge: [...state.knowledge, ...nodes], edges: [...state.edges, ...edges] };
+  return connectCurriculumBridges({ courses, knowledge: [...state.knowledge, ...nodes], edges: [...state.edges, ...edges] });
 }
 
 export const coreQuestions = coreCourses.flatMap(course => course.chapters.flatMap(chapter =>

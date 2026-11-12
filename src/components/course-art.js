@@ -40,9 +40,16 @@ const coreArtCourses = [
   'physics-modern', 'data-pipeline', 'data-statistical-models', 'data-model-training',
 ];
 
+const bridgeArtCourses = [
+  'math-proof', 'math-spectral', 'math-vector-calculus', 'math-random-variables',
+  'cs-program-design', 'cs-os', 'cs-hci', null,
+  'physics-measurement', 'physics-electromagnetism', 'physics-quantum', null,
+  'data-features', 'data-logistic', 'data-model-explanation', null,
+];
+
 let artworkInstance = 0;
-function boardArt(courseId, file, index) {
-  const h = 1024 / 3;
+function boardArt(courseId, file, index, rows = 3) {
+  const h = 1024 / rows;
   const x = index % 4 * 384;
   const y = Math.floor(index / 4) * h;
   const clipId = 'course-board-' + courseId + '-' + (++artworkInstance);
@@ -52,6 +59,8 @@ function boardArt(courseId, file, index) {
 }
 
 export function courseArt(courseId) {
+  const bridgeIndex = bridgeArtCourses.indexOf(courseId);
+  if (bridgeIndex >= 0) return boardArt(courseId, 'course-bridge-board.jpg', bridgeIndex, 4);
   const coreIndex = coreArtCourses.indexOf(courseId);
   if (coreIndex >= 0) return boardArt(courseId, 'course-core-board.jpg', coreIndex);
   const novelIndex = novemberCourses.indexOf(courseId);

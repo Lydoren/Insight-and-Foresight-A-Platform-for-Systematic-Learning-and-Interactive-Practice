@@ -52,9 +52,10 @@ flowchart TD
 3. `curriculum-advanced.js` 继续深化，形成每系列 10 门、每门 6 章的结构。
 4. `curriculum-202611.js` 增加12门、72章、216题与16项迁移训练；`curriculum-nov-depth.js`、`curriculum-nov-contexts.js`、`curriculum-nov-cases.js`、`curriculum-nov-transfers.js`分别维护推演、独立题干条件、综合案例和配对情境。
 5. `lesson-depth.js` 为章节提供分步推演、误区与迁移任务。
-6. `course-cases.js` 按课程 ID 配置 64 个综合案例，挂到各课程末章的 `caseStudy`，不增加或替换章节 ID。
+6. `course-cases.js` 按课程 ID 配置 77 个综合案例，挂到各课程末章的 `caseStudy`，不增加或替换章节 ID。
 7. `practice-expansion.js`、`advanced-questions.js`、`reasoning-questions.js` 依次扩充基础题库，前序推理题使用 `qr-` ID，2026 年 11 月的数值与解释题使用 `qn-` ID，选择题选项轮换时同步换算答案位置。
-8. `core-curriculum.js` 将四科主干课程稿接入公共内容模型，共补充 12 门课程、72 章、72 个知识点和 144 道 `q-core-` 练习。当前公共题库共 1001 道。
+8. `core-curriculum.js` 将四科主干课程稿接入公共内容模型，共补充 12 门课程、72 章、72 个知识点和 144 道 `q-core-` 练习。当前公共题库共 1157 道。
+9. 四个学科的衔接课与 `bridge-links.js` 补充 13 门课程、78 章、156 道练习，将既有章节中的先修概念和跨学科应用连到公共图谱。
 
 `course-system.js` 声明四个系列的四个学习阶段、入门条件、完成目标和建议课程先修，供 series.js 和学习路线共用。它只组织课程，不复制正文。`transfer.js` 聚合旧训练、`transfer-scenarios.js` 与 `curriculum-nov-transfers.js` 的情境，共 40 项，均引用公共实体。
 

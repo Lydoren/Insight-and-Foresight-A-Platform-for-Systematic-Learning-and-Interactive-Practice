@@ -62,7 +62,9 @@ function keyPointsSection(chapter) {
 function caseStudySection(chapter, course) {
   const study = chapter.caseStudy;
   if (!study) return '';
-  return '<section class="lesson-case-study" aria-label="综合应用"><header><span>综合应用</span><h2>' + esc(study.title) + '</h2></header>'
+  const sameTitle = study.title === chapter.title;
+  return '<section class="lesson-case-study" aria-label="综合应用"><header>'
+    + (sameTitle ? '<h2>案例情境</h2>' : '<span>综合应用</span><h2>' + esc(study.title) + '</h2>') + '</header>'
     + '<div class="lesson-case-intro"><p>' + esc(study.scenario) + '</p><div class="lesson-case-art" aria-hidden="true">' + courseArt(course.id) + '</div></div>'
     + '<h3>建立方法，核对结果</h3><ol class="lesson-reasoning">' + study.steps.map((step,i)=>'<li><span class="lesson-step-number">'+(i+1)+'</span><p>'+esc(step)+'</p></li>').join('') + '</ol>'
     + '<section class="lesson-model-boundary"><h3>方法的边界</h3><p>' + esc(study.mistake) + '</p></section>'

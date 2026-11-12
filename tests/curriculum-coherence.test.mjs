@@ -1,3 +1,4 @@
+import {courseArt} from '../src/components/course-art.js';
 import { questionContexts } from '../src/content/curriculum-nov-contexts.js';
 import { curriculumCases } from '../src/content/curriculum-nov-cases.js';
 import test from 'node:test';
@@ -6,7 +7,7 @@ import {courses,questions,knowledge,edges} from '../src/content/index.js';
 import {learningSystems,courseDependencies} from '../src/content/course-system.js';
 import {newCurriculumCourses,newCurriculumQuestions,curriculumTransferTasks} from '../src/content/curriculum-202611.js';
 const ids=new Set(courses.map(c=>c.id));
-test('64 courses have exactly one route position and acyclic prerequisites',()=>{
+test('77 courses have exactly one route position and acyclic prerequisites',()=>{
  const route=Object.values(learningSystems).flatMap(s=>s.stages.flatMap(t=>t.courseIds));
  assert.equal(route.length,ids.size);assert.equal(new Set(route).size,route.length);
  for(const id of ids)assert.ok(route.includes(id));
@@ -72,4 +73,39 @@ test('new course cases have one shared task and keep chapter examples separate',
  assert.match(curriculumCases['physics-transport'].scenario,/两端温差|内外温差/);
  assert.ok(!curriculumCases['physics-transport'].steps.join('').includes('折射'));
  assert.match(curriculumTransferTasks[0].scenes[0].text,/同频同相/);assert.match(curriculumTransferTasks[0].scenes[1].text,/有效值相量/);
+});
+
+test('新增衔接课的先修、章节、图谱边和两道练习使用同一套课程记录', () => {
+  const added = courses.filter(course => courseArt(course.id).includes('course-bridge-board.jpg'));
+  assert.equal(added.length, 13);
+  const chapterTotal = added.reduce((count, course) => count + course.chapters.length, 0);
+  assert.equal(chapterTotal, 78);
+  const selectedQuestions = questions.filter(question => added.some(course => course.id === question.courseId));
+  assert.equal(selectedQuestions.length, 156);
+  const byId = new Map(knowledge.map(node => [node.id, node]));
+  for (const course of added) {
+    for (const [index, chapter] of course.chapters.entries()) {
+      const node = byId.get(chapter.concepts[0]);
+      const bound = selectedQuestions.filter(question => question.chapterId === chapter.id);
+      assert.equal(bound.length, 2, chapter.id);
+      for (const question of bound) {
+        assert.equal(question.concept, node.id);
+        assert.equal(new Set(question.choices).size, 4);
+        assert.ok(question.choices[question.answer], question.id);
+        assert.doesNotMatch(question.prompt, /上述|沿用示例|本章例题/);
+      }
+      if (index > 0) assert.ok(node.prerequisites.includes(course.chapters[index - 1].concepts[0]));
+      for (const from of node.prerequisites) {
+        assert.ok(edges.some(edge => edge.from === from && edge.to === node.id && edge.type === '前置'));
+      }
+    }
+  }
+  for (const [from, to] of [
+    ['n-math-proof-quantifiers', 'k-logic-sets'],
+    ['n-cs-program-design-interval-case', 'k-algorithms-cost'],
+    ['n-physics-measurement-photogate-measurement-case', 'p-motion-velocity'],
+    ['n-data-logistic-queue-classifier', 'd-decision-threshold'],
+  ]) {
+    assert.ok(byId.get(to).prerequisites.includes(from), from + ' → ' + to);
+  }
 });

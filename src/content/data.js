@@ -80,7 +80,7 @@ export const courses = [
     ],
   },
   {
-    id: 'data-classification', subject: 'data', title: '分类与评价', level: '入门',
+    id: 'data-classification', subject: 'data', title: '分类分数与校准', level: '入门',
     summary: '把分数转化为决定，并根据漏报、误报和类别比例选择合适的评价。',
     chapters: [
       chapter('decision-threshold', '分数、阈值与决定', [

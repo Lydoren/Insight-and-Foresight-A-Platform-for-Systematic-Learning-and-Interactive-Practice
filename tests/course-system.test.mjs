@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {courses,knowledge,questions} from '../src/content/index.js';
 import {learningSystems,courseDependencies,coursePosition} from '../src/content/course-system.js';
+import {coursePaths,stageCourseIds} from '../src/content/course-paths.js';
 import * as base from '../src/content/base.js';
 import * as physics from '../src/content/physics.js';
 import * as data from '../src/content/data.js';
@@ -11,7 +12,8 @@ test('四体系各四个明确阶段覆盖全部课程一次，建议前置始�
   const visited=[];
   for(const [subject,system] of Object.entries(learningSystems)){
     assert.equal(system.stages.length,4);assert.ok(system.entry.length>=2);assert.ok(system.outcome.length>20);
-    const ids=system.stages.flatMap(stage=>stage.courseIds);assert.equal(ids.length,subject==='cs'?16:12);
+    assert.deepEqual(coursePaths[subject].stages.map(stageCourseIds),system.stages.map(stage=>stage.courseIds));
+    const ids=system.stages.flatMap(stage=>stage.courseIds);assert.equal(ids.length,subject==='cs'?19:15);
     for(const id of ids){
       const course=courses.find(c=>c.id===id);assert.equal(course?.subject,subject);visited.push(id);
       assert.ok(course.summary.length>20);assert.ok(course.outcome.length>10);
@@ -46,6 +48,6 @@ test('新章节关键例题按单位和定义验算，边界与误区明确',()=
   assert.match(chapters.get('cs-algorithms-transfer').body.join(''),/成本相同/);
 });
 
-test('240章每章至少两道实际绑定练习',()=>{
+test('每章至少两道实际绑定练习',()=>{
   for(const course of courses)for(const chapter of course.chapters){assert.ok(questions.filter(q=>q.chapterId===chapter.id&&q.courseId===course.id).length>=2,chapter.id);}
 });

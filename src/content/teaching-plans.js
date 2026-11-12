@@ -1,3 +1,6 @@
+import { learningSystems } from './course-system.js';
+import { coreCourseById } from './core-curriculum.js';
+
 const mathPhysics = {
   math: {
     title: '图书馆共享充电排班',
@@ -460,4 +463,21 @@ const csData = {
   },
 };
 
-export const teachingPlans = { math: mathPhysics.math, cs: csData.cs, physics: mathPhysics.physics, data: csData.data };
+const authoredPlans = { math: mathPhysics.math, cs: csData.cs, physics: mathPhysics.physics, data: csData.data };
+
+export const teachingPlans = Object.fromEntries(Object.entries(authoredPlans).map(([subject, plan]) => [
+  subject,
+  {
+    ...plan,
+    stages: Object.fromEntries(learningSystems[subject].stages.map(({ id, courseIds }) => {
+      const stage = plan.stages[id];
+      const focuses = new Map(stage.sequence.map(item => [item.courseId, item.focus]));
+      const sequence = courseIds.map(courseId => {
+        const focus = focuses.get(courseId) || coreCourseById.get(courseId)?.focus;
+        if (!focus) throw new Error('Missing study guidance: ' + courseId);
+        return { courseId, focus };
+      });
+      return [id, { ...stage, sequence }];
+    })),
+  },
+]));

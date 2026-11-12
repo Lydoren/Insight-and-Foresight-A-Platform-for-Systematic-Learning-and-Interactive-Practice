@@ -1,44 +1,134 @@
-import { courses, state, view, esc, icon, link, courseBy, learnHref, missing } from '../core/context.js';
-import { getSubject } from '../core/subjects.js';
+import { courseBy, esc, icon, learnHref, link, missing, questions, state, view } from '../core/context.js';
+import { getSubject, subjectList } from '../core/subjects.js';
 import { learningSystems, courseDependencies } from '../content/course-system.js';
 import { coursePaths, stageCourseIds } from '../content/course-paths.js';
-import { routeApplications } from './course-routes.js';
-import { courseArt } from '../components/course-art.js';
 import { specialties } from '../content/specialties.js';
+import { routeApplications } from './course-routes.js';
 
-const completedCount = course => course.chapters.filter(ch => state.completed.includes(course.id + '/' + ch.id)).length;
-const countChapters = list => list.reduce((sum, course) => sum + course.chapters.length, 0);
-function progress(done, total) {
-  return '<div class="system-progress"><progress value="' + done + '" max="' + total + '" aria-label="已完成章节"></progress><span>' + done + ' / ' + total + ' 章</span></div>';
+const chapterKey = (course, chapter) => course.id + '/' + chapter.id;
+const coursePrerequisites = id => (courseDependencies[id] || []).map(courseBy).filter(Boolean);
+const formatNumber = value => String(value).padStart(2, '0');
+
+function nextChapter(course, completed) {
+  return course.chapters.find(chapter => !completed.has(chapterKey(course, chapter)));
 }
-function courseTile(unit) {
+
+function stageNavigation(subject, stages, selected, completed) {
+  return '<div class="series-stage-tabs" role="group" aria-label="选择学习阶段">'
+    + stages.map((stage, index) => {
+      const keys = stageCourseIds(stage).map(courseBy).flatMap(course =>
+        course.chapters.map(chapter => chapterKey(course, chapter)));
+      const done = keys.filter(key => completed.has(key)).length;
+      return '<button type="button" data-action="series-stage" data-subject="' + esc(subject)
+        + '" data-value="' + esc(stage.id) + '" aria-controls="series-stage-panel" aria-pressed="' + (stage === selected)
+        + '"><span class="series-stage-number" aria-hidden="true">' + formatNumber(index + 1)
+        + '</span><span><strong>' + esc(stage.title) + '</strong><small>已学 ' + done + ' / ' + keys.length
+        + ' 章</small></span></button>';
+    }).join('') + '</div>';
+}
+
+function courseRow(unit, index, completed) {
   const course = courseBy(unit.courseId);
-  const done = completedCount(course), prereqs = (courseDependencies[course.id] || []).map(courseBy).filter(Boolean);
-  return '<article class="system-course"><a class="system-course-main" href="' + learnHref(course.id) + '"><div class="system-course-art" aria-hidden="true">' + courseArt(course.id) + '</div><div class="system-course-copy"><h3>' + esc(unit.title || course.title) + '</h3><p>' + esc(unit.summary || course.summary) + '</p>' + progress(done, course.chapters.length) + '<span class="system-course-enter">' + (done ? '继续课程' : '开始课程') + icon('arrow') + '</span></div></a><details class="system-course-goal"><summary>' + (unit.extensions.length ? '学习目标、先修与应用分支' : '学习目标与先修') + '</summary><p>' + esc(course.outcome) + '</p><p><strong>建议先学：</strong>' + (prereqs.length ? prereqs.map(p => link(learnHref(p.id), esc(p.title))).join('、') : '从本课开始') + '</p>' + routeApplications(unit) + '</details></article>';
+  const chapter = nextChapter(course, completed);
+  const started = course.chapters.some(item => completed.has(chapterKey(course, item)));
+  const label = started ? (chapter ? '继续课程' : '回顾课程') : '进入课程';
+  return '<li class="series-course-row' + (unit.focus ? ' series-branch-row' : '') + '"><span class="series-course-number" aria-hidden="true">'
+    + formatNumber(index + 1) + '</span><h3>' + esc(unit.title || course.title)
+    + (unit.focus ? ' <span class="series-branch-label">应用</span>' : '') + '</h3><p>'
+    + esc(unit.focus || unit.summary || course.summary) + '</p>'
+    + '<a class="series-course-link" href="' + learnHref(course.id, chapter?.id)
+    + '" aria-label="' + label + '：' + esc(course.title) + '">' + label + icon('arrow') + '</a></li>';
 }
-export function series(id) {
+
+function courseDetails(stage) {
+  return '<details class="series-course-details"><summary>查看课程目标、先修与应用分支</summary>'
+    + stage.units.map(unit => {
+      const course = courseBy(unit.courseId);
+      const prerequisites = coursePrerequisites(course.id);
+      return '<section><h3>' + esc(course.title) + '</h3><p>' + esc(course.outcome) + '</p>'
+        + (prerequisites.length ? '<p>建议先学 ' + prerequisites.map(prior =>
+          link(learnHref(prior.id), esc(prior.title))).join('、') + '</p>' : '')
+        + routeApplications(unit) + '</section>';
+    }).join('') + '</details>';
+}
+
+function stageGuide(subject, stage, system, targetCourse) {
+  const stageIds = stageCourseIds(stage);
+  const sameStage = new Set(stageIds);
+  const prior = [...new Set(stageIds.flatMap(id => courseDependencies[id] || []))]
+    .filter(id => !sameStage.has(id)).map(courseBy).filter(Boolean);
+  const practice = questions.find(question => question.courseId === targetCourse.id);
+  return '<aside class="series-stage-guide" aria-labelledby="series-guide-heading">'
+    + '<h2 id="series-guide-heading">本阶段怎么学</h2>'
+    + '<section><h3>开始前</h3>'
+    + (prior.length ? '<ul>' + prior.map(course => '<li>' + link(learnHref(course.id), esc(course.title))
+      + '</li>').join('') + '</ul>' : '<ul>' + system.entry.map(item => '<li>' + esc(item) + '</li>').join('') + '</ul>')
+    + '</section><section><h3>学完可以做到</h3><p>' + esc(stage.goal) + '</p>'
+    + link('#/routes/' + subject + '/' + stage.id, '查看学习路线 ' + icon('arrow'))
+    + '</section><section><h3>继续实践</h3>'
+    + (practice ? link('#/practice/question/' + practice.id, '练习《' + esc(targetCourse.title) + '》 ' + icon('arrow')) : '')
+    + link('#/practicum/' + subject + '/' + stage.id, '进入阶段实训 ' + icon('arrow'))
+    + '</section></aside>';
+}
+
+function resourceLinks(subject, courses, outcome) {
+  const specialty = specialties[subject];
+  const experiment = courses.flatMap(course => course.chapters).find(chapter => chapter.simulation)?.simulation;
+  return '<details class="series-resources"><summary>更多学习入口</summary><p>' + esc(outcome) + '</p>'
+    + '<nav aria-label="更多学习入口">'
+    + link('#/map/route/' + subject, '知识先修图') + link('#/map/' + subject, '知识图谱')
+    + (experiment ? link('#/experiments/' + experiment, '交互实验') : '')
+    + link('#/practice/' + subject, '练习中心') + link('#/projects/' + subject, '项目实践')
+    + link('#/studies/subject/' + subject, '学科专题研习') + link('#/compare/' + subject, '方法对照')
+    + link('#/diagnose/' + subject, '问题诊断') + link('#/validate/' + subject, '验证工作台')
+    + link('#/practicum/' + subject, '综合实训')
+    + (specialty ? link('#/specialty/' + subject, esc(specialty.title)) : '')
+    + link('#/walkthrough/' + subject, '分步推演') + link('#/review', '复习工作台')
+    + '</nav></details>';
+}
+
+export function series(id, stageId) {
   if (id === 'computing') id = 'cs';
-  const subject = getSubject(id), system = learningSystems[id];
+  const subject = getSubject(id);
+  const system = learningSystems[id];
   if (!subject || !system) return missing();
+
+  const completed = new Set(state.completed);
   const stages = coursePaths[id].stages;
-  const list = stages.flatMap(stageCourseIds).map(courseBy);
-  const savedKey = typeof state.lastLesson === 'string' ? state.lastLesson.split('/') : [state.lastLesson?.courseId,state.lastLesson?.chapterId];
-  const saved = list.find(c => c.id === savedKey[0]);
-  const next = saved || list.find(c => completedCount(c) < c.chapters.length) || list[0];
-  const nextChapter = (saved && next.chapters.find(ch => ch.id === savedKey[1])) || next.chapters.find(ch => !state.completed.includes(next.id + '/' + ch.id)) || next.chapters[0];
-  const selected = view.seriesStages?.[id];
-  const stage = stages.find(s => s.id === selected) || stages.find(s => stageCourseIds(s).includes(next.id)) || stages[0];
-  const done = list.reduce((sum, c) => sum + completedCount(c), 0), total = countChapters(list);
-  const hero = '<img class="system-hero-art" src="assets/series-' + id + '-tactile.png" alt="" width="1536" height="1024">';
-  const experiment = list.flatMap(c => c.chapters).find(ch => ch.simulation)?.simulation;
-  return '<div class="page catalog-v2 system-series" data-subject="' + esc(id) + '" style="--subject-accent:' + subject.visual.accent + ';--subject-soft:' + subject.visual.soft + '">'
-    + '<header class="system-hero"><div class="system-hero-copy">' + link('#/courses','课程中心','system-back') + '<h1>' + esc(subject.title) + '</h1><p>' + esc(system.title) + '</p>' + link(learnHref(next.id,nextChapter.id), (saved || done ? '继续学习' : '开始学习') + icon('arrow'),'button primary') + '</div>' + hero + '</header>'
-    + '<section class="system-continue" aria-label="继续学习"><div class="system-continue-art" aria-hidden="true">' + courseArt(next.id) + '</div><div><span>' + (saved ? '上次学到' : '从这里开始') + '</span><h2>' + esc(next.title) + '</h2><p>' + esc(nextChapter.title) + '</p></div>' + progress(done,total) + link(learnHref(next.id,nextChapter.id),'进入章节 ' + icon('arrow'),'button secondary') + '</section>'
-    + '<nav class="system-links" aria-label="系列学习入口">' + link('#/routes/'+id,'课程路线') + link('#/map/route/'+id,'知识先修图') + link('#/map/'+id,'知识图谱') + (experiment ? link('#/experiments/'+experiment,'交互实验') : '') + link('#/practice/'+id,'练习中心') + link('#/projects/'+id,'项目实践') + '</nav>'
-    + '<nav class="study-crosslinks" aria-label="深入学习">'+link('#/studies/subject/'+id,'本学科专题研习 '+icon('arrow'))+link('#/compare/'+id,'方法对照 '+icon('arrow'))+link('#/diagnose/'+id,'问题诊断 '+icon('arrow'))+link('#/validate/'+id,'验证工作台 '+icon('arrow'))+link('#/practicum/'+id,'综合实训 '+icon('arrow'))+(specialties[id] ? link('#/specialty/'+id,esc(specialties[id].title)+' '+icon('arrow')) : '')+link('#/walkthrough/'+id,'分步推演 '+icon('arrow'))+link('#/review','复习工作台 '+icon('arrow'))+'</nav>'
-    + '<div class="system-layout"><aside class="system-navigation"><h2>学习阶段</h2><div class="system-stage-nav" role="group" aria-label="选择学习阶段">' + stages.map((s,i) => {
-      const coursesInStage = stageCourseIds(s).map(courseBy), finished = coursesInStage.reduce((sum,c)=>sum+completedCount(c),0);
-      return '<button data-action="series-stage" data-subject="' + id + '" data-value="' + esc(s.id) + '" aria-pressed="' + (s.id === stage.id) + '" class="' + (s.id === stage.id ? 'active' : '') + '"><span class="system-stage-symbol">' + icon(subject.visual.stageIcons[i] || 'book') + '</span><span><strong>' + esc(s.title) + '</strong><small>' + finished + ' / ' + countChapters(coursesInStage) + ' 章</small></span>' + icon('arrow') + '</button>';
-    }).join('') + '</div><details class="system-entry"><summary>开始前准备</summary><ul>' + system.entry.map(text=>'<li>'+esc(text)+'</li>').join('') + '</ul></details><details class="system-entry"><summary>完成这套体系</summary><p>' + esc(system.outcome) + '</p></details></aside>'
-    + '<section class="system-stage-content" aria-labelledby="system-stage-heading"><header><h2 id="system-stage-heading">' + esc(stage.title) + '</h2><p>' + esc(stage.goal) + '</p></header><div class="system-course-grid">' + stage.units.map(courseTile).join('') + '</div></section></div></div>';
+  const allCourses = stages.flatMap(stageCourseIds).map(courseBy);
+  const saved = state.lastLesson;
+  const [savedCourseId, savedChapterId] = typeof saved === 'string'
+    ? saved.split('/') : [saved?.courseId, saved?.chapterId];
+  const savedCourse = allCourses.find(course => course.id === savedCourseId);
+  const savedChapter = savedCourse?.chapters.find(chapter => chapter.id === savedChapterId);
+  const suggested = savedCourse || allCourses.find(course => nextChapter(course, completed)) || allCourses[0];
+  const stage = stages.find(item => item.id === stageId)
+    || stages.find(item => item.id === view.seriesStages?.[id])
+    || stages.find(item => stageCourseIds(item).includes(suggested.id));
+  const stageCourses = stageCourseIds(stage).map(courseBy);
+  const resume = stageCourses.includes(savedCourse) && nextChapter(savedCourse, completed);
+  const course = resume ? savedCourse : stageCourses.find(item => nextChapter(item, completed)) || stageCourses[0];
+  const savedUnfinished = resume && savedChapter && !completed.has(chapterKey(course, savedChapter));
+  const chapter = savedUnfinished ? savedChapter : nextChapter(course, completed) || course.chapters[0];
+  const stageStarted = stageCourses.some(item => item.chapters.some(ch => completed.has(chapterKey(item, ch))));
+  const resumeLabel = savedCourse === course || stageStarted ? '继续学习' : '开始学习';
+  const description = system.stages.find(item => item.id === stage.id).description;
+
+  const subjects = subjectList.map(item => '<a href="#/series/' + esc(item.id) + '"'
+    + (item.id === id ? ' aria-current="page"' : '') + '>' + esc(item.title) + '</a>').join('');
+
+  return '<div class="page series-core" data-subject="' + esc(id) + '">'
+    + '<header class="series-core-hero"><div>'
+    + link('#/courses', '课程体系', 'series-core-kicker')
+    + '<h1>' + esc(subject.title) + '</h1><p>' + esc(system.title) + '</p>'
+    + '<a href="' + learnHref(course.id, chapter.id) + '" class="button primary series-resume" aria-label="'
+    + resumeLabel + '：' + esc(course.title) + ' · ' + esc(chapter.title) + '">' + resumeLabel + icon('arrow') + '</a>'
+    + '</div><img src="assets/series-core-' + esc(id) + '.jpg" alt="" class="series-core-art" fetchpriority="high"></header>'
+    + '<nav class="series-subject-tabs" aria-label="切换学科">' + subjects + '</nav>'
+    + stageNavigation(id, stages, stage, completed)
+    + '<div class="series-stage-layout"><section id="series-stage-panel" aria-labelledby="series-stage-heading">'
+    + '<header><h2 id="series-stage-heading">' + esc(stage.title) + '</h2><p>' + esc(description) + '</p></header>'
+    + '<ol class="series-course-list">' + stage.units.flatMap(unit => [unit, ...unit.extensions]).map((unit, index) => courseRow(unit, index, completed)).join('') + '</ol>'
+    + courseDetails(stage) + '</section>' + stageGuide(id, stage, system, course) + '</div>'
+    + resourceLinks(id, allCourses, system.outcome) + '</div>';
 }

@@ -58,7 +58,7 @@ h1,h2,h3,h4 { letter-spacing:0; }
 .kg-detail p,.kg-detail .kg-relation,.kr-course p,.kn-detail p { font-size:15px; line-height:1.8; }
 .my-layout .small,.my-layout small,.note-item time { font-size:14px; }
 .my-layout p,.plan-item,.settings-list label { line-height:1.85; }
-:where(.system-course,.tr-task-card,.pj-card) { transition:box-shadow .18s ease; }
-:where(.system-course,.tr-task-card,.pj-card):hover { box-shadow:0 10px 28px #173f3810; }
+:where(.tr-task-card,.pj-card) { transition:box-shadow .18s ease; }
+:where(.tr-task-card,.pj-card):hover { box-shadow:0 10px 28px #173f3810; }
 @media(max-width:1000px){.lesson-case-intro{grid-template-columns:1fr}.lesson-case-art{height:180px}.workspace-art{height:260px;max-height:260px}}
 @media(max-width:760px){.workspace-hero{grid-template-columns:1fr;min-height:0;gap:10px}.workspace-hero h1{font-size:38px}.workspace-art{height:220px;max-height:220px}.practice-v4 .workspace-hero{min-height:0}.practice-v4 .workspace-art{height:200px;max-height:200px}.lesson-page .lesson-main h1{font-size:28px}.lesson-page .lesson-main p{font-size:16px}.lesson-case-study h2{font-size:24px}.lesson-case-intro{padding:18px}.lesson-page .outline a{font-size:14px}.practice-v4 .pv-choice-text{font-size:16px}.practice-v4 .pv-question-figure{min-height:200px}.practice-v4 .pv-question-figure svg{min-height:190px}.breadcrumb{font-size:13px}.cv-catalog .cv-subject-card--catalog{grid-template-rows:auto 140px auto}.cv-catalog .cv-subject-card--catalog .cv-subject-art{height:140px}}

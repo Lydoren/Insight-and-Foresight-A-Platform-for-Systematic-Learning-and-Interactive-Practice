@@ -39,9 +39,10 @@
 | curriculum-advanced.js | 进一步深化到 40 课程、240 章/知识点 |
 | curriculum-202611.js、curriculum-nov-depth.js、curriculum-nov-contexts.js、curriculum-nov-cases.js、curriculum-nov-transfers.js | 新增12课程/72章，推演、独立题干、案例与16项应用迁移；保持内容层纯数据 |
 | lesson-depth.js | 分步推演、常见误区与迁移任务 |
-| course-cases.js | 52 个综合案例，每门课程末章一个；包含推导、模型限制和延伸任务 |
+| course-cases.js | 64 个综合案例，每门课程末章一个；包含推导、模型限制和延伸任务 |
 | practice-expansion.js、advanced-questions.js | 前两层题库扩充及章节映射 |
-| reasoning-questions.js | 前一轮160道推理题；当前完整题库857题 |
+| reasoning-questions.js | 160 道推理题 |
+| core-curriculum.js、core-math.js、core-cs.js、core-physics.js、core-data-pipeline.js、core-data-statistics.js、core-data-training.js | 四科主干课程稿与适配层，补充 12 门课程、72 章、144 题。当前公共题库共 1001 题 |
 | course-system.js | 四系列各四阶段、入门条件、完成目标、建议先修 |
 | transfer.js | 聚合 40 个双情境训练，保留旧任务 ID |
 | transfer-scenarios.js | 前一轮新增 12 项应用情境和数值、单位、图形数据 |
@@ -137,7 +138,7 @@ index.html 中的顺序是加载顺序。文件后缀代表改版来源，不表
 | src/styles.css | 字体、全局颜色、导航、基础组件与通用页面规则 |
 | styles/catalog-v2.css、catalog-v3.css | 首页/课程目录基础及课程插画卡片 |
 | styles/home.css | 首页标题字体、主图、文字与学科卡片分区 |
-| styles/series.css | 透明学科主图、阶段导航、连续课程行与进度 |
+| styles/series-core.css | 四科独立主图、可切换的阶段导航、连续课程行、学习进度与阶段指南 |
 | styles/learning-v2.css | 章节、例题与深入讲解 |
 | styles/knowledge-v2.css | 关系网、知识树、筛选和详情 |
 | styles/knowledge-views.css | 学习路线与概念邻域 |

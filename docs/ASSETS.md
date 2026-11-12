@@ -21,6 +21,7 @@
 | course-cs-board.png | 1,638,064 | 计算机课程插画；同上 |
 | course-data-board.png | 1,541,126 | 数据课程插画；同上 |
 | course-math-board.png | 1,499,550 | 数学课程插画；components/course-art.js |
+| course-core-board.jpg | 233,089 | 四科新主干课程的 12 幅专用插画；components/course-art.js |
 | course-nov-board.png | 2,104,276 | 新增12门课程独立插画；components/course-art.js |
 | course-physics-board.png | 1,804,107 | 物理课程插画；同上 |
 | fonts/JetBrainsMono-OFL.txt | 4,399 | JetBrains Mono 许可，随字体分发 |
@@ -38,10 +39,10 @@
 | project-hero.png | 2,681,467 | 项目目录新主图；pages/projects.js |
 | project-mixed-v4.png | 1,715,865 | 数学、计算机及跨学科项目插画；components/project-art.js |
 | project-science-v4.png | 1,928,388 | 物理、数据项目插画；同上 |
-| series-cs-tactile.png | 2,462,624 | 计算机体系页独立透明主图；pages/series.js |
-| series-data-tactile.png | 2,049,696 | 数据科学体系页独立透明主图；pages/series.js |
-| series-math-tactile.png | 2,242,679 | 数学体系页独立透明主图；pages/series.js |
-| series-physics-tactile.png | 1,886,176 | 物理与工程体系页独立透明主图；pages/series.js |
+| series-core-cs.jpg | 97,735 | 计算机体系页主图，双芯片与电路连接；pages/series.js |
+| series-core-data.jpg | 70,958 | 数据科学体系页主图，采样仪器与刻度；pages/series.js |
+| series-core-math.jpg | 59,202 | 数学体系页主图，曲面与切平面；pages/series.js |
+| series-core-physics.jpg | 60,174 | 物理与工程体系页主图，黄铜光学台；pages/series.js |
 | subject-board.png | 1,473,869 | 首页、课程中心四科学科图；pages/catalog.js |
 | transfer-art-cs.png | 1,885,304 | 6 个计算机迁移任务独立场景；同上 |
 | transfer-art-data.png | 2,045,095 | 6 个数据迁移任务独立场景；同上 |
@@ -50,7 +51,7 @@
 | transfer-hero.png | 2,195,211 | 迁移目录主图；pages/transfer.js |
 | transfer-nov-board.png | 2,152,958 | 新增16项迁移任务独立场景；components/transfer-art.js |
 
-课程图板和迁移图板通过 SVG viewBox 裁切，使用每门课程、每个任务对应的独立区域。四学科的体系页和练习页主图单独加载：`series-{subject}-tactile.png`、`practice-{subject}-tactile.png`。动态路径不能仅靠全文文件名搜索判断是否闲置。
+课程图板和迁移图板通过 SVG viewBox 裁切，使用每门课程、每个任务对应的独立区域。四学科的体系页和练习页主图单独加载：`series-core-{subject}.jpg`、`practice-{subject}-tactile.png`。动态路径不能仅靠全文文件名搜索判断是否闲置。
 
 ## 教学图与交互场景
 

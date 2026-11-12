@@ -34,14 +34,28 @@ export const courseArtRegions = Object.freeze({
   'data-communication': { board: 'data',    box: [1021, 545, 493, 357] },
 });
 
+const coreArtCourses = [
+  'math-multivariable', 'math-algebraic-structures', 'math-real-analysis', 'cs-computability',
+  'cs-concurrent', 'cs-ai-foundations', 'physics-rotation', 'physics-thermodynamics',
+  'physics-modern', 'data-pipeline', 'data-statistical-models', 'data-model-training',
+];
+
 let artworkInstance = 0;
+function boardArt(courseId, file, index) {
+  const h = 1024 / 3;
+  const x = index % 4 * 384;
+  const y = Math.floor(index / 4) * h;
+  const clipId = 'course-board-' + courseId + '-' + (++artworkInstance);
+  return '<svg class="cv-course-illustration" viewBox="' + [x, y, 384, h].join(' ') + '" aria-hidden="true" focusable="false">'
+    + '<defs><clipPath id="' + clipId + '"><rect x="' + x + '" y="' + y + '" width="384" height="' + h + '"/></clipPath></defs>'
+    + '<g clip-path="url(#' + clipId + ')"><image href="assets/' + file + '" width="1536" height="1024"/></g></svg>';
+}
+
 export function courseArt(courseId) {
-  const novelIndex=novemberCourses.indexOf(courseId);
-  if(novelIndex>=0){
-    const x=novelIndex%4*384,y=Math.floor(novelIndex/4)*(1024/3),h=1024/3;
-    const clipId='course-nov-'+courseId+'-'+(++artworkInstance);
-    return '<svg class="cv-course-illustration" viewBox="'+[x,y,384,h].join(' ')+'" aria-hidden="true" focusable="false"><defs><clipPath id="'+clipId+'"><rect x="'+x+'" y="'+y+'" width="384" height="'+h+'"/></clipPath></defs><g clip-path="url(#'+clipId+')"><image href="assets/course-nov-board.png" width="1536" height="1024"/></g></svg>';
-  }
+  const coreIndex = coreArtCourses.indexOf(courseId);
+  if (coreIndex >= 0) return boardArt(courseId, 'course-core-board.jpg', coreIndex);
+  const novelIndex = novemberCourses.indexOf(courseId);
+  if (novelIndex >= 0) return boardArt(courseId, 'course-nov-board.png', novelIndex);
   const region = Object.hasOwn(courseArtRegions, courseId) ? courseArtRegions[courseId] : null;
   if (!region) return courseDiagram(courseId) || '<span class="cv-course-art-fallback">' + icon('book') + '</span>';
   const [x, y, width, height] = region.box;

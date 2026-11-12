@@ -1,3 +1,4 @@
+import { coreCourseCases } from './core-curriculum.js';
 import { curriculumCases } from './curriculum-nov-cases.js';
 // One complete application per course. Stable chapters and their original depth are preserved.
 // course | title | scenario | reasoning steps separated by ~ | boundary/mistake | follow-up
@@ -47,7 +48,7 @@ data-communication|把发现写成别人能检查的报告|两次活动满意度
 export const courseCases = Object.fromEntries(rows.map(([id, title, scenario, steps, mistake, transfer]) =>
   [id, { title, scenario, steps: steps.split('~'), mistake, transfer }]));
 
-Object.assign(courseCases, curriculumCases);
+Object.assign(courseCases, curriculumCases, coreCourseCases);
 
 export function addCourseCases(courses) {
   return courses.map(course => {

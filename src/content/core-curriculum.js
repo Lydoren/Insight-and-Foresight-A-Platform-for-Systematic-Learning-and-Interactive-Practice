@@ -1,0 +1,74 @@
+import { mathCore } from './core-math.js';
+import { csCore } from './core-cs.js';
+import { physicsCore } from './core-physics.js';
+import { pipelineCore } from './core-data-pipeline.js';
+import { statisticsCore } from './core-data-statistics.js';
+import { trainingCore } from './core-data-training.js';
+
+export const coreCourses = [
+  ...mathCore, ...csCore, ...physicsCore, ...pipelineCore, ...statisticsCore, ...trainingCore,
+];
+export const coreCourseById = new Map(coreCourses.map(course => [course.id, course]));
+
+const chapterId = (courseId, chapter) => courseId + '-' + chapter.slug;
+const conceptId = (courseId, chapter) => 'n-' + chapterId(courseId, chapter);
+
+export const coreCourseCases = Object.fromEntries(coreCourses.map(course => {
+  const { title, scenario, steps, mistake, transfer } = course.chapters.at(-1);
+  return [course.id, { title, scenario, steps, mistake, transfer }];
+}));
+
+export function appendCoreCurriculum(state, dependencies) {
+  const added = coreCourses.map(({ id, title, subject, summary, outcome, chapters }) => ({
+    id, title, subject, summary, outcome,
+    level: '进阶',
+    prerequisiteCourseIds: dependencies[id],
+    concepts: chapters.map(chapter => conceptId(id, chapter)),
+    chapters: chapters.map((chapter, index) => ({
+      id: chapterId(id, chapter),
+      title: chapter.title,
+      body: chapter.body,
+      formula: chapter.formula,
+      example: chapter.scenario,
+      concepts: [conceptId(id, chapter)],
+      prerequisiteChapters: index ? [chapterId(id, chapters[index - 1])] : [],
+      keyPoints: [chapter.formula, chapter.mistake],
+      depth: { scenario: chapter.scenario, steps: chapter.steps, mistake: chapter.mistake, transfer: chapter.transfer },
+    })),
+  }));
+  const courses = [...state.courses, ...added];
+  const byId = new Map(courses.map(course => [course.id, course]));
+  const nodes = added.flatMap(course => course.chapters.map((chapter, index) => ({
+    id: chapter.concepts[0],
+    label: chapter.title,
+    subject: course.subject,
+    courseId: course.id,
+    chapterId: chapter.id,
+    description: chapter.body.join(''),
+    formula: chapter.formula,
+    example: chapter.example,
+    prerequisites: index ? course.chapters[index - 1].concepts
+      : [...new Set(course.prerequisiteCourseIds.flatMap(id => byId.get(id).chapters.at(-1).concepts))],
+  })));
+  const edges = nodes.flatMap(node => node.prerequisites.map(from => ({
+    from, to: node.id, type: '前置', explanation: '先掌握前置章节的定义与适用条件，再进入「' + node.label + '」。',
+  })));
+  return { courses, knowledge: [...state.knowledge, ...nodes], edges: [...state.edges, ...edges] };
+}
+
+export const coreQuestions = coreCourses.flatMap(course => course.chapters.flatMap(chapter =>
+  chapter.questions.map((question, index) => ({
+    id: 'q-core-' + chapterId(course.id, chapter) + '-' + (index + 1),
+    subject: course.subject,
+    courseId: course.id,
+    chapterId: chapterId(course.id, chapter),
+    concept: conceptId(course.id, chapter),
+    title: chapter.title + (index === 0 ? ' · 核对理解' : ' · 换个条件'),
+    prompt: question.prompt,
+    choices: question.choices,
+    answer: question.answer,
+    explanation: question.explanation,
+    reasoning: [question.explanation],
+    hints: [question.hint],
+    source: '平台原创教学练习',
+  }))));

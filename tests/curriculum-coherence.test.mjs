@@ -6,7 +6,7 @@ import {courses,questions,knowledge,edges} from '../src/content/index.js';
 import {learningSystems,courseDependencies} from '../src/content/course-system.js';
 import {newCurriculumCourses,newCurriculumQuestions,curriculumTransferTasks} from '../src/content/curriculum-202611.js';
 const ids=new Set(courses.map(c=>c.id));
-test('52 courses have exactly one route position and acyclic prerequisites',()=>{
+test('64 courses have exactly one route position and acyclic prerequisites',()=>{
  const route=Object.values(learningSystems).flatMap(s=>s.stages.flatMap(t=>t.courseIds));
  assert.equal(route.length,ids.size);assert.equal(new Set(route).size,route.length);
  for(const id of ids)assert.ok(route.includes(id));

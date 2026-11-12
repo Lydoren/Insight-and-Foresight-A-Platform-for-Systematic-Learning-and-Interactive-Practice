@@ -44,7 +44,7 @@ if(route==='practice'){view.practiceStatus='all';view.practiceFilterIds=null;vie
 if(route==='projects')view.projectSubject=isSubjectId(a)?a:'all';
 }
 header(section);applySettings();
-const pages={home:()=>home(),courses:()=>catalog(),series:()=>series(a),learn:()=>lesson(a,b),map:()=>graph(),experiments:()=>labs(),practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>projectCatalog(),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
+const pages={home:()=>home(),courses:()=>catalog(),series:()=>series(a,b),learn:()=>lesson(a,b),map:()=>graph(),experiments:()=>labs(),practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>projectCatalog(),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
 Object.assign(pages,{routes:()=>courseRoutePage(a,b),practicum:()=>practicumPage(a,b),walkthrough:()=>walkthroughPage(a,b),specialty:()=>specialtyPage(a,b),validate:()=>validationPage(a),diagnose:()=>diagnosticPage(a,b),compare:()=>comparisonPage(a),studies:()=>studyCatalog(a==='subject'?b:'all'),study:()=>studyDetail(a,b),review:()=>reviewPage()});
 main.innerHTML=(Object.hasOwn(pages,route)?pages[route]:missing)();
 document.title=(main.querySelector('h1')?.textContent||'知微见远')+' · 知微见远';
@@ -62,7 +62,7 @@ if(handleValidationAction(action)||handleDiagnosticAction(action,el,render)||han
 if(handleStudyAction(action,el,render)||handleReviewAction(action,el,render)||handlePracticumAction(action)||handleWalkthroughAction(action,el,render)||handleSpecialtyAction(action,el,render))return;
 if(action==='course-subject'){view.subject=value;render();}
 else if(action==='course-level'){view.level=value;render();}
-else if(action==='series-stage'){view.seriesStages={...(view.seriesStages||{}),[el.dataset.subject]:value};render();}
+else if(action==='series-stage'){view.seriesStages={...(view.seriesStages||{}),[el.dataset.subject]:value};history.replaceState(null,'','#/series/'+el.dataset.subject+'/'+value);renderedHash=location.hash;render();}
 else if(action==='panorama-course'){view.panoramaCourse=value;render();}
 else if(action==='panorama-zoom'){view.panoramaZoom=Number(value);render();}
 else if(action==='matrix-cell'){view.matrixFrom=el.dataset.from;view.matrixTo=el.dataset.to;render();}

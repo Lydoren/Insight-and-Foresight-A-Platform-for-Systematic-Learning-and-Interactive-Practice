@@ -6,7 +6,7 @@ function fixture(){
  const nodes=new Map(),listeners=new Map();
  const root={removed:false,querySelector(s){if(!nodes.has(s))nodes.set(s,{innerHTML:'',textContent:'',value:'',disabled:false,setAttribute(){}});return nodes.get(s);},addEventListener(n,f){if(!listeners.has(n))listeners.set(n,new Set());listeners.get(n).add(f);},removeEventListener(n,f){listeners.get(n)?.delete(f);if(!listeners.get(n)?.size)listeners.delete(n);},remove(){this.removed=true;}};
  const dispatch=(name,target)=>Promise.all([...(listeners.get(name)||[])].map(fn=>fn({target})));
- return{root,listeners,host:{innerHTML:'',firstElementChild:root},click(action){return dispatch('click',{closest:s=>s==='[data-advanced-action]'?{dataset:{advancedAction:action}}:null});},seek(n){return dispatch('input',{dataset:{},value:String(n),matches:s=>s==='[data-playback-range]'});},input(k,v){return dispatch('input',{dataset:{advancedParam:k},value:String(v),matches:()=>false});}};
+ return{root,listeners,host:{innerHTML:'',firstElementChild:root},click(action){return dispatch('click',{closest:s=>s==='[data-advanced-action]'?{dataset:{advancedAction:action}}:null});},preset(index){return dispatch('click',{closest:s=>s==='[data-advanced-preset]'?{dataset:{advancedPreset:String(index)}}:null});},seek(n){return dispatch('input',{dataset:{},value:String(n),matches:s=>s==='[data-playback-range]'});},input(k,v){return dispatch('input',{dataset:{advancedParam:k},value:String(v),matches:()=>false});}};
 }
 test('所有过程实验挂载、时间轴、保存快照和卸载清理',async()=>{
  for(const [type,c] of Object.entries(advancedDefinitions)){
@@ -21,4 +21,20 @@ test('所有过程实验挂载、时间轴、保存快照和卸载清理',async(
 test('失败与未连接保存不产生虚假的成功反馈',async()=>{
  const dom=fixture(),cleanup=mountAdvanced(dom.host,'spring',{onSave:()=>false});await dom.click('save');assert.match(dom.root.querySelector('.advanced-save-status').textContent,/失败/);cleanup();
  const other=fixture(),end=mountAdvanced(other.host,'bisection');await other.click('save');assert.match(other.root.querySelector('.advanced-save-status').textContent,/未连接/);end();
+});
+
+test('快速对照同步参数和下拉框，复位时间轴并保留对照读数', async () => {
+ const dom = fixture(), records = [];
+ const cleanup = mountAdvanced(dom.host, 'queryPlan', { onSave: record => { records.push(record); } });
+ assert.match(dom.host.innerHTML, /命中集中.*命中分散/);
+ await dom.seek(5);
+ await dom.click('baseline');
+ await dom.preset(1);
+ assert.equal(dom.root.querySelector('[data-advanced-select]').value, 'scattered');
+ await dom.click('save');
+ assert.equal(records[0].parameters.distribution, 'scattered');
+ assert.equal(records[0].parameters.step, 0);
+ assert.equal(records[0].result.baseline.parameters.distribution, 'clustered');
+ assert.equal(records[0].result.baseline.parameters.step, 5);
+ cleanup();
 });

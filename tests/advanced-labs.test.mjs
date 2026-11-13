@@ -8,8 +8,8 @@ import {labDefinitions} from '../src/labs/index.js';
 import {courses, knowledge} from '../src/content/index.js';
 import {expansionDefinitions} from '../src/labs/expansion.js';
 const close=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);
-test('72实验分为四科各18个，全部过程模型边界可显示且没有NaN/Infinity',()=>{
- assert.equal(Object.keys(labDefinitions).length,72);for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,18);
+test('76实验分为四科各19个，全部过程模型边界可显示且没有NaN/Infinity',()=>{
+ assert.equal(Object.keys(labDefinitions).length,76);for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,19);
  for(const [type,c] of Object.entries(configs)){const p=defaultParameters(c),cases=[p,...c.fields.flatMap(([key,,min,max])=>[{...p,[key]:min},{...p,[key]:max}])];for(const candidate of cases){const n=models[type](candidate,0).totalSteps;for(const step of [0,Math.floor(n/2),n]){const r=models[type](candidate,step);assert.ok(n>0&&r.step<=n);assert.doesNotMatch(advancedVisual(type,candidate,r),/NaN|Infinity|undefined/);const check=x=>{if(typeof x==='number')assert.ok(Number.isFinite(x));else if(x&&typeof x==='object')Object.values(x).forEach(check);};check(r);}}}
 });
 test('二分区间宽度按二分衰减，始终包含目标平方根',()=>{for(let i=0;i<20;i++){const r=models.bisection({target:2},i);assert.ok(r.a<=Math.sqrt(2)&&r.b>=Math.sqrt(2));close(r.width,3/2**i);assert.ok(r.error<=r.width/2);}});
@@ -23,7 +23,7 @@ test('法拉第关系：磁通量峰值电动势零，四分之一周电动势�
 test('聚类平方误差不随完整迭代增加，重抽均值来自样本',()=>{const p={count:3,seed:1};let last=Infinity;for(let i=0;i<=10;i++){const r=models.kmeans(p,i);assert.ok(r.loss<=last+1e-8);last=r.loss;}const b=models.bootstrap({size:8,seed:4},80);assert.ok(b.sample.every(n=>b.source.includes(n)));close(b.means.at(-1),b.sample.reduce((a,b)=>a+b,0)/8);assert.equal(models.bootstrap({size:8,seed:4},0).estimate,null);});
 test('训练检验无重叠且留后严格按时间，分层可逆转总体判断',()=>{const r=models.split({train:.7,seed:4,method:'time'},40);assert.equal(r.train.length,28);assert.equal(r.test.length,12);assert.ok(r.train.every(i=>i<28));assert.ok(r.test.every(i=>i>=28));assert.ok(r.test.every(i=>!r.train.includes(i)));const c=models.confounding({easyA:50,easyB:300,weight:.5},3);assert.ok(c.overallA<c.overallB);assert.ok(c.adjustedA>c.adjustedB);close(c.difference,.1);});
 test('播放按时间推进，暂停/定位/清理取消帧，减弱动画降低频率',()=>{
- for(const reducedMotion of [false,true]){const pending=new Map(),frames=[];let id=0;const api=createPlayback({getMax:()=>5,onFrame:n=>frames.push(n),interval:100,reducedMotion,request:fn=>{pending.set(++id,fn);return id;},cancel:i=>pending.delete(i)});const advance=t=>{const jobs=[...pending.values()];pending.clear();jobs.forEach(fn=>fn(t));};api.play();advance(0);advance(200);assert.equal(api.state().step,reducedMotion?0:2);api.pause();assert.equal(pending.size,0);api.seek(4);api.next();assert.equal(api.state().step,5);api.play();assert.equal(api.state().step,0);api.dispose();assert.equal(pending.size,0);api.play();assert.equal(pending.size,0);}
+ for(const reducedMotion of [false,true]){const pending=new Map(),frames=[];let id=0;const api=createPlayback({getMax:()=>5,onFrame:n=>frames.push(n),interval:100,reducedMotion,request:fn=>{pending.set(++id,fn);return id;},cancel:i=>pending.delete(i)});const advance=t=>{const jobs=[...pending.values()];pending.clear();jobs.forEach(fn=>fn(t));};api.play();advance(0);advance(200);assert.equal(api.state().step,reducedMotion?0:2);assert.deepEqual(frames,reducedMotion?[0]:[0,2]);api.pause();assert.equal(pending.size,0);api.seek(4);api.next();assert.equal(api.state().step,5);api.play();assert.equal(api.state().step,0);api.dispose();assert.equal(pending.size,0);api.play();assert.equal(pending.size,0);}
 });
 
 test('新增实验的章节、知识点、读数和过程状态相互对应', () => {
@@ -42,7 +42,7 @@ test('新增实验的章节、知识点、读数和过程状态相互对应', ()
     assert.notEqual(advancedVisual(id, parameters, start), advancedVisual(id, parameters, end));
     for (const [metric] of config.metrics) assert.ok(Number.isFinite(end[metric]), id + '/' + metric);
   }
-  assert.equal(Object.keys(expansionDefinitions).length, 8);
+  assert.equal(Object.keys(expansionDefinitions).length, 12);
 });
 
 test('八个新增实验的关键读数可由独立算式复算', () => {
@@ -77,4 +77,45 @@ test('八个新增实验的关键读数可由独立算式复算', () => {
   close(rank.precision, 2 / 3);
   close(rank.recall, 2 / 3);
   close(rank.ndcg, (7 + 3 / 2) / (7 + 3 / Math.log2(3) + 1 / 2));
+});
+
+test('四个新实验的基准、边界与推进结果可独立复算', () => {
+  const markov = models.markovTraffic({ enter: 20, leave: 30, initial: 10 }, 2);
+  close(markov.jam, 0.325);
+  close(markov.jamStationary, 0.4);
+  assert.equal(markov.convergenceStep, 5);
+  const periodic = models.markovTraffic({ enter: 100, leave: 100, initial: 10 }, 3);
+  close(periodic.jam, 0.9);
+  assert.equal(periodic.convergenceStep, null);
+
+  const quorum = models.distributedQuorum({ delay: 80, scenario: 'two-offline' }, 999);
+  assert.equal(quorum.acks, 3);
+  assert.equal(quorum.commitTime, 92);
+  const partition = models.distributedQuorum({ delay: 80, scenario: 'no-majority' }, 999);
+  assert.equal(partition.acks, 2);
+  assert.equal(partition.commitTime, null);
+
+  const beats = models.acousticBeats({ firstFrequency: 220, secondFrequency: 224 }, 0);
+  assert.equal(beats.beatFrequency, 4);
+  assert.equal(beats.beatPeriod, 0.25);
+  assert.equal(models.acousticBeats({ firstFrequency: 220, secondFrequency: 220 }, 80).beatPeriod, null);
+
+  const start = models.exposureRates({}, 0);
+  assert.equal(start.rateA, null);
+  assert.equal(start.ratio, null);
+  const end = models.exposureRates({}, 999);
+  assert.equal(end.countA, 12);
+  assert.equal(end.countB, 18);
+  close(end.rateA, 1.2);
+  close(end.rateB, 0.9);
+  close(end.ratio, 4 / 3);
+  const blank = models.exposureRates({ eventsB: 0 }, 999);
+  assert.equal(blank.rateB, 0);
+  assert.equal(blank.ratio, null);
+  for (let frame = 1; frame <= end.totalSteps; frame++) {
+    const prior = models.exposureRates({}, frame - 1);
+    const current = models.exposureRates({}, frame);
+    assert.ok(current.countA >= prior.countA && current.countB >= prior.countB);
+    assert.ok(current.observedA <= current.hoursA && current.observedB <= current.hoursB);
+  }
 });

@@ -8,6 +8,7 @@ const bandCurvature = 0.4;
 
 export const physicsExpansionDefinitions = {
   heatDiffusion: {
+    presets: [['两端同温', { left: 20, right: 20 }], ['右端升温', { left: 20, right: 45 }]],
     subject: 'physics',
     label: '一维热扩散',
     courseId: 'physics-continuum',
@@ -30,6 +31,7 @@ export const physicsExpansionDefinitions = {
     ],
   },
   bandDispersion: {
+    presets: [['低温小带隙', { temperature: 200, gap: 0.3 }], ['高温同带隙', { temperature: 600, gap: 0.3 }]],
     subject: 'physics',
     label: '能带与载流子',
     courseId: 'physics-electronic-materials',

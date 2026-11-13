@@ -5,6 +5,7 @@ const reductionInput = [2, 4, 1, 3, 5, 2, 4, 1, 6, 2, 3, 7, 1, 2, 4, 5];
 
 export const csExpansionDefinitions = {
   queryPlan: {
+    presets: [['命中集中', { distribution: 'clustered' }], ['命中分散', { distribution: 'scattered' }]],
     subject: 'cs',
     label: '索引扫描与全表扫描',
     intro: '比较相同查询的两条读取路径，观察命中位置如何改变回表页数。',
@@ -21,6 +22,7 @@ export const csExpansionDefinitions = {
     metrics: [['matches', '命中记录', '条'], ['scanRead', '全表已读', '页'], ['indexRead', '索引已读', '页'], ['dataPageCount', '索引需回表', '页']],
   },
   parallelReduction: {
+    presets: [['单工人', { workers: 1 }], ['四名工人', { workers: 4 }]],
     subject: 'cs',
     label: '并行树归约',
     intro: '逐轮合并相邻数值，对照工作量、关键路径与工人数的关系。',

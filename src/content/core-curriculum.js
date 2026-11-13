@@ -16,6 +16,10 @@ import { experimentMathCourses } from './experiment-math-courses.js';
 import { experimentCsCourses } from './experiment-cs-courses.js';
 import { experimentPhysicsCourses } from './experiment-physics-courses.js';
 import { experimentDataCourses } from './experiment-data-courses.js';
+import { nextMathCourses } from './next-math.js';
+import { nextCsCourses } from './next-cs.js';
+import { nextPhysicsCourses } from './next-physics.js';
+import { nextDataCourses } from './next-data.js';
 import { connectCurriculumBridges } from './bridge-links.js';
 
 export const coreCourses = [
@@ -23,6 +27,7 @@ export const coreCourses = [
   ...mathBridges, ...csBridges, ...physicsBridges, ...dataBridges,
   ...advancedMathCourses, ...advancedCsCourses, ...advancedPhysicsCourses, ...advancedDataCourses,
   ...experimentMathCourses, ...experimentCsCourses, ...experimentPhysicsCourses, ...experimentDataCourses,
+  ...nextMathCourses, ...nextCsCourses, ...nextPhysicsCourses, ...nextDataCourses,
 ];
 export const coreCourseById = new Map(coreCourses.map(course => [course.id, course]));
 

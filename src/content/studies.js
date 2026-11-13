@@ -37,7 +37,7 @@ export const studies = [
   },
   {
     id: 'constrained-choice', subject:'math', title:'把约束变成可比较的方案', summary:'线性关系、边界与敏感性',
-    courseIds:['math-geometry','math-linear','math-spectral','math-discrete','math-algebraic-structures','math-probability','math-random-variables','math-optimization','math-modeling'],
+    courseIds:['math-geometry','math-linear','math-spectral','math-discrete','math-algebraic-structures','math-probability','math-random-variables','math-markov','math-optimization','math-modeling'],
     goal:'把目标、可行域和条件变化分别说明，避免只给一个最优数值。',
     steps:[
       step('feasible','先检查方案能否成立','math-optimization','math-optimization-2','linearProgram',
@@ -68,7 +68,7 @@ export const studies = [
   },
   {
     id:'structure-cost',subject:'cs',title:'数据结构如何影响程序性能',summary:'从操作次数，理解结构的选择',
-    courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-graphs','cs-complexity','cs-ai-foundations','cs-data','cs-database','cs-db-internals','cs-engineering'],
+    courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-graphs','cs-complexity','cs-ai-foundations','cs-data','cs-database','cs-db-internals','cs-distributed','cs-engineering'],
     goal:'说明操作、规模和结构的关系，并用边界用例检验实现。',
     steps:[
       step('sequence','数组与链表','cs-sequences','cs-sequences-3','linkedList',
@@ -161,7 +161,7 @@ export const studies = [
   },
   {
     id:'energy-flow',subject:'physics',title:'沿着能量流检查系统',summary:'热阻、电路与反馈的共同结构',
-    courseIds:['physics-circuits','physics-waves','physics-optics','physics-fields','physics-electromagnetism','physics-modern','physics-quantum','physics-solid-state','physics-electronic-materials','physics-thermal','physics-transport','physics-thermodynamics','physics-statistical','physics-control'],
+    courseIds:['physics-circuits','physics-waves','physics-signal-measurement','physics-optics','physics-fields','physics-electromagnetism','physics-modern','physics-quantum','physics-solid-state','physics-electronic-materials','physics-thermal','physics-transport','physics-thermodynamics','physics-statistical','physics-control'],
     goal:'用守恒确定流量，再检查模型条件、损耗和反馈。',
     steps:[
       step('heat','多层材料怎样阻碍热流','physics-transport','physics-transport-3','conduction',
@@ -223,7 +223,7 @@ export const studies = [
   },
   {
     id:'trust-prediction',subject:'data',title:'预测什么时候值得相信',summary:'评价指标、时间边界与决策代价',
-    courseIds:['data-regression','data-logistic','data-classification','data-model-training','data-dimension','data-neural','data-timeseries','data-clustering','data-recommendation','data-evaluation','data-validation','data-model-explanation','data-communication','data-operations'],
+    courseIds:['data-regression','data-count-rates','data-logistic','data-classification','data-model-training','data-dimension','data-neural','data-timeseries','data-clustering','data-recommendation','data-evaluation','data-validation','data-model-explanation','data-communication','data-operations'],
     goal:'将预测与独立验证分开，说明错误代价和发布后的复查方法。',
     steps:[
       step('metric','好指标不止一个','data-evaluation','data-evaluation-5','roc',

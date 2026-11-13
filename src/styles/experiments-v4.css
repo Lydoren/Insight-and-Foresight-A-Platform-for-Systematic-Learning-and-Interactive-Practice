@@ -170,3 +170,99 @@
 .advanced-metrics .advanced-baseline-value { margin-top: 7px; margin-bottom: 0; }
 
 .advanced-baseline-tools [hidden] { display: none; }
+
+/* The live instrument is the single visual focal point of these workbenches. */
+#main .experiments-v4.exp-instrument .exp-page-heading {
+  display: block;
+  min-height: 0;
+  padding: 18px 0 21px;
+  margin-bottom: 8px;
+  border: 0;
+}
+#main .experiments-v4.exp-instrument .exp-heading-subject { display: none; }
+#main .experiments-v4.exp-instrument .exp-page-heading h1 {
+  margin-top: 0;
+  font-size: clamp(29px, 3.2vw, 48px);
+}
+#main .experiments-v4 .lab-instrument .advanced-workspace {
+  grid-template-columns: minmax(0, 3fr) minmax(188px, 1fr);
+  align-items: stretch;
+  gap: clamp(14px, 2.1vw, 32px);
+}
+#main .experiments-v4 .lab-instrument .advanced-visual {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+#main .experiments-v4 .lab-instrument .lab-controls {
+  align-self: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#main .experiments-v4 .lab-instrument .lab-field { margin: 12px 0; }
+#main .experiments-v4 .lab-instrument .lab-field small { display: none; }
+#main .experiments-v4 .lab-instrument .lab-field input { accent-color: var(--exp-accent); }
+#main .experiments-v4 .lab-instrument .lab-field > span { gap: 4px 8px; flex-wrap: wrap; }
+#main .experiments-v4 .lab-instrument .lab-field output {
+  background: var(--exp-soft);
+  border-radius: 4px;
+  padding: 3px 7px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#main .experiments-v4 .lab-instrument .lab-timeline {
+  margin: 10px 0 0;
+  background: color-mix(in srgb, var(--exp-soft) 43%, transparent);
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+#main .experiments-v4 .lab-instrument .advanced-metrics {
+  border-top: 0;
+  margin-top: 18px;
+  padding-top: 8px;
+}
+#main .experiments-v4 .lab-instrument .advanced-metrics strong {
+  font-family: Georgia, NotoSC, serif;
+  font-variant-numeric: tabular-nums;
+}
+#main .experiments-v4 .lab-instrument .advanced-metrics > div:nth-child(2) strong { color: #9e572d; }
+
+.lab-chart-scroll-hint { display: none; }
+
+.lab-presets { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+.lab-presets .text-link {
+  min-height: 38px;
+  padding: 5px 9px;
+  border: 1px solid color-mix(in srgb, var(--lab-accent) 28%, transparent);
+  border-radius: 5px;
+  text-align: left;
+}
+.lab-presets .text-link:hover { background: color-mix(in srgb, var(--lab-accent) 12%, transparent); }
+.lab-presets .text-link:focus-visible { outline: 2px solid var(--lab-accent); outline-offset: 3px; }
+
+@media (max-width: 930px) {
+  #main .experiments-v4 .lab-instrument .advanced-workspace { grid-template-columns: minmax(0, 1fr); }
+  #main .experiments-v4 .lab-instrument .lab-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
+  }
+  #main .experiments-v4 .lab-instrument .advanced-control-heading, .lab-presets { grid-column: 1/-1; }
+}
+@media (max-width: 760px) {
+  #main .experiments-v4.exp-instrument .exp-page-heading { padding: 12px 0; }
+  #main .experiments-v4 .lab-instrument .advanced-visual { overflow-x: auto; }
+  #main .experiments-v4 .lab-instrument .expansion-lab-plot { min-width: 460px; }
+  #main .experiments-v4 .lab-instrument .lab-chart-scroll-hint {
+    display: block;
+    margin: 5px 0 0;
+    color: var(--exp-muted);
+    font-size: 14px;
+  }
+  #main .experiments-v4 .lab-instrument .lab-field { margin: 0; }
+  #main .experiments-v4 .lab-instrument .advanced-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #main .experiments-v4 .lab-instrument .advanced-metrics > div { min-width: 0; padding-inline: 8px; }
+  #main .experiments-v4 .lab-instrument .advanced-metrics > div + div { border-left: 1px solid var(--exp-line); }
+  #main .experiments-v4 .lab-instrument .advanced-metrics strong { font-size: 23px; }
+}

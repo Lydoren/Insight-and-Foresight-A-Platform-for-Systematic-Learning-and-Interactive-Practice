@@ -9,6 +9,7 @@ const countRelevant = ideal.filter(id => grade[id] > 0).length;
 
 export const dataExpansionDefinitions = {
   designPower: {
+    presets: [['零效应', { effect: 0 }], ['中等效应', { effect: 0.4 }]],
     subject: 'data',
     label: '显著性与功效',
     intro: '逐步增加独立观测，观察零效应与真实效应的分布怎样分开。',
@@ -25,6 +26,7 @@ export const dataExpansionDefinitions = {
     metrics: [['sampleSize', '当前样本数', '条'], ['falseAlarm', '假阳性率 α', '%'], ['power', '检验功效', '%']],
   },
   rankingMetrics: {
+    presets: [['读排序 A', { scheme: 'a' }], ['读排序 B', { scheme: 'b' }]],
     subject: 'data',
     label: 'Top-K 排序评估',
     intro: '逐个揭示排序位置，在同一候选集比较查准率、召回率和折扣增益。',

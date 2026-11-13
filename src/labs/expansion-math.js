@@ -1,5 +1,6 @@
 export const mathExpansionDefinitions = {
   fourierSignal: {
+    presets: [['只留基频', { limit: 1 }], ['保留九项', { limit: 9 }]],
     subject: 'math',
     label: '方波的傅里叶重构',
     intro: '逐项加入奇次谐波，比较全周期误差与跳跃附近的超调。',
@@ -16,6 +17,7 @@ export const mathExpansionDefinitions = {
     metrics: [['step', '已加入项数', '项'], ['overshoot', '峰值超调'], ['mse', '均方误差']],
   },
   stepIntegral: {
+    presets: [['区间上界 1', { upperLimit: 1 }], ['区间上界 2', { upperLimit: 2 }]],
     subject: 'math',
     label: '阶梯函数积分',
     intro: '逐次二分区间，用阶梯上下界夹住 x² 的积分。',

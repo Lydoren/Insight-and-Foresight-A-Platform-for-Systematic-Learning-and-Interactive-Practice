@@ -7,10 +7,15 @@ import {courses,questions,knowledge,edges} from '../src/content/index.js';
 import {learningSystems,courseDependencies} from '../src/content/course-system.js';
 import {newCurriculumCourses,newCurriculumQuestions,curriculumTransferTasks} from '../src/content/curriculum-202611.js';
 const ids=new Set(courses.map(c=>c.id));
-test('97 courses have exactly one route position and acyclic prerequisites',()=>{
+test('每门课程都有唯一路线位置，先修在前且没有环',()=>{
  const route=Object.values(learningSystems).flatMap(s=>s.stages.flatMap(t=>t.courseIds));
  assert.equal(route.length,ids.size);assert.equal(new Set(route).size,route.length);
- for(const id of ids)assert.ok(route.includes(id));
+ const positions = new Map(route.map((id, index) => [id, index]));
+ for (const course of courses) {
+  assert.ok(positions.has(course.id));
+  assert.deepEqual(course.prerequisiteCourseIds, courseDependencies[course.id]);
+  for (const prior of course.prerequisiteCourseIds) assert.ok(positions.get(prior) < positions.get(course.id), prior + ' → ' + course.id);
+ }
  const done=new Set(),active=new Set();function visit(id){assert.ok(ids.has(id));assert.ok(!active.has(id),'cycle '+id);if(done.has(id))return;active.add(id);for(const p of courseDependencies[id]||[])visit(p);active.delete(id);done.add(id);}for(const id of ids)visit(id);
 });
 test('new curriculum covers 12 courses and 72 useful chapters',()=>{

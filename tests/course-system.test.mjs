@@ -13,7 +13,7 @@ test('四体系各四个明确阶段覆盖全部课程一次，建议前置始�
   for(const [subject,system] of Object.entries(learningSystems)){
     assert.equal(system.stages.length,4);assert.ok(system.entry.length>=2);assert.ok(system.outcome.length>20);
     assert.deepEqual(coursePaths[subject].stages.map(stageCourseIds),system.stages.map(stage=>stage.courseIds));
-    const ids=system.stages.flatMap(stage=>stage.courseIds);assert.equal(ids.length,({ math: 24, cs: 27, physics: 23, data: 23 })[subject]);
+    const ids=system.stages.flatMap(stage=>stage.courseIds);assert.equal(ids.length,({ math: 25, cs: 28, physics: 24, data: 24 })[subject]);
     for(const id of ids){
       const course=courses.find(c=>c.id===id);assert.equal(course?.subject,subject);visited.push(id);
       assert.ok(course.summary.length>20);assert.ok(course.outcome.length>10);

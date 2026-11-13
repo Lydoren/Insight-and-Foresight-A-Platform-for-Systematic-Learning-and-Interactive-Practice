@@ -123,3 +123,50 @@
   .exp-page-heading p { font-size: 15px; }
   #main .experiments-v4 .exp-analysis-entry { margin-left: 0; }
 }
+
+.lab-advanced.lab-expansion .advanced-visual {
+  min-height: 0;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--lab-accent) 26%, #eee9df);
+  border-radius: 8px;
+}
+.expansion-lab-plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--lab-accent);
+  font-family: NotoSC, sans-serif;
+}
+.lab-expansion .advanced-formula { overflow-wrap: anywhere; }
+.lab-expansion .advanced-metrics strong { font-variant-numeric: tabular-nums; }
+#main .experiments-v4 .lab-expansion .advanced-workspace {
+  gap: clamp(14px, 2vw, 28px);
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 24%);
+}
+#main .experiments-v4 .lab-expansion .lab-controls {
+  border: 1px solid var(--exp-line);
+  border-radius: 8px;
+  padding: 16px;
+}
+#main .experiments-v4 .lab-expansion .advanced-visual {
+  background: color-mix(in srgb, var(--lab-accent) 6%, #fdfbf5);
+}
+#main .experiments-v4 .lab-expansion .advanced-metrics { margin-top: 16px; }
+@media (max-width: 1000px) {
+  .lesson-page .lab-expansion .advanced-workspace { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  #main .experiments-v4 .lab-expansion .advanced-workspace { grid-template-columns: 1fr; }
+  #main .experiments-v4 .lab-expansion .lab-controls { padding: 12px; }
+}
+@media (max-width: 380px) {
+  .lab-expansion .lab-controls .lab-field > span { flex-wrap: wrap; }
+}
+
+.advanced-baseline-tools { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin: 14px 0 20px; }
+.advanced-baseline-tools button { min-height: 42px; }
+.advanced-baseline-status,
+#main .experiments-v4 .advanced-metrics .advanced-baseline-value { font-size: 13px; color: #385d52; }
+.advanced-metrics .advanced-baseline-value { margin-top: 7px; margin-bottom: 0; }
+
+.advanced-baseline-tools [hidden] { display: none; }

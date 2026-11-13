@@ -1,3 +1,4 @@
+import { expansionDefinitions } from '../labs/expansion.js';
 import { courseBy, esc, icon, learnHref, link, missing, questions, state, view } from '../core/context.js';
 import { getSubject, subjectList } from '../core/subjects.js';
 import { learningSystems, courseDependencies } from '../content/course-system.js';
@@ -55,6 +56,7 @@ function courseDetails(stage) {
 function stageGuide(subject, stage, system, targetCourse) {
   const stageIds = stageCourseIds(stage);
   const sameStage = new Set(stageIds);
+  const labs = Object.entries(expansionDefinitions).filter(([, definition]) => sameStage.has(definition.courseId));
   const prior = [...new Set(stageIds.flatMap(id => courseDependencies[id] || []))]
     .filter(id => !sameStage.has(id)).map(courseBy).filter(Boolean);
   const practice = questions.find(question => question.courseId === targetCourse.id);
@@ -67,6 +69,7 @@ function stageGuide(subject, stage, system, targetCourse) {
     + link('#/routes/' + subject + '/' + stage.id, '查看学习路线 ' + icon('arrow'))
     + '</section><section><h3>继续实践</h3>'
     + (practice ? link('#/practice/question/' + practice.id, '练习《' + esc(targetCourse.title) + '》 ' + icon('arrow')) : '')
+    + labs.map(([id, definition]) => link('#/experiments/' + id, esc(definition.label) + ' ' + icon('arrow'))).join('')
     + link('#/practicum/' + subject + '/' + stage.id, '进入阶段实训 ' + icon('arrow'))
     + '</section></aside>';
 }

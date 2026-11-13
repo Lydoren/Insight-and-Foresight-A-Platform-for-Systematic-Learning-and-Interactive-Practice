@@ -4,6 +4,18 @@ export function connectCurriculumBridges(state) {
   const concept = (id, index) => courseById.get(id).chapters.at(index).concepts[0];
 
   const links = [
+    [concept('math-fourier', -1), concept('math-pde', 0), '从周期分解进入分离变量，理解每个模态怎样随时间变化。'],
+    [concept('math-measure', -1), concept('data-statistical-models', 0), '用可测集合和积分理解连续分布以及概率总量。'],
+    [concept('cs-db-internals', -1), 'k-testing-cases', '把执行计划的成本假设写成可复算的验收条件。'],
+    ['n-math-pde-cooling-grid-case', 'n-physics-continuum-finite-difference', '把数学中的差分更新用到固定边界试条，核对量纲与时间步。'],
+    [concept('data-experiment-design', -1), concept('data-causality', 0), '结合随机单位、效应与可检出范围，再判断干预结论。'],
+    ['n-math-spectral-orthogonal-fit', concept('data-dimension', 0), '先回顾正交方向与投影，再按样本协方差选择压缩方向。'],
+    ['n-math-multivariable-chain-rule', 'n-data-neural-backpropagation', '用多级变量的链式法则求出网络权重的梯度。'],
+    ['k-linear-transform', concept('cs-graphics', 0), '回顾坐标与线性变换，再将模型送入视图与投影空间。'],
+    ['n-math-random-variables-sample-mean-case', concept('physics-statistical', 0), '用随机变量与平均值区分单个微观状态和整体观测量。'],
+    ['n-physics-measurement-calibration', concept('cs-embedded', 0), '从标定和测量单位过渡到传感器的数字记录。'],
+    [concept('data-dimension', -1), 'x-clustering-distance', '先核对降维与缩放保留了哪些差异，再选择距离。'],
+    [concept('math-pde', -1), 'k-model-validation', '利用网格和边界条件的复算证据检查连续模型。'],
     ['n-math-proof-quantifiers', 'k-logic-sets', '用已学的量词、反例与归纳法检查集合与离散关系。'],
     ['n-math-spectral-orthogonal-fit', 'n-math-optimization-5', '回顾正交投影与残差，理解最小二乘解。'],
     [concept('cs-program-design', -1), 'n-cs-compilers-1', '先约定输入与模块职责，再跟踪源代码被转换的过程。'],

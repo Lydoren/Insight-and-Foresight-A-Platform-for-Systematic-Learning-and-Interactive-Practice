@@ -8,13 +8,14 @@ import {extensionDefinitions} from '../src/labs/extension-config.js';
 import {advancedModels} from '../src/labs/advanced-models.js';
 import {advancedDefinitions,defaultParameters} from '../src/labs/advanced-config.js';
 import {labDefinitions} from '../src/labs/index.js';
+import {expansionDefinitions} from '../src/labs/expansion.js';
 const close=(a,b,eps=1e-8)=>assert.ok(Math.abs(a-b)<=eps,`${a} ≠ ${b}`);
 const science={
  motion:{base:{initialPosition:0,initialVelocity:1,acceleration:.8,time:4},bounds:{initialVelocity:[-5,5],acceleration:[-2,2],time:[0,10]},model:motion},
  pendulum:{base:{length:1,amplitudeDegrees:8,time:0},bounds:{length:[.25,2.5],amplitudeDegrees:[0,20],time:[0,10]},model:pendulum},
  circuit:{base:{resistance1:10,resistance2:20,voltage:12,connection:'series'},bounds:{resistance1:[1,100],resistance2:[1,100],voltage:[0,24],connection:['series','parallel']},model:p=>circuit({resistances:[p.resistance1,p.resistance2],voltage:p.voltage,connection:p.connection})}
 };
-function checkSvg(svg,id){assert.match(svg,new RegExp(`data-physics-scene="${id}"`));assert.match(svg,/class="lab-scene physics-scene"/);assert.match(svg,/viewBox="0 0 900 520"/);assert.doesNotMatch(svg,/NaN|Infinity|undefined|<image|data:image|background:/);assert.ok(svg.endsWith('</svg>'));for(const match of svg.matchAll(/\s(?:cx|cy|x1|y1|x2|y2|r|width|height)="([^"]*)"/g)){if(match[1].startsWith('#'))continue;assert.ok(Number.isFinite(Number(match[1].replace(/%$/, ''))),match[0]);} }
+function checkSvg(svg,id){if(Object.hasOwn(expansionDefinitions,id)){assert.match(svg,/class="advanced-svg expansion-lab-plot"/);assert.match(svg,/role="img"/);assert.doesNotMatch(svg,/NaN|Infinity|undefined/);return;}assert.match(svg,new RegExp(`data-physics-scene="${id}"`));assert.match(svg,/class="lab-scene physics-scene"/);assert.match(svg,/viewBox="0 0 900 520"/);assert.doesNotMatch(svg,/NaN|Infinity|undefined|<image|data:image|background:/);assert.ok(svg.endsWith('</svg>'));for(const match of svg.matchAll(/\s(?:cx|cy|x1|y1|x2|y2|r|width|height)="([^"]*)"/g)){if(match[1].startsWith('#'))continue;assert.ok(Number.isFinite(Number(match[1].replace(/%$/, ''))),match[0]);} }
 for(const [id,definition] of Object.entries(labDefinitions).filter(([,d])=>d.subject==='physics')){
  test(id+' renders model defaults and every UI parameter limit',()=>{
   const config=advancedDefinitions[id]||extensionDefinitions[id],base=science[id]?.base||defaultParameters(config),bounds=science[id]?.bounds||Object.fromEntries(config.fields.map(([key,,min,max])=>[key,[min,max]])),model=science[id]?.model||advancedModels[id]||extensionModels[id];

@@ -6,7 +6,7 @@ const step = (id, title, courseId, chapterId, lab, problem, relation, reasoning,
 export const studies = [
   {
     id: 'reliable-calculation', subject: 'math', title: '从近似计算到可靠结论', summary: '误差、收敛与模型验证',
-    courseIds: ['math-basics','math-proof','math-trigonometry','math-complex','math-calculus','math-multivariable','math-vector-calculus','math-real-analysis','math-numerical','math-differential'],
+    courseIds: ['math-basics','math-proof','math-trigonometry','math-complex','math-complex-analysis','math-fourier','math-calculus','math-multivariable','math-vector-calculus','math-real-analysis','math-metric-topology','math-measure','math-numerical','math-differential','math-pde'],
     goal: '给出近似值时，同时交代误差、停止条件和适用范围。',
     steps: [
       step('interval','用区间约束误差','math-numerical','bisection-method','bisection',
@@ -68,7 +68,7 @@ export const studies = [
   },
   {
     id:'structure-cost',subject:'cs',title:'数据结构如何影响程序性能',summary:'从操作次数，理解结构的选择',
-    courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-graphs','cs-ai-foundations','cs-data','cs-database','cs-engineering'],
+    courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-graphs','cs-complexity','cs-ai-foundations','cs-data','cs-database','cs-db-internals','cs-engineering'],
     goal:'说明操作、规模和结构的关系，并用边界用例检验实现。',
     steps:[
       step('sequence','数组与链表','cs-sequences','cs-sequences-3','linkedList',
@@ -99,7 +99,7 @@ export const studies = [
   },
   {
     id:'program-machine',subject:'cs',title:'一条指令如何执行',summary:'连通源码、处理器、内存与系统',
-    courseIds:['cs-programming','cs-program-design','cs-compilers','cs-computability','cs-digital','cs-architecture','cs-memory','cs-systems','cs-protocols','cs-os','cs-concurrent','cs-web','cs-hci','cs-security'],
+    courseIds:['cs-programming','cs-program-design','cs-compilers','cs-computability','cs-digital','cs-architecture','cs-memory','cs-systems','cs-protocols','cs-os','cs-embedded','cs-concurrent','cs-parallel','cs-web','cs-hci','cs-graphics','cs-security'],
     goal:'沿着执行和访存过程追踪状态，区分语义、地址与性能。',
     steps:[
       step('instruction','从表达式到状态变化','cs-architecture','cs-architecture-2','instruction',
@@ -130,7 +130,7 @@ export const studies = [
   },
   {
     id:'force-design',subject:'physics',title:'从受力分析到结构判断',summary:'平衡、应力与模型边界',
-    courseIds:['physics-measurement','physics-motion','physics-statics','physics-rotation','physics-materials','physics-fluids','physics-engineering'],
+    courseIds:['physics-measurement','physics-motion','physics-statics','physics-rotation','physics-analytical-mechanics','physics-materials','physics-fluids','physics-continuum','physics-engineering'],
     goal:'建立受力图，核对力矩、单位与材料假设。',
     steps:[
       step('torque','力矩来自垂直力臂','physics-statics','physics-statics-2','lever',
@@ -161,7 +161,7 @@ export const studies = [
   },
   {
     id:'energy-flow',subject:'physics',title:'沿着能量流检查系统',summary:'热阻、电路与反馈的共同结构',
-    courseIds:['physics-circuits','physics-waves','physics-optics','physics-fields','physics-electromagnetism','physics-modern','physics-quantum','physics-thermal','physics-transport','physics-thermodynamics','physics-control'],
+    courseIds:['physics-circuits','physics-waves','physics-optics','physics-fields','physics-electromagnetism','physics-modern','physics-quantum','physics-solid-state','physics-electronic-materials','physics-thermal','physics-transport','physics-thermodynamics','physics-statistical','physics-control'],
     goal:'用守恒确定流量，再检查模型条件、损耗和反馈。',
     steps:[
       step('heat','多层材料怎样阻碍热流','physics-transport','physics-transport-3','conduction',
@@ -192,7 +192,7 @@ export const studies = [
   },
   {
     id:'fair-comparison',subject:'data',title:'从抽样到公平比较',summary:'记录对象、共同权重与不确定性',
-    courseIds:['data-quality','data-collection','data-exploration','data-pipeline','data-features','data-inference','data-statistical-models','data-causality'],
+    courseIds:['data-quality','data-collection','data-exploration','data-pipeline','data-features','data-inference','data-statistical-models','data-experiment-design','data-causality'],
     goal:'先说明比较的人群和指标，再给出差异及其限制。',
     steps:[
       step('unit','一行记录代表谁','data-quality','observation-unit','histogram',
@@ -223,7 +223,7 @@ export const studies = [
   },
   {
     id:'trust-prediction',subject:'data',title:'预测什么时候值得相信',summary:'评价指标、时间边界与决策代价',
-    courseIds:['data-regression','data-logistic','data-classification','data-model-training','data-timeseries','data-clustering','data-evaluation','data-validation','data-model-explanation','data-communication'],
+    courseIds:['data-regression','data-logistic','data-classification','data-model-training','data-dimension','data-neural','data-timeseries','data-clustering','data-recommendation','data-evaluation','data-validation','data-model-explanation','data-communication','data-operations'],
     goal:'将预测与独立验证分开，说明错误代价和发布后的复查方法。',
     steps:[
       step('metric','好指标不止一个','data-evaluation','data-evaluation-5','roc',

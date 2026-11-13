@@ -7,7 +7,7 @@ import {courses,questions,knowledge,edges} from '../src/content/index.js';
 import {learningSystems,courseDependencies} from '../src/content/course-system.js';
 import {newCurriculumCourses,newCurriculumQuestions,curriculumTransferTasks} from '../src/content/curriculum-202611.js';
 const ids=new Set(courses.map(c=>c.id));
-test('77 courses have exactly one route position and acyclic prerequisites',()=>{
+test('97 courses have exactly one route position and acyclic prerequisites',()=>{
  const route=Object.values(learningSystems).flatMap(s=>s.stages.flatMap(t=>t.courseIds));
  assert.equal(route.length,ids.size);assert.equal(new Set(route).size,route.length);
  for(const id of ids)assert.ok(route.includes(id));
@@ -76,12 +76,16 @@ test('new course cases have one shared task and keep chapter examples separate',
 });
 
 test('新增衔接课的先修、章节、图谱边和两道练习使用同一套课程记录', () => {
-  const added = courses.filter(course => courseArt(course.id).includes('course-bridge-board.jpg'));
-  assert.equal(added.length, 13);
+  const bridgeCourses = courses.filter(course => courseArt(course.id).includes('course-bridge-board.jpg'));
+  const advanced = courses.filter(course => courseArt(course.id).includes('course-advanced-board.jpg'));
+  assert.equal(bridgeCourses.length, 13);
+  assert.equal(advanced.length, 12);
+  const added = [...bridgeCourses, ...advanced];
+  assert.equal(new Set(added.map(course => course.id)).size, 25);
   const chapterTotal = added.reduce((count, course) => count + course.chapters.length, 0);
-  assert.equal(chapterTotal, 78);
+  assert.equal(chapterTotal, 150);
   const selectedQuestions = questions.filter(question => added.some(course => course.id === question.courseId));
-  assert.equal(selectedQuestions.length, 156);
+  assert.equal(selectedQuestions.length, 300);
   const byId = new Map(knowledge.map(node => [node.id, node]));
   for (const course of added) {
     for (const [index, chapter] of course.chapters.entries()) {
@@ -105,6 +109,10 @@ test('新增衔接课的先修、章节、图谱边和两道练习使用同一�
     ['n-cs-program-design-interval-case', 'k-algorithms-cost'],
     ['n-physics-measurement-photogate-measurement-case', 'p-motion-velocity'],
     ['n-data-logistic-queue-classifier', 'd-decision-threshold'],
+    ['n-math-pde-cooling-grid-case', 'k-model-validation'],
+    ['n-physics-measurement-calibration', 'n-cs-embedded-signals-and-gpio'],
+    ['n-math-multivariable-chain-rule', 'n-data-neural-backpropagation'],
+    ['n-data-dimension-projection-case', 'x-clustering-distance'],
   ]) {
     assert.ok(byId.get(to).prerequisites.includes(from), from + ' → ' + to);
   }

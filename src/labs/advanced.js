@@ -1,6 +1,7 @@
 import { inquiryMiniSVG } from './inquiry-visuals.js';
 import {labScene} from './scenes.js';
 import { inquiryDefinitions } from './inquiry-config.js';
+import { expansionDefinitions } from './expansion.js';
 import { advancedDefinitions, defaultParameters } from './advanced-config.js';
 import { advancedModels } from './advanced-models.js';
 import { advancedVisual, labEscape as esc, labNumber as num } from './advanced-visuals.js';
@@ -8,21 +9,84 @@ import { bindPlayback, playbackMarkup } from './playback.js';
 const colors={math:'#59705a',cs:'#416b9a',physics:'#9b683c',data:'#27848a'};
 export function mountAdvanced(host,type,{onSave}={}){
  const config=advancedDefinitions[type];if(!config)throw new RangeError('未知实验');
- const p=defaultParameters(config);let result=advancedModels[type](p,0),disposed=false,busy=false;const id='advanced-'+type;
+ const isExpansion = Object.hasOwn(expansionDefinitions, type);
+ const p=defaultParameters(config);let result=advancedModels[type](p,0),disposed=false,busy=false,baseline=null;const id='advanced-'+type;
  const fields=config.fields.map(([key,label,min,max,step,v,unit])=>`<label class="lab-field" for="${id}-${key}"><span>${esc(label)}<output data-advanced-output="${key}">${v} ${unit}</output></span><input id="${id}-${key}" data-advanced-param="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${v}"><small>${min} ${unit}<span>${max} ${unit}</span></small></label>`).join('');
  const select=config.select?`<label class="lab-field" for="${id}-select"><span>${config.select[1]}</span><select id="${id}-select" data-advanced-select="${config.select[0]}">${config.select[2].map(([v,label])=>`<option value="${esc(v)}" ${v===config.select[3]?'selected':''}>${esc(label)}</option>`).join('')}</select></label>`:'';
- host.innerHTML=`<section class="lab-advanced subject-${config.subject}" style="--lab-accent:${colors[config.subject]}"><div class="advanced-workspace"><div class="advanced-main"><div class="advanced-visual"></div></div><aside class="lab-controls"><div class="advanced-control-heading"><h3>实验参数</h3><button type="button" data-advanced-action="reset" class="text-link">重置</button></div>${fields}${select}</aside></div>${playbackMarkup(id)}<div class="advanced-formula">${esc(config.formula)}</div><div class="advanced-metrics" aria-live="off"></div><div class="advanced-bottom"><section class="advanced-observe"><h3>观察与解释</h3><p>${esc(config.guide)}</p><details><summary>模型条件与计算说明</summary><p>${esc(config.assumption)}</p></details></section><section class="advanced-record"><label for="${id}-note">实验记录</label><textarea id="${id}-note" maxlength="1200" placeholder="记录你的预测、参数改变、观察结果与解释…"></textarea><div><button type="button" data-advanced-action="save" class="primary">保存实验记录</button><span role="status" class="advanced-save-status"></span></div></section></div></section>`;
+ host.innerHTML=`<section class="lab-advanced${isExpansion ? ' lab-expansion' : ''} subject-${config.subject}" style="--lab-accent:${colors[config.subject]}"><div class="advanced-workspace"><div class="advanced-main"><div class="advanced-visual"></div></div><aside class="lab-controls"><div class="advanced-control-heading"><h3>实验参数</h3><button type="button" data-advanced-action="reset" class="text-link">重置</button></div>${fields}${select}</aside></div>${playbackMarkup(id)}<div class="advanced-formula">${esc(config.formula)}</div><div class="advanced-metrics" aria-live="off"></div><div class="advanced-baseline-tools"><button type="button" data-advanced-action="baseline" class="button secondary">固定当前读数作对照</button><button type="button" data-advanced-action="clear-baseline" class="text-link" hidden>清除对照</button><span class="advanced-baseline-status" role="status"></span></div><div class="advanced-bottom"><section class="advanced-observe"><h3>观察与解释</h3><p>${esc(config.guide)}</p><details><summary>模型条件与计算说明</summary><p>${esc(config.assumption)}</p></details></section><section class="advanced-record"><label for="${id}-note">实验记录</label><textarea id="${id}-note" maxlength="1200" placeholder="记录你的预测、参数改变、观察结果与解释…"></textarea><div><button type="button" data-advanced-action="save" class="primary">保存实验记录</button><span role="status" class="advanced-save-status"></span></div></section></div></section>`;
  const root=host.firstElementChild,q=s=>root.querySelector(s);
- const update=step=>{result=advancedModels[type](p,step);q('.advanced-visual').innerHTML=labScene(type,p,result)??advancedVisual(type,p,result);q('.advanced-metrics').innerHTML=config.metrics.map(([key,label,unit=''])=>`<div><span>${esc(label)}</span><strong>${num(key==='hitRate'?result[key]*100:result[key])}<small>${key==='hitRate'?'%':unit}</small></strong></div>`).join('');};
- const playback=bindPlayback(root,{getMax:()=>advancedModels[type](p,0).totalSteps,onFrame:update,interval:['complex','series','leastSquares','lever','collision','conduction','refraction','abtest','pca','roc','forecast','spring','trig','waves','induction','buoyancy','vector','projection','taylor','rc','resonance','bayes','selection'].includes(type)?55:400});
+ const displayedValue = (key, unit, value) => value != null && (key === 'hitRate' || (isExpansion && unit === '%')) ? value * 100 : value;
+ const metricUnit = (key, unit) => key === 'hitRate' ? '%' : unit;
+ const updateMetrics = () => {
+   q('.advanced-metrics').innerHTML = config.metrics.map(([key,label,unit='']) => {
+     const current = displayedValue(key, unit, result[key]);
+     const reference = displayedValue(key, unit, baseline?.metrics[key]);
+     const delta = Number.isFinite(current) && Number.isFinite(reference) ? current - reference : null;
+     const differenceUnit = metricUnit(key, unit) === '%' ? ' 个百分点' : (unit ? ' ' + unit : '');
+     const comparison = baseline ? '<span class="advanced-baseline-value">对照 ' + (Number.isFinite(reference) ? num(reference) + ' ' + esc(metricUnit(key, unit)) : '—')
+       + (delta !== null ? ' · 变化 ' + (delta > 0 ? '+' : '') + num(delta) + esc(differenceUnit) : '') + '</span>' : '';
+     return '<div><span>' + esc(label) + '</span><strong>' + num(current)
+       + '<small>' + esc(metricUnit(key, unit)) + '</small></strong>' + comparison + '</div>';
+   }).join('');
+ };
+ const update = step => {
+   result = advancedModels[type](p, step);
+   q('.advanced-visual').innerHTML = labScene(type,p,result) ?? advancedVisual(type,p,result);
+   updateMetrics();
+ };
+ const playback=bindPlayback(root,{getMax:()=>advancedModels[type](p,0).totalSteps,onFrame:update,interval:type==='heatDiffusion'||type==='bandDispersion'?75:['complex','series','leastSquares','lever','collision','conduction','refraction','abtest','pca','roc','forecast','spring','trig','waves','induction','buoyancy','vector','projection','taylor','rc','resonance','bayes','selection'].includes(type)?55:400});
  const sync=()=>{config.fields.forEach(([key,,,,,,unit])=>{q(`[data-advanced-output="${key}"]`).textContent=num(p[key])+' '+unit;q(`[data-advanced-param="${key}"]`).value=p[key];});playback.reset();};
  const input=e=>{const key=e.target.dataset.advancedParam;if(!key)return;const field=config.fields.find(f=>f[0]===key),value=Number(e.target.value);if(field&&Number.isFinite(value)){p[key]=Math.max(field[2],Math.min(field[3],value));sync();}};
  const change=e=>{if(e.target.dataset.advancedSelect&&config.select){p[config.select[0]]=e.target.value;playback.reset();}};
- const click=async e=>{const action=e.target.closest('[data-advanced-action]')?.dataset.advancedAction;if(action==='reset'){Object.assign(p,defaultParameters(config));if(config.select)q('[data-advanced-select]').value=p[config.select[0]];sync();}if(action==='save'&&!busy){if(typeof onSave!=='function'){q('.advanced-save-status').textContent='当前页面未连接保存。';return;}playback.pause();busy=true;q('[data-advanced-action="save"]').disabled=true;const record=JSON.parse(JSON.stringify({type,parameters:{...p,step:result.step},result:{...result,observation:q('textarea').value.trim()}}));try{const ok=await onSave(record);if(!disposed)q('.advanced-save-status').textContent=ok===false?'保存失败，请导出记录备份。':'已保存参数、当前状态与观察。';}catch{if(!disposed)q('.advanced-save-status').textContent='保存失败，请稍后重试。';}finally{busy=false;if(!disposed)q('[data-advanced-action="save"]').disabled=false;}}};
+ const click = async event => {
+   const action = event.target.closest('[data-advanced-action]')?.dataset.advancedAction;
+   if (action === 'baseline' || action === 'clear-baseline') {
+     playback.pause();
+     baseline = action === 'baseline'
+       ? { parameters: { ...p, step: result.step }, metrics: Object.fromEntries(config.metrics.map(([key]) => [key, result[key]])) }
+       : null;
+     q('[data-advanced-action="clear-baseline"]').hidden = !baseline;
+     q('.advanced-baseline-status').textContent = baseline ? '已固定第 ' + result.step + ' 步读数' : '';
+     updateMetrics();
+     return;
+   }
+   if (action === 'reset') {
+     Object.assign(p, defaultParameters(config));
+     if (config.select) q('[data-advanced-select]').value = p[config.select[0]];
+     sync();
+   }
+   if (action !== 'save' || busy) return;
+   if (typeof onSave !== 'function') {
+     q('.advanced-save-status').textContent = '当前页面未连接保存。';
+     return;
+   }
+   playback.pause();
+   busy = true;
+   q('[data-advanced-action="save"]').disabled = true;
+   const record = JSON.parse(JSON.stringify({
+     type,
+     parameters: { ...p, step: result.step },
+     result: { ...result, observation: q('textarea').value.trim(), ...(baseline ? { baseline } : {}) },
+   }));
+   try {
+     const ok = await onSave(record);
+     if (!disposed) q('.advanced-save-status').textContent = ok === false ? '保存失败，请导出记录备份。' : '已保存参数、当前状态与观察。';
+   } catch {
+     if (!disposed) q('.advanced-save-status').textContent = '保存失败，请稍后重试。';
+   } finally {
+     busy = false;
+     if (!disposed) q('[data-advanced-action="save"]').disabled = false;
+   }
+ };
  root.addEventListener('input',input);root.addEventListener('change',change);root.addEventListener('click',click);
  return()=>{if(disposed)return;disposed=true;playback.dispose();root.removeEventListener('input',input);root.removeEventListener('change',change);root.removeEventListener('click',click);root.remove();};
 }
 export function advancedMiniSVG(type){
+ if (Object.hasOwn(expansionDefinitions, type)) {
+   const parameters = defaultParameters(expansionDefinitions[type]);
+   const model = advancedModels[type];
+   return advancedVisual(type, parameters, model(parameters, model(parameters, 0).totalSteps));
+ }
  if(['complex','series','leastSquares','linearProgram','linkedList','heap','instruction','paging','lever','collision','conduction','refraction','abtest','pca','roc','forecast'].includes(type)){const p=defaultParameters(advancedDefinitions[type]);return labScene(type,p,advancedModels[type](p,0));}
  if(Object.hasOwn(inquiryDefinitions,type))return inquiryMiniSVG(type);
  const c=advancedDefinitions[type];if(!c)return '';

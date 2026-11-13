@@ -21,6 +21,7 @@
 | course-cs-board.png | 1,638,064 | 计算机课程插画；同上 |
 | course-data-board.png | 1,541,126 | 数据课程插画；同上 |
 | course-math-board.png | 1,499,550 | 数学课程插画；components/course-art.js |
+| course-advanced-board.jpg | 231,959 | 四科 12 门进阶课程的专用图板，课程中心和综合案例使用；components/course-art.js |
 | course-bridge-board.jpg | 199,341 | 数学证明、操作系统、物理测量、逻辑回归等 13 门课程的专用插画；components/course-art.js |
 | course-core-board.jpg | 233,089 | 四科新主干课程的 12 幅专用插画；components/course-art.js |
 | course-nov-board.png | 2,104,276 | 新增12门课程独立插画；components/course-art.js |

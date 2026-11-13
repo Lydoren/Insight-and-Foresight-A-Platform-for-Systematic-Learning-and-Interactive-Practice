@@ -1,4 +1,5 @@
 import { inquiryVisual } from './inquiry-visuals.js';
+import { expansionVisuals } from './expansion.js';
 import { DFS_EDGES, LRU_SEQUENCE, spring as springModel } from './advanced-models.js';
 export const labEscape=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const labNumber=x=>x===null?'—':typeof x==='number'?(Math.abs(x)>1e6?x.toExponential(2):Number(x.toFixed(4)).toString()):labEscape(x);
@@ -49,6 +50,7 @@ function springInstrument(r){
  return svg(`无阻尼弹簧装置与能量时间曲线；总能量 ${energyText(r.energy)} 焦耳`,defs+rig+chart,478)+label(`标尺以平衡位置为零；曲线与滑块共用同一模型，显示3个周期。当前 t = ${Number(r.time.toFixed(3))} s，动能 ${energyText(r.kinetic)} J，势能 ${energyText(r.potential)} J，总能量 ${energyText(r.energy)} J。`);
 }
 export function advancedVisual(type,p,r){
+ if (Object.hasOwn(expansionVisuals, type)) return expansionVisuals[type](p, r);
  const inquiry=inquiryVisual(type,p,r);if(inquiry)return inquiry;
  if(type==='bisection')return plot('二次函数、保根区间与当前中点',[0,3],[-4,9],(X,Y)=>`<rect x="${X(r.a)}" y="55" width="${Math.max(1,X(r.b)-X(r.a))}" height="295" fill="currentColor" opacity=".09"/>`+line(60,Y(0),680,Y(0),'stroke="currentColor" opacity=".25"')+curve(Array.from({length:100},(_,i)=>({x:i/33,y:(i/33)**2-r.target})),X,Y)+line(X(r.mid),Y(0),X(r.mid),Y(r.value),'stroke="#b58249" stroke-dasharray="4 4"')+circle(X(r.mid),Y(r.value),7,'fill="#b58249"')+circle(X(r.a),Y(0),5,'fill="currentColor"')+circle(X(r.b),Y(0),5,'fill="#507fb0"')+text(70,76,`f(x) = x² − ${r.target}`),'x f(x)'.split(' '))+label(`区间 [${labNumber(r.a)}, ${labNumber(r.b)}] · 金色点为当前中点对应函数值`);
  if(type==='trig')return plot('周期信号及当前相位投影',[0,4],[-3.3,3.3],(X,Y)=>curve(r.points,X,Y)+line(X(r.time),55,X(r.time),350,'class="ad-grid"')+circle(X(r.time),Y(r.value),7,'fill="currentColor"')+`<g transform="translate(575 113)"><circle r="42" fill="#fffefa" stroke="currentColor" stroke-opacity=".3"/>${line(0,0,37*Math.cos(2*Math.PI*r.frequency*r.time+r.phase),-37*Math.sin(2*Math.PI*r.frequency*r.time+r.phase),'stroke="currentColor" stroke-width="2"')}${circle(37*Math.cos(2*Math.PI*r.frequency*r.time+r.phase),-37*Math.sin(2*Math.PI*r.frequency*r.time+r.phase),5,'fill="currentColor"')}${text(0,64,'相位示意','text-anchor="middle"')}</g>`,['时间 / s','数值'])+label('曲线是完整信号，竖线与实心点是当前播放时刻；圆周半径为示意。');

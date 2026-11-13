@@ -1,10 +1,11 @@
 import { inquiryDefinitions } from './inquiry-config.js';
+import { expansionDefinitions } from './expansion.js';
 import { tactileMathCsDefinitions } from './tactile-math-cs-config.js';
 import { tactileDefinitions } from './tactile-physics-data-config.js';
 // Fields: key, label, min, max, step, default, unit. Playback state is separate.
 export const advancedDefinitions={
  ...tactileMathCsDefinitions,...tactileDefinitions,
- ...inquiryDefinitions,
+ ...inquiryDefinitions, ...expansionDefinitions,
  bisection:{subject:'math',label:'二分求根',intro:'每次保留有根的一半区间，读懂近似值与误差。',fields:[['target','平方目标',.5,4,.1,2,'']],formula:'f(x)=x²−c；m=(a+b)/2',assumption:'固定初始区间[0,3]，c在0.5到4之间，函数连续且只含一个正根；20步显示区间收缩。',guide:'观察中点在根的哪一侧；区间宽度与误差上界是什么关系？改变平方目标后重新预测。',metrics:[['mid','当前中点'],['value','函数值'],['width','区间宽度'],['error','绝对误差']]},
  trig:{subject:'math',label:'三角函数与相位',intro:'把圆周运动的投影与周期曲线放在一起观察。',fields:[['amplitude','振幅',.5,3,.1,1,''],['frequency','频率',.5,3,.5,1,'Hz'],['phase','初相位',-180,180,15,0,'°']],formula:'y=A sin(2πft+φ)；T=1/f',assumption:'显示4秒内的理想周期信号。圆上的点仅表示相位，右侧曲线按真实时间与振幅绘制。',guide:'只改相位，周期是否改变？把频率翻倍，在相同时间内会多出多少周期？',metrics:[['time','当前时间','s'],['value','当前数值'],['period','周期','s'],['amplitude','振幅']]},
  euler:{subject:'math',label:'欧拉方法',intro:'从局部变化率出发，一小步一小步近似变化过程。',fields:[['rate','衰减系数',.1,1,.1,.5,'s⁻¹'],['h','时间步长',.1,1,.1,.5,'s']],formula:'y′=−ky；yₙ₊₁=yₙ(1−kh)，y(0)=1',assumption:'连续解为e⁻ᵏᵗ；最后时刻由整数步数×步长决定，接近4秒。这里只讨论这一个一阶方程。',guide:'将步长减半，比较相同时刻的误差；粗步长会如何影响衰减速度？',metrics:[['time','当前时间','s'],['value','数值解'],['exact','精确解'],['error','绝对误差']]},

@@ -5,9 +5,11 @@ import {advancedDefinitions as configs,defaultParameters} from '../src/labs/adva
 import {advancedVisual} from '../src/labs/advanced-visuals.js';
 import {createPlayback} from '../src/labs/playback.js';
 import {labDefinitions} from '../src/labs/index.js';
+import {courses, knowledge} from '../src/content/index.js';
+import {expansionDefinitions} from '../src/labs/expansion.js';
 const close=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);
-test('64实验分为四科各16个，全部过程模型边界可显示且没有NaN/Infinity',()=>{
- assert.equal(Object.keys(labDefinitions).length,64);for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,16);
+test('72实验分为四科各18个，全部过程模型边界可显示且没有NaN/Infinity',()=>{
+ assert.equal(Object.keys(labDefinitions).length,72);for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,18);
  for(const [type,c] of Object.entries(configs)){const p=defaultParameters(c),cases=[p,...c.fields.flatMap(([key,,min,max])=>[{...p,[key]:min},{...p,[key]:max}])];for(const candidate of cases){const n=models[type](candidate,0).totalSteps;for(const step of [0,Math.floor(n/2),n]){const r=models[type](candidate,step);assert.ok(n>0&&r.step<=n);assert.doesNotMatch(advancedVisual(type,candidate,r),/NaN|Infinity|undefined/);const check=x=>{if(typeof x==='number')assert.ok(Number.isFinite(x));else if(x&&typeof x==='object')Object.values(x).forEach(check);};check(r);}}}
 });
 test('二分区间宽度按二分衰减，始终包含目标平方根',()=>{for(let i=0;i<20;i++){const r=models.bisection({target:2},i);assert.ok(r.a<=Math.sqrt(2)&&r.b>=Math.sqrt(2));close(r.width,3/2**i);assert.ok(r.error<=r.width/2);}});
@@ -22,4 +24,57 @@ test('聚类平方误差不随完整迭代增加，重抽均值来自样本',()=
 test('训练检验无重叠且留后严格按时间，分层可逆转总体判断',()=>{const r=models.split({train:.7,seed:4,method:'time'},40);assert.equal(r.train.length,28);assert.equal(r.test.length,12);assert.ok(r.train.every(i=>i<28));assert.ok(r.test.every(i=>i>=28));assert.ok(r.test.every(i=>!r.train.includes(i)));const c=models.confounding({easyA:50,easyB:300,weight:.5},3);assert.ok(c.overallA<c.overallB);assert.ok(c.adjustedA>c.adjustedB);close(c.difference,.1);});
 test('播放按时间推进，暂停/定位/清理取消帧，减弱动画降低频率',()=>{
  for(const reducedMotion of [false,true]){const pending=new Map(),frames=[];let id=0;const api=createPlayback({getMax:()=>5,onFrame:n=>frames.push(n),interval:100,reducedMotion,request:fn=>{pending.set(++id,fn);return id;},cancel:i=>pending.delete(i)});const advance=t=>{const jobs=[...pending.values()];pending.clear();jobs.forEach(fn=>fn(t));};api.play();advance(0);advance(200);assert.equal(api.state().step,reducedMotion?0:2);api.pause();assert.equal(pending.size,0);api.seek(4);api.next();assert.equal(api.state().step,5);api.play();assert.equal(api.state().step,0);api.dispose();assert.equal(pending.size,0);api.play();assert.equal(pending.size,0);}
+});
+
+test('新增实验的章节、知识点、读数和过程状态相互对应', () => {
+  const courseById = new Map(courses.map(course => [course.id, course]));
+  const knowledgeById = new Map(knowledge.map(node => [node.id, node]));
+  for (const [id, config] of Object.entries(expansionDefinitions)) {
+    const chapter = courseById.get(config.courseId).chapters.find(item => item.id === config.chapterId);
+    assert.equal(chapter.simulation, id);
+    assert.equal(knowledgeById.get(chapter.concepts[0]).experiment, id);
+    const parameters = defaultParameters(config);
+    const model = models[id];
+    const start = model(parameters, 0);
+    const end = model(parameters, start.totalSteps);
+    assert.equal(start.step, 0);
+    assert.equal(end.step, start.totalSteps);
+    assert.notEqual(advancedVisual(id, parameters, start), advancedVisual(id, parameters, end));
+    for (const [metric] of config.metrics) assert.ok(Number.isFinite(end[metric]), id + '/' + metric);
+  }
+  assert.equal(Object.keys(expansionDefinitions).length, 8);
+});
+
+test('八个新增实验的关键读数可由独立算式复算', () => {
+  const first = models.fourierSignal({ limit: 7, amplitude: 1, phase: 'odd' }, 1);
+  close(first.midpoint, 4 / Math.PI);
+  close(first.mse, 1 - 8 / Math.PI ** 2);
+  const boxes = models.stepIntegral({ levels: 3, upperLimit: 1 }, 3);
+  close(boxes.upper - boxes.lower, 1 / 8);
+  assert.ok(boxes.lower < 1 / 3 && boxes.upper > 1 / 3);
+
+  const scan = models.queryPlan({ pages: 32, selectivity: 25, distribution: 'clustered' }, 100);
+  assert.equal(scan.scanRead, 32);
+  assert.equal(scan.indexRead, 2 + 3 + 8);
+  const tree = models.parallelReduction({ exponent: 3, workers: 2 }, 100);
+  assert.equal(tree.work, 7);
+  assert.equal(tree.span, 3);
+  assert.equal(tree.totalSteps, 4);
+  assert.equal(tree.sum, 22);
+
+  const heat = models.heatDiffusion({ diffusivity: 10, ratio: 0.4, left: 20, right: 20 }, 1);
+  close(heat.center, 0.2 * 80 + 0.4 * (65 + 65));
+  close(heat.time, 4);
+  assert.deepEqual([heat.profile[0], heat.profile.at(-1)], [20, 20]);
+  const band = models.bandDispersion({ gap: 0.6, temperature: 350 }, 40);
+  close(band.conduction - band.valence, 0.6);
+  close(band.electronProbability, 1 / (1 + Math.exp(0.3 / (8.617333262e-5 * 350))), 1e-12);
+
+  const power = models.designPower({ sampleSize: 25, effect: 0.4, alpha: '0.05' }, 100);
+  close(power.falseAlarm, 0.05);
+  close(power.power, 0.63876, 1e-5);
+  const rank = models.rankingMetrics({ limit: 3, scheme: 'a' }, 3);
+  close(rank.precision, 2 / 3);
+  close(rank.recall, 2 / 3);
+  close(rank.ndcg, (7 + 3 / 2) / (7 + 3 / Math.log2(3) + 1 / 2));
 });

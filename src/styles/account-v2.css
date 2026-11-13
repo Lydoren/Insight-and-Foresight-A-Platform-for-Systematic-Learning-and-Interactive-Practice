@@ -138,3 +138,4 @@
 .av-overview-continue h3{font-size:25px}
 }
 .av-experiment-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:15px 0}.av-experiment-results>div{padding:12px 15px;background:#eff3ed;border-radius:8px}.av-experiment-results dt{font-size:12px;color:#748377}.av-experiment-results dd{margin:6px 0 0;font-size:19px;color:#234e3b}.av-experiment-observation{margin:16px 0;padding-left:14px;border-left:2px solid #8ca38e}.av-experiment-observation p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.9}.av-note pre{max-height:320px;overflow:auto;font-size:12px}
+.av-experiment-results dd small { display: block; margin-top: 3px; font-weight: 450; }

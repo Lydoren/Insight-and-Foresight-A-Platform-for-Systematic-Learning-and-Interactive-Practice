@@ -203,8 +203,12 @@ function experimentResult(record) {
   const valueText = (value, unit) => value === null || value === undefined ? '未定义'
     : typeof value === 'number' ? (unit === '%' ? value * 100 : value).toLocaleString('zh-CN', { maximumFractionDigits: 3 }) + (unit ? ' ' + unit : '')
       : String(value);
-  const metrics = definition?.metrics?.map(([key, label, unit]) => '<div><dt>' + esc(label) + '</dt><dd>'
-    + esc(valueText(result[key], unit)) + '</dd></div>').join('');
+
+  const metrics = definition?.metrics?.map(([key, label, unit]) => {
+    const baselineValue = result.baseline?.metrics?.[key];
+    const baseline = Number.isFinite(baselineValue) ? '<small>对照 ' + esc(valueText(baselineValue, unit)) + '</small>' : '';
+    return '<div><dt>' + esc(label) + '</dt><dd>' + esc(valueText(result[key], unit)) + baseline + '</dd></div>';
+  }).join('');
   return (metrics ? '<dl class="av-experiment-results">' + metrics + '</dl>' : '')
     + (typeof result.observation === 'string' && result.observation.trim() ? '<div class="av-experiment-observation"><strong>我的观察</strong><p>' + esc(result.observation) + '</p></div>' : '');
 }

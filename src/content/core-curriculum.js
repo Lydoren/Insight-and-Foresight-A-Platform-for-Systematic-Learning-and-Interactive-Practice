@@ -8,11 +8,21 @@ import { mathBridges } from './bridge-math.js';
 import { csBridges } from './bridge-cs.js';
 import { physicsBridges } from './bridge-physics.js';
 import { dataBridges } from './bridge-data.js';
+import { advancedMathCourses } from './advanced-math-courses.js';
+import { advancedCsCourses } from './advanced-cs-courses.js';
+import { advancedPhysicsCourses } from './advanced-physics-courses.js';
+import { advancedDataCourses } from './advanced-data-courses.js';
+import { experimentMathCourses } from './experiment-math-courses.js';
+import { experimentCsCourses } from './experiment-cs-courses.js';
+import { experimentPhysicsCourses } from './experiment-physics-courses.js';
+import { experimentDataCourses } from './experiment-data-courses.js';
 import { connectCurriculumBridges } from './bridge-links.js';
 
 export const coreCourses = [
   ...mathCore, ...csCore, ...physicsCore, ...pipelineCore, ...statisticsCore, ...trainingCore,
   ...mathBridges, ...csBridges, ...physicsBridges, ...dataBridges,
+  ...advancedMathCourses, ...advancedCsCourses, ...advancedPhysicsCourses, ...advancedDataCourses,
+  ...experimentMathCourses, ...experimentCsCourses, ...experimentPhysicsCourses, ...experimentDataCourses,
 ];
 export const coreCourseById = new Map(coreCourses.map(course => [course.id, course]));
 
@@ -36,6 +46,7 @@ export function appendCoreCurriculum(state, dependencies) {
       body: chapter.body,
       formula: chapter.formula,
       example: chapter.scenario,
+      ...(chapter.simulation ? { simulation: chapter.simulation } : {}),
       concepts: [conceptId(id, chapter)],
       prerequisiteChapters: index ? [chapterId(id, chapters[index - 1])] : [],
       keyPoints: [chapter.formula, chapter.mistake],
@@ -53,6 +64,7 @@ export function appendCoreCurriculum(state, dependencies) {
     description: chapter.body.join(''),
     formula: chapter.formula,
     example: chapter.example,
+    ...(chapter.simulation ? { experiment: chapter.simulation } : {}),
     prerequisites: index ? course.chapters[index - 1].concepts
       : [...new Set(course.prerequisiteCourseIds.flatMap(id => byId.get(id).chapters.at(-1).concepts))],
   })));

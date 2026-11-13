@@ -52,10 +52,12 @@ flowchart TD
 3. `curriculum-advanced.js` 继续深化，形成每系列 10 门、每门 6 章的结构。
 4. `curriculum-202611.js` 增加12门、72章、216题与16项迁移训练；`curriculum-nov-depth.js`、`curriculum-nov-contexts.js`、`curriculum-nov-cases.js`、`curriculum-nov-transfers.js`分别维护推演、独立题干条件、综合案例和配对情境。
 5. `lesson-depth.js` 为章节提供分步推演、误区与迁移任务。
-6. `course-cases.js` 按课程 ID 配置 77 个综合案例，挂到各课程末章的 `caseStudy`，不增加或替换章节 ID。
+6. `course-cases.js` 按课程 ID 配置 97 个综合案例，挂到各课程末章的 `caseStudy`，不增加或替换章节 ID。
 7. `practice-expansion.js`、`advanced-questions.js`、`reasoning-questions.js` 依次扩充基础题库，前序推理题使用 `qr-` ID，2026 年 11 月的数值与解释题使用 `qn-` ID，选择题选项轮换时同步换算答案位置。
-8. `core-curriculum.js` 将四科主干课程稿接入公共内容模型，共补充 12 门课程、72 章、72 个知识点和 144 道 `q-core-` 练习。当前公共题库共 1157 道。
+8. `core-curriculum.js` 将四科主干课程稿接入公共内容模型，共补充 12 门课程、72 章、72 个知识点和 144 道 `q-core-` 练习。当前公共题库共 1397 道。
 9. 四个学科的衔接课与 `bridge-links.js` 补充 13 门课程、78 章、156 道练习，将既有章节中的先修概念和跨学科应用连到公共图谱。
+10. 四科 `advanced-*-courses.js` 用同一适配层加入 12 门进阶课程、72 章与 144 道练习，复用课程阅读、综合案例和图谱入口。
+11. 四科 `experiment-*-courses.js` 增加 8 门课程、48 章和 96 道练习。课程草稿中的 `simulation` 同时绑定章节内的工作台和对应知识点。
 
 `course-system.js` 声明四个系列的四个学习阶段、入门条件、完成目标和建议课程先修，供 series.js 和学习路线共用。它只组织课程，不复制正文。`transfer.js` 聚合旧训练、`transfer-scenarios.js` 与 `curriculum-nov-transfers.js` 的情境，共 40 项，均引用公共实体。
 
@@ -91,7 +93,7 @@ flowchart TD
 
 ## 实验模型与界面
 
-`labs/index.js` 统一注册 64 个实验，分发挂载、缩略图与清理。各层有明确职责：
+`labs/index.js` 统一注册 72 个实验，分发挂载、缩略图与清理。各层有明确职责：
 
 - `simulations.js`：首批数学、算法模型与界面；部分旧实现仍作为兼容出口。
 - `science-models.js` / `science.js`：物理、回归和样本统计的纯计算与工作台。
@@ -213,4 +215,5 @@ hash 路由无需服务器重写；资源相对 index.html，适合静态站点�
 
 `#/practicum/:subject/:stage?` 与课程路线共用阶段 ID。`teaching-plans.js` 按阶段声明目标、学习顺序、任务、单位、数值范围容差、推导及课程和实验引用。`tools/practicum.js` 核对数值并导出整科记录，`pages/practicum.js` 管理交互。记录按 `subject/stage` 写入 `state.practicum`，读取时仅接受已注册阶段，正确性根据已核对答案重新计算。课程完成与实训记录分别保存。
 
-实验工作台通过同一个路由和视图覆盖 64 个实验。主图按学科从 `assets/experiment-scenes.png` 取图格，控制区和实时场景由原四套挂载模块及各学科渲染文件提供。主图只用于辨识学科，实时图形按计算结果绘制。
+实验工作台通过同一个路由和视图覆盖 72 个实验。主图按学科从 `assets/experiment-scenes.png` 取图格，控制区和实时场景由原四套挂载模块及各学科渲染文件提供。主图只用于辨识学科，实时图形按计算结果绘制。
+新增的八项实验由 `labs/expansion.js` 聚合四科配置、模型和图形，沿用高级工作台的参数、播放、记录和清理。

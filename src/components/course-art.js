@@ -1,3 +1,5 @@
+import { expansionDefinitions } from '../labs/expansion.js';
+import { advancedMiniSVG } from '../labs/advanced.js';
 import { icon } from './ui.js';
 import { courseDiagram } from './course-diagrams.js';
 const novemberCourses=['math-complex','math-optimization','cs-sequences','cs-trees','cs-graphs','cs-architecture','cs-memory','cs-compilers','physics-statics','physics-transport','data-exploration','data-evaluation'];
@@ -47,6 +49,14 @@ const bridgeArtCourses = [
   'data-features', 'data-logistic', 'data-model-explanation', null,
 ];
 
+const advancedArtCourses = [
+  'math-complex-analysis', 'cs-complexity', 'physics-analytical-mechanics', 'data-dimension',
+  'math-metric-topology', 'cs-embedded', 'physics-statistical', 'data-neural',
+  'math-pde', 'cs-graphics', 'physics-solid-state', 'data-operations',
+];
+
+const courseExperiment = Object.fromEntries(Object.entries(expansionDefinitions).map(([id, lab]) => [lab.courseId, id]));
+
 let artworkInstance = 0;
 function boardArt(courseId, file, index, rows = 3) {
   const h = 1024 / rows;
@@ -59,6 +69,9 @@ function boardArt(courseId, file, index, rows = 3) {
 }
 
 export function courseArt(courseId) {
+  if (Object.hasOwn(courseExperiment, courseId)) return advancedMiniSVG(courseExperiment[courseId]);
+  const advancedIndex = advancedArtCourses.indexOf(courseId);
+  if (advancedIndex >= 0) return boardArt(courseId, 'course-advanced-board.jpg', advancedIndex);
   const bridgeIndex = bridgeArtCourses.indexOf(courseId);
   if (bridgeIndex >= 0) return boardArt(courseId, 'course-bridge-board.jpg', bridgeIndex, 4);
   const coreIndex = coreArtCourses.indexOf(courseId);

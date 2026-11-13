@@ -31,8 +31,10 @@ test('学科矩阵只显示该科全部课程，搜索按课程名称，空范�
     for(const cell of matrix.cells.values()) assert.ok(cell.relations.every(r=>r.from.subject===subject&&r.to.subject===subject));
   }
   const query=buildKnowledgeMatrix(courses,knowledge,edges,{subject:'math',query:'  微分方程  '});
-  assert.deepEqual(query.courses.map(c=>c.id),['math-differential']);
-  assert.ok([...query.cells.values()].every(c=>c.fromId===c.toId));
+  assert.deepEqual(query.courses.map(c=>c.id),['math-differential','math-pde']);
+  const prerequisite=query.cells.get(matrixKey('math-differential','math-pde'));
+  assert.ok(prerequisite?.relations.some(({edge})=>edge.type==='前置'&&edge.from==='a-ode-case'));
+  assert.equal(query.cells.has(matrixKey('math-pde','math-differential')),false);
   const none=buildKnowledgeMatrix(courses,knowledge,edges,{query:'not-a-real-course'});
   assert.equal(none.courses.length,0);assert.equal(none.cells.size,0);assert.equal(matrixSelection(none),null);
 });

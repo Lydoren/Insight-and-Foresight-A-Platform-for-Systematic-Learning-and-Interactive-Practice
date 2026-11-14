@@ -121,6 +121,7 @@ export function lesson(courseId, chapterId) {
     + '<div class="eyebrow">' + icon(subjectIcon(course.subject)) + esc(subjectLabel(course.subject)) + ' · ' + esc(course.title) + '</div>'
     + '<h1>' + esc(chapter.title) + '</h1>' + reading
     + (chapter.formula ? '<div class="formula">' + esc(chapter.formula) + '</div>' : '')
+    + (chapter.simulation === 'sliding' ? '<p class="lesson-simulation-context">切换窗口时，检查当前和是否始终等于窗口内数值的总和。</p>' : '')
     + (chapter.simulation ? (chapter.simulation === 'split' ? '<p class="lesson-simulation-context">先用这个实验比较随机留出与按时间留出。它展示划分边界，不执行本节讨论的完整交叉验证。</p>' : chapter.simulation === 'spring' ? '<p class="lesson-simulation-context">实验采用理想无阻尼水平弹簧，观察周期与能量变化；不包含阻尼或外部驱动。</p>' : chapter.simulation === 'dfs' ? '<p class="lesson-simulation-context">实验展示深度优先的访问与回退；它可以探索可达节点，不保证得到本节广度优先例题中的最短路径。</p>' : '') + '<div id="simulation-host"></div>' : '')
     + (chapter.simulation ? '<p class="lesson-simulation-entry">' + link('#/experiments/' + chapter.simulation, '在实验中心打开 ' + icon('arrow'), 'text-link') + '</p>' : '')
     + (chapter.caseStudy ? (chapter.caseStudy.steps === chapter.depth?.steps ? '' : '<details class="lesson-foundation"><summary>回顾基础推演</summary>' + reasoningSection(chapter) + '</details>') + caseStudySection(chapter,course) : reasoningSection(chapter))

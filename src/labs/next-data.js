@@ -7,6 +7,7 @@ export const nextDataDefinitions = {
     chapterId: 'data-count-rates-exposure-rate',
     instrument: true,
     frameInterval: 235,
+    presets: [['不同观测时长', { hoursA: 10, hoursB: 20, eventsA: 12, eventsB: 18 }], ['相同观测时长', { hoursA: 10, hoursB: 10, eventsA: 12, eventsB: 18 }]],
     fields: [
       ['hoursA', 'A 组观测时长', 2, 24, 1, 10, '小时'],
       ['hoursB', 'B 组观测时长', 2, 24, 1, 20, '小时'],

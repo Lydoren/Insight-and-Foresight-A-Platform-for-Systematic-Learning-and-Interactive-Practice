@@ -264,5 +264,22 @@
   #main .experiments-v4 .lab-instrument .advanced-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #main .experiments-v4 .lab-instrument .advanced-metrics > div { min-width: 0; padding-inline: 8px; }
   #main .experiments-v4 .lab-instrument .advanced-metrics > div + div { border-left: 1px solid var(--exp-line); }
-  #main .experiments-v4 .lab-instrument .advanced-metrics strong { font-size: 23px; }
+  #main .experiments-v4 .lab-instrument .advanced-metrics strong { font-size: clamp(18px, 5vw, 23px); }
+  #main .experiments-v4 .lab-instrument .advanced-metrics strong small {
+    display: block;
+    margin-left: 0;
+    white-space: nowrap;
+  }
+}
+
+.exp-directory .exp-directory-stage + .exp-directory-stage {
+  margin-top: 15px;
+  padding-top: 11px;
+  border-top: 1px solid var(--exp-line);
+}
+.exp-directory .exp-directory-stage h2 {
+  display: block;
+  margin: 0 0 4px 10px;
+  color: var(--exp-deep);
+  font: 650 14px/1.6 NotoSC, sans-serif;
 }

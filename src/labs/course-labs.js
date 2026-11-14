@@ -1,0 +1,50 @@
+import { courses } from '../content/index.js';
+import { learningSystems } from '../content/course-system.js';
+import { labDefinitions } from './index.js';
+import { advancedDefinitions } from './advanced-config.js';
+
+const courseMap = new Map(courses.map((course, index) => [course.id, { course, index }]));
+const chapterLinks = new Map();
+for (const course of courses) {
+  for (const chapter of course.chapters) {
+    if (!chapter.simulation) continue;
+    const existing = chapterLinks.get(chapter.simulation) || [];
+    chapterLinks.set(chapter.simulation, [...existing, { course, chapter }]);
+  }
+}
+
+export function labLessons(id) {
+  const linked = chapterLinks.get(id) || [];
+  const definition = advancedDefinitions[id];
+  const course = courseMap.get(definition?.courseId)?.course;
+  const chapter = course?.chapters.find(item => item.id === definition?.chapterId);
+  if (!chapter || linked.some(item => item.chapter === chapter)) return linked;
+  return [{ course, chapter }, ...linked];
+}
+
+// The knapsack model is used by a math lesson and the CS algorithms specialty.
+const equivalentSeriesCourse = { knapsack: 'cs-algorithms' };
+
+function placement(id, subject) {
+  const linked = labLessons(id).find(item => item.course.subject === subject);
+  if (linked) {
+    return { course: linked.course.id, chapter: linked.course.chapters.indexOf(linked.chapter) };
+  }
+  return { course: equivalentSeriesCourse[id], chapter: Number.MAX_SAFE_INTEGER };
+}
+
+export function orderedLabStages(subject) {
+  const system = learningSystems[subject];
+  if (!system) return [];
+  const placed = Object.entries(labDefinitions).filter(([, lab]) => lab.subject === subject)
+    .map(([id, lab]) => ({ id, lab, ...placement(id, subject) }))
+    .sort((a, b) => (courseMap.get(a.course)?.index ?? Infinity) - (courseMap.get(b.course)?.index ?? Infinity)
+      || a.chapter - b.chapter);
+  const stages = system.stages.map(({ id, title, courseIds }) => ({
+    id, title, items: placed.filter(item => courseIds.includes(item.course)),
+  }));
+  const assigned = new Set(stages.flatMap(stage => stage.items.map(item => item.id)));
+  const loose = placed.filter(item => !assigned.has(item.id));
+  if (loose.length) stages.push({ id: 'additional', title: '拓展实验', items: loose });
+  return stages.filter(stage => stage.items.length);
+}

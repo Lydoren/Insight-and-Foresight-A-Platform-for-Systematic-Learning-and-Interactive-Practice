@@ -4,6 +4,12 @@ export function connectCurriculumBridges(state) {
   const concept = (id, index) => courseById.get(id).chapters.at(index).concepts[0];
 
   const links = [
+    [concept('math-numerical-linear', -1), 'n-physics-continuum-finite-difference', '用线性方程的残差检查差分方程，再用网格细化比较离散误差。'],
+    ['n-cs-file-systems-journal-replay', 'n-cs-distributed-quorum-replication', '先理解单盘崩溃恢复，再区分副本确认与跨节点提交。'],
+    ['k-linear-system', concept('math-numerical-linear', 0), '先回顾方程组解的含义，再分开计算残差和解误差。'],
+    ['n-cs-os-file-buffering', concept('cs-file-systems', 0), '先区分进程可读与已持久化，再检查文件系统如何记录结构变化。'],
+    ['p-circuit-current', concept('physics-ac-circuits', 0), '从电压与电流的观测方法过渡到交流的有效值。'],
+    [concept('data-timeseries', -1), 'n-data-seasonal-forecasting-rolling-origin', '让季节性预测沿用按原点截断历史的规则。'],
     [concept('math-fourier', -1), concept('math-pde', 0), '从周期分解进入分离变量，理解每个模态怎样随时间变化。'],
     [concept('math-measure', -1), concept('data-statistical-models', 0), '用可测集合和积分理解连续分布以及概率总量。'],
     [concept('cs-db-internals', -1), 'k-testing-cases', '把执行计划的成本假设写成可复算的验收条件。'],

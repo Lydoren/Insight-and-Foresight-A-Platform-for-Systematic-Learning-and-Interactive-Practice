@@ -8,8 +8,8 @@ import {labDefinitions} from '../src/labs/index.js';
 import {courses, knowledge} from '../src/content/index.js';
 import {expansionDefinitions} from '../src/labs/expansion.js';
 const close=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);
-test('76实验分为四科各19个，全部过程模型边界可显示且没有NaN/Infinity',()=>{
- assert.equal(Object.keys(labDefinitions).length,76);for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,19);
+test('80 个实验分为四科各 20 个，全部过程模型边界可显示且没有NaN/Infinity',()=>{
+ assert.equal(Object.keys(labDefinitions).length,80);for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,20);
  for(const [type,c] of Object.entries(configs)){const p=defaultParameters(c),cases=[p,...c.fields.flatMap(([key,,min,max])=>[{...p,[key]:min},{...p,[key]:max}])];for(const candidate of cases){const n=models[type](candidate,0).totalSteps;for(const step of [0,Math.floor(n/2),n]){const r=models[type](candidate,step);assert.ok(n>0&&r.step<=n);assert.doesNotMatch(advancedVisual(type,candidate,r),/NaN|Infinity|undefined/);const check=x=>{if(typeof x==='number')assert.ok(Number.isFinite(x));else if(x&&typeof x==='object')Object.values(x).forEach(check);};check(r);}}}
 });
 test('二分区间宽度按二分衰减，始终包含目标平方根',()=>{for(let i=0;i<20;i++){const r=models.bisection({target:2},i);assert.ok(r.a<=Math.sqrt(2)&&r.b>=Math.sqrt(2));close(r.width,3/2**i);assert.ok(r.error<=r.width/2);}});
@@ -42,7 +42,7 @@ test('新增实验的章节、知识点、读数和过程状态相互对应', ()
     assert.notEqual(advancedVisual(id, parameters, start), advancedVisual(id, parameters, end));
     for (const [metric] of config.metrics) assert.ok(Number.isFinite(end[metric]), id + '/' + metric);
   }
-  assert.equal(Object.keys(expansionDefinitions).length, 12);
+  assert.equal(Object.keys(expansionDefinitions).length, 16);
 });
 
 test('八个新增实验的关键读数可由独立算式复算', () => {
@@ -118,4 +118,56 @@ test('四个新实验的基准、边界与推进结果可独立复算', () => {
     assert.ok(current.countA >= prior.countA && current.countB >= prior.countB);
     assert.ok(current.observedA <= current.hoursA && current.observedB <= current.hoursB);
   }
+});
+
+test('实验目录覆盖四科各四个阶段，按课与章节排列且没有重复入口', async () => {
+  const { orderedLabStages, labLessons } = await import('../src/labs/course-labs.js');
+  const order = new Map(courses.map((course, i) => [course.id, i]));
+  const all = [];
+  for (const subject of ['math', 'cs', 'physics', 'data']) {
+    const stages = orderedLabStages(subject);
+    assert.equal(stages.length, 4);
+    assert.ok(stages.every(stage => stage.items.length));
+    const items = stages.flatMap(stage => stage.items);
+    for (let i = 1; i < items.length; i++) {
+      const a = items[i - 1], b = items[i];
+      assert.ok(order.get(a.course) <= order.get(b.course), a.id + ' → ' + b.id);
+      if (a.course === b.course) assert.ok(a.chapter <= b.chapter);
+    }
+    all.push(...items.map(item => item.id));
+  }
+  assert.deepEqual(all.sort(), Object.keys(labDefinitions).sort());
+  assert.equal(labLessons('sliding')[0].chapter.id, 'cs-programming-transfer');
+  assert.equal(labLessons('pca')[0].chapter.id, 'data-dimension-principal-directions');
+  assert.equal(labLessons('knapsack')[0].course.id, 'math-discrete');
+});
+
+test('线性求解、断电恢复、交流扫频与季节回测符合独立推导', () => {
+  const jacobi = models.iterativeLinear({ coupling: .5, initial: 0 }, 7);
+  close(jacobi.residual, 0.5 ** 7);
+  close(jacobi.u, 1 - 0.5 ** 7);
+  const seidel = models.iterativeLinear({ coupling: .5, initial: 0, method: 'seidel' }, 1);
+  close(seidel.u, 0.5);
+  close(seidel.v, -0.75);
+  assert.equal(models.iterativeLinear({ coupling: 1 }, 1).relative, false);
+  assert.ok(models.iterativeLinear({ coupling: 1.12, initial: 0 }, 10).residual > 1);
+
+  const recovery = { writeMs:120, failure:'during-checkpoint' };
+  assert.equal(models.journalingRecovery(recovery, 5 * 6).violations, 1);
+  assert.equal(models.journalingRecovery(recovery, 999).inodeSizeKiB, 8);
+  assert.equal(models.journalingRecovery(recovery, 999).violations, 0);
+  assert.equal(models.journalingRecovery({ failure:'before-commit' }, 999).inodeSizeKiB, 4);
+
+  const rlc = models.rlcSweep({}, 50);
+  close(rlc.frequency, 1 / (2 * Math.PI * Math.sqrt(.04 * 68e-6)));
+  close(rlc.phase, 0);
+  close(rlc.current, 100);
+  close(rlc.bandwidth, 12 / (2 * Math.PI * .04));
+  for (const position of [25, 75]) close(models.rlcSweep({}, position).current, 100 / Math.SQRT2);
+
+  const replay = models.seasonalBacktest({ horizon: 9 }, 999);
+  assert.ok(replay.points.every(point =>
+    point.origin + 9 === point.target && point.previous === point.target - 14 && point.previous <= point.origin));
+  assert.ok(replay.points.every(point => point.seasonal === replay.values[point.previous]));
+  close(replay.seasonalMAE, replay.points.reduce((sum, point) => sum + Math.abs(point.error), 0) / replay.points.length);
 });

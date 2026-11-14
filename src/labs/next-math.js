@@ -7,6 +7,7 @@ export const nextMathDefinitions = {
     chapterId: 'math-markov-stationary-distribution',
     instrument: true,
     frameInterval: 310,
+    presets: [['逐步稳定', { enter: 20, leave: 30, initial: 10 }], ['往复振荡', { enter: 100, leave: 100, initial: 10 }]],
     fields: [
       ['enter', '畅通转拥堵概率 a', 0, 100, 1, 20, '%'],
       ['leave', '拥堵转畅通概率 b', 0, 100, 1, 30, '%'],

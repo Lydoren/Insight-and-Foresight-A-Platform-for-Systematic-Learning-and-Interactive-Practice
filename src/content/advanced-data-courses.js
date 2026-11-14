@@ -29,6 +29,7 @@ export const advancedDataCourses = [
       {
         slug: 'principal-directions',
         title: '把记录投影到主方向',
+        simulation: 'pca',
         body: [
           '中心化后的主成分方向是协方差矩阵的单位特征向量。第一方向使投影的样本方差最大，对应最大特征值。第二方向在与第一方向垂直的条件下选择。',
           '主成分得分是中心化后的记录与方向向量的内积。拟合得到的均值和方向应存下，之后对新记录使用同一套参数。',

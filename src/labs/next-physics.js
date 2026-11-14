@@ -10,6 +10,7 @@ export const nextPhysicsDefinitions = {
     chapterId: 'physics-signal-measurement-beat-envelope',
     instrument: true,
     frameInterval: 70,
+    presets: [['同频无拍', { firstFrequency: 220, secondFrequency: 220 }], ['等幅拍频', { firstFrequency: 220, secondFrequency: 224, amplitude: 0.30 }]],
     fields: [
       ['firstFrequency', '音叉一频率', 210, 230, 1, 220, 'Hz'],
       ['secondFrequency', '音叉二频率', 210, 230, 1, 224, 'Hz'],

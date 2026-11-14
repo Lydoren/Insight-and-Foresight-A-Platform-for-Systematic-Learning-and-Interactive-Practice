@@ -52,7 +52,7 @@ flowchart TD
 3. `curriculum-advanced.js` 继续深化，形成每系列 10 门、每门 6 章的结构。
 4. `curriculum-202611.js` 增加12门、72章、216题与16项迁移训练；`curriculum-nov-depth.js`、`curriculum-nov-contexts.js`、`curriculum-nov-cases.js`、`curriculum-nov-transfers.js`分别维护推演、独立题干条件、综合案例和配对情境。
 5. `lesson-depth.js` 为章节提供分步推演、误区与迁移任务。
-6. `course-cases.js` 按课程 ID 配置 101 个综合案例，挂到各课程末章的 `caseStudy`，不增加或替换章节 ID。
+6. `course-cases.js` 按课程 ID 配置 105 个综合案例，挂到各课程末章的 `caseStudy`，不增加或替换章节 ID。
 7. `practice-expansion.js`、`advanced-questions.js`、`reasoning-questions.js` 依次扩充基础题库，前序推理题使用 `qr-` ID，2026 年 11 月的数值与解释题使用 `qn-` ID，选择题选项轮换时同步换算答案位置。
 8. `core-curriculum.js` 将四科主干课程稿接入公共内容模型，共补充 12 门课程、72 章、72 个知识点和 144 道 `q-core-` 练习。
 9. 四个学科的衔接课与 `bridge-links.js` 补充 13 门课程、78 章、156 道练习，将既有章节中的先修概念和跨学科应用连到公共图谱。
@@ -94,7 +94,7 @@ flowchart TD
 
 ## 实验模型与界面
 
-`labs/index.js` 统一注册 76 个实验，分发挂载、缩略图与清理。各层有明确职责：
+`labs/index.js` 统一注册 80 个实验，分发挂载、缩略图与清理。各层有明确职责：
 
 - `simulations.js`：首批数学、算法模型与界面；部分旧实现仍作为兼容出口。
 - `science-models.js` / `science.js`：物理、回归和样本统计的纯计算与工作台。
@@ -216,5 +216,5 @@ hash 路由无需服务器重写；资源相对 index.html，适合静态站点�
 
 `#/practicum/:subject/:stage?` 与课程路线共用阶段 ID。`teaching-plans.js` 按阶段声明目标、学习顺序、任务、单位、数值范围容差、推导及课程和实验引用。`tools/practicum.js` 核对数值并导出整科记录，`pages/practicum.js` 管理交互。记录按 `subject/stage` 写入 `state.practicum`，读取时仅接受已注册阶段，正确性根据已核对答案重新计算。课程完成与实训记录分别保存。
 
-实验工作台通过同一个路由和视图覆盖 76 个实验。主图按学科从 `assets/experiment-scenes.png` 取图格，控制区和实时场景由原四套挂载模块及各学科渲染文件提供。主图用于辨识学科，实时图形按计算结果绘制。四个进阶工作台使用实时实验图作为视觉主体。
+实验工作台通过同一个路由和视图覆盖 80 个实验。实验目录由 `labs/course-labs.js` 根据课程和章节绑定排列，移动端使用同样的分组。主图按学科从 `assets/experiment-scenes.png` 取图格，控制区和实时场景由原四套挂载模块及各学科渲染文件提供。主图用于辨识学科，实时图形按计算结果绘制。八个进阶工作台使用实时实验图作为视觉主体，`src/labs/deepen-*.js` 维护本轮四个模型、绘图与控件定义，`src/content/deepen-*.js` 维护相应的原创课程和练习。
 新增的八项实验由 `labs/expansion.js` 聚合四科配置、模型和图形，沿用高级工作台的参数、播放、记录和清理。

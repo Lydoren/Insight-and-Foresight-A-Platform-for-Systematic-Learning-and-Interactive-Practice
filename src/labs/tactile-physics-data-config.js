@@ -313,7 +313,8 @@ export const tactileDefinitions={
     "assumption": "30个固定二维样本，中心化但不标准化；方向正负等价。 动画是中心化样本的正交投影；原始样本以浅色保留。",
     "intro": "把二维样本投影到最能保留变化的方向。",
     "guide": "增大横向离散度，观察第一主轴保留的方差是否下降。",
-    "courseId": "data-clustering",
+    "courseId": "data-dimension",
+    "chapterId": "data-dimension-principal-directions",
     "metrics": [
       [
         "lambda1",

@@ -254,11 +254,11 @@ export const extensionPrerequisites = {
   'security-identity': [['k-database-keys', '对象授权需要稳定识别请求者与记录所属者，不能只比较可重复姓名。'], ['k-programming-control', '身份、对象和操作条件必须共同满足，权限判断需要明确的布尔分支。']],
   'security-storage': [['k-systems-memory', '本机学习进度需要区分运行中内存、持久保存及其访问边界。']],
   'security-boundary': [['x-security-input', '导入边界继承输入的类型与范围校验，并进一步限制资源规模。'], ['k-programming-errors', '失败路径需要保留已有有效状态并反馈具体原因，不能伪装成空成功。']],
-  'security-audit': [['x-security-storage', '导出允许列表以最少必要保存内容为依据，并核对个人字段是否被带出。'], ['k-testing-cases', '需要用明确输入与预期字段检查导出范围，而非只判断文件能打开。']],
+  'security-audit': [['x-security-storage', '导出允许列表以最少必要保存内容为依据，并核对个人字段是否被带出。']],
   'optics-reflection': [], // This introduction defines the normal and angle convention itself.
   'optics-refraction': [['x-optics-reflection', '折射同样从界面法线量角，需要先掌握法线与入射方向的约定。']],
   'optics-lens': [['x-optics-refraction', '会聚透镜改变光线方向，理解折射有助于解释焦点与成像的光路。'], ['k-relations-equations', '由焦距和物距解像距，需要保持等价变形并检查分母与符号。']],
-  'optics-imaging': [['k-geometry-projection', '视场与像素的比例换算使用长度尺度关系，同时要区分面积倍率。'], ['p-engineering-uncertainty', '像素尺度仅说明采样分辨率，测量准确度仍需考虑校准和其他误差。']],
+  'optics-imaging': [['k-geometry-projection', '视场与像素的比例换算使用长度尺度关系，同时要区分面积倍率。']],
   'optics-case': [['x-optics-lens', '投影设计联合使用透镜公式与放大率来确定物距、像距和实像条件。']],
   'fluids-pressure': [['p-motion-forces', '压强需要从表面法向作用力理解，并与总压力的大小区分。'], ['k-number-units', '密度、重力、深度和面积参与计算，必须统一单位并检查结果量纲。']],
   'fluids-buoyancy': [['x-fluids-pressure', '浮力来自流体压强作用的合力，需要先理解深度与压强的关系。'], ['p-motion-forces', '自由漂浮时用合力为零把浮力与重力联系起来，外力会改变该平衡。']],
@@ -302,6 +302,8 @@ export function expandCurriculum(originalCourses, originalKnowledge, originalEdg
     }
   }
   const cross = [
+    ['k-testing-cases', 'x-security-audit', '应用', '用明确输入与预期字段复核导出范围，可以从这节教学示例上手，学完软件测试后再扩展为回归用例。'],
+    ['x-optics-imaging', 'p-engineering-uncertainty', '关联', '成像章用像素尺度描述采样分辨率。工程测量章进一步区分分辨率、校准偏差和测量不确定度。'],
     ['x-bisection-method', 'k-binary-search', '关联', '求根与有序数组查找都通过保持区间条件缩小范围，但求根依赖连续性而数组查找依赖排序；两者互不作为学习前提。'],
     ['k-function-model', 'x-optics-lens', '应用', '函数的定义域与图像用于解释像距随物距的变化，需要标出物距等于焦距时的公式边界。'],
     ['x-security-storage', 'd-reproducible-package', '应用', '保存可复查分析记录时要同时控制个人字段范围，复现需要的材料不等于全部原始数据。'],

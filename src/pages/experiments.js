@@ -5,13 +5,6 @@ import { labLessons, orderedLabStages } from '../labs/course-labs.js';
 import { advancedDefinitions } from '../labs/advanced-config.js';
 import { extensionDefinitions } from '../labs/extension-config.js';
 
-const subjectNotes = {
-  math: '图形与关系',
-  cs: '步骤与算法',
-  physics: '运动与规律',
-  data: '样本与模型',
-};
-
 function relatedChapters(type) {
   const chapters = labLessons(type);
   if (!chapters.length) return '';
@@ -35,11 +28,8 @@ export function labs() {
   const shortcuts = '<nav class="exp-subject-switcher" aria-label="切换实验学科">'
     + groups.map(({ subject, stages }) => {
       const active = selected.subject === subject.id;
-      const count = stages.reduce((total, stage) => total + stage.items.length, 0);
       return button('lab',
-        '<span class="exp-subject-icon">' + icon(subject.visual.icon) + '</span><span class="exp-subject-copy"><strong>'
-        + esc(subject.title) + '</strong><small>' + subjectNotes[subject.id] + '</small></span><span class="exp-subject-count">'
-        + count + '<span> 个实验</span></span>',
+        '<strong>' + esc(subject.title) + '</strong>',
         'exp-subject-option exp-theme-' + subject.id + (active ? ' active' : ''),
         'data-value="' + (active ? view.lab : stages[0].items[0].id) + '" aria-pressed="' + active + '"');
     }).join('') + '</nav>';
@@ -50,13 +40,11 @@ export function labs() {
     + stages.map(stage => '<optgroup label="' + esc(stage.title) + '">' + stage.items.map(({ id, lab }) =>
       '<option value="' + id + '"' + (id === view.lab ? ' selected' : '') + '>' + esc(lab.label) + '</option>'
     ).join('') + '</optgroup>').join('') + '</select></label>';
-  let index = 0;
   const directory = '<aside class="exp-directory" aria-label="按课程阶段排列的实验目录"><div class="exp-directory-heading">'
     + '<span>实验目录</span><small>' + count + ' 项</small></div>' + mobileDirectory
     + stages.map(stage => '<section class="exp-directory-group exp-directory-stage" aria-label="' + esc(stage.title) + '"><h2>'
       + esc(stage.title) + '</h2><div class="exp-directory-items">'
-      + stage.items.map(({ id, lab }) => button('lab', '<span class="exp-item-index" aria-hidden="true">'
-        + String(++index).padStart(2, '0') + '</span><span>' + esc(lab.label) + '</span>',
+      + stage.items.map(({ id, lab }) => button('lab', esc(lab.label),
         'exp-lab-option' + (view.lab === id ? ' active' : ''),
         'data-value="' + id + '" aria-pressed="' + (view.lab === id) + '"')).join('')
       + '</div></section>').join('') + '</aside>';
@@ -65,10 +53,9 @@ export function labs() {
     + '<div class="exp-layout">' + directory + '<div class="exp-main">'
     + '<div class="exp-heading-tools">' + shortcuts + link('#/me/experiments','实验记录','text-link') + '</div>'
     + '<header class="exp-page-heading"><div><p class="exp-heading-subject">' + esc(subject.title)
-    + ' · ' + subjectNotes[selected.subject] + '</p><h1>' + esc(selected.label) + '</h1><p>' + esc(intro) + '</p></div>'
+    + '</p><h1>' + esc(selected.label) + '</h1><p>' + esc(intro) + '</p></div>'
     + (instrument ? '' : '<div class="curriculum-apparatus">' + disciplineArt(selected.subject, 'experiment') + '</div>') + '</header>'
     + '<section class="exp-station" aria-label="' + esc(selected.label) + '工作台"><div id="simulation-host"></div></section>'
-    + relatedChapters(view.lab) + '</div></div><section class="exp-analysis-entry"><div class="exp-analysis-icon">'
-    + icon('table') + '</div><div><h2>用自己的数据，继续探索</h2><p>检查缺失值、选择变量、绘制图像，并保存分析摘要。</p></div>'
-    + link('#/analysis', '打开数据分析 ' + icon('arrow'), 'button secondary') + '</section></div>';
+    + relatedChapters(view.lab) + (selected.subject === 'data' ? '<nav class="exp-analysis-entry" aria-label="相关工具">'
+      + link('#/analysis', '分析自己的数据 ' + icon('arrow'), 'text-link') + '</nav>' : '') + '</div></div></div>';
 }

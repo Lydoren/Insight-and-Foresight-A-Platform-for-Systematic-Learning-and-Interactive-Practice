@@ -6,10 +6,10 @@
 .exp-directory{position:sticky;top:100px;border-right:1px solid var(--exp-line);padding:0 20px 24px 0;max-height:calc(100vh - 124px);overflow:auto;background:transparent;border-radius:0;box-shadow:none}
 .exp-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:16px;font-weight:600;margin:7px 0 24px}.exp-directory-heading small{display:none}.exp-directory-group h2{display:none}.exp-directory-items{display:flex;flex-direction:column;gap:8px}
 .exp-lab-option{position:relative;display:block;text-align:left;width:100%;padding:9px 0 9px 15px;min-height:42px;border:0;border-radius:0;background:transparent;color:#334f44;font:400 15px/1.6 NotoSC,sans-serif;cursor:pointer;box-shadow:none}
-.exp-lab-option:hover{color:var(--exp-accent);background:transparent}.exp-lab-option.active{color:var(--exp-accent);font-weight:600;background:transparent}.exp-lab-option.active:before{content:'';position:absolute;top:11px;bottom:11px;left:0;width:3px;background:var(--exp-accent);border-radius:2px}.exp-item-index{display:none}
+.exp-lab-option:hover{color:var(--exp-accent);background:transparent}.exp-lab-option.active{color:var(--exp-accent);font-weight:600;background:transparent}.exp-lab-option.active:before{content:'';position:absolute;top:11px;bottom:11px;left:0;width:3px;background:var(--exp-accent);border-radius:2px}
 .exp-main{min-width:0}
 
-.exp-subject-switcher{display:flex;gap:22px;flex-wrap:nowrap;border:0;background:transparent;padding:0;border-radius:0}.exp-subject-option{padding:0 0 10px;border:0;border-bottom:2px solid transparent;background:none;color:#385349;border-radius:0;white-space:nowrap;min-height:0;font-size:15px}.exp-subject-option strong{font-weight:400}.exp-subject-option.active{border-color:var(--exp-accent);color:var(--exp-accent);background:none}.exp-subject-option.active strong{font-weight:600}.exp-subject-icon,.exp-subject-copy small,.exp-subject-count{display:none}
+.exp-subject-switcher{display:flex;gap:22px;flex-wrap:nowrap;border:0;background:transparent;padding:0;border-radius:0}.exp-subject-option{padding:0 0 10px;border:0;border-bottom:2px solid transparent;background:none;color:#385349;border-radius:0;white-space:nowrap;min-height:0;font-size:15px}.exp-subject-option strong{font-weight:400}.exp-subject-option.active{border-color:var(--exp-accent);color:var(--exp-accent);background:none}.exp-subject-option.active strong{font-weight:600}
 #main .experiments-v4 .exp-station,#main .experiments-v4 #simulation-host,#main .experiments-v4 .lab-advanced,#main .experiments-v4 .lab-extension,#main .experiments-v4 .simulation,#main .experiments-v4 .simulation.science{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;min-width:0}
 #main .experiments-v4 .lab-header,#main .experiments-v4 .simulation-header,#main .experiments-v4 .science-header{display:none}
 #main .experiments-v4 .advanced-workspace,#main .experiments-v4 .lab-workspace,#main .experiments-v4 .science-workspace,#main .experiments-v4 .simulation-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:48px;align-items:start;padding:0;margin:0;border:0;background:transparent}
@@ -41,10 +41,10 @@
 #main .experiments-v4 .simulation-result,#main .experiments-v4 .simulation-metrics,#main .experiments-v4 .simulation-step-message,#main .experiments-v4 .simulation-code{background:none;border:0;border-radius:0;padding:12px 0;margin:10px 0}#main .experiments-v4 .simulation-result>p{font-size:15px;line-height:1.9;text-align:center}#main .experiments-v4 .simulation-metrics{display:flex;flex-wrap:wrap;gap:24px;font-size:14px}#main .experiments-v4 .simulation-metrics strong{font:500 22px JetBrains,NotoSC,monospace}#main .experiments-v4 .simulation-step-message{font-size:16px}#main .experiments-v4 .simulation-playback{display:flex;gap:14px;border:0;padding:12px 0;flex-wrap:wrap}#main .experiments-v4 .simulation-code pre{background:#ebeee6;border:0;font-size:14px}
 #main .experiments-v4 .science-chart-pair{gap:20px}#main .experiments-v4 .science-chart-pair>div{background:none;border:0;padding:0}#main .experiments-v4 .science-track,#main .experiments-v4 .science-pendulum{background:none;border:0;max-width:none}#main .experiments-v4 .science-footer,#main .experiments-v4 .simulation-footer{border:0;background:none;padding:10px 0;display:flex;gap:20px}#main .experiments-v4 .simulation-target-form,#main .experiments-v4 .simulation-sort-choice{margin:0;padding:0;display:flex;gap:15px;align-items:center;font-size:15px;background:none}#main .experiments-v4 .simulation-target-form input{max-width:120px}
 #main .experiments-v4 .exp-related{display:flex;gap:28px;padding:24px 0;border:0;border-top:1px solid var(--exp-line);border-radius:0;background:none;margin-top:28px}#main .experiments-v4 .exp-related h2{font:600 16px NotoSC,sans-serif;white-space:nowrap;margin:0}#main .experiments-v4 .exp-related>div{display:flex;gap:30px;flex-wrap:wrap}#main .experiments-v4 .exp-related-link{display:flex;align-items:center;gap:18px}#main .experiments-v4 .exp-related-link small{display:block;font-size:13px;color:var(--exp-muted)}#main .experiments-v4 .exp-related-link strong{font-size:15px;font-weight:500}#main .experiments-v4 .exp-related-link .icon{width:18px}
-.exp-analysis-entry{margin:40px 0 0 210px;padding:28px 0;border-top:1px solid var(--exp-line);display:flex;gap:20px;align-items:center;background:none;border-radius:0}.exp-analysis-entry h2{font-size:21px;font-weight:550;margin:0 0 8px}.exp-analysis-entry p{font-size:14px;margin:0;color:var(--exp-muted)}.exp-analysis-entry>.button{margin-left:auto;white-space:nowrap;background:none;border:0}.exp-analysis-icon .icon{width:36px;height:36px}
-@media(max-width:1250px){#main .experiments-v4{padding:26px 26px 45px}.exp-layout{grid-template-columns:158px minmax(0,1fr);gap:24px}.exp-subject-switcher{gap:15px}#main .experiments-v4 .advanced-workspace,#main .experiments-v4 .lab-workspace,#main .experiments-v4 .science-workspace,#main .experiments-v4 .simulation-layout{grid-template-columns:minmax(0,1fr) 210px;gap:20px}#main .experiments-v4 .lab-controls,#main .experiments-v4 .science-controls,#main .experiments-v4 .simulation-controls{padding-left:18px}.exp-analysis-entry{margin-left:182px}.exp-subject-option{font-size:13px}}
+.exp-analysis-entry{margin-block:22px 0;padding-top:16px;border-top:1px solid var(--exp-line)}
+@media(max-width:1250px){#main .experiments-v4{padding:26px 26px 45px}.exp-layout{grid-template-columns:158px minmax(0,1fr);gap:24px}.exp-subject-switcher{gap:15px}#main .experiments-v4 .advanced-workspace,#main .experiments-v4 .lab-workspace,#main .experiments-v4 .science-workspace,#main .experiments-v4 .simulation-layout{grid-template-columns:minmax(0,1fr) 210px;gap:20px}#main .experiments-v4 .lab-controls,#main .experiments-v4 .science-controls,#main .experiments-v4 .simulation-controls{padding-left:18px}.exp-subject-option{font-size:13px}}
 @media(max-width:1000px){.exp-layout{grid-template-columns:148px minmax(0,1fr);gap:22px}.exp-lab-option{font-size:14px}#main .experiments-v4 .advanced-workspace,#main .experiments-v4 .lab-workspace,#main .experiments-v4 .science-workspace,#main .experiments-v4 .simulation-layout{grid-template-columns:minmax(0,1fr) 185px}#main .experiments-v4 .lab-field>span,#main .experiments-v4 .simulation-field>label,#main .experiments-v4 .science-field>label{font-size:13px}#main .experiments-v4 .lab-timeline{gap:8px}#main .experiments-v4 .lab-timeline-track{min-width:120px}}
-@media(max-width:760px){#main .experiments-v4{padding:20px 18px 40px}.exp-layout{display:flex;flex-direction:column;gap:20px}.exp-directory{position:static;max-height:none;width:100%;border:0;border-bottom:1px solid var(--exp-line);padding:0 0 10px;overflow:visible}.exp-directory-heading{display:none}.exp-directory-items{flex-direction:row;overflow:auto;gap:20px}.exp-lab-option{width:auto;min-width:max-content;padding:7px 0;font-size:14px}.exp-lab-option.active:before{top:auto;bottom:0;width:100%;height:2px}.exp-main{width:100%}.exp-subject-switcher{gap:16px;overflow:auto}.exp-subject-option{font-size:14px}#main .experiments-v4 .advanced-workspace,#main .experiments-v4 .lab-workspace,#main .experiments-v4 .science-workspace,#main .experiments-v4 .simulation-layout{grid-template-columns:1fr;gap:16px}#main .experiments-v4 .lab-controls,#main .experiments-v4 .science-controls,#main .experiments-v4 .simulation-controls{border:0;border-top:1px solid var(--exp-line);padding:18px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:18px}#main .experiments-v4 .advanced-control-heading,#main .experiments-v4 .lab-controls>h4,#main .experiments-v4 .science-controls:before,#main .experiments-v4 .simulation-controls:before,#main .experiments-v4 .advanced-formula,#main .experiments-v4 .science-control-actions{grid-column:1/-1;margin:0}#main .experiments-v4 .lab-field,#main .experiments-v4 .simulation-field,#main .experiments-v4 .science-field{margin:0}#main .experiments-v4 .lab-controls select{width:100%}#main .experiments-v4 .lab-timeline{padding-top:12px}#main .experiments-v4 .lab-timeline-track{order:3;flex-basis:100%}#main .experiments-v4 .advanced-metrics,#main .experiments-v4 .lab-metrics,#main .experiments-v4 .science-metrics{flex-wrap:wrap;row-gap:20px}#main .experiments-v4 .advanced-metrics>div,#main .experiments-v4 .lab-metrics>div,#main .experiments-v4 .science-metric{flex-basis:50%;padding:0 10px}#main .experiments-v4 .advanced-metrics>div:nth-child(odd),#main .experiments-v4 .lab-metrics>div:nth-child(odd),#main .experiments-v4 .science-metric:nth-child(odd){border-left:0}#main .experiments-v4 .advanced-metrics strong,#main .experiments-v4 .lab-metrics strong,#main .experiments-v4 .science-metric strong{font-size:26px}#main .experiments-v4 .exp-related{display:block}#main .experiments-v4 .exp-related h2{margin-bottom:15px}.exp-analysis-entry{margin:30px 0 0;flex-wrap:wrap;gap:12px}.exp-analysis-entry>.button{margin-left:0}#main .experiments-v4 .science-controls>textarea,#main .experiments-v4 .science-controls>.science-data-label,#main .experiments-v4 .science-input-note{grid-column:1/-1}}
+@media(max-width:760px){#main .experiments-v4{padding:20px 18px 40px}.exp-layout{display:flex;flex-direction:column;gap:20px}.exp-directory{position:static;max-height:none;width:100%;border:0;border-bottom:1px solid var(--exp-line);padding:0 0 10px;overflow:visible}.exp-directory-heading{display:none}.exp-directory-items{flex-direction:row;overflow:auto;gap:20px}.exp-lab-option{width:auto;min-width:max-content;padding:7px 0;font-size:14px}.exp-lab-option.active:before{top:auto;bottom:0;width:100%;height:2px}.exp-main{width:100%}.exp-subject-switcher{gap:16px;overflow:auto}.exp-subject-option{font-size:14px}#main .experiments-v4 .advanced-workspace,#main .experiments-v4 .lab-workspace,#main .experiments-v4 .science-workspace,#main .experiments-v4 .simulation-layout{grid-template-columns:1fr;gap:16px}#main .experiments-v4 .lab-controls,#main .experiments-v4 .science-controls,#main .experiments-v4 .simulation-controls{border:0;border-top:1px solid var(--exp-line);padding:18px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:18px}#main .experiments-v4 .advanced-control-heading,#main .experiments-v4 .lab-controls>h4,#main .experiments-v4 .science-controls:before,#main .experiments-v4 .simulation-controls:before,#main .experiments-v4 .advanced-formula,#main .experiments-v4 .science-control-actions{grid-column:1/-1;margin:0}#main .experiments-v4 .lab-field,#main .experiments-v4 .simulation-field,#main .experiments-v4 .science-field{margin:0}#main .experiments-v4 .lab-controls select{width:100%}#main .experiments-v4 .lab-timeline{padding-top:12px}#main .experiments-v4 .lab-timeline-track{order:3;flex-basis:100%}#main .experiments-v4 .advanced-metrics,#main .experiments-v4 .lab-metrics,#main .experiments-v4 .science-metrics{flex-wrap:wrap;row-gap:20px}#main .experiments-v4 .advanced-metrics>div,#main .experiments-v4 .lab-metrics>div,#main .experiments-v4 .science-metric{flex-basis:50%;padding:0 10px}#main .experiments-v4 .advanced-metrics>div:nth-child(odd),#main .experiments-v4 .lab-metrics>div:nth-child(odd),#main .experiments-v4 .science-metric:nth-child(odd){border-left:0}#main .experiments-v4 .advanced-metrics strong,#main .experiments-v4 .lab-metrics strong,#main .experiments-v4 .science-metric strong{font-size:26px}#main .experiments-v4 .exp-related{display:block}#main .experiments-v4 .exp-related h2{margin-bottom:15px}#main .experiments-v4 .science-controls>textarea,#main .experiments-v4 .science-controls>.science-data-label,#main .experiments-v4 .science-input-note{grid-column:1/-1}}
 
 
 /* The subject banner and live surface share layout, while the renderers own the model geometry. */
@@ -59,15 +59,10 @@
 .exp-directory-heading small { display: inline; font-size: 13px; color: var(--exp-muted); white-space: nowrap; }
 .exp-directory-items { gap: 3px; }
 .exp-lab-option {
-  display: grid;
-  grid-template-columns: 25px minmax(0, 1fr);
-  align-items: baseline;
-  gap: 4px;
-  padding: 7px 6px 7px 10px;
+  padding: 7px 8px 7px 12px;
   border-radius: 5px;
 }
 .exp-lab-option.active { background: var(--exp-soft); color: var(--exp-deep); }
-.exp-item-index { display: inline; font-size: 12px; color: var(--exp-muted); }
 .exp-mobile-directory { display: none; }
 .exp-heading-tools {
   display: flex;
@@ -103,10 +98,8 @@
 #main .experiments-v4 :is(.lab-controls,.science-controls,.simulation-controls) {
   min-width: 0;
 }
-#main .experiments-v4 .exp-analysis-entry { margin-left: 224px; }
 @media (max-width: 1250px) {
   .exp-layout { grid-template-columns: 160px minmax(0, 1fr); gap: 22px; }
-  #main .experiments-v4 .exp-analysis-entry { margin-left: 182px; }
 }
 @media (max-width: 760px) {
   .exp-layout { gap: 12px; }
@@ -121,7 +114,6 @@
   .exp-page-heading { grid-template-columns: 1fr; min-height: 0; gap: 8px; padding: 10px 0; }
   .exp-page-heading h1 { font-size: 32px; }
   .exp-page-heading p { font-size: 15px; }
-  #main .experiments-v4 .exp-analysis-entry { margin-left: 0; }
 }
 
 .lab-advanced.lab-expansion .advanced-visual {
@@ -200,7 +192,8 @@
   border: 0;
   background: transparent;
 }
-#main .experiments-v4 .lab-instrument .lab-field { margin: 12px 0; }
+#main .experiments-v4 .lab-instrument .advanced-control-heading { margin-bottom: 12px; }
+#main .experiments-v4 .lab-instrument .lab-field { margin: 9px 0; }
 #main .experiments-v4 .lab-instrument .lab-field small { display: none; }
 #main .experiments-v4 .lab-instrument .lab-field input { accent-color: var(--exp-accent); }
 #main .experiments-v4 .lab-instrument .lab-field > span { gap: 4px 8px; flex-wrap: wrap; }
@@ -231,14 +224,18 @@
 .lab-chart-scroll-hint { display: none; }
 
 .lab-presets { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 6px; }
-.lab-presets .text-link {
-  min-height: 38px;
-  padding: 5px 9px;
-  border: 1px solid color-mix(in srgb, var(--lab-accent) 28%, transparent);
-  border-radius: 5px;
+#main .experiments-v4 .lab-presets .text-link {
+  width: auto;
+  min-height: 34px;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--exp-soft);
+  color: var(--exp-deep);
+  font-size: 14px;
   text-align: left;
 }
-.lab-presets .text-link:hover { background: color-mix(in srgb, var(--lab-accent) 12%, transparent); }
+#main .experiments-v4 .lab-presets .text-link:hover { background: color-mix(in srgb, var(--exp-soft) 82%, var(--lab-accent)); }
 .lab-presets .text-link:focus-visible { outline: 2px solid var(--lab-accent); outline-offset: 3px; }
 
 @media (max-width: 930px) {

@@ -7,6 +7,8 @@ export function connectCurriculumBridges(state) {
 
   const links = [
     ...graphCoverageBridges,
+    ['n-math-spectral-eigenbasis', concept('math-inverse-problems', 0), '先区分稳定方向，再检查观测在不同方向上能保留多少信息。'],
+    [concept('data-missing-inference', -1), concept('data-validation', 0), '复核输入记录覆盖后，再用独立数据验证结论。'],
     ['n-cs-graphs-1', concept('math-network-flow', 0), '用图的邻接关系表示容量网络，逐步核对每条边的方向与流量。'],
     ['n-math-spectral-orthogonal-fit', 'n-cs-image-processing-convolution-window', '回顾逐项乘积求和，再将权重应用到像素窗口。'],
     [concept('physics-light-measurement', -1), concept('physics-electronic-materials', -1), '将光子能量、阈值和读数条件用于解释器件响应。'],

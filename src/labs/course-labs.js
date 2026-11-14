@@ -22,6 +22,19 @@ export function labLessons(id) {
   return [{ course, chapter }, ...linked];
 }
 
+const labsByChapter = new Map();
+for (const id of Object.keys(labDefinitions)) {
+  for (const { chapter } of labLessons(id)) {
+    const ids = labsByChapter.get(chapter.id) || [];
+    ids.push(id);
+    labsByChapter.set(chapter.id, ids);
+  }
+}
+
+export function labsForChapter(chapterId) {
+  return labsByChapter.get(chapterId) || [];
+}
+
 // The knapsack model is used by a math lesson and the CS algorithms specialty.
 const equivalentSeriesCourse = { knapsack: 'cs-algorithms' };
 

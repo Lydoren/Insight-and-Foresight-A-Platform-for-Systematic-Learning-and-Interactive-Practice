@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {courses,knowledge,questions} from '../src/content/index.js';
+import {courses,knowledge,questions,edges} from '../src/content/index.js';
 import {learningSystems,courseDependencies,coursePosition} from '../src/content/course-system.js';
 import {coursePaths,stageCourseIds} from '../src/content/course-paths.js';
 import * as base from '../src/content/base.js';
@@ -13,7 +13,7 @@ test('四体系各四个明确阶段覆盖全部课程一次，建议前置始�
   for(const [subject,system] of Object.entries(learningSystems)){
     assert.equal(system.stages.length,4);assert.ok(system.entry.length>=2);assert.ok(system.outcome.length>20);
     assert.deepEqual(coursePaths[subject].stages.map(stageCourseIds),system.stages.map(stage=>stage.courseIds));
-    const ids=system.stages.flatMap(stage=>stage.courseIds);assert.equal(ids.length,({ math: 27, cs: 30, physics: 26, data: 26 })[subject]);
+    const ids=system.stages.flatMap(stage=>stage.courseIds);assert.equal(ids.length,({ math: 28, cs: 31, physics: 27, data: 27 })[subject]);
     for(const id of ids){
       const course=courses.find(c=>c.id===id);assert.equal(course?.subject,subject);visited.push(id);
       assert.ok(course.summary.length>20);assert.ok(course.outcome.length>10);
@@ -22,6 +22,16 @@ test('四体系各四个明确阶段覆盖全部课程一次，建议前置始�
     }
   }
   assert.equal(new Set(visited).size,courses.length);assert.equal(coursePosition('missing'),null);
+});
+
+test('同科课程之间的知识先修沿推荐顺序前进', () => {
+  const order = new Map(courses.map((course, index) => [course.id, index]));
+  const nodes = new Map(knowledge.map(node => [node.id, node]));
+  for (const edge of edges.filter(edge => edge.type === '前置')) {
+    const from = nodes.get(edge.from), to = nodes.get(edge.to);
+    if (from.subject !== to.subject || from.courseId === to.courseId) continue;
+    assert.ok(order.get(from.courseId) < order.get(to.courseId), edge.from + ' → ' + edge.to);
+  }
 });
 
 test('原32门160章节及知识ID保持可达，新章有先修说明且跨阶段先修引用可达',()=>{

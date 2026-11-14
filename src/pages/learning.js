@@ -1,11 +1,12 @@
 import {
   courses, questions, icon, esc, link, state, view, courseBy, nodeBy, lessonKey,
-  learnHref, button, title, pills, crumb, persist, missing, subjectList, getSubject,
+  learnHref, button, title, pills, crumb, persist, missing, subjectList, getSubject, labNames,
 } from '../core/context.js';
 import { chapterConsolidations, coursePaths, courseRouteEntry, stageCourseIds } from '../content/course-paths.js';
 import { courseArt } from '../components/course-art.js';
 import { studiesForCourse } from '../content/studies.js';
 import { extensionForLesson } from '../content/lesson-extensions.js';
+import { labsForChapter } from '../labs/course-labs.js';
 
 function lessonExtension(unit) {
   if (!unit) return '';
@@ -44,12 +45,12 @@ function reasoningSection(chapter) {
   const depth = chapter.depth;
   if (!depth) return '';
   return '<section class="lesson-worked" aria-label="推演例题"><div class="lesson-worked-heading"><h2>'
-    + icon('target') + '推演例题</h2><span>从条件到结论</span></div><p class="lesson-case">' + esc(depth.scenario) + '</p>'
+    + icon('target') + '推演例题</h2></div><p class="lesson-case">' + esc(depth.scenario) + '</p>'
     + workedFigure(chapter) + '<ol class="lesson-reasoning">' + depth.steps.map((step, i) => '<li><span class="lesson-step-number">'
       + (i + 1) + '</span><p>' + esc(step) + '</p></li>').join('') + '</ol></section>'
     + '<div class="lesson-depth-pair"><section class="lesson-misconception"><h3>常见误区</h3><p>'
     + esc(depth.mistake) + '</p></section><section class="lesson-transfer"><h3>换个场景试试</h3><p>'
-    + esc(depth.transfer) + '</p><small>先写出条件、步骤和判断依据，再用笔记记录你的结论。</small></section></div>';
+    + esc(depth.transfer) + '</p></section></div>';
 }
 
 function keyPointsSection(chapter) {
@@ -77,6 +78,7 @@ export function lesson(courseId, chapterId) {
   if (!course || !chapter) return missing();
   const key = lessonKey(course, chapter);
   state.lastLesson = key; persist();
+  const additionalLabs = labsForChapter(chapter.id).filter(id => id !== chapter.simulation);
   const concepts = (chapter.concepts || course.concepts).map(nodeBy).filter(Boolean);
   const index = course.chapters.indexOf(chapter); const next = course.chapters[index + 1];
   const stage = courseRouteEntry(course.id)?.stage;
@@ -110,7 +112,7 @@ export function lesson(courseId, chapterId) {
     + (prerequisites.length ? '<h3>' + icon('book') + ' 前置知识</h3>' + prerequisites.map((node) =>
       link(learnHref(node.courseId, node.chapterId), icon(subjectIcon(node.subject)) + esc(node.label), 'concept-link')).join('') : '')
     + '<div class="lesson-aside-links">' + link('#/map', '查看完整知识图谱 ' + icon('arrow'), 'text-link') + '</div>'
-    + '<section class="lesson-route-context"><h3>这门课在体系中</h3><p>' + esc(stage?.title || '') + '</p><p>' + esc(course.summary) + '</p>'
+    + '<section class="lesson-route-context"><h3>这门课在体系中</h3>'
     + link('#/routes/'+course.subject+(stage ? '/' + stage.id : ''),'查看课程路线 '+icon('arrow'),'text-link')+'</section>';
   const notes = '<label for="lesson-note">记录自己的理解</label><textarea class="note-field" id="lesson-note" '
     + 'placeholder="写下理解、疑问或一个新的例子…">' + esc(state.notes[key] || '') + '</textarea>'
@@ -124,6 +126,7 @@ export function lesson(courseId, chapterId) {
     + (chapter.simulation === 'sliding' ? '<p class="lesson-simulation-context">切换窗口时，检查当前和是否始终等于窗口内数值的总和。</p>' : '')
     + (chapter.simulation ? (chapter.simulation === 'split' ? '<p class="lesson-simulation-context">先用这个实验比较随机留出与按时间留出。它展示划分边界，不执行本节讨论的完整交叉验证。</p>' : chapter.simulation === 'spring' ? '<p class="lesson-simulation-context">实验采用理想无阻尼水平弹簧，观察周期与能量变化；不包含阻尼或外部驱动。</p>' : chapter.simulation === 'dfs' ? '<p class="lesson-simulation-context">实验展示深度优先的访问与回退；它可以探索可达节点，不保证得到本节广度优先例题中的最短路径。</p>' : '') + '<div id="simulation-host"></div>' : '')
     + (chapter.simulation ? '<p class="lesson-simulation-entry">' + link('#/experiments/' + chapter.simulation, '在实验中心打开 ' + icon('arrow'), 'text-link') + '</p>' : '')
+    + additionalLabs.map(id => '<p class="lesson-simulation-entry">' + link('#/experiments/' + id, esc(labNames[id]) + ' ' + icon('arrow'), 'text-link') + '</p>').join('')
     + (chapter.caseStudy ? (chapter.caseStudy.steps === chapter.depth?.steps ? '' : '<details class="lesson-foundation"><summary>回顾基础推演</summary>' + reasoningSection(chapter) + '</details>') + caseStudySection(chapter,course) : reasoningSection(chapter))
     + keyPointsSection(chapter) + lessonExtension(extensionForLesson(key))
     + '<section class="lesson-study-links"><h3>把这门课连起来学</h3>' + studiesForCourse(course.id).map(item=>link('#/study/'+item.id,esc(item.title)+' '+icon('arrow'))).join('') + '</section>'

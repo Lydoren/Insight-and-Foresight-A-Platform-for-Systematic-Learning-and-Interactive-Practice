@@ -9,6 +9,7 @@ import { alternateGraph } from './knowledge-views.js';
 import { matrixGraph } from './knowledge-matrix.js';
 import { panoramaGraph } from './knowledge-panorama.js';
 import { renderKnowledgeTree } from '../components/knowledge-tree.js';
+import { labsForChapter } from '../labs/course-labs.js';
 
 const fallbackColors = { accent: '#59705a', soft: '#e7ede1' };
 const statusNames = { new: '尚未学习', done: '章节已完成', review: '练习待复习' };
@@ -49,17 +50,17 @@ function renderDetail(selected, nodes) {
   const connections = edges.filter((edge) => edge.from === selected.id || edge.to === selected.id);
   const crossConnections = connections.filter((edge) => nodeBy(edge.from)?.subject !== nodeBy(edge.to)?.subject);
   const learningLink = learnHref(selected.courseId, selected.chapterId);
-  const experiment = [selected.experiment, chapter?.simulation].find(id => Object.hasOwn(labNames, id));
+  const experiments = labsForChapter(selected.chapterId);
   const connectionItems = [...crossConnections, ...connections.filter((edge) => !crossConnections.includes(edge))];
   const selectedIndex = nodes.findIndex(node => node.id === selected.id);
   const navigation = nodes.length > 1 ? `<div class="kg-detail-nav">${button('graph-node', '‹ 上一个', 'secondary', `data-value="${nodes[(selectedIndex - 1 + nodes.length) % nodes.length].id}" aria-label="查看上一个知识点"`)}${button('graph-node', '下一个 ›', 'secondary', `data-value="${nodes[(selectedIndex + 1) % nodes.length].id}" aria-label="查看下一个知识点"`)}</div>` : '';
   return `<aside class="graph-detail kg-detail" aria-label="知识点详情" style="--detail-color:${colors.accent};--detail-soft:${colors.soft}">
     <div class="kg-detail-top"><h2>知识点详情</h2>${navigation}</div>
-    <header class="kg-detail-heading"><span class="kg-detail-symbol"></span><div><span class="kg-detail-kicker">当前知识点</span><h2>${esc(selected.label)}</h2><span class="kg-subject-tag">${esc(subjectName(selected.subject))}</span><span class="kg-subject-tag">${esc(course?.title || "课程")}</span></div></header>
+    <header class="kg-detail-heading"><span class="kg-detail-symbol"></span><div><h2>${esc(selected.label)}</h2><span class="kg-subject-tag">${esc(subjectName(selected.subject))}</span><span class="kg-subject-tag">${esc(course?.title || "课程")}</span></div></header>
     <section class="kg-definition"><h3>概念定义</h3><p>${esc(selected.description)}</p>${chapter?.formula ? `<h3 class="kg-formula-label">核心公式</h3><div class="kg-formula">${esc(chapter.formula)}</div>` : ''}<span class="kg-learning-status ${knowledgeState(selected)}"><i></i>${statusNames[knowledgeState(selected)]}</span></section>
     <section><h3>前置知识 <span>${prerequisites.length}</span></h3><div class="kg-detail-links">${prerequisites.length ? prerequisites.map(nodeLink).join('') : '<p class="kg-empty-note">本节可从基础解释开始学习。</p>'}</div></section>
     <section><h3>关联课程</h3>${link(learningLink, icon('book') + `<span>${esc(course?.title || '查看课程')}<small>${esc(chapter?.title || selected.label)}</small></span>` + icon('arrow'), 'kg-detail-link')}</section>
-    <section><h3>动手理解</h3><div class="kg-detail-links">${experiment ? link('#/experiments/' + experiment, icon('flask') + `<span>${esc(labNames[experiment])}</span>` + icon('arrow'), 'kg-detail-link') : ''}${link(relatedQuestions.length ? '#/practice/concept/' + selected.id : '#/practice/' + selected.subject, icon('check') + `<span>${relatedQuestions.length ? '练习这个知识点<small>' + relatedQuestions.length + ' 道题</small>' : '浏览本学科练习'}</span>` + icon('arrow'), 'kg-detail-link')}</div></section>
+    <section><h3>动手理解</h3><div class="kg-detail-links">${experiments.map(id => link('#/experiments/' + id, icon('flask') + `<span>${esc(labNames[id])}</span>` + icon('arrow'), 'kg-detail-link')).join('')}${link(relatedQuestions.length ? '#/practice/concept/' + selected.id : '#/practice/' + selected.subject, icon('check') + `<span>${relatedQuestions.length ? '练习这个知识点' : '浏览本学科练习'}</span>` + icon('arrow'), 'kg-detail-link')}</div></section>
     ${connectionItems.length ? `<section><h3>知识如何相连 <span>${connections.length}</span></h3><div class="kg-connections">${connectionItems.slice(0, 6).map((edge) => {
       const other = nodeBy(edge.from === selected.id ? edge.to : edge.from), incoming = edge.to === selected.id;
       return `<div class="kg-connection"><div><span class="kg-edge-type">${edge.type === '关联' ? '相关联系' : incoming ? edge.type === '前置' ? '从这里开始' : '应用于本节' : edge.type === '前置' ? '接下来学习' : '应用到'}</span>${link('#/map/node/' + other.id, esc(other.label) + icon('arrow'))}</div>${edge.explanation ? `<p>${esc(edge.explanation)}</p>` : ''}</div>`;

@@ -1,8 +1,10 @@
+import { knowledgeTerms, matchesKnowledgeText } from './knowledge-search.js';
+
 // Aggregate only explicitly recorded concept edges; never infer course prerequisites.
 export function buildKnowledgeMatrix(courses, nodes, edges, { subject = 'all', query = '' } = {}) {
-  const term = String(query).trim().toLocaleLowerCase();
+  const terms = knowledgeTerms(query);
   const visible = courses.filter(course => (subject === 'all' || course.subject === subject)
-    && (!term || course.title.toLocaleLowerCase().includes(term)));
+    && matchesKnowledgeText(terms, course.title));
   const allowed = new Set(visible.map(course => course.id));
   const byNode = new Map(nodes.map(node => [node.id, node]));
   const cells = new Map();

@@ -21,7 +21,12 @@ const expanded = expandCurriculum(series.flatMap(item => item.courses), series.f
 const deepened = appendNewCurriculum(deepenCurriculum(expanded.courses, expanded.knowledge, expanded.edges));
 const completed = appendCoreCurriculum(deepened, courseDependencies);
 export const courses = orderCourses(addCourseCases(completed.courses.map(course => ({ ...course, chapters: course.chapters.map(chapter => ({ ...chapter, depth: chapterDepth(chapter) })) }))));
-export const knowledge = completed.knowledge;
+const chapterExperiments = new Map(courses.flatMap(course => course.chapters
+  .filter(chapter => chapter.simulation).map(chapter => [chapter.id, chapter.simulation])));
+export const knowledge = completed.knowledge.map(node => {
+  const experiment = chapterExperiments.get(node.chapterId);
+  return experiment && !node.experiment ? { ...node, experiment } : node;
+});
 export const edges = completed.edges;
 const existingQuestions = [...series.flatMap((item) => item.questions), ...buildExtraQuestions(courses)];
 export const questions = [...existingQuestions, ...buildAdvancedQuestions(courses, existingQuestions), ...buildReasoningQuestions(courses), ...newCurriculumQuestions(), ...coreQuestions];

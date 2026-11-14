@@ -18,6 +18,7 @@ export const deepenMathDefinitions = {
       ['手算样例 ½', { method: 'jacobi', coupling: .5, initial: 0, digits: 2 }],
       ['接近收敛边界', { method: 'jacobi', coupling: .95, initial: 0 }],
       ['观察发散', { method: 'jacobi', coupling: 1.12, initial: 0 }],
+      ['同条件改用高斯–赛德尔', { method: 'seidel', coupling: .5, initial: 0, digits: 2 }],
     ],
     formula: 'u+cv=1−c，cu+v=c−1。设 b₁=1−c、b₂=c−1，则 uₖ₊₁=b₁−cvₖ。雅可比用 vₖ₊₁=b₂−cuₖ，高斯–赛德尔的第二式改用 uₖ₊₁。',
     assumption: 'c≠1 时交点为 (1,−1)，读数使用相对二范数残差 ‖b−Ax‖₂/‖b‖₂，目标是小于等于 ε。c=1 时两条方程重合，右端为零，改用绝对二范数残差。等值线取同一种残差，右图对数纵轴以 10⁻⁶ 为下限，零值与更小读数绘在下沿。左图横轴与纵轴采用同一比例，坐标范围按本轮实验的完整轨迹固定，方便逐步对照。轮数以一次完整更新为单位，谱半径描述从任意初值出发的收敛保证。',

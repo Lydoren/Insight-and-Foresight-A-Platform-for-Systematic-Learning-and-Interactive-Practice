@@ -37,7 +37,7 @@ export const studies = [
   },
   {
     id: 'constrained-choice', subject:'math', title:'把约束变成可比较的方案', summary:'线性关系、边界与敏感性',
-    courseIds:['math-geometry','math-linear','math-spectral','math-discrete','math-algebraic-structures','math-probability','math-random-variables','math-markov','math-optimization','math-modeling'],
+    courseIds:['math-geometry','math-linear','math-spectral','math-discrete','math-algebraic-structures','math-probability','math-random-variables','math-markov','math-optimization','math-network-flow','math-modeling'],
     goal:'把目标、可行域和条件变化分别说明，避免只给一个最优数值。',
     steps:[
       step('feasible','先检查方案能否成立','math-optimization','math-optimization-2','linearProgram',
@@ -99,7 +99,7 @@ export const studies = [
   },
   {
     id:'program-machine',subject:'cs',title:'一条指令如何执行',summary:'连通源码、处理器、内存与系统',
-    courseIds:['cs-programming','cs-program-design','cs-compilers','cs-computability','cs-digital','cs-architecture','cs-memory','cs-systems','cs-protocols','cs-os','cs-embedded','cs-concurrent','cs-parallel','cs-web','cs-hci','cs-graphics','cs-security'],
+    courseIds:['cs-programming','cs-program-design','cs-compilers','cs-computability','cs-digital','cs-architecture','cs-memory','cs-systems','cs-protocols','cs-os','cs-embedded','cs-concurrent','cs-parallel','cs-web','cs-hci','cs-graphics','cs-image-processing','cs-security'],
     goal:'沿着执行和访存过程追踪状态，区分语义、地址与性能。',
     steps:[
       step('instruction','从表达式到状态变化','cs-architecture','cs-architecture-2','instruction',
@@ -161,7 +161,7 @@ export const studies = [
   },
   {
     id:'energy-flow',subject:'physics',title:'沿着能量流检查系统',summary:'热阻、电路与反馈的共同结构',
-    courseIds:['physics-circuits','physics-waves','physics-signal-measurement','physics-optics','physics-fields','physics-ac-circuits','physics-electromagnetism','physics-modern','physics-quantum','physics-solid-state','physics-electronic-materials','physics-thermal','physics-transport','physics-thermodynamics','physics-statistical','physics-control'],
+    courseIds:['physics-circuits','physics-waves','physics-signal-measurement','physics-optics','physics-fields','physics-ac-circuits','physics-electromagnetism','physics-modern','physics-light-measurement','physics-quantum','physics-solid-state','physics-electronic-materials','physics-thermal','physics-transport','physics-thermodynamics','physics-statistical','physics-control'],
     goal:'用守恒确定流量，再检查模型条件、损耗和反馈。',
     steps:[
       step('heat','多层材料怎样阻碍热流','physics-transport','physics-transport-3','conduction',
@@ -192,7 +192,7 @@ export const studies = [
   },
   {
     id:'fair-comparison',subject:'data',title:'从抽样到公平比较',summary:'记录对象、共同权重与不确定性',
-    courseIds:['data-quality','data-collection','data-exploration','data-pipeline','data-features','data-inference','data-statistical-models','data-experiment-design','data-causality'],
+    courseIds:['data-quality','data-collection','data-exploration','data-pipeline','data-features','data-inference','data-statistical-models','data-experiment-design','data-causality','data-time-to-event'],
     goal:'先说明比较的人群和指标，再给出差异及其限制。',
     steps:[
       step('unit','一行记录代表谁','data-quality','observation-unit','histogram',

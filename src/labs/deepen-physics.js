@@ -17,8 +17,8 @@ export const deepenPhysicsDefinitions = {
     ],
     formula: 'Iᵣₘₛ=Vᵣₘₛ/√[R²+(2πfL−1/(2πfC))²]，f₀=1/(2π√LC)，Δf=R/(2πL)。',
     assumption: '同一有效值 1.20 V 激励理想元件，R 包含所有串联损耗并保持恒定。每一帧是一组频率下的稳态读数，播放速度仅改变浏览速度。相位取电流相对源电压的角度，正为超前、负为滞后。竖向虚线标出两个半功率点；频率轴采用对数刻度。',
-    guide: '先找电流峰并核对相位是否同时过零。再固定当前读数作对照，把电阻增至 24 Ω，比较峰高、两个半功率点的距离和品质因数。',
-    presets: [['低损耗参考', { resistance: 12 }], ['电阻加倍', { resistance: 24 }]],
+    guide: '先找电流峰并核对相位是否同时过零。把电阻加倍，比较峰高和带宽，再恢复电阻并把电容加倍，比较谐振频率的变化。',
+    presets: [['低损耗参考', { resistance: 12 }], ['电阻加倍', { resistance: 24 }], ['电容加倍', { resistance: 12, capacitance: 136 }]],
     metrics: [['resonantFrequency', '谐振频率', 'Hz'], ['peakCurrent', '峰值电流有效值', 'mA'], ['quality', '品质因数 Q']],
   },
 };

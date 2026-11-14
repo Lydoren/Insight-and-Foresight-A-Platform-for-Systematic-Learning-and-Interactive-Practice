@@ -18,7 +18,7 @@ export const deepenCsDefinitions = {
     select: ['failure', '断电时刻', failurePoints.map(([key, label]) => [key, label]), 'during-checkpoint'],
     instrument: true,
     frameInterval: 67,
-    presets: [['提交前断电', { failure: 'before-commit' }], ['检查点中断', { failure: 'during-checkpoint' }]],
+    presets: [['提交前断电', { failure: 'before-commit' }], ['检查点中断', { failure: 'during-checkpoint' }], ['提交后断电', { failure: 'after-commit' }]],
     formula: '文件数据先落盘，随后写入日志的位图和索引节点副本，最后持久化提交标记。',
     assumption: '教学卷的文件已有 1 个 4 KiB 数据块。本次只追加一个全新块 42，日志含两个元数据目标映像和一个提交标记。每步操作在结束时原子持久化，断电只发生在操作边界。重启时有提交才覆盖目标映像，重放结束后回收日志。应用缓存、设备重排、破损块和并发事务不在模型内。',
     guide: '先检查“提交前断电”，看数据在盘上但文件长度仍为 4 KiB。再选择“检查点中断”，逐步观察恢复前后两处元数据，比较一致性问题数和文件长度。',

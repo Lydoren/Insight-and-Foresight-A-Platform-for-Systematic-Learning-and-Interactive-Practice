@@ -46,3 +46,58 @@ test('route search retains matching course in its real stage and does not mutate
   assert.equal(routeGroups(system, courses, 'zzzz-no-such-course').flatMap(g => g.courses).length, 0);
   assert.equal(JSON.stringify(system), before);
 });
+
+test('every registered course prerequisite is represented by a noncyclic concept prerequisite', async () => {
+  const { courseDependencies } = await import('../src/content/course-system.js');
+  const byId = new Map(knowledge.map(node => [node.id, node]));
+  const signatures = new Set(edges.filter(edge => edge.type === '前置')
+    .map(edge => JSON.stringify([edge.from, edge.to])));
+  const coursePairs = new Set([...signatures].map(signature => {
+    const [from, to] = JSON.parse(signature);
+    return JSON.stringify([byId.get(from).courseId, byId.get(to).courseId]);
+  }));
+  for (const [course, prior] of Object.entries(courseDependencies)) {
+    for (const source of prior) assert.ok(coursePairs.has(JSON.stringify([source, course])), source + ' → ' + course);
+  }
+
+  const checked = new Set();
+  const visiting = new Set();
+  function visit(id) {
+    assert.ok(!visiting.has(id), '先修循环：' + id);
+    if (checked.has(id)) return;
+    visiting.add(id);
+    for (const prior of byId.get(id).prerequisites) {
+      assert.ok(signatures.has(JSON.stringify([prior, id])), prior + ' → ' + id);
+      visit(prior);
+    }
+    visiting.delete(id);
+    checked.add(id);
+  }
+  for (const id of byId.keys()) visit(id);
+  assert.equal(checked.size, knowledge.length);
+});
+
+test('normalized multiword queries resolve all selectable neighborhood results and legacy lab actions', async () => {
+  const before = globalThis.document;
+  globalThis.document = { querySelector: () => null };
+  try {
+    const { view } = await import('../src/core/context.js');
+    const { graph } = await import('../src/pages/knowledge.js');
+    const { knowledgeTerms, matchKnowledgeNodes } = await import('../src/tools/knowledge-search.js');
+    const snapshot = {...view};
+    try {
+      assert.deepEqual(knowledgeTerms('  ＲＬＣ   电流 '), ['rlc', '电流']);
+      assert.ok(matchKnowledgeNodes(knowledge, courses, {query:'ＲＬＣ  电流',subject:'physics'})
+        .some(node => node.id === 'n-physics-ac-circuits-series-resonance'));
+      const matching = matchKnowledgeNodes(knowledge, courses, {query:'微积分'});
+      Object.assign(view, {graphMode:'neighborhood', graphSearch:'微积分', graphSubject:'all', graphNode:null});
+      const list = graph();
+      assert.match(list,/aria-label="匹配的知识点"/);
+      assert.equal((list.match(/data-keep-graph-search="true"/gu)||[]).length,matching.length);
+      Object.assign(view, {graphMode:'network', graphSearch:'', graphSubject:'math', graphNode:'n-math-complex-1'});
+      assert.match(graph(),/href="#\/experiments\/complex"/u);
+      Object.assign(view,{graphMode:'route',graphSearch:'',graphSubject:'all',graphNode:'n-physics-ac-circuits-series-resonance'});
+      assert.match(graph(),/建议先学：<a[^>]*href="#\/learn\/physics-circuits\//u);
+    } finally { Object.assign(view, snapshot); }
+  } finally { globalThis.document = before; }
+});

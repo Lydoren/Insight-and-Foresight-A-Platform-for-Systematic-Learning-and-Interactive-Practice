@@ -4,3 +4,54 @@
 @media(max-width:900px){.kv-layout{grid-template-columns:1fr}.kv-layout .kg-detail{position:static;max-height:none}.kv-route-intro{flex-wrap:wrap}.kv-related>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.kg-view-switch{display:grid;grid-template-columns:1fr 1fr;width:100%}.kg-view-switch button{min-width:0}.knowledge-views .kg-filter-bar>.search{width:100%}.kv-route-columns{min-width:0;grid-template-columns:1fr}.kv-stage>header{min-height:0}.kv-route-course summary{grid-template-columns:1fr 15px 80px}.kv-course-art{grid-column:3;grid-row:1/3;height:60px}.kv-route-course[open] summary{grid-template-columns:1fr 15px}.kv-related>div{grid-template-columns:1fr}.kv-route-intro{font-size:12px}.kv-neighborhood-scroll{max-height:620px}.kv-related{padding:16px}.kv-center h2{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.kv-node,.kv-chevron{transition:none}}
+
+.kv-result-list {
+  margin-bottom: 18px;
+}
+.kv-result-list h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+.kv-result-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  max-height: 240px;
+  gap: 6px 18px;
+  overflow: auto;
+  padding: 0 3px 3px;
+  margin: 0;
+  list-style: none;
+}
+.kv-result {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: #24483e;
+  text-align: left;
+  font: inherit;
+  border-radius: 0;
+  cursor: pointer;
+}
+.kv-result span { font-size: 14px; color: #466057; }
+.kv-result[aria-pressed=true], .kv-result:hover {
+  border-left-color: var(--kv-accent);
+  background: var(--kv-soft);
+}
+.kv-result:focus-visible, .kv-neighborhood-scroll:focus-visible {
+  outline: 2px solid var(--kv-accent);
+  outline-offset: -2px;
+}
+.kv-route-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+}
+.kv-route-course summary strong { font-size: 16px; }
+.kv-course-body > p, .kv-chapter { font-size: 14px; }
+.kv-course-body > p a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) {
+  .kv-route-columns { grid-template-columns: minmax(0, 1fr); }
+}

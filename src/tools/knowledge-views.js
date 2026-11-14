@@ -1,3 +1,5 @@
+import { knowledgeTerms, matchesCourseName } from './knowledge-search.js';
+
 // Direct relations only: the neighbourhood never invents curriculum edges.
 export function conceptNeighborhood(nodes, edges, selectedId) {
   const byId=new Map(nodes.map(node=>[node.id,node])); const center=byId.get(selectedId);
@@ -12,8 +14,10 @@ export function conceptNeighborhood(nodes, edges, selectedId) {
   return {center,...buckets,links};
 }
 
-export function routeGroups(system,courses,query='') {
-  if(!system)return [];
-  const byId=new Map(courses.map(course=>[course.id,course]));const term=query.trim().toLocaleLowerCase();
-  return system.stages.map(stage=>({...stage,courses:stage.courseIds.map(id=>byId.get(id)).filter(Boolean).filter(course=>!term||[course.title,course.summary,...course.chapters.map(ch=>ch.title)].join(' ').toLocaleLowerCase().includes(term))}));
+export function routeGroups(system, courses, query = '', matchingCourseIds) {
+  if (!system) return [];
+  const byId = new Map(courses.map(course => [course.id, course]));
+  const terms = knowledgeTerms(query);
+  return system.stages.map(stage => ({ ...stage, courses: stage.courseIds.map(id => byId.get(id))
+    .filter(course => course && (matchingCourseIds?.has(course.id) || matchesCourseName(course, terms))) }));
 }

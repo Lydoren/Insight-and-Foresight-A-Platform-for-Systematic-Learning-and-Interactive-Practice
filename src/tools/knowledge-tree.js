@@ -1,10 +1,11 @@
+import { matchKnowledgeNodes } from './knowledge-search.js';
+
 // Course hierarchy is distinct from prerequisite relationships: one chapter
 // belongs to one course, while its concepts may have many prerequisites.
 export function buildKnowledgeTree(subjects, courses, knowledge, { subject = 'all', query = '' } = {}) {
-  const term = String(query).trim().toLocaleLowerCase();
-  const hasTerm = (...parts) => !term || parts.join(' ').toLocaleLowerCase().includes(term);
+  const matched = matchKnowledgeNodes(knowledge, courses, { subject, query, subjects });
   const byChapter = new Map();
-  for (const node of knowledge) {
+  for (const node of matched) {
     const key = node.courseId + '/' + node.chapterId;
     if (!byChapter.has(key)) byChapter.set(key, []);
     byChapter.get(key).push(node);
@@ -12,7 +13,6 @@ export function buildKnowledgeTree(subjects, courses, knowledge, { subject = 'al
   return subjects.filter(item => subject === 'all' || item.id === subject).map(item => {
     const branches = courses.filter(course => course.subject === item.id).map(course => {
       const leaves = course.chapters.flatMap(chapter => (byChapter.get(course.id + '/' + chapter.id) || [])
-        .filter(node => hasTerm(item.title, course.title, chapter.title, node.label, node.description))
         .map(node => ({ node, chapter })));
       return { course, leaves, total: course.chapters.length };
     }).filter(branch => branch.leaves.length);

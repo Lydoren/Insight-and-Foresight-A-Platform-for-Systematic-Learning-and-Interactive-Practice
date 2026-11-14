@@ -24,6 +24,8 @@ import { deepenMathCourses } from './deepen-math.js';
 import { deepenCsCourses } from './deepen-cs.js';
 import { deepenPhysicsCourses } from './deepen-physics.js';
 import { deepenDataCourses } from './deepen-data.js';
+import { mathCsCourses } from './extension-math-cs.js';
+import { physicsDataCourses } from './extension-physics-data.js';
 import { connectCurriculumBridges } from './bridge-links.js';
 
 export const coreCourses = [
@@ -33,6 +35,7 @@ export const coreCourses = [
   ...experimentMathCourses, ...experimentCsCourses, ...experimentPhysicsCourses, ...experimentDataCourses,
   ...nextMathCourses, ...nextCsCourses, ...nextPhysicsCourses, ...nextDataCourses,
   ...deepenMathCourses, ...deepenCsCourses, ...deepenPhysicsCourses, ...deepenDataCourses,
+  ...mathCsCourses, ...physicsDataCourses,
 ];
 export const coreCourseById = new Map(coreCourses.map(course => [course.id, course]));
 

@@ -13,6 +13,9 @@ import { deepenCsDefinitions, deepenCsModels, deepenCsVisuals } from './deepen-c
 import { deepenPhysicsDefinitions, deepenPhysicsModels, deepenPhysicsVisuals } from './deepen-physics.js';
 import { deepenDataDefinitions, deepenDataModels, deepenDataVisuals } from './deepen-data.js';
 
+import { mathCsDefinitions, mathCsModels, mathCsVisuals } from './extension-math-cs.js';
+import { physicsDataDefinitions, physicsDataModels, physicsDataVisuals } from './extension-physics-data.js';
+
 export const expansionDefinitions = {
   ...mathExpansionDefinitions,
   ...nextMathDefinitions,
@@ -26,6 +29,8 @@ export const expansionDefinitions = {
   ...dataExpansionDefinitions,
   ...nextDataDefinitions,
   ...deepenDataDefinitions,
+  ...mathCsDefinitions,
+  ...physicsDataDefinitions,
 };
 
 export const expansionModels = {
@@ -41,6 +46,8 @@ export const expansionModels = {
   ...dataExpansionModels,
   ...nextDataModels,
   ...deepenDataModels,
+  ...mathCsModels,
+  ...physicsDataModels,
 };
 
 export const expansionVisuals = {
@@ -56,4 +63,6 @@ export const expansionVisuals = {
   ...dataExpansionVisuals,
   ...nextDataVisuals,
   ...deepenDataVisuals,
+  ...mathCsVisuals,
+  ...physicsDataVisuals,
 };

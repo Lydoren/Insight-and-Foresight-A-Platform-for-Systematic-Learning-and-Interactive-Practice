@@ -1,9 +1,16 @@
+import { graphCoverageBridges } from './graph-coverage-bridges.js';
+
 export function connectCurriculumBridges(state) {
   const courseById = new Map(state.courses.map(course => [course.id, course]));
   const nodeById = new Map(state.knowledge.map(node => [node.id, node]));
   const concept = (id, index) => courseById.get(id).chapters.at(index).concepts[0];
 
   const links = [
+    ...graphCoverageBridges,
+    ['n-cs-graphs-1', concept('math-network-flow', 0), '用图的邻接关系表示容量网络，逐步核对每条边的方向与流量。'],
+    ['n-math-spectral-orthogonal-fit', 'n-cs-image-processing-convolution-window', '回顾逐项乘积求和，再将权重应用到像素窗口。'],
+    [concept('physics-light-measurement', -1), concept('physics-electronic-materials', -1), '将光子能量、阈值和读数条件用于解释器件响应。'],
+    ['n-data-statistical-models-resampling-units', concept('data-time-to-event', 0), '按对象整理随访日、事件与结束原因，保持观测单位一致。'],
     [concept('math-numerical-linear', -1), 'n-physics-continuum-finite-difference', '用线性方程的残差检查差分方程，再用网格细化比较离散误差。'],
     ['n-cs-file-systems-journal-replay', 'n-cs-distributed-quorum-replication', '先理解单盘崩溃恢复，再区分副本确认与跨节点提交。'],
     ['k-linear-system', concept('math-numerical-linear', 0), '先回顾方程组解的含义，再分开计算残差和解误差。'],

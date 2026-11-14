@@ -1,12 +1,14 @@
+import { knowledgeTerms, matchesCourseName } from './knowledge-search.js';
+
 // Course-level coordinates use the same curriculum data as the series pages.
 export function buildPanorama(courses, systems, dependencies, {subject='all',query=''}={}) {
-  const byId=new Map(courses.map(c=>[c.id,c])), terms=String(query).trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const byId=new Map(courses.map(c=>[c.id,c])), terms=knowledgeTerms(query);
   let y=0;
   const lanes=Object.entries(systems).filter(([id])=>subject==='all'||id===subject).map(([id,system])=>{
     const height=Math.max(3,...system.stages.map(s=>s.courseIds.length))*48+66;
     const nodes=system.stages.flatMap((stage,column)=>stage.courseIds.filter(key=>byId.has(key)).map((key,row)=>{
-      const course=byId.get(key), text=[course.title,...course.chapters.map(ch=>ch.title)].join(' ').toLocaleLowerCase();
-      return {id:key,course,stage:stage.title,column,x:200+column*252,y:y+48+row*48,matches:terms.every(t=>text.includes(t))};
+      const course=byId.get(key);
+      return {id:key,course,stage:stage.title,column,x:200+column*252,y:y+48+row*48,matches:matchesCourseName(course,terms)};
     }));
     const lane={id,title:system.title,y,height,nodes,stages:system.stages};y+=height;return lane;
   });

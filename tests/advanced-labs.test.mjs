@@ -8,8 +8,8 @@ import {labDefinitions} from '../src/labs/index.js';
 import {courses, knowledge} from '../src/content/index.js';
 import {expansionDefinitions} from '../src/labs/expansion.js';
 const close=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);
-test('80 个实验分为四科各 20 个，全部过程模型边界可显示且没有NaN/Infinity',()=>{
- assert.equal(Object.keys(labDefinitions).length,80);for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,20);
+test('84 个实验分为四科各 21 个，全部过程模型边界可显示且没有NaN/Infinity',()=>{
+ assert.equal(Object.keys(labDefinitions).length,84);for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,21);
  for(const [type,c] of Object.entries(configs)){const p=defaultParameters(c),cases=[p,...c.fields.flatMap(([key,,min,max])=>[{...p,[key]:min},{...p,[key]:max}])];for(const candidate of cases){const n=models[type](candidate,0).totalSteps;for(const step of [0,Math.floor(n/2),n]){const r=models[type](candidate,step);assert.ok(n>0&&r.step<=n);assert.doesNotMatch(advancedVisual(type,candidate,r),/NaN|Infinity|undefined/);const check=x=>{if(typeof x==='number')assert.ok(Number.isFinite(x));else if(x&&typeof x==='object')Object.values(x).forEach(check);};check(r);}}}
 });
 test('二分区间宽度按二分衰减，始终包含目标平方根',()=>{for(let i=0;i<20;i++){const r=models.bisection({target:2},i);assert.ok(r.a<=Math.sqrt(2)&&r.b>=Math.sqrt(2));close(r.width,3/2**i);assert.ok(r.error<=r.width/2);}});
@@ -42,7 +42,7 @@ test('新增实验的章节、知识点、读数和过程状态相互对应', ()
     assert.notEqual(advancedVisual(id, parameters, start), advancedVisual(id, parameters, end));
     for (const [metric] of config.metrics) assert.ok(Number.isFinite(end[metric]), id + '/' + metric);
   }
-  assert.equal(Object.keys(expansionDefinitions).length, 16);
+  assert.equal(Object.keys(expansionDefinitions).length, 20);
 });
 
 test('八个新增实验的关键读数可由独立算式复算', () => {
@@ -170,4 +170,39 @@ test('线性求解、断电恢复、交流扫频与季节回测符合独立推�
     point.origin + 9 === point.target && point.previous === point.target - 14 && point.previous <= point.origin));
   assert.ok(replay.points.every(point => point.seasonal === replay.values[point.previous]));
   close(replay.seasonalMAE, replay.points.reduce((sum, point) => sum + Math.abs(point.error), 0) / replay.points.length);
+});
+
+test('四个新增工作台保持容量、像素和观测口径', () => {
+  const flow = models.augmentingPaths({ strategy: 'cross-first' }, 999);
+  assert.equal(flow.value, 9);
+  assert.equal(flow.cutCapacity, flow.value);
+  for (const node of ['a', 'b', 'c', 'd']) {
+    const balance = flow.edges.reduce((net, edge, i) =>
+      net + (edge.to === node ? flow.flows[i] : 0) - (edge.from === node ? flow.flows[i] : 0), 0);
+    assert.equal(balance, 0);
+  }
+  assert.ok(flow.history.some(entry => entry.path.includes('c→a')));
+  const image = models.imageConvolution({ kernel: 'sobel', contrast: 100, noise: 0 }, 2);
+  assert.equal(image.current, 400);
+  assert.equal(image.output.flat().filter(Number.isFinite).length, 3);
+  close(models.imageConvolution({ kernel: 'smooth', contrast: 0, noise: 0 }, 0).current, 32);
+
+  const dark = models.photoelectricSweep({ work: 2.5, intensity: 2 }, 0);
+  assert.equal(dark.emits, false);
+  assert.equal(dark.energy, 0);
+  const light = models.photoelectricSweep({ work: 2.5, intensity: 1 }, 70);
+  close(light.energy, 4.135667696 - 2.5);
+  const bright = models.photoelectricSweep({ work: 2.5, intensity: 2 }, 70);
+  assert.equal(light.energy, bright.energy);
+  assert.equal(light.threshold, bright.threshold);
+
+  const afterCensor = models.retentionCurve({}, 12);
+  close(afterCensor.survival, 0.9);
+  assert.equal(afterCensor.risk, 8);
+  const tied = models.retentionCurve({}, 16);
+  close(tied.survival, 0.9 * 7 / 8);
+  assert.equal(tied.risk, 6);
+  const cutoff = models.retentionCurve({ limit: 4 }, 16);
+  close(cutoff.survival, tied.survival);
+  assert.equal(cutoff.risk, 0);
 });

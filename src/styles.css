@@ -17,3 +17,5 @@
 .note-item p,.plan-item span,.report-preview{overflow-wrap:anywhere}.plan-item span{min-width:0}.header-inner .avatar{position:relative}
 
 .art svg{display:block;width:100%;height:100%}.art-home,.art-project{background-image:none!important}
+
+#footer[hidden] { display: none; }

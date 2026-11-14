@@ -22,7 +22,7 @@ function matrixTable(matrix, selected) {
         const active=selected?.fromId===from.id&&selected?.toId===to.id;
         const label=from.title+' → '+to.title+'，'+(same?'同一课程内部，':'')+(cell?cell.count+'条关系：'+cell.types.join('、'):'暂无直接关系');
         const cls=cell?(cell.types.length===1?(types[cell.types[0]]?.key||'related'):'mixed'):'none';
-        return '<td><button type="button" class="km-cell '+cls+(same?' same-course':'')+(active?' active':'')+'" data-action="matrix-cell" data-from="'+esc(from.id)+'" data-to="'+esc(to.id)+'" aria-pressed="'+active+'" aria-label="'+esc(label)+'" title="'+esc(label)+'">'
+        return '<td><button type="button" class="km-cell '+cls+(same?' same-course':'')+(active?' active':'')+'" data-action="matrix-cell" data-from="'+esc(from.id)+'" data-to="'+esc(to.id)+'"'+(!cell&&!active?' tabindex="-1"':'')+' aria-pressed="'+active+'" aria-label="'+esc(label)+'" title="'+esc(label)+'">'
           +(cell?'<span class="km-cell-count">'+cell.count+'</span><span class="km-cell-types" aria-hidden="true">'+cell.types.map(type=>'<i class="'+(types[type]?.key||'related')+'"></i>').join('')+'</span>':'<span aria-hidden="true">·</span>')+'</button></td>';
       }).join('')+'</tr>').join('')+'</tbody></table></div>';
 }
@@ -38,7 +38,7 @@ function matrixDetail(matrix, selected) {
     + (cell?'<h3>'+cell.count+' 条知识联系</h3><ol class="km-relations">'+cell.relations.map(({edge,from:source,to:target})=>'<li class="'+(types[edge.type]?.key||'related')+'"><span class="km-edge-type">'+esc(edge.type)+'</span><div class="km-concept-pair">'
       +link('#/map/node/'+source.id,esc(source.label))+'<span aria-hidden="true">'+(edge.type==='关联'?'↔':'→')+'</span>'+link('#/map/node/'+target.id,esc(target.label))+'</div>'
       +(edge.explanation?'<details><summary>联系说明</summary><p>'+esc(edge.explanation)+'</p></details>':'')
-      +link(learnHref(target.courseId,target.chapterId),'学习对应章节 '+icon('arrow'),'km-lesson-link')+'</li>').join('')+'</ol>':'<p class="km-unconnected">这两个方向下暂未配置直接知识联系。空白不表示它们绝对无关，也不能据此推断先修顺序。</p>')
+      +link(learnHref(target.courseId,target.chapterId),'学习对应章节 '+icon('arrow'),'km-lesson-link')+'</li>').join('')+'</ol>':'')
     +'<div class="km-detail-actions">'+link(learnHref(to.id),icon('book')+'打开去向课程','button primary')+(from.id!==to.id?'<button type="button" class="button" data-action="matrix-cell" data-from="'+esc(to.id)+'" data-to="'+esc(from.id)+'">查看反向</button>':'')+'</div></aside>';
 }
 
@@ -47,7 +47,7 @@ export function matrixGraph(modeSwitch) {
   const matrix=buildKnowledgeMatrix(courses,knowledge,edges,{subject,query:view.graphSearch||''});
   const selected=matrixSelection(matrix,view.matrixFrom,view.matrixTo);
   if(selected){view.matrixFrom=selected.fromId;view.matrixTo=selected.toId;}
-  return '<div class="page wide knowledge-v2 knowledge-matrix"><header class="kg-page-heading"><div><h1>知识图谱</h1><p>从知识的关系，看见学习的路径。</p></div></header><div class="kg-view-bar">'+modeSwitch+'</div>'
+  return '<div class="page wide knowledge-v2 knowledge-matrix"><header class="kg-page-heading"><div><h1>知识图谱</h1></div></header><div class="kg-view-bar">'+modeSwitch+'</div>'
     +'<div class="kg-filter-bar">'+pills([['all','全部学科'],...subjects.map(s=>[s.id,s.title])],subject,'graph-subject')+'</div>'
     +'<div class="km-layout"><section class="km-board"><header class="km-board-heading"><div><h2>课程联系矩阵</h2><p>行是来源，列是去向。点击色块，查看具体知识点。</p></div>'+search('graph-search','搜索课程名称',view.graphSearch||'')+'</header>'
     +matrixTable(matrix,selected)+'<div class="km-legend">'+Object.values(types).map(type=>'<span><i class="'+type.key+'"></i>'+type.name+'</span>').join('')+'<span><i class="same-course"></i>同一课程</span><span><i class="none"></i>暂无直接关系</span></div>'

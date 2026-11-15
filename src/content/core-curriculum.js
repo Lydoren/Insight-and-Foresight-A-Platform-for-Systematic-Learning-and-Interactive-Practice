@@ -29,15 +29,19 @@ import { physicsDataCourses } from './extension-physics-data.js';
 import { sequenceMathCourses } from './sequence-math.js';
 import { topicsMathCourses } from './topics-math.js';
 import { methodsMathCourses } from './methods-math.js';
+import { applicationMathCourses } from './application-math.js';
 import { sequenceCsCourses } from './sequence-cs.js';
 import { topicsCsCourses } from './topics-cs.js';
 import { methodsCsCourses } from './methods-cs.js';
+import { applicationCsCourses } from './application-cs.js';
 import { sequencePhysicsCourses } from './sequence-physics.js';
 import { topicsPhysicsCourses } from './topics-physics.js';
 import { methodsPhysicsCourses } from './methods-physics.js';
+import { applicationPhysicsCourses } from './application-physics.js';
 import { sequenceDataCourses } from './sequence-data.js';
 import { topicsDataCourses } from './topics-data.js';
 import { methodsDataCourses } from './methods-data.js';
+import { applicationDataCourses } from './application-data.js';
 import { connectCurriculumBridges } from './bridge-links.js';
 
 export const coreCourses = [
@@ -51,6 +55,7 @@ export const coreCourses = [
   ...sequenceMathCourses, ...sequenceCsCourses, ...sequencePhysicsCourses, ...sequenceDataCourses,
   ...topicsMathCourses, ...topicsCsCourses, ...topicsPhysicsCourses, ...topicsDataCourses,
   ...methodsMathCourses, ...methodsCsCourses, ...methodsPhysicsCourses, ...methodsDataCourses,
+  ...applicationMathCourses, ...applicationCsCourses, ...applicationPhysicsCourses, ...applicationDataCourses,
 ];
 export const coreCourseById = new Map(coreCourses.map(course => [course.id, course]));
 

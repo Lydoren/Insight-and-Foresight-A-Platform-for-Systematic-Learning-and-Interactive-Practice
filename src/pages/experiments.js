@@ -36,13 +36,12 @@ export function labs() {
     }).join('') + '</nav>';
 
   const { subject, stages } = groups.find(group => group.subject.id === selected.subject);
-  const count = stages.reduce((total, stage) => total + stage.items.length, 0);
   const mobileDirectory = '<label class="exp-mobile-directory" for="exp-mobile-lab">选择实验<select id="exp-mobile-lab">'
     + stages.map(stage => '<optgroup label="' + esc(stage.title) + '">' + stage.items.map(({ id, lab }) =>
       '<option value="' + id + '"' + (id === view.lab ? ' selected' : '') + '>' + esc(lab.label) + '</option>'
     ).join('') + '</optgroup>').join('') + '</select></label>';
   const directory = '<aside class="exp-directory" aria-label="按课程阶段排列的实验目录"><div class="exp-directory-heading">'
-    + '<span>实验目录</span><small>' + count + ' 项</small></div>' + mobileDirectory
+    + '<span>实验目录</span></div>' + mobileDirectory
     + stages.map(stage => '<section class="exp-directory-group exp-directory-stage" aria-label="' + esc(stage.title) + '"><h2>'
       + esc(stage.title) + '</h2><div class="exp-directory-items">'
       + stage.items.map(({ id, lab }) => button('lab', esc(lab.label),

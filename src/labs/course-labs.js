@@ -14,6 +14,10 @@ for (const course of courses) {
 }
 
 const extraLabChapters = {
+  curveCurvature: ['vector-direction'],
+  huffmanBuild: ['cs-trees-5'],
+  hydrogenSpectrum: ['physics-light-measurement-photoelectric-threshold'],
+  intervalCoverage: ['validation-nested'],
   functionProjection: ['math-spectral-orthogonal-fit'],
   stateWorkflow: ['database-transaction'],
   lineReflection: ['physics-ac-circuits-series-impedance'],

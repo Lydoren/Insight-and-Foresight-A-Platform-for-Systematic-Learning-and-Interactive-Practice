@@ -7,6 +7,10 @@ export function connectCurriculumBridges(state) {
 
   const links = [
     ...graphCoverageBridges,
+    ['k-vector-direction', concept('math-curves', 2), '先用向量表示方向，才能从参数速度向量归一化得到单位切线。'],
+    ['n-cs-trees-5', concept('cs-information-coding', 3), '用最小优先队列保留尚未合并的树，再反复选出权重最小的两棵。'],
+    ['n-physics-light-measurement-photoelectric-threshold', concept('physics-atomic-spectra', 1), '沿用单光子能量与频率关系，再把能级差换算为发射谱线波长。'],
+    ['a-validation-nested', concept('data-prediction-intervals', 1), '先理解拟合、选参和独立核验，再区分训练、校准及最终测试的职责。'],
     ['n-math-spectral-orthogonal-fit', concept('math-function-spaces', 3), '把矩阵列空间的垂直残差迁移到函数内积，检验近似误差最小。'],
     ['k-database-transaction', concept('cs-software-design', 2), '让藏书状态、持有人和操作回执在同一个提交边界满足约束。'],
     [concept('cs-software-design', 4), 'k-testing-cases', '把允许与拒绝的事件轨迹写成用例，逐步对照状态和预期回执。'],
@@ -77,6 +81,10 @@ export function connectCurriculumBridges(state) {
     edges.push({ from, to, type, explanation });
   }
   const applications = [
+    [concept('math-curves', 3), 'p-motion-acceleration', '在曲线路径上用曲率解释速度方向变化，区分法向加速度与切向加速度。'],
+    [concept('cs-information-coding', 1), concept('data-communication', 0), '用编码的期望长度解释分布差异，再用图表表达各类符号的比例。'],
+    [concept('physics-atomic-spectra', 3), concept('physics-signal-measurement', 2), '对照波长和频率两种测量，检验分辨率如何限制相邻峰的辨认。'],
+    [concept('data-prediction-intervals', 4), concept('data-operations', 0), '当上线环境改变时，用分组的经验覆盖触发重新校准和独立验收。'],
     [concept('math-function-spaces', 3), concept('data-dimension', 0), '比较函数逼近和有限维数据压缩，二者都可用正交投影拆分保留量与残差。'],
     [concept('math-function-spaces', 4), concept('physics-signal-measurement', 1), '用不同范数解释同一次重构的能量误差与单点最大误差。'],
     [concept('cs-software-design', 3), concept('data-operations', 0), '用稳定的处理标识与回执约束重复任务，对照上线后的记录完整性。'],

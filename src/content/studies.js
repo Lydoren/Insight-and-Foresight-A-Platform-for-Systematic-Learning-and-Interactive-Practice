@@ -6,7 +6,7 @@ const step = (id, title, courseId, chapterId, lab, problem, relation, reasoning,
 export const studies = [
   {
     id: 'reliable-calculation', subject: 'math', title: '从近似计算到可靠结论', summary: '误差、收敛与模型验证',
-    courseIds: ['math-basics','math-proof','math-trigonometry','math-complex','math-complex-analysis','math-fourier','math-calculus','math-multivariable','math-vector-calculus','math-real-analysis','math-metric-topology','math-measure','math-function-spaces','math-numerical','math-numerical-linear','math-differential','math-pde'],
+    courseIds: ['math-basics','math-proof','math-trigonometry','math-complex','math-complex-analysis','math-fourier','math-calculus','math-multivariable','math-vector-calculus','math-curves','math-real-analysis','math-metric-topology','math-measure','math-function-spaces','math-numerical','math-numerical-linear','math-differential','math-pde'],
     goal: '给出近似值时，同时交代误差、停止条件和适用范围。',
     steps: [
       step('interval','用区间约束误差','math-numerical','bisection-method','bisection',
@@ -99,7 +99,7 @@ export const studies = [
   },
   {
     id:'program-machine',subject:'cs',title:'一条指令如何执行',summary:'连通源码、处理器、内存与系统',
-    courseIds:['cs-programming','cs-program-design','cs-compilers','cs-language-types','cs-computability','cs-digital','cs-architecture','cs-memory','cs-systems','cs-protocols','cs-network-performance','cs-os','cs-embedded','cs-concurrent','cs-parallel','cs-web','cs-hci','cs-graphics','cs-image-processing','cs-security'],
+    courseIds:['cs-programming','cs-program-design','cs-compilers','cs-language-types','cs-computability','cs-digital','cs-information-coding','cs-architecture','cs-memory','cs-systems','cs-protocols','cs-network-performance','cs-os','cs-embedded','cs-concurrent','cs-parallel','cs-web','cs-hci','cs-graphics','cs-image-processing','cs-security'],
     goal:'沿着执行和访存过程追踪状态，区分语义、地址与性能。',
     steps:[
       step('instruction','从表达式到状态变化','cs-architecture','cs-architecture-2','instruction',
@@ -161,7 +161,7 @@ export const studies = [
   },
   {
     id:'energy-flow',subject:'physics',title:'沿着能量流检查系统',summary:'热阻、电路与反馈的共同结构',
-    courseIds:['physics-circuits','physics-waves','physics-signal-measurement','physics-optics','physics-fields','physics-ac-circuits','physics-electromagnetism','physics-transmission-lines','physics-special-relativity','physics-modern','physics-light-measurement','physics-quantum','physics-solid-state','physics-electronic-materials','physics-thermal','physics-transport','physics-thermodynamics','physics-statistical','physics-control','physics-feedback-design'],
+    courseIds:['physics-circuits','physics-waves','physics-signal-measurement','physics-optics','physics-fields','physics-ac-circuits','physics-electromagnetism','physics-transmission-lines','physics-special-relativity','physics-modern','physics-light-measurement','physics-quantum','physics-atomic-spectra','physics-solid-state','physics-electronic-materials','physics-thermal','physics-transport','physics-thermodynamics','physics-statistical','physics-control','physics-feedback-design'],
     goal:'用守恒确定流量，再检查模型条件、损耗和反馈。',
     steps:[
       step('heat','多层材料怎样阻碍热流','physics-transport','physics-transport-3','conduction',
@@ -223,7 +223,7 @@ export const studies = [
   },
   {
     id:'trust-prediction',subject:'data',title:'预测什么时候值得相信',summary:'评价指标、时间边界与决策代价',
-    courseIds:['data-regression','data-count-rates','data-logistic','data-classification','data-model-training','data-dimension','data-neural','data-timeseries','data-seasonal-forecasting','data-spatial-modeling','data-clustering','data-recommendation','data-evaluation','data-validation','data-model-explanation','data-communication','data-operations'],
+    courseIds:['data-regression','data-count-rates','data-logistic','data-classification','data-model-training','data-dimension','data-neural','data-timeseries','data-seasonal-forecasting','data-spatial-modeling','data-clustering','data-recommendation','data-evaluation','data-validation','data-prediction-intervals','data-model-explanation','data-communication','data-operations'],
     goal:'将预测与独立验证分开，说明错误代价和发布后的复查方法。',
     steps:[
       step('metric','好指标不止一个','data-evaluation','data-evaluation-5','roc',

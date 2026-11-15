@@ -7,10 +7,11 @@ import {createPlayback} from '../src/labs/playback.js';
 import {labDefinitions} from '../src/labs/index.js';
 import {courses, knowledge} from '../src/content/index.js';
 import {expansionDefinitions} from '../src/labs/expansion.js';
+import { experimentReadingsCSV } from '../src/labs/advanced.js';
 import { labLessons, labsForChapter } from '../src/labs/course-labs.js';
 const close=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);
-test('96 个实验分为四科各 24 个，全部过程模型边界可显示且没有NaN/Infinity',()=>{
- assert.equal(Object.keys(labDefinitions).length,96);for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,24);
+test('100 个实验分为四科各 25 个，全部过程模型边界可显示且没有NaN/Infinity',()=>{
+ assert.equal(Object.keys(labDefinitions).length,100);for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,25);
  for(const [type,c] of Object.entries(configs)){const p=defaultParameters(c),cases=[p,...c.fields.flatMap(([key,,min,max])=>[{...p,[key]:min},{...p,[key]:max}])];for(const candidate of cases){const n=models[type](candidate,0).totalSteps;for(const step of [0,Math.floor(n/2),n]){const r=models[type](candidate,step);assert.ok(n>0&&r.step<=n);assert.doesNotMatch(advancedVisual(type,candidate,r),/NaN|Infinity|undefined/);const check=x=>{if(typeof x==='number')assert.ok(Number.isFinite(x));else if(x&&typeof x==='object')Object.values(x).forEach(check);};check(r);}}}
 });
 test('二分区间宽度按二分衰减，始终包含目标平方根',()=>{for(let i=0;i<20;i++){const r=models.bisection({target:2},i);assert.ok(r.a<=Math.sqrt(2)&&r.b>=Math.sqrt(2));close(r.width,3/2**i);assert.ok(r.error<=r.width/2);}});
@@ -43,10 +44,10 @@ test('新增实验的章节、知识点、读数和过程状态相互对应', ()
     assert.notEqual(advancedVisual(id, parameters, start), advancedVisual(id, parameters, end));
     for (const [metric] of config.metrics) assert.ok(Number.isFinite(end[metric]), id + '/' + metric);
   }
-  assert.equal(Object.keys(expansionDefinitions).length, 32);
+  assert.equal(Object.keys(expansionDefinitions).length, 36);
 });
 
-test('全部 96 个实验都双向关联到图谱章节', () => {
+test('全部 100 个实验都双向关联到图谱章节', () => {
   const chapterNodes = new Map(knowledge.map(node => [node.chapterId, node]));
   for (const id of Object.keys(labDefinitions)) {
     const lessons = labLessons(id);
@@ -69,6 +70,51 @@ test('四个新实验从旧课衔接进入，并保留主课程链接', () => {
     assert.ok(labsForChapter(related).includes(id));
     assert.ok(labsForChapter(primary).includes(id));
   }
+});
+
+test('四套新增实验通过主课程和相应的旧章节进入', () => {
+  for (const [id, main, related] of [
+    ['curveCurvature','math-curves-curvature-and-radius','vector-direction'],
+    ['huffmanBuild','cs-information-coding-huffman-merge','cs-trees-5'],
+    ['hydrogenSpectrum','physics-atomic-spectra-hydrogen-lines','physics-light-measurement-photoelectric-threshold'],
+    ['intervalCoverage','data-prediction-intervals-finite-calibration','validation-nested'],
+  ]) {
+    assert.deepEqual(labLessons(id).map(link=>link.chapter.id),[main,related]);
+    assert.ok(labsForChapter(related).includes(id));
+  }
+});
+
+test('区间使用有限样本秩和独立测试记录，条件改变时读数更新', () => {
+  const model = models.intervalCoverage;
+  const options = {size:12, level:80, scenario:'standard'};
+  assert.equal(model(options,11).q,null);
+  assert.equal(model(options,12).q,2.12);
+  assert.equal(model(options,12).coverage,null);
+  const result = model(options,24);
+  assert.equal(result.rank,11);
+  close(result.coverage,11 / 12);
+  close(result.width,4.24);
+  const shifted = model({...options,scenario:'slower'},24);
+  assert.equal(shifted.q,result.q);
+  assert.equal(shifted.misses,5);
+  const high = model({...options,size:9,level:95},99);
+  assert.equal(high.rank,10);
+  assert.equal(high.q,null);
+  assert.equal(high.coverage,null);
+});
+
+test('实验 CSV 带导出时的进度、当前参数、读数单位和对照值', () => {
+  const id='intervalCoverage';
+  const parameters={size:12,level:75,scenario:'slower'};
+  const result={step:22,coverage:0.75,width:4,misses:2};
+  const baseline={parameters:{size:20,level:80,scenario:'standard',step:31},metrics:{coverage:0.8,width:3,misses:1}};
+  const csv=experimentReadingsCSV(id,parameters,result,baseline);
+  assert.ok(csv.startsWith('\uFEFF'));
+  assert.match(csv,/"当前","测试场景","新流程更慢",""/);
+  assert.match(csv,/"当前","实测覆盖率","75","%"/);
+  assert.match(csv,/"对照","进度","31","步"/);
+  assert.match(csv,/"对照","区间宽度","3","分钟"/);
+  assert.doesNotMatch(experimentReadingsCSV(id,parameters,result,null),/"对照"/);
 });
 
 test('留出的空间测点从插值计算排除，权重由距离与幂次决定', () => {

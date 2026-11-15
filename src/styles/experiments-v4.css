@@ -4,7 +4,7 @@
 #main .experiments-v4.subject-cs{--exp-accent:#456c9d;--exp-soft:#e6edf5}#main .experiments-v4.subject-physics{--exp-accent:#9a642e;--exp-soft:#f3eadb}#main .experiments-v4.subject-data{--exp-accent:#2b8484;--exp-soft:#e1efeb}
 .exp-layout{display:grid;grid-template-columns:178px minmax(0,1fr);gap:32px;align-items:start}
 .exp-directory{position:sticky;top:100px;border-right:1px solid var(--exp-line);padding:0 20px 24px 0;max-height:calc(100vh - 124px);overflow:auto;background:transparent;border-radius:0;box-shadow:none}
-.exp-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:16px;font-weight:600;margin:7px 0 24px}.exp-directory-heading small{display:none}.exp-directory-group h2{display:none}.exp-directory-items{display:flex;flex-direction:column;gap:8px}
+.exp-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:16px;font-weight:600;margin:7px 0 24px}.exp-directory-group h2{display:none}.exp-directory-items{display:flex;flex-direction:column;gap:8px}
 .exp-lab-option{position:relative;display:block;text-align:left;width:100%;padding:9px 0 9px 15px;min-height:42px;border:0;border-radius:0;background:transparent;color:#334f44;font:400 15px/1.6 NotoSC,sans-serif;cursor:pointer;box-shadow:none}
 .exp-lab-option:hover{color:var(--exp-accent);background:transparent}.exp-lab-option.active{color:var(--exp-accent);font-weight:600;background:transparent}.exp-lab-option.active:before{content:'';position:absolute;top:11px;bottom:11px;left:0;width:3px;background:var(--exp-accent);border-radius:2px}
 .exp-main{min-width:0}
@@ -56,7 +56,6 @@
 #main .experiments-v4.subject-data { --exp-surface: #ecf5f1; }
 .exp-layout { grid-template-columns: 196px minmax(0, 1fr); gap: 28px; }
 .exp-directory-heading { gap: 8px; margin-bottom: 14px; font-size: 20px; }
-.exp-directory-heading small { display: inline; font-size: 13px; color: var(--exp-muted); white-space: nowrap; }
 .exp-directory-items { gap: 3px; }
 .exp-lab-option {
   padding: 7px 8px 7px 12px;

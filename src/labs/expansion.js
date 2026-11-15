@@ -19,15 +19,19 @@ import { physicsDataDefinitions, physicsDataModels, physicsDataVisuals } from '.
 import { sequenceMathDefinitions, sequenceMathModels, sequenceMathVisuals } from './sequence-math.js';
 import { topicsMathDefinitions, topicsMathModels, topicsMathVisuals } from './topics-math.js';
 import { methodsMathDefinitions, methodsMathModels, methodsMathVisuals } from './methods-math.js';
+import { applicationMathDefinitions, applicationMathModels, applicationMathVisuals } from './application-math.js';
 import { sequenceCsDefinitions, sequenceCsModels, sequenceCsVisuals } from './sequence-cs.js';
 import { topicsCsDefinitions, topicsCsModels, topicsCsVisuals } from './topics-cs.js';
 import { methodsCsDefinitions, methodsCsModels, methodsCsVisuals } from './methods-cs.js';
+import { applicationCsDefinitions, applicationCsModels, applicationCsVisuals } from './application-cs.js';
 import { sequencePhysicsDefinitions, sequencePhysicsModels, sequencePhysicsVisuals } from './sequence-physics.js';
 import { topicsPhysicsDefinitions, topicsPhysicsModels, topicsPhysicsVisuals } from './topics-physics.js';
 import { methodsPhysicsDefinitions, methodsPhysicsModels, methodsPhysicsVisuals } from './methods-physics.js';
+import { applicationPhysicsDefinitions, applicationPhysicsModels, applicationPhysicsVisuals } from './application-physics.js';
 import { sequenceDataDefinitions, sequenceDataModels, sequenceDataVisuals } from './sequence-data.js';
 import { topicsDataDefinitions, topicsDataModels, topicsDataVisuals } from './topics-data.js';
 import { methodsDataDefinitions, methodsDataModels, methodsDataVisuals } from './methods-data.js';
+import { applicationDataDefinitions, applicationDataModels, applicationDataVisuals } from './application-data.js';
 export const expansionDefinitions = {
   ...mathExpansionDefinitions,
   ...nextMathDefinitions,
@@ -35,24 +39,28 @@ export const expansionDefinitions = {
   ...sequenceMathDefinitions,
   ...topicsMathDefinitions,
   ...methodsMathDefinitions,
+  ...applicationMathDefinitions,
   ...csExpansionDefinitions,
   ...nextCsDefinitions,
   ...deepenCsDefinitions,
   ...sequenceCsDefinitions,
   ...topicsCsDefinitions,
   ...methodsCsDefinitions,
+  ...applicationCsDefinitions,
   ...physicsExpansionDefinitions,
   ...nextPhysicsDefinitions,
   ...deepenPhysicsDefinitions,
   ...sequencePhysicsDefinitions,
   ...topicsPhysicsDefinitions,
   ...methodsPhysicsDefinitions,
+  ...applicationPhysicsDefinitions,
   ...dataExpansionDefinitions,
   ...nextDataDefinitions,
   ...deepenDataDefinitions,
   ...sequenceDataDefinitions,
   ...topicsDataDefinitions,
   ...methodsDataDefinitions,
+  ...applicationDataDefinitions,
   ...mathCsDefinitions,
   ...physicsDataDefinitions,
 };
@@ -64,24 +72,28 @@ export const expansionModels = {
   ...sequenceMathModels,
   ...topicsMathModels,
   ...methodsMathModels,
+  ...applicationMathModels,
   ...csExpansionModels,
   ...nextCsModels,
   ...deepenCsModels,
   ...sequenceCsModels,
   ...topicsCsModels,
   ...methodsCsModels,
+  ...applicationCsModels,
   ...physicsExpansionModels,
   ...nextPhysicsModels,
   ...deepenPhysicsModels,
   ...sequencePhysicsModels,
   ...topicsPhysicsModels,
   ...methodsPhysicsModels,
+  ...applicationPhysicsModels,
   ...dataExpansionModels,
   ...nextDataModels,
   ...deepenDataModels,
   ...sequenceDataModels,
   ...topicsDataModels,
   ...methodsDataModels,
+  ...applicationDataModels,
   ...mathCsModels,
   ...physicsDataModels,
 };
@@ -93,24 +105,28 @@ export const expansionVisuals = {
   ...sequenceMathVisuals,
   ...topicsMathVisuals,
   ...methodsMathVisuals,
+  ...applicationMathVisuals,
   ...csExpansionVisuals,
   ...nextCsVisuals,
   ...deepenCsVisuals,
   ...sequenceCsVisuals,
   ...topicsCsVisuals,
   ...methodsCsVisuals,
+  ...applicationCsVisuals,
   ...physicsExpansionVisuals,
   ...nextPhysicsVisuals,
   ...deepenPhysicsVisuals,
   ...sequencePhysicsVisuals,
   ...topicsPhysicsVisuals,
   ...methodsPhysicsVisuals,
+  ...applicationPhysicsVisuals,
   ...dataExpansionVisuals,
   ...nextDataVisuals,
   ...deepenDataVisuals,
   ...sequenceDataVisuals,
   ...topicsDataVisuals,
   ...methodsDataVisuals,
+  ...applicationDataVisuals,
   ...mathCsVisuals,
   ...physicsDataVisuals,
 };

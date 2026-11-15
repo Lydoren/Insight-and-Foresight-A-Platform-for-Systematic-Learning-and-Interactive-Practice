@@ -1,3 +1,27 @@
+export const graphChapterTransitions = [
+  ["k-matrix-product","k-linear-system","前置","理解逐行乘积如何给出方程左边的值，才能把所有方程写成 Ax=b 并代回验证。"],
+  ["k-discrete-counting","k-discrete-optimization","应用","先算候选组合的规模，再判断逐一比较是否足够快，并从中筛掉违反约束的集合。"],
+  ["k-probability-conditional","k-statistics-summary","关联","按条件分组后记录的对象范围改变。汇总均值或比例时先确认自己正在比较哪一组。"],
+  ["x-numerical-error","x-bisection-method","前置","把希望达到的坐标误差换成区间半宽，按误差尺度设定二分求根的停止条件。"],
+  ["x-numerical-error","x-fixed-iteration","前置","区分更新步长和误差尺度，检查迭代是否真的逼近目标，再决定何时停下。"],
+  ["k-algorithms-cost","x-cs-algorithms-application","应用","按已扫描字符计算检查器的工作量，并用仍未配对的括号数估计栈空间。"],
+  ["a-digital-binary","a-digital-logic","前置","先认识二进制比特的两种取值，再用每组输入列出逻辑门的输出。"],
+  ["a-network-layers","a-network-packets","前置","先区分应用数据与链路传送的单位，再根据包长和链路速率算串行传输时间。"],
+  ["a-network-layers","a-network-dns","应用","把名称查询放回分层路径，区分名称解析、建立连接和随后发出的应用请求。"],
+  ["a-network-dns","a-network-http","应用","访问域名时先取得可连接的地址。DNS 缓存与 HTTP 响应缓存各有独立的有效期。"],
+  ["x-security-input","x-security-identity","关联","校验对象编号的格式之后，还要核对当前身份是否有权访问实际对象。"],
+  ["x-security-identity","x-security-storage","应用","先确认哪些用户和操作应接触记录，再选择保存在本机的数据及允许导出的范围。"],
+  ["x-optics-lens","x-optics-imaging","应用","比较调焦和物距对成像放大率的影响，再用独立标定的物方视场计算像素覆盖尺度。"],
+  ["a-fields-electric","a-fields-magnetic","关联","电场和磁场都需说明测量位置与方向，带电粒子的响应还取决于它是否运动。"],
+  ["x-fluids-pressure","x-fluids-continuity","关联","压力差可推动流动，连续关系则约束已发生流动时通过两处截面的流量。"],
+  ["a-collection-population","a-collection-random","前置","只有先确定总体和抽样框，才能判断对象是否有入样机会并计算其概率。"],
+  ["d-sampling-variation","d-random-experiment","关联","抽样波动描述换一批对象会怎样。随机分配描述同一批对象进入不同方案的规则。"],
+  ["a-validation-baseline","a-validation-folds","应用","对基线和候选模型使用同一组验证折，才能把结果差异归因到可比较的评估设计。"],
+  ["a-validation-baseline","a-validation-metrics","应用","保持基线和候选模型的对象、时间范围一致，再按应用代价比较两者的评价指标。"],
+  ["d-chart-choice","d-uncertainty-expression","应用","图上的分组与刻度确定可直接比较的量，文字结论还需说明样本范围和不确定性。"],
+  ["d-uncertainty-expression","d-reproducible-package","应用","将结论里的对象、时间窗和估计方法保存到分析记录，让复查者可以重算同一范围。"]
+];
+
 export const graphCoverageBridges = [
   ['a-trig-circle', 'k-calculus-limit', '先用单位圆解释正弦值怎样随角度改变，再讨论角度逼近零时的极限。'],
   ['k-linear-system', 'a-math-numerical-transfer', '先核对方程组是否有唯一解，再分开判断解对数据扰动的敏感性与计算舍入误差。'],

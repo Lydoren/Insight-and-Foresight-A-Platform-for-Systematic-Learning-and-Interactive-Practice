@@ -107,8 +107,7 @@ export function lesson(courseId, chapterId) {
     + '</div></aside>';
   const related = '<h3>' + icon('graph') + ' 相关知识</h3><div class="concept-chain">'
     + concepts.map((node) => link('#/map/node/' + node.id,
-      icon(subjectIcon(node.subject)) + '<span><strong>' + esc(node.label) + '</strong><small>'
-      + esc(node.description.split('。')[0] + '。') + '</small></span>', 'concept-link')).join('') + '</div>'
+      icon(subjectIcon(node.subject)) + '<strong>' + esc(node.label) + '</strong>', 'concept-link')).join('') + '</div>'
     + (prerequisites.length ? '<h3>' + icon('book') + ' 前置知识</h3>' + prerequisites.map((node) =>
       link(learnHref(node.courseId, node.chapterId), icon(subjectIcon(node.subject)) + esc(node.label), 'concept-link')).join('') : '')
     + '<div class="lesson-aside-links">' + link('#/map', '查看完整知识图谱 ' + icon('arrow'), 'text-link') + '</div>'
@@ -120,7 +119,6 @@ export function lesson(courseId, chapterId) {
   return '<div class="page wide learning-v2 lesson-page subject-' + esc(course.subject) + '" ' + subjectTheme(course.subject) + '>'
     + crumb([[subjectLabel(course.subject), '#/series/' + course.subject], [course.title, learnHref(course.id)], [chapter.title]])
     + '<div class="learning-layout">' + outline + '<article class="lesson-main">'
-    + '<div class="eyebrow">' + icon(subjectIcon(course.subject)) + esc(subjectLabel(course.subject)) + ' · ' + esc(course.title) + '</div>'
     + '<h1>' + esc(chapter.title) + '</h1>' + reading
     + (chapter.formula ? '<div class="formula">' + esc(chapter.formula) + '</div>' : '')
     + (chapter.simulation === 'sliding' ? '<p class="lesson-simulation-context">切换窗口时，检查当前和是否始终等于窗口内数值的总和。</p>' : '')

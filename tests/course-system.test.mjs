@@ -13,7 +13,7 @@ test('四体系各四个明确阶段覆盖全部课程一次，建议前置始�
   for(const [subject,system] of Object.entries(learningSystems)){
     assert.equal(system.stages.length,4);assert.ok(system.entry.length>=2);assert.ok(system.outcome.length>20);
     assert.deepEqual(coursePaths[subject].stages.map(stageCourseIds),system.stages.map(stage=>stage.courseIds));
-    const ids=system.stages.flatMap(stage=>stage.courseIds);assert.equal(ids.length,({ math: 28, cs: 31, physics: 27, data: 27 })[subject]);
+    const ids=system.stages.flatMap(stage=>stage.courseIds);assert.equal(ids.length,({ math: 29, cs: 32, physics: 28, data: 28 })[subject]);
     for(const id of ids){
       const course=courses.find(c=>c.id===id);assert.equal(course?.subject,subject);visited.push(id);
       assert.ok(course.summary.length>20);assert.ok(course.outcome.length>10);
@@ -31,6 +31,23 @@ test('同科课程之间的知识先修沿推荐顺序前进', () => {
     const from = nodes.get(edge.from), to = nodes.get(edge.to);
     if (from.subject !== to.subject || from.courseId === to.courseId) continue;
     assert.ok(order.get(from.courseId) < order.get(to.courseId), edge.from + ' → ' + edge.to);
+  }
+});
+
+test('每门课的后续章节都能回到本课前面学过的概念', () => {
+  const sourcesByTarget = new Map();
+  for (const edge of edges) {
+    const sources = sourcesByTarget.get(edge.to) || [];
+    sources.push(edge.from);
+    sourcesByTarget.set(edge.to, sources);
+  }
+  for (const course of courses) {
+    const prior = new Set();
+    for (const [index, chapter] of course.chapters.entries()) {
+      const id = chapter.concepts[0];
+      if (index !== 0) assert.ok(sourcesByTarget.get(id)?.some(source => prior.has(source)), chapter.id);
+      prior.add(id);
+    }
   }
 });
 

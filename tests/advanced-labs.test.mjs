@@ -9,8 +9,8 @@ import {courses, knowledge} from '../src/content/index.js';
 import {expansionDefinitions} from '../src/labs/expansion.js';
 import { labLessons, labsForChapter } from '../src/labs/course-labs.js';
 const close=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);
-test('88 个实验分为四科各 22 个，全部过程模型边界可显示且没有NaN/Infinity',()=>{
- assert.equal(Object.keys(labDefinitions).length,88);for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,22);
+test('92 个实验分为四科各 23 个，全部过程模型边界可显示且没有NaN/Infinity',()=>{
+ assert.equal(Object.keys(labDefinitions).length,92);for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,23);
  for(const [type,c] of Object.entries(configs)){const p=defaultParameters(c),cases=[p,...c.fields.flatMap(([key,,min,max])=>[{...p,[key]:min},{...p,[key]:max}])];for(const candidate of cases){const n=models[type](candidate,0).totalSteps;for(const step of [0,Math.floor(n/2),n]){const r=models[type](candidate,step);assert.ok(n>0&&r.step<=n);assert.doesNotMatch(advancedVisual(type,candidate,r),/NaN|Infinity|undefined/);const check=x=>{if(typeof x==='number')assert.ok(Number.isFinite(x));else if(x&&typeof x==='object')Object.values(x).forEach(check);};check(r);}}}
 });
 test('二分区间宽度按二分衰减，始终包含目标平方根',()=>{for(let i=0;i<20;i++){const r=models.bisection({target:2},i);assert.ok(r.a<=Math.sqrt(2)&&r.b>=Math.sqrt(2));close(r.width,3/2**i);assert.ok(r.error<=r.width/2);}});
@@ -43,10 +43,10 @@ test('新增实验的章节、知识点、读数和过程状态相互对应', ()
     assert.notEqual(advancedVisual(id, parameters, start), advancedVisual(id, parameters, end));
     for (const [metric] of config.metrics) assert.ok(Number.isFinite(end[metric]), id + '/' + metric);
   }
-  assert.equal(Object.keys(expansionDefinitions).length, 24);
+  assert.equal(Object.keys(expansionDefinitions).length, 28);
 });
 
-test('全部 88 个实验都双向关联到图谱章节', () => {
+test('全部 92 个实验都双向关联到图谱章节', () => {
   const chapterNodes = new Map(knowledge.map(node => [node.chapterId, node]));
   for (const id of Object.keys(labDefinitions)) {
     const lessons = labLessons(id);
@@ -56,6 +56,23 @@ test('全部 88 个实验都双向关联到图谱章节', () => {
       assert.ok(labsForChapter(chapter.id).includes(id), id + '/' + chapter.id);
     }
   }
+});
+
+test('设备检测在每帧只纳入已揭示的结果，先验改变预测幅度', () => {
+  const model = models.bayesianUpdate;
+  for (const observations of [1, 7, 10, 20]) {
+    for (let passed = 0; passed <= observations; passed++) {
+      for (let frame = 0; frame <= observations; frame++) {
+        const result = model({ observations, passed }, frame);
+        assert.equal(result.events.filter(Boolean).length, passed);
+        assert.equal(result.posterior.reduce((sum, value) => sum + value, 0), 4 + frame);
+        close(result.nextPass, (2 + result.events.slice(0, frame).filter(Boolean).length) / (4 + frame));
+      }
+    }
+  }
+  close(model({}, 10).posteriorMean, 10 / 14);
+  close(model({ prior: 'concentrated' }, 10).posteriorMean, 16 / 26);
+  assert.deepEqual(model({ observations: 3, passed: 10 }, 99).posterior, [5, 2]);
 });
 
 test('缺失实验按设备展开，加权只修复组间失衡', () => {

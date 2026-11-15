@@ -8,10 +8,11 @@ import { extensionDefinitions } from '../labs/extension-config.js';
 function relatedChapters(type) {
   const chapters = labLessons(type);
   if (!chapters.length) return '';
-  return '<section class="exp-related" aria-label="相关课程"><h2>' + icon('book') + '相关课程</h2><div>'
+  const node = chapters[0].chapter.concepts[0];
+  return '<section class="exp-related" aria-label="关联学习"><h2>' + icon('book') + '关联学习</h2><div>'
     + chapters.slice(0, 3).map(({ course, chapter }) => link(learnHref(course.id, chapter.id),
-      '<span><small>' + esc(course.title) + '</small><strong>' + esc(chapter.title) + '</strong></span>'
-      + icon('arrow'), 'exp-related-link')).join('') + '</div></section>';
+      '<strong>' + esc(chapter.title) + '</strong>' + icon('arrow'), 'exp-related-link')).join('')
+    + link('#/map/node/' + node, '<strong>查看知识图谱</strong>' + icon('graph'), 'exp-related-link') + '</div></section>';
 }
 
 export function labs() {

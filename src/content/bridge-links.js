@@ -1,4 +1,4 @@
-import { graphCoverageBridges } from './graph-coverage-bridges.js';
+import { graphCoverageBridges, graphChapterTransitions } from './graph-coverage-bridges.js';
 
 export function connectCurriculumBridges(state) {
   const courseById = new Map(state.courses.map(course => [course.id, course]));
@@ -7,6 +7,10 @@ export function connectCurriculumBridges(state) {
 
   const links = [
     ...graphCoverageBridges,
+    [concept('math-number-theory', 0), concept('math-algebraic-structures', 1), '从同余类的等价关系入手，核对剩余类上的运算何时给出一致结果。'],
+    [concept('cs-language-types', 1), concept('cs-computability', 0), '先把表达式的机器求值写成明确步骤，再区分可执行过程与可判定问题。'],
+    [concept('physics-special-relativity', 1), concept('physics-modern', 0), '用光钟的两个参考系对应同一发射和返回事件，再解释时间与距离的测量口径。'],
+    ['n-math-random-variables-sample-mean-case', concept('data-bayesian-inference', 1), '先区分单次结果与样本计数，再按观察过程写出二元检测的似然。'],
     ['n-math-spectral-eigenbasis', concept('math-inverse-problems', 0), '先区分稳定方向，再检查观测在不同方向上能保留多少信息。'],
     [concept('data-missing-inference', -1), concept('data-validation', 0), '复核输入记录覆盖后，再用独立数据验证结论。'],
     ['n-cs-graphs-1', concept('math-network-flow', 0), '用图的邻接关系表示容量网络，逐步核对每条边的方向与流量。'],
@@ -60,6 +64,12 @@ export function connectCurriculumBridges(state) {
     if (node.prerequisites.includes(from)) continue;
     prerequisites.set(to, [...(prerequisites.get(to) || []), from]);
     edges.push({ from, to, type: '前置', explanation });
+  }
+  for (const [from, to, type, explanation] of graphChapterTransitions) {
+    const node = nodeById.get(to);
+    if (!nodeById.has(from) || !node) throw new Error('Unknown chapter transition: ' + from + ' → ' + to);
+    if (type === '前置') prerequisites.set(to, [...(prerequisites.get(to) || []), from]);
+    edges.push({ from, to, type, explanation });
   }
   const knowledge = state.knowledge.map(node => prerequisites.has(node.id)
     ? { ...node, prerequisites: [...prerequisites.get(node.id), ...node.prerequisites] }

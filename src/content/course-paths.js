@@ -96,18 +96,18 @@ const combinedUnits = {
 const stageGoals = {
   quantity: '用证明核对数量关系，用特征方向和投影解释矩阵变换。',
   change: '用方向导数与通量描述变化，再比较傅里叶重构的误差与跳跃点。',
-  discrete: '用等价关系组织有限对象，选择常见分布，并判断状态转移是否趋于长期分布。',
+  discrete: '用同余复算设备同步时刻，再用等价关系和常见分布解释离散结构与长期状态。',
   models: '用度量描述收敛，复算线性方程残差与反演偏差，用网格检验连续模型，再以网络流检验容量分配。',
-  software: '从模块的输入输出追到执行结果，用滑动窗口检查循环不变量，再核对递归停止条件与运行约定。',
+  software: '从函数契约追到语法树和执行结果，区分静态类型错误、运行期异常和算法不变量。',
   structures: '比较数组、树和图，明确求解与证书验证的成本，检查归约的方向。',
   hardware: '追踪调度、采样与拥塞反馈，分别复算等待时间和并行关键路径。',
   applications: '比较查询执行计划、文件系统恢复和副本确认过程，处理图像卷积与边界，交付小应用并核对交互、权限和回归。',
   motion: '从带单位和不确定度的测量出发，用受力、动量和力矩核对平动与转动。',
   waves: '用拍频和观测窗解释相近音调的测量差异，在交流扫频中测出谐振与带宽，再用环流及通量核对电磁规律。',
   transport: '用微观占据解释热现象，再用边界、守恒与差分检验扩散模型。',
-  systems: '用分析力学和反馈模型验证工程测量，再用量子模型解释读数，用光电测量核对阈值，区分能带、占据和器件响应。',
+  systems: '比较两个参考系的事件读数，用反馈检验工程测量，再用光电阈值和能带解释器件响应。',
   collection: '提交可复算的数据流程，说明缺失、重复及特征在预测时点的可用条件。',
-  comparison: '明确随机单位与最小有意义效应，核对缺失如何影响平均值，估算样本量并用风险集处理尚未观察到的事件。',
+  comparison: '复算先验与后验，说明缺失如何影响估计，再按随机单位、样本量和风险集组织统计比较。',
   prediction: '区分计数与单位观测量的事件率，用滚动回测检验季节预测，并用独立数据复核回归、降维和排序。',
   evaluation: '从独立验证走到运行核对，明确输入契约、标签回流与回退条件。',
 };
@@ -137,6 +137,10 @@ export const coursePaths = Object.fromEntries(
 // Shared explanations have one reading destination. The original lesson is
 // still a stable application entry with its own exercise and record key.
 export const chapterConsolidations = {
+  'physics-modern/physics-modern-relativity': {
+    canonical: { courseId: 'physics-special-relativity', chapterId: 'physics-special-relativity-light-clock' },
+    focus: '完成光钟推导后，给匀速测试器明确起止事件。用地面系的速度与时间间隔核对其航程。',
+  },
   'physics-light-measurement/physics-light-measurement-stopping-potential': {
     canonical: { courseId: 'physics-modern', chapterId: 'physics-modern-photoelectric' },
     focus: '用 3.10 eV 和 2.20 eV 复算遏止电压，再说明为什么测仪器偏置需先记录暗电流。',

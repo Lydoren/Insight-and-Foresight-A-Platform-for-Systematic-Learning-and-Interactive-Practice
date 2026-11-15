@@ -4,12 +4,12 @@ export const learningSystems = {
   math: { title: '从数量关系到变化模型', description: '先学会表达数量和空间，再理解变化与不确定性，最后检验模型是否适用。', entry: ['能进行四则运算并统一单位', '愿意画图、列式并检查计算'], outcome: '交付一个包含变量、推导、误差与适用范围的模型说明。', stages: [
     stage('quantity','数量与空间','用数量和证明表达关系，再用向量和矩阵描述空间变换。',['math-basics', 'math-proof', 'math-geometry', 'math-linear', 'math-spectral']),
     stage('change','连续变化与多变量','从周期和单变量变化进入多变量与向量场，再学习复积分与周期信号分解。',['math-trigonometry', 'math-complex', 'math-calculus', 'math-multivariable', 'math-vector-calculus', 'math-complex-analysis', 'math-fourier']),
-    stage('discrete','离散结构与随机','从计数、关系和等价进入代数结构，再从单次随机变量走向连续时段的状态预测。',['math-discrete', 'math-algebraic-structures', 'math-probability', 'math-random-variables', 'math-markov']),
+    stage('discrete','离散结构与随机','先学计数和等价关系，再用同余理解整数结构，最后从单次随机变量走向多步状态预测。',['math-discrete', 'math-number-theory', 'math-algebraic-structures', 'math-probability', 'math-random-variables', 'math-markov']),
     stage('models','分析与建模','从收敛与可测集合出发建立积分，用数值方法求解方程，以微分方程检验模型，再区分反演噪声与估计偏差。',['math-real-analysis', 'math-metric-topology', 'math-measure', 'math-numerical', 'math-numerical-linear', 'math-differential', 'math-pde', 'math-optimization', 'math-modeling', 'math-inverse-problems', 'math-network-flow']),
 
   ] },
   cs: { title: '从可执行步骤到可靠系统', description: '先写出可检查的程序，再理解数据、运行与通信，最后实现可以测试和维护的应用。', entry: ['能够使用浏览器与文本编辑器', '能把一个任务拆成清楚的步骤'], outcome: '完成一个有输入约定、数据结构、异常处理和回归用例的小应用。', stages: [
-    stage('software','软件基础','从可检查的小程序进入数据抽象、模块和递归，再看源码怎样转换成可执行过程。',['cs-programming', 'cs-program-design', 'cs-compilers']),
+    stage('software','软件基础','从小程序进入数据抽象和递归，再追踪源码转换、类型检查与实际运行。',['cs-programming', 'cs-program-design', 'cs-compilers', 'cs-language-types']),
     stage('structures','数据结构与算法','按线性结构、树堆与图组织计算，再区分可判定性、求解难度与验证成本。',['cs-algorithms', 'cs-sequences', 'cs-trees', 'cs-graphs', 'cs-computability', 'cs-complexity']),
     stage('hardware','硬件与运行','从数字逻辑和指令进入操作系统，理解网络队列如何影响延迟，再比较嵌入式采样、并发与并行计算的成本。',['cs-digital', 'cs-architecture', 'cs-memory', 'cs-systems', 'cs-protocols', 'cs-network-performance', 'cs-os', 'cs-embedded', 'cs-concurrent', 'cs-parallel']),
     stage('applications','应用开发','从数据库执行、文件恢复到多节点存储，再开发交互与智能应用，检查可用性、安全和正确性。',['cs-data', 'cs-database', 'cs-db-internals', 'cs-file-systems', 'cs-distributed', 'cs-web', 'cs-hci', 'cs-graphics', 'cs-image-processing', 'cs-security', 'cs-ai-foundations', 'cs-engineering']),
@@ -19,12 +19,12 @@ export const learningSystems = {
     stage('motion','运动与守恒','先学单位与测量误差，再分析平动、平衡和刚体转动。',['physics-measurement', 'physics-motion', 'physics-statics', 'physics-rotation']),
     stage('waves','波与场','从电路和波的观测出发，先用声学和光学检验叠加与测量，再由感应进入交流谐振，用环流和通量推导电磁规律。',['physics-circuits', 'physics-waves', 'physics-signal-measurement', 'physics-optics', 'physics-fields', 'physics-ac-circuits', 'physics-electromagnetism']),
     stage('transport','材料与传输','从传热和热力学进入微观统计，再用连续介质模型检验流体输运、材料受力和热扩散。',['physics-thermal', 'physics-transport', 'physics-thermodynamics', 'physics-statistical', 'physics-fluids', 'physics-materials', 'physics-continuum']),
-    stage('systems','工程与近代物理','用分析力学建立模型，用反馈对照检验控制器，再从量子态、晶体进入能带与电子器件。',['physics-analytical-mechanics', 'physics-control', 'physics-feedback-design', 'physics-engineering', 'physics-modern', 'physics-light-measurement', 'physics-quantum', 'physics-solid-state', 'physics-electronic-materials']),
+    stage('systems','工程与近代物理','从分析力学过渡到相对论计时，用反馈对照检验控制器，再从量子态、晶体进入能带与器件。',['physics-analytical-mechanics', 'physics-special-relativity', 'physics-control', 'physics-feedback-design', 'physics-engineering', 'physics-modern', 'physics-light-measurement', 'physics-quantum', 'physics-solid-state', 'physics-electronic-materials']),
 
   ] },
   data: { title: '从可信记录到可复查结论', description: '先确定数据代表谁，再组织采集与比较，之后开展预测、解释并持续检验。', entry: ['会计算均值、比例和简单误差', '能区分记录、对象与指标'], outcome: '交付一份保留采集规则、评价过程、结论范围与复现步骤的分析报告。', stages: [
     stage('collection','采集与整理','明确记录对象与采集方法，建立可复算的数据流程，再把原始字段变成可用特征。',['data-quality', 'data-collection', 'data-exploration', 'data-pipeline', 'data-features']),
-    stage('comparison','统计与比较','先学抽样和估计，再检查漏报如何改变结果，最后用功效和因果假设设计比较。',['data-inference', 'data-statistical-models', 'data-missing-inference', 'data-experiment-design', 'data-causality', 'data-time-to-event']),
+    stage('comparison','统计与比较','先学抽样和估计，再用新证据更新概率，接着分析缺失并设计可检验的比较。',['data-inference', 'data-statistical-models', 'data-bayesian-inference', 'data-missing-inference', 'data-experiment-design', 'data-causality', 'data-time-to-event']),
     stage('prediction','模型与预测','先比较连续值、事件计数与分类的回归目标，再学习模型泛化、降维、神经网络、季节预测与排序。',['data-regression', 'data-count-rates', 'data-logistic', 'data-classification', 'data-model-training', 'data-dimension', 'data-neural', 'data-timeseries', 'data-seasonal-forecasting', 'data-clustering', 'data-recommendation']),
     stage('evaluation','评价与表达','用独立验证和误差解释形成报告，再核对上线版本、运行监测与回退条件。',['data-evaluation', 'data-validation', 'data-model-explanation', 'data-communication', 'data-operations']),
 
@@ -32,6 +32,10 @@ export const learningSystems = {
 };
 
 export const courseDependencies = {
+  'math-number-theory': ['math-discrete'],
+  'cs-language-types': ['cs-program-design', 'cs-compilers'],
+  'physics-special-relativity': ['physics-motion', 'physics-waves'],
+  'data-bayesian-inference': ['data-statistical-models'],
   'math-inverse-problems': ['math-numerical-linear', 'math-optimization'],
   'cs-network-performance': ['cs-protocols'],
   'physics-feedback-design': ['physics-control'],
@@ -95,14 +99,14 @@ export const courseDependencies = {
 'data-evaluation':['data-classification'],
 
   'math-multivariable': ['math-calculus', 'math-linear'],
-  'math-algebraic-structures': ['math-discrete', 'math-proof', 'math-linear'],
+  'math-algebraic-structures': ['math-discrete', 'math-proof', 'math-linear', 'math-number-theory'],
   'math-real-analysis': ['math-calculus', 'math-proof', 'math-multivariable'],
-  'cs-computability': ['cs-compilers', 'cs-graphs'],
+  'cs-computability': ['cs-compilers', 'cs-graphs', 'cs-language-types'],
   'cs-concurrent': ['cs-os', 'cs-protocols'],
   'cs-ai-foundations': ['cs-algorithms', 'cs-graphs', 'cs-data'],
   'physics-rotation': ['physics-motion', 'physics-statics'],
   'physics-thermodynamics': ['physics-thermal', 'physics-transport'],
-  'physics-modern': ['physics-waves', 'physics-optics', 'physics-electromagnetism'],
+  'physics-modern': ['physics-waves', 'physics-optics', 'physics-electromagnetism', 'physics-special-relativity'],
   'data-pipeline': ['data-quality', 'data-exploration'],
   'data-statistical-models': ['data-inference'],
   'data-model-training': ['data-regression', 'data-classification', 'data-statistical-models'],

@@ -15,7 +15,7 @@ export function mountAdvanced(host,type,{onSave}={}){
  const p=defaultParameters(config);let result=advancedModels[type](p,0),disposed=false,busy=false,baseline=null;const id='advanced-'+type;
  const fields=config.fields.map(([key,label,min,max,step,v,unit])=>`<label class="lab-field" for="${id}-${key}"><span>${esc(label)}<output data-advanced-output="${key}">${v} ${unit}</output></span><input id="${id}-${key}" data-advanced-param="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${v}"><small>${min} ${unit}<span>${max} ${unit}</span></small></label>`).join('');
  const select=config.select?`<label class="lab-field" for="${id}-select"><span>${config.select[1]}</span><select id="${id}-select" data-advanced-select="${config.select[0]}">${config.select[2].map(([v,label])=>`<option value="${esc(v)}" ${v===config.select[3]?'selected':''}>${esc(label)}</option>`).join('')}</select></label>`:'';
- host.innerHTML=`<section class="lab-advanced${isExpansion ? ' lab-expansion' : ''}${hasInstrument ? ' lab-instrument' : ''} subject-${config.subject}" style="--lab-accent:${colors[config.subject]}"><div class="advanced-workspace"><div class="advanced-main"><div class="advanced-visual"${hasInstrument ? ' tabindex="0" role="region" aria-label="实验图，可在窄屏横向滚动"' : ''}></div>${hasInstrument ? '<p class="lab-chart-scroll-hint">左右滑动查看全图</p>' : ''}</div><aside class="lab-controls"><div class="advanced-control-heading"><h3>实验参数</h3><button type="button" data-advanced-action="reset" class="text-link">重置</button></div>${fields}${select}${presets ? '<div class="lab-presets" role="group" aria-label="快速对照条件">' + presets + '</div>' : ''}</aside></div>${playbackMarkup(id)}${hasInstrument ? '' : '<div class="advanced-formula">' + esc(config.formula) + '</div>'}<div class="advanced-metrics" aria-live="off"></div><div class="advanced-baseline-tools"><button type="button" data-advanced-action="baseline" class="button secondary">固定当前读数作对照</button><button type="button" data-advanced-action="clear-baseline" class="text-link" hidden>清除对照</button><span class="advanced-baseline-status" role="status"></span></div><div class="advanced-bottom"><section class="advanced-observe"><h3>观察与解释</h3><p>${esc(config.guide)}</p><details><summary>模型条件与计算说明</summary>${hasInstrument ? '<p class="advanced-formula">' + esc(config.formula) + '</p>' : ''}<p>${esc(config.assumption)}</p></details></section><section class="advanced-record"><label for="${id}-note">实验记录</label><textarea id="${id}-note" maxlength="1200" placeholder="记录你的预测、参数改变、观察结果与解释…"></textarea><div><button type="button" data-advanced-action="save" class="primary">保存实验记录</button><span role="status" class="advanced-save-status"></span></div></section></div></section>`;
+ host.innerHTML=`<section class="lab-advanced${isExpansion ? ' lab-expansion' : ''}${hasInstrument ? ' lab-instrument' : ''} subject-${config.subject}" style="--lab-accent:${colors[config.subject]}"><div class="advanced-workspace"><div class="advanced-main"><div class="advanced-visual"${hasInstrument ? ' tabindex="0" role="region" aria-label="实验图，可在窄屏横向滚动"' : ''}></div>${hasInstrument ? '<p class="lab-chart-scroll-hint">左右滑动查看全图</p>' : ''}</div><aside class="lab-controls"><div class="advanced-control-heading"><h3>实验参数</h3><button type="button" data-advanced-action="reset" class="text-link">重置</button></div>${fields}${select}${presets ? '<div class="lab-presets" role="group" aria-label="快速对照条件">' + presets + '</div>' : ''}</aside></div>${playbackMarkup(id)}${hasInstrument ? '' : '<div class="advanced-formula">' + esc(config.formula) + '</div>'}<div class="advanced-metrics" aria-live="off"></div><div class="advanced-baseline-tools"><button type="button" data-advanced-action="baseline" class="button secondary">固定当前读数作对照</button><button type="button" data-advanced-action="seek-baseline" class="text-link" hidden>回到对照步</button><button type="button" data-advanced-action="clear-baseline" class="text-link" hidden>清除对照</button><span class="advanced-baseline-status" role="status"></span></div><div class="advanced-bottom"><section class="advanced-observe"><h3>观察与解释</h3><p>${esc(config.guide)}</p><details><summary>模型条件与计算说明</summary>${hasInstrument ? '<p class="advanced-formula">' + esc(config.formula) + '</p>' : ''}<p>${esc(config.assumption)}</p></details></section><section class="advanced-record"><label for="${id}-note">实验记录</label><textarea id="${id}-note" maxlength="1200" placeholder="记录你的预测、参数改变、观察结果与解释…"></textarea><div><button type="button" data-advanced-action="save" class="primary">保存实验记录</button><span role="status" class="advanced-save-status"></span></div></section></div></section>`;
  const root=host.firstElementChild,q=s=>root.querySelector(s);
  const displayedValue = (key, unit, value) => value != null && (key === 'hitRate' || (isExpansion && unit === '%')) ? value * 100 : value;
  const metricUnit = (key, unit) => key === 'hitRate' ? '%' : unit;
@@ -37,8 +37,31 @@ export function mountAdvanced(host,type,{onSave}={}){
    updateMetrics();
  };
  const playback=bindPlayback(root,{getMax:()=>result.totalSteps,onFrame:update,interval:config.frameInterval ?? (type==='heatDiffusion'||type==='bandDispersion'?75:['complex','series','leastSquares','lever','collision','conduction','refraction','abtest','pca','roc','forecast','spring','trig','waves','induction','buoyancy','vector','projection','taylor','rc','resonance','bayes','selection'].includes(type)?55:400)});
- const sync=()=>{config.fields.forEach(([key,,,,,,unit])=>{q(`[data-advanced-output="${key}"]`).textContent=num(p[key])+' '+unit;q(`[data-advanced-param="${key}"]`).value=p[key];});if(config.select)q('[data-advanced-select]').value=p[config.select[0]];playback.reset();};
- const input=e=>{const key=e.target.dataset.advancedParam;if(!key)return;const field=config.fields.find(f=>f[0]===key),value=Number(e.target.value);if(field&&Number.isFinite(value)){p[key]=Math.max(field[2],Math.min(field[3],value));sync();}};
+ const fieldRange = ([key,,min,max]) => config.fieldBounds?.[key]?.(p) || [min,max];
+ const sync = () => {
+   for (const field of config.fields) {
+     const [key,,,,,,unit] = field;
+     const [min,max] = fieldRange(field);
+     p[key] = Math.max(min, Math.min(max, p[key]));
+     const parameter = q(`[data-advanced-param="${key}"]`);
+     if (config.fieldBounds?.[key]) {
+       parameter.min = min;
+       parameter.max = max;
+     }
+     parameter.value = p[key];
+     q(`[data-advanced-output="${key}"]`).textContent = num(p[key]) + ' ' + unit;
+   }
+   if (config.select) q('[data-advanced-select]').value = p[config.select[0]];
+   playback.reset();
+ };
+ const input = event => {
+   const key = event.target.dataset.advancedParam;
+   if (!Object.hasOwn(p, key) || !config.fields.some(field => field[0] === key)) return;
+   const value = Number(event.target.value);
+   if (!Number.isFinite(value)) return;
+   p[key] = value;
+   sync();
+ };
  const change=e=>{if(e.target.dataset.advancedSelect&&config.select){p[config.select[0]]=e.target.value;playback.reset();}};
  const click = async event => {
    const preset = event.target.closest('[data-advanced-preset]')?.dataset.advancedPreset;
@@ -50,12 +73,21 @@ export function mountAdvanced(host,type,{onSave}={}){
      return;
    }
    const action = event.target.closest('[data-advanced-action]')?.dataset.advancedAction;
+   if (action === 'seek-baseline' && baseline) {
+     playback.seek(baseline.parameters.step);
+     const atEnd = result.step < baseline.parameters.step;
+     q('.advanced-baseline-status').textContent = atEnd
+       ? '当前条件只到第 ' + result.step + ' 步。对照为第 ' + baseline.parameters.step + ' 步。'
+       : '已回到对照的第 ' + result.step + ' 步';
+     return;
+   }
    if (action === 'baseline' || action === 'clear-baseline') {
      playback.pause();
      baseline = action === 'baseline'
        ? { parameters: { ...p, step: result.step }, metrics: Object.fromEntries(config.metrics.map(([key]) => [key, result[key]])) }
        : null;
      q('[data-advanced-action="clear-baseline"]').hidden = !baseline;
+     q('[data-advanced-action="seek-baseline"]').hidden = !baseline;
      q('.advanced-baseline-status').textContent = baseline ? '已固定第 ' + result.step + ' 步读数' : '';
      updateMetrics();
      return;

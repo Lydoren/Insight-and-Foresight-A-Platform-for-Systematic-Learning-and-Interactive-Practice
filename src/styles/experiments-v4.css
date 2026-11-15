@@ -245,7 +245,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 18px;
   }
-  #main .experiments-v4 .lab-instrument .advanced-control-heading, .lab-presets { grid-column: 1/-1; }
+  #main .experiments-v4 .lab-instrument .advanced-control-heading, .lab-presets, .lab-control-readout { grid-column: 1/-1; }
 }
 @media (max-width: 760px) {
   #main .experiments-v4.exp-instrument .exp-page-heading { padding: 12px 0; }

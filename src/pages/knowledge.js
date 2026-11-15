@@ -55,7 +55,7 @@ function renderDetail(selected, nodes) {
   const selectedIndex = nodes.findIndex(node => node.id === selected.id);
   const navigation = nodes.length > 1 ? `<div class="kg-detail-nav">${button('graph-node', '‹ 上一个', 'secondary', `data-value="${nodes[(selectedIndex - 1 + nodes.length) % nodes.length].id}" aria-label="查看上一个知识点"`)}${button('graph-node', '下一个 ›', 'secondary', `data-value="${nodes[(selectedIndex + 1) % nodes.length].id}" aria-label="查看下一个知识点"`)}</div>` : '';
   return `<aside class="graph-detail kg-detail" aria-label="知识点详情" style="--detail-color:${colors.accent};--detail-soft:${colors.soft}">
-    <div class="kg-detail-top"><h2>知识点详情</h2>${navigation}</div>
+    ${navigation ? '<div class="kg-detail-top">' + navigation + '</div>' : ''}
     <header class="kg-detail-heading"><span class="kg-detail-symbol"></span><div><h2>${esc(selected.label)}</h2><span class="kg-subject-tag">${esc(subjectName(selected.subject))}</span><span class="kg-subject-tag">${esc(course?.title || "课程")}</span></div></header>
     <section class="kg-definition"><h3>概念定义</h3><p>${esc(selected.description)}</p>${chapter?.formula ? `<h3 class="kg-formula-label">核心公式</h3><div class="kg-formula">${esc(chapter.formula)}</div>` : ''}<span class="kg-learning-status ${knowledgeState(selected)}"><i></i>${statusNames[knowledgeState(selected)]}</span></section>
     ${prerequisites.length ? '<section><h3>前置知识</h3><div class="kg-detail-links">' + prerequisites.map(nodeLink).join('') + '</div></section>' : ''}

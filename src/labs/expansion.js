@@ -18,33 +18,41 @@ import { physicsDataDefinitions, physicsDataModels, physicsDataVisuals } from '.
 
 import { sequenceMathDefinitions, sequenceMathModels, sequenceMathVisuals } from './sequence-math.js';
 import { topicsMathDefinitions, topicsMathModels, topicsMathVisuals } from './topics-math.js';
+import { methodsMathDefinitions, methodsMathModels, methodsMathVisuals } from './methods-math.js';
 import { sequenceCsDefinitions, sequenceCsModels, sequenceCsVisuals } from './sequence-cs.js';
 import { topicsCsDefinitions, topicsCsModels, topicsCsVisuals } from './topics-cs.js';
+import { methodsCsDefinitions, methodsCsModels, methodsCsVisuals } from './methods-cs.js';
 import { sequencePhysicsDefinitions, sequencePhysicsModels, sequencePhysicsVisuals } from './sequence-physics.js';
 import { topicsPhysicsDefinitions, topicsPhysicsModels, topicsPhysicsVisuals } from './topics-physics.js';
+import { methodsPhysicsDefinitions, methodsPhysicsModels, methodsPhysicsVisuals } from './methods-physics.js';
 import { sequenceDataDefinitions, sequenceDataModels, sequenceDataVisuals } from './sequence-data.js';
 import { topicsDataDefinitions, topicsDataModels, topicsDataVisuals } from './topics-data.js';
+import { methodsDataDefinitions, methodsDataModels, methodsDataVisuals } from './methods-data.js';
 export const expansionDefinitions = {
   ...mathExpansionDefinitions,
   ...nextMathDefinitions,
   ...deepenMathDefinitions,
   ...sequenceMathDefinitions,
   ...topicsMathDefinitions,
+  ...methodsMathDefinitions,
   ...csExpansionDefinitions,
   ...nextCsDefinitions,
   ...deepenCsDefinitions,
   ...sequenceCsDefinitions,
   ...topicsCsDefinitions,
+  ...methodsCsDefinitions,
   ...physicsExpansionDefinitions,
   ...nextPhysicsDefinitions,
   ...deepenPhysicsDefinitions,
   ...sequencePhysicsDefinitions,
   ...topicsPhysicsDefinitions,
+  ...methodsPhysicsDefinitions,
   ...dataExpansionDefinitions,
   ...nextDataDefinitions,
   ...deepenDataDefinitions,
   ...sequenceDataDefinitions,
   ...topicsDataDefinitions,
+  ...methodsDataDefinitions,
   ...mathCsDefinitions,
   ...physicsDataDefinitions,
 };
@@ -55,21 +63,25 @@ export const expansionModels = {
   ...deepenMathModels,
   ...sequenceMathModels,
   ...topicsMathModels,
+  ...methodsMathModels,
   ...csExpansionModels,
   ...nextCsModels,
   ...deepenCsModels,
   ...sequenceCsModels,
   ...topicsCsModels,
+  ...methodsCsModels,
   ...physicsExpansionModels,
   ...nextPhysicsModels,
   ...deepenPhysicsModels,
   ...sequencePhysicsModels,
   ...topicsPhysicsModels,
+  ...methodsPhysicsModels,
   ...dataExpansionModels,
   ...nextDataModels,
   ...deepenDataModels,
   ...sequenceDataModels,
   ...topicsDataModels,
+  ...methodsDataModels,
   ...mathCsModels,
   ...physicsDataModels,
 };
@@ -80,21 +92,25 @@ export const expansionVisuals = {
   ...deepenMathVisuals,
   ...sequenceMathVisuals,
   ...topicsMathVisuals,
+  ...methodsMathVisuals,
   ...csExpansionVisuals,
   ...nextCsVisuals,
   ...deepenCsVisuals,
   ...sequenceCsVisuals,
   ...topicsCsVisuals,
+  ...methodsCsVisuals,
   ...physicsExpansionVisuals,
   ...nextPhysicsVisuals,
   ...deepenPhysicsVisuals,
   ...sequencePhysicsVisuals,
   ...topicsPhysicsVisuals,
+  ...methodsPhysicsVisuals,
   ...dataExpansionVisuals,
   ...nextDataVisuals,
   ...deepenDataVisuals,
   ...sequenceDataVisuals,
   ...topicsDataVisuals,
+  ...methodsDataVisuals,
   ...mathCsVisuals,
   ...physicsDataVisuals,
 };

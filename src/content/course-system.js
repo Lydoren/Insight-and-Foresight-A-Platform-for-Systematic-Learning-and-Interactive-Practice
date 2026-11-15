@@ -5,19 +5,19 @@ export const learningSystems = {
     stage('quantity','数量与空间','用数量和证明表达关系，再用向量和矩阵描述空间变换。',['math-basics', 'math-proof', 'math-geometry', 'math-linear', 'math-spectral']),
     stage('change','连续变化与多变量','从周期和单变量变化进入多变量与向量场，再学习复积分与周期信号分解。',['math-trigonometry', 'math-complex', 'math-calculus', 'math-multivariable', 'math-vector-calculus', 'math-complex-analysis', 'math-fourier']),
     stage('discrete','离散结构与随机','先学计数和等价关系，再用同余理解整数结构，最后从单次随机变量走向多步状态预测。',['math-discrete', 'math-number-theory', 'math-algebraic-structures', 'math-probability', 'math-random-variables', 'math-markov']),
-    stage('models','分析与建模','从收敛与可测集合出发建立积分，用数值方法求解方程，以微分方程检验模型，再区分反演噪声与估计偏差。',['math-real-analysis', 'math-metric-topology', 'math-measure', 'math-numerical', 'math-numerical-linear', 'math-differential', 'math-pde', 'math-optimization', 'math-modeling', 'math-inverse-problems', 'math-network-flow']),
+    stage('models','分析与建模','从收敛与积分进入函数空间和最佳逼近，再用数值求解、微分方程及反演检验模型。',['math-real-analysis', 'math-metric-topology', 'math-measure', 'math-function-spaces', 'math-numerical', 'math-numerical-linear', 'math-differential', 'math-pde', 'math-optimization', 'math-modeling', 'math-inverse-problems', 'math-network-flow']),
 
   ] },
   cs: { title: '从可执行步骤到可靠系统', description: '先写出可检查的程序，再理解数据、运行与通信，最后实现可以测试和维护的应用。', entry: ['能够使用浏览器与文本编辑器', '能把一个任务拆成清楚的步骤'], outcome: '完成一个有输入约定、数据结构、异常处理和回归用例的小应用。', stages: [
     stage('software','软件基础','从小程序进入数据抽象和递归，再追踪源码转换、类型检查与实际运行。',['cs-programming', 'cs-program-design', 'cs-compilers', 'cs-language-types']),
     stage('structures','数据结构与算法','按线性结构、树堆与图组织计算，再区分可判定性、求解难度与验证成本。',['cs-algorithms', 'cs-sequences', 'cs-trees', 'cs-graphs', 'cs-computability', 'cs-complexity']),
     stage('hardware','硬件与运行','从数字逻辑和指令进入操作系统，理解网络队列如何影响延迟，再比较嵌入式采样、并发与并行计算的成本。',['cs-digital', 'cs-architecture', 'cs-memory', 'cs-systems', 'cs-protocols', 'cs-network-performance', 'cs-os', 'cs-embedded', 'cs-concurrent', 'cs-parallel']),
-    stage('applications','应用开发','从数据库执行、文件恢复到多节点存储，再开发交互与智能应用，检查可用性、安全和正确性。',['cs-data', 'cs-database', 'cs-db-internals', 'cs-file-systems', 'cs-distributed', 'cs-web', 'cs-hci', 'cs-graphics', 'cs-image-processing', 'cs-security', 'cs-ai-foundations', 'cs-engineering']),
+    stage('applications','应用开发','从存储、恢复和交互出发，用状态与契约写明操作条件，再验证应用行为。',['cs-data', 'cs-database', 'cs-db-internals', 'cs-file-systems', 'cs-distributed', 'cs-web', 'cs-hci', 'cs-graphics', 'cs-image-processing', 'cs-security', 'cs-ai-foundations', 'cs-software-design', 'cs-engineering']),
 
   ] },
   physics: { title: '从测量现象到解释系统', description: '先用力、能量和守恒分析对象，再认识不同物理过程，最后讨论控制和工程边界。', entry: ['理解基本单位和比例', '会读坐标图并表示向量方向'], outcome: '完成一次说明假设、计算、测量偏差与验证方法的工程分析。', stages: [
     stage('motion','运动与守恒','先学单位与测量误差，再分析平动、平衡和刚体转动。',['physics-measurement', 'physics-motion', 'physics-statics', 'physics-rotation']),
-    stage('waves','波与场','从电路和波的观测出发，先用声学和光学检验叠加与测量，再由感应进入交流谐振，用环流和通量推导电磁规律。',['physics-circuits', 'physics-waves', 'physics-signal-measurement', 'physics-optics', 'physics-fields', 'physics-ac-circuits', 'physics-electromagnetism']),
+    stage('waves','波与场','从电路和波的观测出发，先用声学和光学检验叠加与测量，再由感应和交流进入电磁规律，分析信号在长线上传播与反射。',['physics-circuits', 'physics-waves', 'physics-signal-measurement', 'physics-optics', 'physics-fields', 'physics-ac-circuits', 'physics-electromagnetism', 'physics-transmission-lines']),
     stage('transport','材料与传输','从传热和热力学进入微观统计，再用连续介质模型检验流体输运、材料受力和热扩散。',['physics-thermal', 'physics-transport', 'physics-thermodynamics', 'physics-statistical', 'physics-fluids', 'physics-materials', 'physics-continuum']),
     stage('systems','工程与近代物理','从分析力学过渡到相对论计时，用反馈对照检验控制器，再从量子态、晶体进入能带与器件。',['physics-analytical-mechanics', 'physics-special-relativity', 'physics-control', 'physics-feedback-design', 'physics-engineering', 'physics-modern', 'physics-light-measurement', 'physics-quantum', 'physics-solid-state', 'physics-electronic-materials']),
 
@@ -25,13 +25,17 @@ export const learningSystems = {
   data: { title: '从可信记录到可复查结论', description: '先确定数据代表谁，再组织采集与比较，之后开展预测、解释并持续检验。', entry: ['会计算均值、比例和简单误差', '能区分记录、对象与指标'], outcome: '交付一份保留采集规则、评价过程、结论范围与复现步骤的分析报告。', stages: [
     stage('collection','采集与整理','明确记录对象与采集方法，建立可复算的数据流程，再把原始字段变成可用特征。',['data-quality', 'data-collection', 'data-exploration', 'data-pipeline', 'data-features']),
     stage('comparison','统计与比较','先学抽样和估计，再用新证据更新概率，接着分析缺失并设计可检验的比较。',['data-inference', 'data-statistical-models', 'data-bayesian-inference', 'data-missing-inference', 'data-experiment-design', 'data-causality', 'data-time-to-event']),
-    stage('prediction','模型与预测','先比较连续值、事件计数与分类的回归目标，再学习模型泛化、降维、神经网络、季节预测与排序。',['data-regression', 'data-count-rates', 'data-logistic', 'data-classification', 'data-model-training', 'data-dimension', 'data-neural', 'data-timeseries', 'data-seasonal-forecasting', 'data-clustering', 'data-recommendation']),
+    stage('prediction','模型与预测','先比较连续值、事件计数与分类的回归目标，再学习模型泛化、降维、神经网络、时空预测与排序。',['data-regression', 'data-count-rates', 'data-logistic', 'data-classification', 'data-model-training', 'data-dimension', 'data-neural', 'data-timeseries', 'data-seasonal-forecasting', 'data-spatial-modeling', 'data-clustering', 'data-recommendation']),
     stage('evaluation','评价与表达','用独立验证和误差解释形成报告，再核对上线版本、运行监测与回退条件。',['data-evaluation', 'data-validation', 'data-model-explanation', 'data-communication', 'data-operations']),
 
   ] },
 };
 
 export const courseDependencies = {
+  'math-function-spaces': ['math-measure', 'math-spectral'],
+  'cs-software-design': ['cs-program-design', 'cs-database'],
+  'physics-transmission-lines': ['physics-electromagnetism', 'physics-ac-circuits'],
+  'data-spatial-modeling': ['data-regression', 'data-model-training'],
   'math-number-theory': ['math-discrete'],
   'cs-language-types': ['cs-program-design', 'cs-compilers'],
   'physics-special-relativity': ['physics-motion', 'physics-waves'],
@@ -118,7 +122,7 @@ export const courseDependencies = {
   'cs-programming':[], 'cs-digital':['cs-programming'], 'cs-algorithms':['cs-program-design'],
   'cs-data':['cs-programming'], 'cs-database':['cs-data'], 'cs-systems':['cs-digital'],
   'cs-protocols':['cs-systems'], 'cs-web':['cs-programming'], 'cs-security':['cs-web','cs-database'],
-  'cs-engineering':['cs-hci','cs-algorithms','cs-concurrent','cs-db-internals'],
+  'cs-engineering':['cs-hci','cs-algorithms','cs-concurrent','cs-db-internals','cs-software-design'],
   'physics-motion':['physics-measurement'], 'physics-thermal':['physics-motion'], 'physics-circuits':['physics-measurement'],
   'physics-waves':['physics-motion'], 'physics-optics':['physics-waves'], 'physics-fluids':['physics-motion'],
   'physics-fields':['physics-circuits','physics-motion'], 'physics-materials':['physics-motion','physics-thermal'],

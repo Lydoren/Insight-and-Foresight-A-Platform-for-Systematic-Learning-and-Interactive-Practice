@@ -6,7 +6,7 @@ const step = (id, title, courseId, chapterId, lab, problem, relation, reasoning,
 export const studies = [
   {
     id: 'reliable-calculation', subject: 'math', title: '从近似计算到可靠结论', summary: '误差、收敛与模型验证',
-    courseIds: ['math-basics','math-proof','math-trigonometry','math-complex','math-complex-analysis','math-fourier','math-calculus','math-multivariable','math-vector-calculus','math-real-analysis','math-metric-topology','math-measure','math-numerical','math-numerical-linear','math-differential','math-pde'],
+    courseIds: ['math-basics','math-proof','math-trigonometry','math-complex','math-complex-analysis','math-fourier','math-calculus','math-multivariable','math-vector-calculus','math-real-analysis','math-metric-topology','math-measure','math-function-spaces','math-numerical','math-numerical-linear','math-differential','math-pde'],
     goal: '给出近似值时，同时交代误差、停止条件和适用范围。',
     steps: [
       step('interval','用区间约束误差','math-numerical','bisection-method','bisection',
@@ -68,7 +68,7 @@ export const studies = [
   },
   {
     id:'structure-cost',subject:'cs',title:'数据结构如何影响程序性能',summary:'从操作次数，理解结构的选择',
-    courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-graphs','cs-complexity','cs-ai-foundations','cs-data','cs-database','cs-db-internals','cs-file-systems','cs-distributed','cs-engineering'],
+    courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-graphs','cs-complexity','cs-ai-foundations','cs-data','cs-database','cs-db-internals','cs-file-systems','cs-distributed','cs-software-design','cs-engineering'],
     goal:'说明操作、规模和结构的关系，并用边界用例检验实现。',
     steps:[
       step('sequence','数组与链表','cs-sequences','cs-sequences-3','linkedList',
@@ -161,7 +161,7 @@ export const studies = [
   },
   {
     id:'energy-flow',subject:'physics',title:'沿着能量流检查系统',summary:'热阻、电路与反馈的共同结构',
-    courseIds:['physics-circuits','physics-waves','physics-signal-measurement','physics-optics','physics-fields','physics-ac-circuits','physics-electromagnetism','physics-special-relativity','physics-modern','physics-light-measurement','physics-quantum','physics-solid-state','physics-electronic-materials','physics-thermal','physics-transport','physics-thermodynamics','physics-statistical','physics-control','physics-feedback-design'],
+    courseIds:['physics-circuits','physics-waves','physics-signal-measurement','physics-optics','physics-fields','physics-ac-circuits','physics-electromagnetism','physics-transmission-lines','physics-special-relativity','physics-modern','physics-light-measurement','physics-quantum','physics-solid-state','physics-electronic-materials','physics-thermal','physics-transport','physics-thermodynamics','physics-statistical','physics-control','physics-feedback-design'],
     goal:'用守恒确定流量，再检查模型条件、损耗和反馈。',
     steps:[
       step('heat','多层材料怎样阻碍热流','physics-transport','physics-transport-3','conduction',
@@ -223,7 +223,7 @@ export const studies = [
   },
   {
     id:'trust-prediction',subject:'data',title:'预测什么时候值得相信',summary:'评价指标、时间边界与决策代价',
-    courseIds:['data-regression','data-count-rates','data-logistic','data-classification','data-model-training','data-dimension','data-neural','data-timeseries','data-seasonal-forecasting','data-clustering','data-recommendation','data-evaluation','data-validation','data-model-explanation','data-communication','data-operations'],
+    courseIds:['data-regression','data-count-rates','data-logistic','data-classification','data-model-training','data-dimension','data-neural','data-timeseries','data-seasonal-forecasting','data-spatial-modeling','data-clustering','data-recommendation','data-evaluation','data-validation','data-model-explanation','data-communication','data-operations'],
     goal:'将预测与独立验证分开，说明错误代价和发布后的复查方法。',
     steps:[
       step('metric','好指标不止一个','data-evaluation','data-evaluation-5','roc',

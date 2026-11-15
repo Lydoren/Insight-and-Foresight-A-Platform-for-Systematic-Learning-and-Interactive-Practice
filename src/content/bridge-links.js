@@ -7,6 +7,11 @@ export function connectCurriculumBridges(state) {
 
   const links = [
     ...graphCoverageBridges,
+    ['n-math-spectral-orthogonal-fit', concept('math-function-spaces', 3), '把矩阵列空间的垂直残差迁移到函数内积，检验近似误差最小。'],
+    ['k-database-transaction', concept('cs-software-design', 2), '让藏书状态、持有人和操作回执在同一个提交边界满足约束。'],
+    [concept('cs-software-design', 4), 'k-testing-cases', '把允许与拒绝的事件轨迹写成用例，逐步对照状态和预期回执。'],
+    ['n-physics-ac-circuits-series-impedance', concept('physics-transmission-lines', 2), '先区分阻抗与单独的电阻，再比较负载阻抗和线路特性阻抗。'],
+    ['k-geometry-distance', concept('data-spatial-modeling', 0), '用平面坐标和单位一致的距离描述校园测点关系。'],
     [concept('math-number-theory', 0), concept('math-algebraic-structures', 1), '从同余类的等价关系入手，核对剩余类上的运算何时给出一致结果。'],
     [concept('cs-language-types', 1), concept('cs-computability', 0), '先把表达式的机器求值写成明确步骤，再区分可执行过程与可判定问题。'],
     [concept('physics-special-relativity', 1), concept('physics-modern', 0), '用光钟的两个参考系对应同一发射和返回事件，再解释时间与距离的测量口径。'],
@@ -71,6 +76,14 @@ export function connectCurriculumBridges(state) {
     if (type === '前置') prerequisites.set(to, [...(prerequisites.get(to) || []), from]);
     edges.push({ from, to, type, explanation });
   }
+  const applications = [
+    [concept('math-function-spaces', 3), concept('data-dimension', 0), '比较函数逼近和有限维数据压缩，二者都可用正交投影拆分保留量与残差。'],
+    [concept('math-function-spaces', 4), concept('physics-signal-measurement', 1), '用不同范数解释同一次重构的能量误差与单点最大误差。'],
+    [concept('cs-software-design', 3), concept('data-operations', 0), '用稳定的处理标识与回执约束重复任务，对照上线后的记录完整性。'],
+    [concept('physics-transmission-lines', 3), concept('cs-network-performance', 0), '把物理传播时间从排队等待和串行发送时间中分开核对。'],
+    [concept('data-spatial-modeling', 3), 'a-validation-folds', '整片留出是用位置形成验证分组的例子，用它检查未布点区域的外推。'],
+  ];
+  for (const [from, to, explanation] of applications) edges.push({ from, to, type: '应用', explanation });
   const knowledge = state.knowledge.map(node => prerequisites.has(node.id)
     ? { ...node, prerequisites: [...prerequisites.get(node.id), ...node.prerequisites] }
     : node);

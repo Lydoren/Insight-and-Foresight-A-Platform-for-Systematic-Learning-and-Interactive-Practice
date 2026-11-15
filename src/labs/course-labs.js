@@ -13,13 +13,24 @@ for (const course of courses) {
   }
 }
 
+const extraLabChapters = {
+  functionProjection: ['math-spectral-orthogonal-fit'],
+  stateWorkflow: ['database-transaction'],
+  lineReflection: ['physics-ac-circuits-series-impedance'],
+  spatialInterpolation: ['validation-folds'],
+};
+const chapterOwners = new Map(courses.flatMap(course => course.chapters.map(chapter => [chapter.id, { course, chapter }])));
+
 export function labLessons(id) {
   const linked = chapterLinks.get(id) || [];
+  const suggested = Object.hasOwn(extraLabChapters, id)
+    ? extraLabChapters[id].map(chapterId => chapterOwners.get(chapterId)) : [];
   const definition = advancedDefinitions[id];
   const course = courseMap.get(definition?.courseId)?.course;
   const chapter = course?.chapters.find(item => item.id === definition?.chapterId);
-  if (!chapter || linked.some(item => item.chapter === chapter)) return linked;
-  return [{ course, chapter }, ...linked];
+  const associated = [...linked, ...suggested];
+  if (!chapter || linked.some(item => item.chapter === chapter)) return associated;
+  return [{ course, chapter }, ...associated];
 }
 
 const labsByChapter = new Map();

@@ -106,12 +106,11 @@
 .kg-search-empty p{font-size:13px;line-height:1.8}
 
 .knowledge-v2 .kg-detail{padding:18px 21px;top:18px}
-.kg-detail-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
-.knowledge-v2 .kg-detail-top h2{font-size:16px;margin:0;white-space:nowrap}
+.kg-detail-top{display:flex;justify-content:flex-end;align-items:center;margin-bottom:13px}
 .kg-detail-nav{display:flex;gap:5px}
 .knowledge-v2 .kg-detail-nav button{font-size:10px;min-height:27px;padding:4px 8px;border-radius:9px;white-space:nowrap;background:#fbfcf9}
 .kg-detail-heading{gap:12px}
-.knowledge-v2 .kg-detail h2{font-size:22px}.knowledge-v2 .kg-detail-top h2{font-size:16px}
+.knowledge-v2 .kg-detail h2{font-size:22px}
 .kg-detail-symbol{width:25px;height:25px;margin-top:12px}
 .kg-subject-tag{margin:3px 5px 0 0;font-size:10px}
 .knowledge-v2 .kg-detail h3{font-size:14px}.knowledge-v2 .kg-detail p{font-size:12px}.kg-detail .kg-definition p{font-size:13px}

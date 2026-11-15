@@ -128,8 +128,8 @@ test('a false save result reports failure and permits retry', async () => {
   } finally { globalThis.document = original; }
 });
 
-test('unified lab entry exposes ninety-two definitions and dispatches existing experiments', () => {
-  assert.equal(Object.keys(labDefinitions).length, 92);
+test('unified lab entry exposes ninety-six definitions and dispatches existing experiments', () => {
+  assert.equal(Object.keys(labDefinitions).length, 96);
   assert.equal(labDefinitions.derivative.subject, 'math'); assert.equal(labDefinitions.sort.subject, 'cs');
   assert.equal(labDefinitions.motion.subject, 'physics'); assert.equal(labDefinitions.regression.subject, 'data');
   const original = globalThis.document;

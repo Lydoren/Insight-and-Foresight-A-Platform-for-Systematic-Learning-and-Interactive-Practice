@@ -100,7 +100,7 @@ export function lesson(courseId, chapterId) {
   const outline = '<aside class="outline"><div class="lesson-series">'
     + link('#/series/' + course.subject, icon(subjectIcon(course.subject)) + esc(subjectLabel(course.subject)))
     + '<h2>' + esc(course.title) + '</h2><p>' + esc(stage?.title || '') + ' · 第 ' + (index + 1) + ' 节 / 共 ' + course.chapters.length + ' 节</p></div>'
-    + '<h3>课程目录</h3><div class="lesson-chapter-links">'
+    + '<div class="lesson-chapter-links" aria-label="课程目录">'
     + course.chapters.map((item, i) => link(learnHref(course.id, item.id),
       '<span class="step-dot">' + (state.completed.includes(lessonKey(course, item)) ? icon('check') : i + 1)
       + '</span><span>' + esc(item.title) + '</span>', item.id === chapter.id ? 'active' : '')).join('')

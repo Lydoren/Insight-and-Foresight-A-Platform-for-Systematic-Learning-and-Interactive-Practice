@@ -1,6 +1,6 @@
 # 仓库目录指南
 
-本目录是源码仓库根目录。`index.html`、`src/`、`assets/` 共同构成网页，测试、预览脚本和文档服务后续维护。参考图、临时脚本和验收截图保存在项目外的 `准备/` 目录中。本轮工作位于 `准备/2026-11-20-课程体系与实验深化/`，正式目录按已验收文件清单同步。
+本目录是源码仓库根目录。`index.html`、`src/`、`assets/` 共同构成网页，测试、预览脚本和文档服务后续维护。参考图、临时脚本和验收截图保存在项目外的 `准备/` 目录中。本轮工作位于 `准备/2026-11-20-课内动态教学与导航/`，正式目录按已验收文件清单同步。
 
 ## 根目录
 
@@ -39,8 +39,9 @@
 | curriculum-advanced.js | 进一步深化到 40 课程、240 章/知识点 |
 | curriculum-202611.js、curriculum-nov-depth.js、curriculum-nov-contexts.js、curriculum-nov-cases.js、curriculum-nov-transfers.js | 新增12课程/72章，推演、独立题干、案例与16项应用迁移；保持内容层纯数据 |
 | lesson-depth.js | 分步推演、常见误区与迁移任务 |
-| course-cases.js | 125 个综合案例，每门课程末章一个，包含推导、模型限制和延伸任务 |
-| revision.js、revision-math.js、revision-cs.js、revision-physics.js、revision-data.js | 按既有章节 ID 深化 68 章，增加 136 道练习，并同步图谱说明及八个实验绑定 |
+| course-cases.js | 129 个综合案例，每门课程末章一个，包含推导、模型限制和延伸任务 |
+| revision.js、revision-math.js、revision-cs.js、revision-physics.js、revision-data.js | 按既有章节 ID 深化 92 章，增加 184 道练习，并同步图谱说明及八个实验绑定 |
+| dynamic-*.js | 四门新增课程与旧章深化，沿用课程、练习、图谱的公共数据格式 |
 | practice-expansion.js、advanced-questions.js | 前两层题库扩充及章节映射 |
 | reasoning-questions.js | 160 道推理题 |
 | core-curriculum.js、core-math.js、core-cs.js、core-physics.js、core-data-pipeline.js、core-data-statistics.js、core-data-training.js | 四科主干课程稿与适配层，补充 12 门课程、72 章、144 题。|

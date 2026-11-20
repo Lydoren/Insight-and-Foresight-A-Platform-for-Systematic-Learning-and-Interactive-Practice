@@ -6,9 +6,9 @@ import { extensionVisual } from '../src/labs/extension.js';
 import { labDefinitions } from '../src/labs/index.js';
 const near=(a,b,tolerance=1e-9)=>assert.ok(Math.abs(a-b)<tolerance,`${a} ≠ ${b}`);
 
-test('108 个实验分属四学科，每学科恰好二十七个且第一轮扩展可渲染',()=>{
-  assert.equal(Object.keys(labDefinitions).length,108);
-  for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(x=>x.subject===subject).length,27);
+test('112 个实验分属四学科，每学科恰好二十八个且第一轮扩展可渲染',()=>{
+  assert.equal(Object.keys(labDefinitions).length,112);
+  for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(x=>x.subject===subject).length,28);
   for(const [type,config] of Object.entries(extensionDefinitions)){
     const p=Object.fromEntries(config.fields.map(([key,,,,,value])=>[key,value]));if(config.select)p[config.select[0]]=config.select[3];
     const r=extensionModels[type](p),html=extensionVisual(type,p,r);

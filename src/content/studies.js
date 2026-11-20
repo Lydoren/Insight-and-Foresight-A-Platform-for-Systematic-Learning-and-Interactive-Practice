@@ -37,7 +37,7 @@ export const studies = [
   },
   {
     id: 'constrained-choice', subject:'math', title:'把约束变成可比较的方案', summary:'线性关系、边界与敏感性',
-    courseIds:['math-geometry','math-linear','math-spectral','math-discrete','math-number-theory','math-algebraic-structures','math-probability','math-random-variables','math-markov','math-optimization','math-modeling','math-inverse-problems','math-network-flow'],
+    courseIds:['math-geometry','math-linear','math-spectral','math-discrete','math-number-theory','math-combinatorics','math-algebraic-structures','math-probability','math-random-variables','math-markov','math-optimization','math-modeling','math-inverse-problems','math-network-flow'],
     goal:'把目标、可行域和条件变化分别说明，避免只给一个最优数值。',
     steps:[
       step('feasible','先检查方案能否成立','math-optimization','math-optimization-2','linearProgram',
@@ -68,7 +68,7 @@ export const studies = [
   },
   {
     id:'structure-cost',subject:'cs',title:'数据结构如何影响程序性能',summary:'从操作次数，理解结构的选择',
-    courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-graphs','cs-complexity','cs-ai-foundations','cs-data','cs-database','cs-db-internals','cs-file-systems','cs-distributed','cs-software-design','cs-engineering'],
+    courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-graphs','cs-graph-algorithms','cs-complexity','cs-ai-foundations','cs-data','cs-database','cs-db-internals','cs-file-systems','cs-distributed','cs-software-design','cs-engineering'],
     goal:'说明操作、规模和结构的关系，并用边界用例检验实现。',
     steps:[
       step('sequence','数组与链表','cs-sequences','cs-sequences-3','linkedList',
@@ -161,7 +161,7 @@ export const studies = [
   },
   {
     id:'energy-flow',subject:'physics',title:'沿着能量流检查系统',summary:'热阻、电路与反馈的共同结构',
-    courseIds:['physics-circuits','physics-waves','physics-signal-measurement','physics-optics','physics-fields','physics-ac-circuits','physics-electromagnetism','physics-transmission-lines','physics-special-relativity','physics-modern','physics-light-measurement','physics-quantum','physics-atomic-spectra','physics-solid-state','physics-electronic-materials','physics-thermal','physics-transport','physics-thermodynamics','physics-statistical','physics-control','physics-feedback-design'],
+    courseIds:['physics-circuits','physics-waves','physics-signal-measurement','physics-optics','physics-wave-optics','physics-fields','physics-ac-circuits','physics-electromagnetism','physics-transmission-lines','physics-special-relativity','physics-modern','physics-light-measurement','physics-quantum','physics-atomic-spectra','physics-solid-state','physics-electronic-materials','physics-thermal','physics-transport','physics-thermodynamics','physics-statistical','physics-control','physics-feedback-design'],
     goal:'用守恒确定流量，再检查模型条件、损耗和反馈。',
     steps:[
       step('heat','多层材料怎样阻碍热流','physics-transport','physics-transport-3','conduction',
@@ -192,7 +192,7 @@ export const studies = [
   },
   {
     id:'fair-comparison',subject:'data',title:'从抽样到公平比较',summary:'记录对象、共同权重与不确定性',
-    courseIds:['data-quality','data-collection','data-exploration','data-pipeline','data-features','data-inference','data-statistical-models','data-bayesian-inference','data-missing-inference','data-experiment-design','data-causality','data-time-to-event'],
+    courseIds:['data-quality','data-collection','data-exploration','data-pipeline','data-features','data-inference','data-statistical-models','data-survey-estimation','data-bayesian-inference','data-missing-inference','data-experiment-design','data-causality','data-time-to-event'],
     goal:'先说明比较的人群和指标，再给出差异及其限制。',
     steps:[
       step('unit','一行记录代表谁','data-quality','observation-unit','histogram',

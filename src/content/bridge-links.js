@@ -7,6 +7,12 @@ export function connectCurriculumBridges(state) {
 
   const links = [
     ...graphCoverageBridges,
+    [concept('math-discrete', 1), concept('math-combinatorics', 0), '先分清计数对象是否区分顺序，再检查分类能否覆盖全部方案。'],
+    [concept('math-proof', 4), concept('math-combinatorics', 2), '先写明递推的初值，再说明按最后一次选择拆开的情况互斥且穷尽。'],
+    [concept('cs-graphs', 4), concept('cs-graph-algorithms', 1), '先用非负权最短路理解松弛，再比较负边下距离不能提前固定的原因。'],
+    [concept('physics-waves', 5), concept('physics-wave-optics', 0), '先看相位差如何改变叠加强度，再区分两束光能否形成稳定条纹。'],
+    [concept('physics-optics', 3), concept('physics-wave-optics', 2), '先区分探测器的采样间距，再判断有限孔径衍射带来的光学限制。'],
+    [concept('data-collection', 1), concept('data-survey-estimation', 0), '先说明每个调查单位的入样机会，再将它的倒数换成调查权重。'],
     ['k-vector-direction', concept('math-curves', 2), '先用向量表示方向，才能从参数速度向量归一化得到单位切线。'],
     ['n-cs-trees-5', concept('cs-information-coding', 3), '用最小优先队列保留尚未合并的树，再反复选出权重最小的两棵。'],
     ['n-physics-light-measurement-photoelectric-threshold', concept('physics-atomic-spectra', 1), '沿用单光子能量与频率关系，再把能级差换算为发射谱线波长。'],
@@ -81,6 +87,10 @@ export function connectCurriculumBridges(state) {
     edges.push({ from, to, type, explanation });
   }
   const applications = [
+    [concept('math-combinatorics', 2), concept('cs-computability', 0), '从记录有限的末尾信息出发，比较递推状态与自动机状态的职责。'],
+    [concept('math-combinatorics', 3), concept('cs-image-processing', 1), '按目标索引把有限项逐个配对求和，区分多项式系数卷积与图像窗口的索引约定。'],
+    [concept('physics-wave-optics', 3), concept('physics-atomic-spectra', 3), '先用光栅分开不同波长，再用分辨本领和线宽判断相邻光谱线能否区分。'],
+    [concept('data-survey-estimation', 2), concept('data-experiment-design', 0), '以群组抽样中的相关性说明为何分配单位和观测单位需要分别记录。'],
     [concept('math-curves', 3), 'p-motion-acceleration', '在曲线路径上用曲率解释速度方向变化，区分法向加速度与切向加速度。'],
     [concept('cs-information-coding', 1), concept('data-communication', 0), '用编码的期望长度解释分布差异，再用图表表达各类符号的比例。'],
     [concept('physics-atomic-spectra', 3), concept('physics-signal-measurement', 2), '对照波长和频率两种测量，检验分辨率如何限制相邻峰的辨认。'],

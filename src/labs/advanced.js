@@ -35,12 +35,13 @@ export function experimentReadingsCSV(id, parameters, result, baseline) {
   return '\uFEFF' + entries.map(row=>row.map(cell).join(',')).join('\r\n') + '\r\n';
 }
 const colors={math:'#59705a',cs:'#416b9a',physics:'#9b683c',data:'#27848a'};
-export function mountAdvanced(host,type,{onSave}={}){
+export function mountAdvanced(host,type,{onSave,session,onSuspend}={}){
  const config=advancedDefinitions[type];if(!config)throw new RangeError('未知实验');
  const isExpansion = Object.hasOwn(expansionDefinitions, type);
  const hasInstrument = config.instrument;
  const presets = (config.presets || []).map(([label], index) => '<button type="button" class="text-link" data-advanced-preset="' + index + '">' + esc(label) + '</button>').join('');
- const p=defaultParameters(config);let result=advancedModels[type](p,0),disposed=false,busy=false,baseline=null;const id='advanced-'+type;
+ const p=Object.assign(defaultParameters(config), session?.parameters);
+ let result=advancedModels[type](p,0),disposed=false,busy=false,baseline=session?.baseline ?? null;const id='advanced-'+type;
  const fields=config.fields.map(([key,label,min,max,step,v,unit])=>`<label class="lab-field" for="${id}-${key}"><span>${esc(label)}<output data-advanced-output="${key}">${v} ${unit}</output></span><input id="${id}-${key}" data-advanced-param="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${v}"><small>${min} ${unit}<span>${max} ${unit}</span></small></label>`).join('');
  const select=config.select?`<label class="lab-field" for="${id}-select"><span>${config.select[1]}</span><select id="${id}-select" data-advanced-select="${config.select[0]}">${config.select[2].map(([v,label])=>`<option value="${esc(v)}" ${v===config.select[3]?'selected':''}>${esc(label)}</option>`).join('')}</select></label>`:'';
  host.innerHTML=`<section class="lab-advanced${isExpansion ? ' lab-expansion' : ''}${hasInstrument ? ' lab-instrument' : ''} subject-${config.subject}" style="--lab-accent:${colors[config.subject]}"><div class="advanced-workspace"><div class="advanced-main"><div class="advanced-visual"${hasInstrument ? ' tabindex="0" role="region" aria-label="实验图，可在窄屏横向滚动"' : ''}></div>${hasInstrument ? '<p class="lab-chart-scroll-hint">左右滑动查看全图</p>' : ''}</div><aside class="lab-controls"><div class="advanced-control-heading"><h3>实验参数</h3><button type="button" data-advanced-action="reset" class="text-link">重置</button></div>${fields}${select}${presets ? '<div class="lab-presets" role="group" aria-label="快速对照条件">' + presets + '</div>' : ''}${config.controlReadout ? '<div class="lab-control-readout"></div>' : ''}</aside></div>${playbackMarkup(id)}${hasInstrument ? '' : '<div class="advanced-formula">' + esc(config.formula) + '</div>'}<div class="advanced-metrics" aria-live="off"></div><div class="advanced-baseline-tools"><button type="button" data-advanced-action="baseline" class="button secondary">固定当前读数作对照</button><button type="button" data-advanced-action="seek-baseline" class="text-link" hidden>回到对照步</button><button type="button" data-advanced-action="restore-baseline" class="text-link" hidden>恢复对照条件</button><button type="button" data-advanced-action="clear-baseline" class="text-link" hidden>清除对照</button><button type="button" data-advanced-action="export" class="button secondary">导出读数 CSV</button><span class="advanced-baseline-status" role="status"></span></div><div class="advanced-bottom"><section class="advanced-observe"><h3>观察与解释</h3><p>${esc(config.guide)}</p><details><summary>模型条件与计算说明</summary>${hasInstrument ? '<p class="advanced-formula">' + esc(config.formula) + '</p>' : ''}<p>${esc(config.assumption)}</p></details></section><section class="advanced-record"><label for="${id}-note">实验记录</label><textarea id="${id}-note" maxlength="1200" placeholder="记录你的预测、参数改变、观察结果与解释…"></textarea><div><button type="button" data-advanced-action="save" class="primary">保存实验记录</button><span role="status" class="advanced-save-status"></span></div></section></div></section>`;
@@ -82,6 +83,17 @@ export function mountAdvanced(host,type,{onSave}={}){
    if (config.select) q('[data-advanced-select]').value = p[config.select[0]];
    playback.reset();
  };
+ if (session) {
+   sync();
+   playback.seek(session.step);
+   playback.speed(session.speed);
+   q('[data-playback-speed]').value = session.speed;
+   q('textarea').value = session.observation;
+   if (baseline) {
+     for (const action of ['clear-baseline','seek-baseline','restore-baseline']) q('[data-advanced-action="'+action+'"]').hidden = false;
+     q('.advanced-baseline-status').textContent = '已固定第 ' + baseline.parameters.step + ' 步读数';
+   }
+ }
  const input = event => {
    const key = event.target.dataset.advancedParam;
    if (!Object.hasOwn(p, key) || !config.fields.some(field => field[0] === key)) return;
@@ -163,7 +175,13 @@ export function mountAdvanced(host,type,{onSave}={}){
    }
  };
  root.addEventListener('input',input);root.addEventListener('change',change);root.addEventListener('click',click);
- return()=>{if(disposed)return;disposed=true;playback.dispose();root.removeEventListener('input',input);root.removeEventListener('change',change);root.removeEventListener('click',click);root.remove();};
+ return()=>{
+   if(disposed)return;
+   disposed=true;
+   onSuspend?.({parameters:{...p},step:result.step,speed:playback.state().speed,baseline,observation:q('textarea').value});
+   playback.dispose();
+   root.removeEventListener('input',input);root.removeEventListener('change',change);root.removeEventListener('click',click);root.remove();
+ };
 }
 export function advancedMiniSVG(type){
  if (Object.hasOwn(expansionDefinitions, type)) {

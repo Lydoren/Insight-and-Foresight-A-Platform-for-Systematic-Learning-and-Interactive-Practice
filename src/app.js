@@ -23,9 +23,16 @@ import { courseRoutePage } from './pages/course-routes.js';
 import { practicumPage, handlePracticumAction, handlePracticumInput, handlePracticumSubmit } from './pages/practicum.js';
 import { walkthroughPage, handleWalkthroughAction, handleWalkthroughChange } from './pages/walkthrough.js';
 import { specialtyPage, handleSpecialtyAction, handleSpecialtySubmit, handleSpecialtyChange } from './pages/specialty.js';
+import { handleLessonInteraction } from './components/worked-steps.js';
 
 let cleanup = null;
 let simulationKey = null;
+const experimentSessions = new Map();
+function rememberExperiment(id, snapshot) {
+  experimentSessions.delete(id);
+  experimentSessions.set(id, snapshot);
+  if (experimentSessions.size > 24) experimentSessions.delete(experimentSessions.keys().next().value);
+}
 let renderedHash = location.hash || '#/home';
 const isLab = id => Object.hasOwn(labNames, id);
 
@@ -33,7 +40,7 @@ function header(section){document.querySelector('#header').innerHTML='<div class
 
 function render(scroll=false,sync=false){
 const continuity = !scroll && !sync ? capturePage() : null;
-let [route='home',a,b]=current();const expectedType=route==='learn'?(courseBy(a)?.chapters.find(ch=>ch.id===b)||courseBy(a)?.chapters[0])?.simulation:route==='experiments'?(isLab(a)?a:view.lab):null;const nextKey=expectedType?[route,a,b,expectedType].join('/') : null;const preserved=cleanup&&nextKey===simulationKey?document.querySelector('#simulation-host'):null;if(cleanup&&!preserved){cleanup();cleanup=null;simulationKey=null;}let section=route;
+let [route='home',a,b,c]=current();const expectedType=route==='learn'?(courseBy(a)?.chapters.find(ch=>ch.id===b)||courseBy(a)?.chapters[0])?.simulation:route==='experiments'?(isLab(a)?a:view.lab):null;const nextKey=expectedType?[route,a,b,c,expectedType].join('/') : null;const preserved=cleanup&&nextKey===simulationKey?document.querySelector('#simulation-host'):null;if(cleanup&&!preserved){cleanup();cleanup=null;simulationKey=null;}let section=route;
 if(route==='series'||route==='learn')section='courses';if(route==='project')section='projects';if(route==='analysis')section='experiments';
 if(route==='compare'||route==='diagnose'||route==='validate'||route==='routes'||route==='walkthrough'||route==='specialty')section='courses';
 if(route==='studies'||route==='study')section='courses';if(route==='review')section='me';
@@ -44,18 +51,22 @@ if(route==='practice')syncPracticeRoute(a,b);
 if(route==='projects')view.projectSubject=isSubjectId(a)?a:'all';
 }
 header(section);applySettings();
-const pages={home:()=>home(),courses:()=>catalog(),series:()=>series(a,b),learn:()=>lesson(a,b),map:()=>graph(),experiments:()=>labs(),practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>projectCatalog(),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
+const pages={home:()=>home(),courses:()=>catalog(),series:()=>series(a,b),learn:()=>lesson(a,b),map:()=>graph(),experiments:()=>labs(b==='from'?c:undefined),practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>projectCatalog(),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
 Object.assign(pages,{routes:()=>courseRoutePage(a,b),practicum:()=>practicumPage(a,b),walkthrough:()=>walkthroughPage(a,b),specialty:()=>specialtyPage(a,b),validate:()=>validationPage(a),diagnose:()=>diagnosticPage(a,b),compare:()=>comparisonPage(a),studies:()=>studyCatalog(a==='subject'?b:'all'),study:()=>studyDetail(a,b),review:()=>reviewPage()});
 main.innerHTML=(Object.hasOwn(pages,route)?pages[route]:missing)();
 document.title=(main.querySelector('h1')?.textContent||'知微见远')+' · 知微见远';
 let simulation=null;if(route==='learn')simulation=(courseBy(a)?.chapters.find(ch=>ch.id===b)||courseBy(a)?.chapters[0])?.simulation;if(route==='experiments')simulation=view.lab;
-const host=document.querySelector('#simulation-host');if(host&&preserved){host.replaceWith(preserved);}else if(host&&simulation){cleanup=mountSimulation(host,simulation,{onSave:record=>{state.experiments.push({...record,at:new Date().toISOString()});const ok=saveState(state);notify(ok?'实验参数与结果已保存':'当前浏览器无法保存，请导出记录备份');return ok;}});simulationKey=nextKey;}
+const host=document.querySelector('#simulation-host');if(host&&preserved){host.replaceWith(preserved);}else if(host&&simulation){cleanup=mountSimulation(host,simulation,{
+  session: experimentSessions.get(simulation),
+  onSuspend: snapshot => rememberExperiment(simulation, snapshot),
+  onSave:record=>{state.experiments.push({...record,at:new Date().toISOString()});const ok=saveState(state);notify(ok?'实验参数与结果已保存':'当前浏览器无法保存，请导出记录备份');return ok;}});simulationKey=nextKey;}
 if(scroll){window.scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true});}
 else if(continuity)restorePage(continuity);
 }
 function refreshInput(id){const el=document.getElementById(id),start=el?.selectionStart;render();const next=document.getElementById(id);next?.focus({preventScroll:true});try{next?.setSelectionRange(start,start);}catch{}}
 
 document.addEventListener('click',event=>{
+if(handleLessonInteraction(event))return;
 if(event.target.closest('.skip-link')){event.preventDefault();main.focus();return;}const el=event.target.closest('[data-action]');if(!el)return;const action=el.dataset.action,value=el.dataset.value,key=el.dataset.key,id=el.dataset.id;
 if(handleProjectAction(action,el,render)||handleTransferAction(action,el,render)||handleToolsAction(action,el,render)||handleAccountAction(action,el,render))return;
 if(handlePracticeAction(action,el,render))return;
@@ -121,7 +132,7 @@ window.addEventListener('hashchange', () => {
     && route === lastRoute && subject === lastSubject;
   render(!previous && !switchStage, !previous);
   if (previous) {
-    restorePage(previous, { focus: false });
+    restorePage(previous);
   } else if (switchStage) {
     const heading = main.querySelector('.teaching-content h2');
     heading?.scrollIntoView({ block: 'nearest' });

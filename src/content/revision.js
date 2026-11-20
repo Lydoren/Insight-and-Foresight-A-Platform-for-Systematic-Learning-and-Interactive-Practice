@@ -2,9 +2,14 @@ import { revisionMathChapters } from './revision-math.js';
 import { revisionCsChapters } from './revision-cs.js';
 import { revisionPhysicsChapters } from './revision-physics.js';
 import { revisionDataChapters } from './revision-data.js';
+import { dynamicMathRevision } from './dynamic-math-revision.js';
+import { dynamicCsRevision } from './dynamic-cs-revision.js';
+import { dynamicPhysicsRevision } from './dynamic-physics-revision.js';
+import { dynamicDataRevision } from './dynamic-data-revision.js';
 
 export const revisedChapters = {
   ...revisionMathChapters, ...revisionCsChapters, ...revisionPhysicsChapters, ...revisionDataChapters,
+  ...dynamicMathRevision, ...dynamicCsRevision, ...dynamicPhysicsRevision, ...dynamicDataRevision,
 };
 
 export const experimentBindings = {

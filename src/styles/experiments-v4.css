@@ -288,3 +288,4 @@
   color: var(--exp-deep);
   font: 650 14px/1.6 NotoSC, sans-serif;
 }
+.exp-return-lesson { min-height:44px; margin-top:10px; color:var(--exp-deep); font-size:16px; }

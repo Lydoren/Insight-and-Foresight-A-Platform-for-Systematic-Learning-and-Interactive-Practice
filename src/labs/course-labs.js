@@ -14,14 +14,31 @@ for (const course of courses) {
 }
 
 const extraLabChapters = {
-  curveCurvature: ['vector-direction'],
+  curveCurvature: ['vector-direction', 'math-vector-calculus-space-curves'],
   huffmanBuild: ['cs-trees-5'],
-  hydrogenSpectrum: ['physics-light-measurement-photoelectric-threshold'],
+
   intervalCoverage: ['validation-nested'],
   functionProjection: ['math-spectral-orthogonal-fit'],
   stateWorkflow: ['database-transaction'],
   lineReflection: ['physics-ac-circuits-series-impedance'],
   spatialInterpolation: ['validation-folds'],
+  projection: ['geometry-projection'],
+  trig: ['trig-wave'],
+  bisection: ['numerical-case', 'cs-program-design-interval-case'],
+  scheduler: ['cs-os-cpu-scheduling'],
+  expressionTrace: ['cs-compilers-3'],
+  resonance: ['waves-damping'],
+  refraction: ['optics-refraction'],
+  rc: ['physics-circuits-transfer'],
+  selection: ['collection-stratified'],
+  seasonalBacktest: ['time-evaluation'],
+  heatDiffusion: ['math-pde-cooling-grid-case'],
+  leastSquares: ['model-fitting'],
+  induction: ['physics-electromagnetism-faraday-flux-change'],
+  feedbackTank: ['control-feedback'],
+  hydrogenSpectrum: ['physics-light-measurement-photoelectric-threshold', 'physics-modern-atomic-spectrum'],
+  bandDispersion: ['physics-solid-state-electron-bands'],
+  bayesianUpdate: ['data-statistical-models-prior-posterior'],
 };
 const chapterOwners = new Map(courses.flatMap(course => course.chapters.map(chapter => [chapter.id, { course, chapter }])));
 
@@ -32,8 +49,8 @@ export function labLessons(id) {
   const definition = advancedDefinitions[id];
   const course = courseMap.get(definition?.courseId)?.course;
   const chapter = course?.chapters.find(item => item.id === definition?.chapterId);
-  const associated = [...linked, ...suggested];
-  if (!chapter || linked.some(item => item.chapter === chapter)) return associated;
+  const associated = [...linked, ...suggested.filter(item => !linked.some(link => link.chapter === item.chapter))];
+  if (!chapter || associated.some(item => item.chapter === chapter)) return associated;
   return [{ course, chapter }, ...associated];
 }
 

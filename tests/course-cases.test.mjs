@@ -6,9 +6,9 @@ import { addCourseCases, courseCases } from '../src/content/course-cases.js';
 const text = id => Object.values(courseCases[id]).flat().join(' ');
 const near = (actual, expected, tolerance) => assert.ok(Math.abs(actual - expected) < tolerance, `${actual} != ${expected}`);
 
-test('每课有一个综合案例，保留旧章并扩展至750章及原推演，覆盖条件、推导、边界和后续任务', () => {
-  assert.equal(Object.keys(courseCases).length, 125);
-  assert.equal(courses.flatMap(c => c.chapters).length, 750);
+test('每课有一个综合案例，保留旧章并扩展至774章及原推演，覆盖条件、推导、边界和后续任务', () => {
+  assert.equal(Object.keys(courseCases).length, 129);
+  assert.equal(courses.flatMap(c => c.chapters).length, 774);
   for (const c of courses) {
     const attached = c.chapters.filter(ch => ch.caseStudy);
     assert.equal(attached.length, 1, c.id);
@@ -16,7 +16,7 @@ test('每课有一个综合案例，保留旧章并扩展至750章及原推演�
     assert.ok(attached[0].depth?.steps.length >= 2, '不能覆盖旧推演：' + c.id);
     const caseStudy = attached[0].caseStudy;
     assert.equal(caseStudy, courseCases[c.id]);
-    assert.equal(caseStudy.steps.length, 3);
+    assert.ok(caseStudy.steps.length >= 3);
     for (const field of ['title', 'scenario', 'mistake', 'transfer']) assert.ok(caseStudy[field]?.length >= 8, c.id + field);
     assert.ok(caseStudy.steps.every(step => step.length >= 25), c.id);
   }

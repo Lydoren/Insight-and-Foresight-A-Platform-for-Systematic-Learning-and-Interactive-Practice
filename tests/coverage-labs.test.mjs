@@ -77,7 +77,7 @@ test('切向导数为零，最大上升率为梯度模，转盘的功等于动�
 
 test('深化正文、图谱说明、独立题目和八个实验入口一致', () => {
   const chapters = new Map(courses.flatMap(course => course.chapters.map(chapter => [chapter.id, chapter])));
-  assert.equal(Object.keys(revisedChapters).length, 68);
+  assert.equal(Object.keys(revisedChapters).length, 92);
   for (const [id, revision] of Object.entries(revisedChapters)) {
     const chapter = chapters.get(id);
     assert.deepEqual(chapter.body, revision.body);

@@ -7,6 +7,8 @@ import { courseArt } from '../components/course-art.js';
 import { studiesForCourse } from '../content/studies.js';
 import { extensionForLesson } from '../content/lesson-extensions.js';
 import { labsForChapter } from '../labs/course-labs.js';
+import { workedSteps } from '../components/worked-steps.js';
+import { dynamicLabDefinitions } from '../labs/dynamic-lessons.js';
 
 function lessonExtension(unit) {
   if (!unit) return '';
@@ -46,15 +48,14 @@ function reasoningSection(chapter) {
   if (!depth) return '';
   return '<section class="lesson-worked" aria-label="推演例题"><div class="lesson-worked-heading"><h2>'
     + icon('target') + '推演例题</h2></div><p class="lesson-case">' + esc(depth.scenario) + '</p>'
-    + workedFigure(chapter) + '<ol class="lesson-reasoning">' + depth.steps.map((step, i) => '<li><span class="lesson-step-number">'
-      + (i + 1) + '</span><p>' + esc(step) + '</p></li>').join('') + '</ol></section>'
+    + workedFigure(chapter) + workedSteps(chapter.id + ':example', depth.steps) + '</section>'
     + '<div class="lesson-depth-pair"><section class="lesson-misconception"><h3>常见误区</h3><p>'
     + esc(depth.mistake) + '</p></section><section class="lesson-transfer"><h3>换个场景试试</h3><p>'
     + esc(depth.transfer) + '</p></section></div>';
 }
 
 function keyPointsSection(chapter) {
-  const repeated = new Set([...(chapter.depth?.steps || []), chapter.depth?.mistake, chapter.depth?.transfer]);
+  const repeated = new Set([chapter.formula, ...(chapter.depth?.steps || []), chapter.depth?.mistake, chapter.depth?.transfer]);
   const points = chapter.keyPoints.filter(point => !repeated.has(point));
   return points.length ? '<h3>这一节的要点</h3><ul class="key-points">'
     + points.map(point => '<li>' + esc(point) + '</li>').join('') + '</ul>' : '';
@@ -67,7 +68,7 @@ function caseStudySection(chapter, course) {
   return '<section class="lesson-case-study" aria-label="综合应用"><header>'
     + (sameTitle ? '<h2>案例情境</h2>' : '<span>综合应用</span><h2>' + esc(study.title) + '</h2>') + '</header>'
     + '<div class="lesson-case-intro"><p>' + esc(study.scenario) + '</p><div class="lesson-case-art" aria-hidden="true">' + courseArt(course.id) + '</div></div>'
-    + '<h3>建立方法，核对结果</h3><ol class="lesson-reasoning">' + study.steps.map((step,i)=>'<li><span class="lesson-step-number">'+(i+1)+'</span><p>'+esc(step)+'</p></li>').join('') + '</ol>'
+    + '<h3>建立方法，核对结果</h3>' + workedSteps(chapter.id + ':case', study.steps)
     + '<section class="lesson-model-boundary"><h3>方法的边界</h3><p>' + esc(study.mistake) + '</p></section>'
     + '<details class="lesson-understanding"><summary>检查理解</summary><p>' + esc(study.transfer) + '</p>' + link('#/practice/concept/'+chapter.concepts[0],'进入练习 '+icon('arrow'),'text-link') + '</details></section>';
 }
@@ -97,6 +98,20 @@ export function lesson(courseId, chapterId) {
     .filter((id, i, all) => all.indexOf(id) === i).map(nodeBy).filter(Boolean).slice(0, 5);
   const chapterQuestion = questions.find((question) => question.courseId === course.id && question.chapterId === chapter.id);
   const practiceHref = chapterQuestion ? '#/practice/concept/' + chapterQuestion.concept : '#/practice/' + course.subject;
+  const hasInstrument = Object.hasOwn(dynamicLabDefinitions, chapter.simulation);
+  const studies = studiesForCourse(course.id);
+  const labHref = id => '#/experiments/' + id + '/from/' + chapter.concepts[0];
+  const lessonJump = '<nav class="lesson-jumps" aria-label="本节导航">'
+    + '<button type="button" data-lesson-jump="lesson-reading">课程内容</button>'
+    + (chapter.simulation ? '<button type="button" data-lesson-jump="lesson-demonstration">课内推演</button>' : '')
+    + link(practiceHref, '本节练习 ' + icon('arrow')) + '</nav>';
+  const demonstration = chapter.simulation ? '<section class="lesson-demonstration" aria-labelledby="lesson-demonstration">'
+    + '<header><h2 id="lesson-demonstration" tabindex="-1">课内推演</h2>'
+    + '<div class="lesson-demo-actions">'
+    + (hasInstrument ? '<button type="button" data-lesson-plot aria-controls="simulation-host" aria-pressed="false">放大实验图</button>' : '')
+    + link(labHref(chapter.simulation), '打开实验中心 ' + icon('arrow'), 'text-link') + '</div></header>'
+    + '<div id="simulation-host"></div></section>' : '';
+  const readingBlock = '<div class="lesson-reading" id="lesson-reading" tabindex="-1" aria-label="课程内容">' + reading + '</div>';
   const outline = '<aside class="outline"><div class="lesson-series">'
     + link('#/series/' + course.subject, icon(subjectIcon(course.subject)) + esc(subjectLabel(course.subject)))
     + '<h2>' + esc(course.title) + '</h2><p>' + esc(stage?.title || '') + ' · 第 ' + (index + 1) + ' 节 / 共 ' + course.chapters.length + ' 节</p></div>'
@@ -116,18 +131,19 @@ export function lesson(courseId, chapterId) {
   const notes = '<label for="lesson-note">记录自己的理解</label><textarea class="note-field" id="lesson-note" '
     + 'placeholder="写下理解、疑问或一个新的例子…">' + esc(state.notes[key] || '') + '</textarea>'
     + button('save-note', icon('save') + '保存笔记', 'primary', 'data-key="' + esc(key) + '"');
-  return '<div class="page wide learning-v2 lesson-page subject-' + esc(course.subject) + '" ' + subjectTheme(course.subject) + '>'
+  return '<div class="page wide learning-v2 lesson-page' + (hasInstrument ? ' lesson-instrument' : '') + ' subject-' + esc(course.subject) + '" ' + subjectTheme(course.subject) + '>'
     + crumb([[subjectLabel(course.subject), '#/series/' + course.subject], [course.title, learnHref(course.id)], [chapter.title]])
     + '<div class="learning-layout">' + outline + '<article class="lesson-main">'
-    + '<h1>' + esc(chapter.title) + '</h1>' + reading
+    + '<h1>' + esc(chapter.title) + '</h1>' + lessonJump
+    + (hasInstrument ? '' : readingBlock)
     + (chapter.formula ? '<div class="formula">' + esc(chapter.formula) + '</div>' : '')
     + (chapter.simulation === 'sliding' ? '<p class="lesson-simulation-context">切换窗口时，检查当前和是否始终等于窗口内数值的总和。</p>' : '')
-    + (chapter.simulation ? (chapter.simulation === 'split' ? '<p class="lesson-simulation-context">先用这个实验比较随机留出与按时间留出。它展示划分边界，不执行本节讨论的完整交叉验证。</p>' : chapter.simulation === 'spring' ? '<p class="lesson-simulation-context">实验采用理想无阻尼水平弹簧，观察周期与能量变化；不包含阻尼或外部驱动。</p>' : chapter.simulation === 'dfs' ? '<p class="lesson-simulation-context">实验展示深度优先的访问与回退；它可以探索可达节点，不保证得到本节广度优先例题中的最短路径。</p>' : '') + '<div id="simulation-host"></div>' : '')
-    + (chapter.simulation ? '<p class="lesson-simulation-entry">' + link('#/experiments/' + chapter.simulation, '在实验中心打开 ' + icon('arrow'), 'text-link') + '</p>' : '')
-    + additionalLabs.map(id => '<p class="lesson-simulation-entry">' + link('#/experiments/' + id, esc(labNames[id]) + ' ' + icon('arrow'), 'text-link') + '</p>').join('')
+    + (chapter.simulation === 'split' ? '<p class="lesson-simulation-context">此实验比较随机留出与按时间留出。完整交叉验证需要轮换并重新训练。</p>' : chapter.simulation === 'spring' ? '<p class="lesson-simulation-context">在无阻尼、无驱动的水平弹簧模型中观察周期和能量变化。</p>' : chapter.simulation === 'dfs' ? '<p class="lesson-simulation-context">此实验展示深度优先的访问与回退。比较它与本节的广度优先搜索。</p>' : '')
+    + demonstration + (hasInstrument ? readingBlock : '')
+    + additionalLabs.map(id => '<p class="lesson-simulation-entry">' + link(labHref(id), esc(labNames[id]) + ' ' + icon('arrow'), 'text-link') + '</p>').join('')
     + (chapter.caseStudy ? (chapter.caseStudy.steps === chapter.depth?.steps ? '' : '<details class="lesson-foundation"><summary>回顾基础推演</summary>' + reasoningSection(chapter) + '</details>') + caseStudySection(chapter,course) : reasoningSection(chapter))
     + keyPointsSection(chapter) + lessonExtension(extensionForLesson(key))
-    + '<section class="lesson-study-links"><h3>把这门课连起来学</h3>' + studiesForCourse(course.id).map(item=>link('#/study/'+item.id,esc(item.title)+' '+icon('arrow'))).join('') + '</section>'
+    + (studies.length ? '<section class="lesson-study-links"><h3>专题研习</h3>' + studies.map(item=>link('#/study/'+item.id,esc(item.title)+' '+icon('arrow'))).join('') + '</section>' : '')
     + '<div class="lesson-actions">' + button('complete', state.completed.includes(key) ? icon('check') + ' 已完成本节' : '完成本节', 'primary', 'data-key="' + esc(key) + '"')
     + button('bookmark', icon('bookmark') + (state.bookmarks.includes(key) ? ' 已收藏' : ' 收藏本节'), 'secondary', 'data-key="' + esc(key) + '"')
     + link(practiceHref, '巩固练习 ' + icon('arrow'), 'button')

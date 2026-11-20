@@ -43,6 +43,10 @@ import { topicsDataCourses } from './topics-data.js';
 import { methodsDataCourses } from './methods-data.js';
 import { applicationDataCourses } from './application-data.js';
 import { connectCurriculumBridges } from './bridge-links.js';
+import { dynamicMathCourses } from './dynamic-math.js';
+import { dynamicCsCourses } from './dynamic-cs.js';
+import { dynamicPhysicsCourses } from './dynamic-physics.js';
+import { dynamicDataCourses } from './dynamic-data.js';
 
 export const coreCourses = [
   ...mathCore, ...csCore, ...physicsCore, ...pipelineCore, ...statisticsCore, ...trainingCore,
@@ -56,6 +60,7 @@ export const coreCourses = [
   ...topicsMathCourses, ...topicsCsCourses, ...topicsPhysicsCourses, ...topicsDataCourses,
   ...methodsMathCourses, ...methodsCsCourses, ...methodsPhysicsCourses, ...methodsDataCourses,
   ...applicationMathCourses, ...applicationCsCourses, ...applicationPhysicsCourses, ...applicationDataCourses,
+  ...dynamicMathCourses, ...dynamicCsCourses, ...dynamicPhysicsCourses, ...dynamicDataCourses,
 ];
 export const coreCourseById = new Map(coreCourses.map(course => [course.id, course]));
 

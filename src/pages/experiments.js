@@ -1,4 +1,4 @@
-import { subjectList, icon, esc, link, view, button, learnHref } from '../core/context.js';
+import { subjectList, icon, esc, link, view, button, learnHref, nodeBy } from '../core/context.js';
 import { disciplineArt } from '../components/discipline-art.js';
 import { labDefinitions } from '../labs/index.js';
 import { labLessons, orderedLabStages } from '../labs/course-labs.js';
@@ -15,10 +15,14 @@ function relatedChapters(type) {
     + link('#/map/node/' + node, '<strong>查看知识图谱</strong>' + icon('graph'), 'exp-related-link') + '</div></section>';
 }
 
-export function labs() {
+export function labs(originId) {
   const entries = Object.entries(labDefinitions);
   if (!Object.hasOwn(labDefinitions, view.lab)) view.lab = entries[0][0];
   const selected = labDefinitions[view.lab];
+  const origin = originId ? nodeBy(originId) : null;
+  const back = origin && labLessons(view.lab).some(({chapter})=>chapter.id===origin.chapterId)
+    ? link(learnHref(origin.courseId, origin.chapterId), icon('book') + '返回课程 · ' + esc(origin.label), 'exp-return-lesson text-link')
+    : '';
   const instrument = advancedDefinitions[view.lab]?.instrument;
   const intro = advancedDefinitions[view.lab]?.intro || extensionDefinitions[view.lab]?.intro || ({derivative:'让割线逐渐靠近切线，理解瞬时变化率。',vector:'改变两个向量的分量，观察合成结果。',function:'调节系数，看抛物线的形状与位置如何变化。',matrix:'把矩阵作用到平面，观察方向、长度与面积的变化。',binary:'逐步缩小查找范围，读懂每次比较的作用。',sort:'逐步比较元素，观察不同排序方法的过程。',motion:'改变初速度与加速度，对照位置和速度图像。',pendulum:'改变摆长与振幅，观察周期和近似条件。',circuit:'搭配电阻并切换连接方式，比较电压和电流。',regression:'把观测数据放进坐标系，比较拟合值与残差。',sampling:'用同一组观测，比较均值和两种方差口径。'}[view.lab]);
   const groups = subjectList.map(subject => ({
@@ -52,7 +56,7 @@ export function labs() {
   return '<div class="page experiments-v4 subject-' + selected.subject + (instrument ? ' exp-instrument' : '') + '" data-lab="' + view.lab + '">'
     + '<div class="exp-layout">' + directory + '<div class="exp-main">'
     + '<div class="exp-heading-tools">' + shortcuts + link('#/me/experiments','实验记录','text-link') + '</div>'
-    + '<header class="exp-page-heading"><div><p class="exp-heading-subject">' + esc(subject.title)
+    + back + '<header class="exp-page-heading"><div><p class="exp-heading-subject">' + esc(subject.title)
     + '</p><h1>' + esc(selected.label) + '</h1><p>' + esc(intro) + '</p></div>'
     + (instrument ? '' : '<div class="curriculum-apparatus">' + disciplineArt(selected.subject, 'experiment') + '</div>') + '</header>'
     + '<section class="exp-station" aria-label="' + esc(selected.label) + '工作台"><div id="simulation-host"></div></section>'

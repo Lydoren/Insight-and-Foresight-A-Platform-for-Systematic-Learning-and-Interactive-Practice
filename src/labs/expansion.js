@@ -1,4 +1,5 @@
 import { mathExpansionDefinitions, mathExpansionModels, mathExpansionVisuals } from './expansion-math.js';
+import { dynamicLabDefinitions, dynamicLabModels, dynamicLabVisuals } from './dynamic-lessons.js';
 import { coverageMathDefinitions, coverageMathModels, coverageMathVisuals } from './coverage-math.js';
 import { coverageCsDefinitions, coverageCsModels, coverageCsVisuals } from './coverage-cs.js';
 import { coveragePhysicsDefinitions, coveragePhysicsModels, coveragePhysicsVisuals } from './coverage-physics.js';
@@ -38,6 +39,7 @@ import { topicsDataDefinitions, topicsDataModels, topicsDataVisuals } from './to
 import { methodsDataDefinitions, methodsDataModels, methodsDataVisuals } from './methods-data.js';
 import { applicationDataDefinitions, applicationDataModels, applicationDataVisuals } from './application-data.js';
 export const expansionDefinitions = {
+  ...dynamicLabDefinitions,
   ...coverageMathDefinitions, ...coverageCsDefinitions, ...coveragePhysicsDefinitions, ...coverageDataDefinitions, ...foundationDefinitions,
   ...mathExpansionDefinitions,
   ...nextMathDefinitions,
@@ -72,6 +74,7 @@ export const expansionDefinitions = {
 };
 
 export const expansionModels = {
+  ...dynamicLabModels,
   ...coverageMathModels, ...coverageCsModels, ...coveragePhysicsModels, ...coverageDataModels, ...foundationModels,
   ...mathExpansionModels,
   ...nextMathModels,
@@ -106,6 +109,7 @@ export const expansionModels = {
 };
 
 export const expansionVisuals = {
+  ...dynamicLabVisuals,
   ...coverageMathVisuals, ...coverageCsVisuals, ...coveragePhysicsVisuals, ...coverageDataVisuals, ...foundationVisuals,
   ...mathExpansionVisuals,
   ...nextMathVisuals,

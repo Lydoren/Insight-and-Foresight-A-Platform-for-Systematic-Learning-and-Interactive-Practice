@@ -51,7 +51,7 @@ test('每章有充分正文、分步推演、误区、迁移任务及正确概�
     assert.ok(course.title.trim() && course.summary.trim());
     realConceptIds(course.concepts, course.id);
     for (const item of course.chapters) {
-      assert.equal(item.body.length, 2, item.id);
+      assert.ok(item.body.length >= 2, item.id);
       assert.ok(item.body.every((paragraph) => typeof paragraph === 'string' && paragraph.trim()));
       const length = [...item.body.join('')].length;
       assert.ok(length >= 80, `${item.id}正文长度${length}`);

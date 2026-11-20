@@ -69,7 +69,6 @@ function boardArt(courseId, file, index, rows = 3) {
 }
 
 export function courseArt(courseId) {
-  if (Object.hasOwn(courseExperiment, courseId)) return advancedMiniSVG(courseExperiment[courseId]);
   const advancedIndex = advancedArtCourses.indexOf(courseId);
   if (advancedIndex >= 0) return boardArt(courseId, 'course-advanced-board.jpg', advancedIndex);
   const bridgeIndex = bridgeArtCourses.indexOf(courseId);
@@ -78,6 +77,7 @@ export function courseArt(courseId) {
   if (coreIndex >= 0) return boardArt(courseId, 'course-core-board.jpg', coreIndex);
   const novelIndex = novemberCourses.indexOf(courseId);
   if (novelIndex >= 0) return boardArt(courseId, 'course-nov-board.png', novelIndex);
+  if (Object.hasOwn(courseExperiment, courseId)) return advancedMiniSVG(courseExperiment[courseId]);
   const region = Object.hasOwn(courseArtRegions, courseId) ? courseArtRegions[courseId] : null;
   if (!region) return courseDiagram(courseId) || '<span class="cv-course-art-fallback">' + icon('book') + '</span>';
   const [x, y, width, height] = region.box;

@@ -218,6 +218,15 @@
   font-family: Georgia, NotoSC, serif;
   font-variant-numeric: tabular-nums;
 }
+#main .experiments-v4 .advanced-metrics { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
+#main .experiments-v4 .advanced-observe p { font-size: 16px; line-height: 1.85; color: var(--exp-deep); }
+#main .experiments-v4 .advanced-observe details { font-size: 16px; line-height: 1.8; }
+#main .experiments-v4 .advanced-bottom > section { background: transparent; padding: 20px 0; border-radius: 0; }
+#main .experiments-v4 .advanced-bottom { gap: 32px; border-top: 1px solid var(--exp-line); }
+#main .experiments-v4 .lab-timeline-track > span { font-size: 14px; }
+#main .experiments-v4 .lab-speed { font-size: 15px; }
+#main .experiments-v4 .advanced-baseline-tools { gap: 10px 16px; }
+#main .experiments-v4 .advanced-baseline-tools .text-link { border: 0; background: transparent; padding: 8px 4px; min-height: 42px; }
 #main .experiments-v4 .lab-instrument .advanced-metrics > div:nth-child(2) strong { color: #9e572d; }
 
 .lab-chart-scroll-hint { display: none; }
@@ -257,7 +266,7 @@
     font-size: 14px;
   }
   #main .experiments-v4 .lab-instrument .lab-field { margin: 0; }
-  #main .experiments-v4 .lab-instrument .advanced-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #main .experiments-v4 .lab-instrument .advanced-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); }
   #main .experiments-v4 .lab-instrument .advanced-metrics > div { min-width: 0; padding-inline: 8px; }
   #main .experiments-v4 .lab-instrument .advanced-metrics > div + div { border-left: 1px solid var(--exp-line); }
   #main .experiments-v4 .lab-instrument .advanced-metrics strong { font-size: clamp(18px, 5vw, 23px); }

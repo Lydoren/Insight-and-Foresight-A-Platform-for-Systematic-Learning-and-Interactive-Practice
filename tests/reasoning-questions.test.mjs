@@ -12,7 +12,7 @@ const close = (actual, expected, tolerance = 1e-10) => assert.ok(Math.abs(actual
 
 test('新增160道独立题，每课4题并关联现有章节，题干和ID全局唯一', () => {
   assert.equal(added.length, 160);
-  assert.equal(questions.length, 1733);
+  assert.equal(questions.length, 1869);
   assert.equal(new Set(questions.map(q => q.id)).size, questions.length);
   assert.equal(new Set(added.map(q => q.prompt)).size, 160);
   for (const c of courses.filter(c => !c.chapters[0].concepts[0].startsWith('n-'))) assert.equal(added.filter(q => q.courseId === c.id).length, 4, c.id);

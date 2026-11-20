@@ -89,7 +89,7 @@ test('新增衔接课的先修、章节、图谱边和两道练习使用同一�
   assert.equal(new Set(added.map(course => course.id)).size, 25);
   const chapterTotal = added.reduce((count, course) => count + course.chapters.length, 0);
   assert.equal(chapterTotal, 150);
-  const selectedQuestions = questions.filter(question => added.some(course => course.id === question.courseId));
+  const selectedQuestions = questions.filter(question => !question.id.startsWith('q-revision-') && added.some(course => course.id === question.courseId));
   assert.equal(selectedQuestions.length, 300);
   const byId = new Map(knowledge.map(node => [node.id, node]));
   for (const course of added) {

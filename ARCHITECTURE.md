@@ -62,6 +62,10 @@ flowchart TD
 
 `course-system.js` 声明四个系列的四个学习阶段、入门条件、完成目标和建议课程先修，供 series.js 和学习路线共用。它只组织课程，不复制正文。`transfer.js` 聚合旧训练、`transfer-scenarios.js` 与 `curriculum-nov-transfers.js` 的情境，共 40 项，均引用公共实体。
 
+`revision.js` 以四科 `revision-*.js` 中的稳定章节 ID 深化 68 章，接在原章节与课程案例聚合之后。正文、公式、例题、图谱说明与新增练习使用同一份内容。`experimentBindings` 连接八个实验及现有章节。新增题使用 `q-revision-` 前缀，保留原题和学习记录。实验计算与 SVG 分别由 `labs/coverage-*.js` 的模型和绘图函数负责，经 `expansion.js` 注册，共用播放、参数、保存和 CSV 导出。
+
+`pages/course-routes.js` 根据实际章节查询题目和实验，课程行直接进入课程、对应题单和配套实验。`#/practice/course/:id` 将题目范围限定为相应课程。课程插画优先使用已有的独立图板，新增实验不会覆盖课程图板。
+
 | 实体 | 主要结构与约束 |
 | --- | --- |
 | subject | 唯一 ID、名称、说明；外观由 core/subjects.js 补充 |
@@ -94,7 +98,7 @@ flowchart TD
 
 ## 实验模型与界面
 
-`labs/index.js` 统一注册 100 个实验，分发挂载、缩略图与清理。各层有明确职责：
+`labs/index.js` 统一注册 108 个实验，分发挂载、缩略图与清理。各层有明确职责：
 
 - `simulations.js`：首批数学、算法模型与界面；部分旧实现仍作为兼容出口。
 - `science-models.js` / `science.js`：物理、回归和样本统计的纯计算与工作台。
@@ -220,5 +224,5 @@ hash 路由无需服务器重写；资源相对 index.html，适合静态站点�
 
 `#/practicum/:subject/:stage?` 与课程路线共用阶段 ID。`teaching-plans.js` 按阶段声明目标、学习顺序、任务、单位、数值范围容差、推导及课程和实验引用。`tools/practicum.js` 核对数值并导出整科记录，`pages/practicum.js` 管理交互。记录按 `subject/stage` 写入 `state.practicum`，读取时仅接受已注册阶段，正确性根据已核对答案重新计算。课程完成与实训记录分别保存。
 
-实验工作台通过同一个路由和视图覆盖 100 个实验。实验目录由 `labs/course-labs.js` 根据课程和章节绑定排列，移动端使用同样的分组。主图按学科从 `assets/experiment-scenes.png` 取图格，控制区和实时场景由原四套挂载模块及各学科渲染文件提供。主图用于辨识学科，实时图形按计算结果绘制。多套进阶工作台以实时仪器图为主。`src/labs/` 的 `sequence-*`、`topics-*`、`methods-*` 和 `application-*` 维护扩充实验的模型、绘图与参数。`src/content/` 的同名模块维护相应的课程与练习。`labs/course-labs.js` 将直接嵌入与扩展实验双向关联到课程章节，为图谱详情和实验目录提供同一来源。
+实验工作台通过同一个路由和视图覆盖 108 个实验。实验目录由 `labs/course-labs.js` 根据课程和章节绑定排列，移动端使用同样的分组。主图按学科从 `assets/experiment-scenes.png` 取图格，控制区和实时场景由原四套挂载模块及各学科渲染文件提供。主图用于辨识学科，实时图形按计算结果绘制。多套进阶工作台以实时仪器图为主。`src/labs/` 的 `sequence-*`、`topics-*`、`methods-*` 和 `application-*` 维护扩充实验的模型、绘图与参数。`src/content/` 的同名模块维护相应的课程与练习。`labs/course-labs.js` 将直接嵌入与扩展实验双向关联到课程章节，为图谱详情和实验目录提供同一来源。
 新增的八项实验由 `labs/expansion.js` 聚合四科配置、模型和图形，沿用高级工作台的参数、播放、记录和清理。

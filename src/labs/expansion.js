@@ -1,4 +1,9 @@
 import { mathExpansionDefinitions, mathExpansionModels, mathExpansionVisuals } from './expansion-math.js';
+import { coverageMathDefinitions, coverageMathModels, coverageMathVisuals } from './coverage-math.js';
+import { coverageCsDefinitions, coverageCsModels, coverageCsVisuals } from './coverage-cs.js';
+import { coveragePhysicsDefinitions, coveragePhysicsModels, coveragePhysicsVisuals } from './coverage-physics.js';
+import { coverageDataDefinitions, coverageDataModels, coverageDataVisuals } from './coverage-data.js';
+import { foundationDefinitions, foundationModels, foundationVisuals } from './coverage-foundations.js';
 import { csExpansionDefinitions, csExpansionModels, csExpansionVisuals } from './expansion-cs.js';
 import { physicsExpansionDefinitions, physicsExpansionModels, physicsExpansionVisuals } from './expansion-physics.js';
 import { dataExpansionDefinitions, dataExpansionModels, dataExpansionVisuals } from './expansion-data.js';
@@ -33,6 +38,7 @@ import { topicsDataDefinitions, topicsDataModels, topicsDataVisuals } from './to
 import { methodsDataDefinitions, methodsDataModels, methodsDataVisuals } from './methods-data.js';
 import { applicationDataDefinitions, applicationDataModels, applicationDataVisuals } from './application-data.js';
 export const expansionDefinitions = {
+  ...coverageMathDefinitions, ...coverageCsDefinitions, ...coveragePhysicsDefinitions, ...coverageDataDefinitions, ...foundationDefinitions,
   ...mathExpansionDefinitions,
   ...nextMathDefinitions,
   ...deepenMathDefinitions,
@@ -66,6 +72,7 @@ export const expansionDefinitions = {
 };
 
 export const expansionModels = {
+  ...coverageMathModels, ...coverageCsModels, ...coveragePhysicsModels, ...coverageDataModels, ...foundationModels,
   ...mathExpansionModels,
   ...nextMathModels,
   ...deepenMathModels,
@@ -99,6 +106,7 @@ export const expansionModels = {
 };
 
 export const expansionVisuals = {
+  ...coverageMathVisuals, ...coverageCsVisuals, ...coveragePhysicsVisuals, ...coverageDataVisuals, ...foundationVisuals,
   ...mathExpansionVisuals,
   ...nextMathVisuals,
   ...deepenMathVisuals,

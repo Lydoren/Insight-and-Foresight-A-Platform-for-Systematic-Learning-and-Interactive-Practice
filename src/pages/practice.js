@@ -63,10 +63,11 @@ function resetScope() {
 export function syncPracticeRoute(a, b) {
   const concept = a === 'concept' ? nodeBy(b) : null;
   const question = a === 'question' ? questionsById.get(b) : null;
-  view.practiceSubject = concept?.subject || question?.subject || getSubject(a)?.id || view.practiceSubject || 'math';
+  const course = a === 'course' ? courseBy(b) : null;
+  view.practiceSubject = concept?.subject || question?.subject || course?.subject || getSubject(a)?.id || view.practiceSubject || 'math';
   view.practiceMode = 'all';
   view.practiceConcept = concept?.id || null;
-  view.practiceCourse = question?.courseId || null;
+  view.practiceCourse = question?.courseId || course?.id || null;
   view.practiceChapter = null;
   view.practiceStage = null;
   view.reviewIds = null;

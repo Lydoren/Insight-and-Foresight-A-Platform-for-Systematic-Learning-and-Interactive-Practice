@@ -1,4 +1,6 @@
-import { courseBy, esc, icon, learnHref, link, missing, state } from '../core/context.js';
+import { courseBy, esc, icon, learnHref, link, missing, state, questions } from '../core/context.js';
+import { labsForChapter } from '../labs/course-labs.js';
+import { labDefinitions } from '../labs/index.js';
 import { coursePaths, courseRouteEntry, stageCourseIds } from '../content/course-paths.js';
 import { courseDependencies } from '../content/course-system.js';
 import { teachingPlans } from '../content/teaching-plans.js';
@@ -28,10 +30,18 @@ function sequenceRow({ courseId, focus }, index) {
   const course = courseBy(courseId);
   const { unit } = courseRouteEntry(courseId);
   const advanced = unit.courseId !== courseId;
+  const completed = new Set(state.completed);
+  const next = course.chapters.find(chapter => !completed.has(course.id + '/' + chapter.id)) || course.chapters[0];
+  const labs = [...new Set(course.chapters.flatMap(chapter => labsForChapter(chapter.id)))];
+  const count = questions.filter(question => question.courseId === courseId).length;
+  const tools = '<nav class="route-course-tools" aria-label="' + esc(course.title) + '学习入口">'
+    + link(learnHref(courseId, next.id), '学习 ' + icon('arrow'))
+    + link('#/practice/course/' + courseId, count + ' 道练习')
+    + labs.map(id => link('#/experiments/' + id, esc(labDefinitions[id].label))).join('') + '</nav>';
   return '<li><span class="teaching-index" aria-hidden="true">' + (index + 1)
     + '</span><div><h4>' + link(learnHref(courseId), esc(course.title) + ' ' + icon('arrow'))
     + (advanced ? ' <span class="route-branch">进阶应用</span>' : '') + '</h4><p>' + esc(focus)
-    + '</p></div></li>';
+    + '</p>' + tools + '</div></li>';
 }
 
 function stagePrerequisites(sequence) {

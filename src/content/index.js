@@ -12,6 +12,7 @@ import { deepenCurriculum } from './curriculum-advanced.js';
 import { buildAdvancedQuestions } from './advanced-questions.js';
 import { addCourseCases } from './course-cases.js';
 import { buildReasoningQuestions } from './reasoning-questions.js';
+import { reviseCourses, revisedChapters, revisionQuestions } from './revision.js';
 
 const series = [base, physics, data];
 
@@ -20,14 +21,18 @@ export const subjects = [...base.subjects, physics.subject, data.subject].map(su
 const expanded = expandCurriculum(series.flatMap(item => item.courses), series.flatMap(item => item.knowledge), series.flatMap(item => item.edges));
 const deepened = appendNewCurriculum(deepenCurriculum(expanded.courses, expanded.knowledge, expanded.edges));
 const completed = appendCoreCurriculum(deepened, courseDependencies);
-export const courses = orderCourses(addCourseCases(completed.courses.map(course => ({ ...course, chapters: course.chapters.map(chapter => ({ ...chapter, depth: chapterDepth(chapter) })) }))));
+export const courses = orderCourses(reviseCourses(addCourseCases(completed.courses.map(course => ({ ...course, chapters: course.chapters.map(chapter => ({ ...chapter, depth: chapterDepth(chapter) })) })))));
 const chapterExperiments = new Map(courses.flatMap(course => course.chapters
   .filter(chapter => chapter.simulation).map(chapter => [chapter.id, chapter.simulation])));
 export const knowledge = completed.knowledge.map(node => {
   const experiment = chapterExperiments.get(node.chapterId);
-  return experiment && !node.experiment ? { ...node, experiment } : node;
+  const revision = revisedChapters[node.chapterId];
+  return { ...node,
+    ...(revision ? { description: revision.body.join('\n'), formula: revision.depth.formula, example: revision.depth.scenario } : {}),
+    ...(experiment ? { experiment } : {}),
+  };
 });
 export const edges = completed.edges;
 const existingQuestions = [...series.flatMap((item) => item.questions), ...buildExtraQuestions(courses)];
-export const questions = [...existingQuestions, ...buildAdvancedQuestions(courses, existingQuestions), ...buildReasoningQuestions(courses), ...newCurriculumQuestions(), ...coreQuestions];
+export const questions = [...existingQuestions, ...buildAdvancedQuestions(courses, existingQuestions), ...buildReasoningQuestions(courses), ...newCurriculumQuestions(), ...coreQuestions, ...revisionQuestions(courses)];
 export const projects = series.flatMap((item) => item.projects);

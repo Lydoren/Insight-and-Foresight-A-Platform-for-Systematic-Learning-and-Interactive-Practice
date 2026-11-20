@@ -169,6 +169,8 @@
 .route-sequence h4 a { text-decoration: none; }
 .route-sequence a:hover { text-decoration: underline; }
 .route-sequence p { margin: 0; }
+.route-course-tools { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; }
+.route-course-tools a { display: inline-flex; align-items: center; min-height: 38px; color: var(--teaching-accent); font-size: 15px; font-weight: 500; }
 .route-sequence .icon { color: var(--teaching-accent); margin: 0 0 0 5px; }
 .route-branch { color: var(--teaching-accent); font-size: 15px; font-weight: 500; }
 .route-prerequisites { margin-top: 12px; }

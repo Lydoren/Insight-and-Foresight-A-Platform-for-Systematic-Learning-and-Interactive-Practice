@@ -1,0 +1,57 @@
+import { revisionMathChapters } from './revision-math.js';
+import { revisionCsChapters } from './revision-cs.js';
+import { revisionPhysicsChapters } from './revision-physics.js';
+import { revisionDataChapters } from './revision-data.js';
+
+export const revisedChapters = {
+  ...revisionMathChapters, ...revisionCsChapters, ...revisionPhysicsChapters, ...revisionDataChapters,
+};
+
+export const experimentBindings = {
+  'math-multivariable-gradient-direction': 'surfaceGradient',
+  'cs-graphs-5': 'routingDijkstra',
+  'physics-rotation-inertia': 'rotorInertia',
+  'data-logistic-queue-classifier': 'reviewThreshold',
+  'math-random-variables-binomial': 'binomialTrials',
+  'cs-concurrent-lost-update': 'lostUpdate',
+  'physics-thermodynamics-entropy': 'thermalBalance',
+  'data-model-training-model-selection': 'groupedValidation',
+};
+
+export function reviseCourses(courses) {
+  const known = new Set(courses.flatMap(course => course.chapters.map(chapter => chapter.id)));
+  for (const id of [...Object.keys(revisedChapters), ...Object.keys(experimentBindings)]) {
+    if (!known.has(id)) throw new Error('Unknown revised chapter: ' + id);
+  }
+  return courses.map(course => ({
+    ...course,
+    chapters: course.chapters.map(chapter => {
+      const revision = revisedChapters[chapter.id];
+      return {
+        ...chapter,
+        ...(revision ? {
+          body: revision.body,
+          formula: revision.depth.formula,
+          example: revision.depth.scenario,
+          depth: { ...chapter.depth, ...revision.depth },
+        } : {}),
+        ...(experimentBindings[chapter.id] ? { simulation: experimentBindings[chapter.id] } : {}),
+      };
+    }),
+  }));
+}
+
+export function revisionQuestions(courses) {
+  return courses.flatMap(course => course.chapters.flatMap(chapter => {
+    const revision = revisedChapters[chapter.id];
+    if (!revision) return [];
+    return revision.questions.map((question, index) => ({
+      id: 'q-revision-' + chapter.id + '-' + (index + 1),
+      subject: course.subject, courseId: course.id, chapterId: chapter.id,
+      concept: chapter.concepts[0], title: chapter.title + ' · ' + (index + 1),
+      prompt: question.prompt, choices: question.options, answer: question.answer,
+      explanation: question.explanation, hints: [question.hint],
+      reasoning: [question.explanation], source: '平台原创教学练习',
+    }));
+  }));
+}

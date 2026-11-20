@@ -71,7 +71,7 @@ test('新章节关键例题按单位和定义验算，边界与误区明确',()=
   assert.match(steps('fields-induction'),/3伏/);assert.ok(Math.abs(-10*(.04-.1)/.2-3)<1e-12);
   assert.match(steps('digital-overflow'),/0000/);assert.equal((15+1)%16,0);
   assert.match(chapters.get('materials-safety').depth.mistake,/安全承诺/);
-  assert.match(chapters.get('validation-folds').body.join(''),/同一对象/);
+  assert.match(chapters.get('validation-folds').body.join(''),/同一对象|同一人/);
   assert.match(chapters.get('cs-algorithms-transfer').body.join(''),/成本相同/);
 });
 

@@ -39,6 +39,20 @@ const extraLabChapters = {
   hydrogenSpectrum: ['physics-light-measurement-photoelectric-threshold', 'physics-modern-atomic-spectrum'],
   bandDispersion: ['physics-solid-state-electron-bands'],
   bayesianUpdate: ['data-statistical-models-prior-posterior'],
+  remainderMachine: ['math-proof-induction'],
+  modularMeet: ['math-algebraic-structures-congruence-synthesis'],
+  fixedPointConvergence: ['math-real-analysis-cauchy-series', 'math-metric-topology-cauchy-and-completeness'],
+  sort: ['cs-complexity-input-growth'],
+  instruction: ['digital-instruction'],
+  sliding: ['data-features-windows'],
+  regression: ['data-model-explanation-coefficients'],
+  sampling: ['physics-measurement-repeated-observations'],
+  eventDeduplication: ['data-grouping'],
+  bfs: ['cs-ai-foundations-state-space'],
+  binary: ['testing-boundaries'],
+  spring: ['materials-elastic'],
+  coupledModes: ['physics-analytical-mechanics-coupled-tray-capstone'],
+  twoPointCalibration: ['engineering-uncertainty'],
 };
 const chapterOwners = new Map(courses.flatMap(course => course.chapters.map(chapter => [chapter.id, { course, chapter }])));
 

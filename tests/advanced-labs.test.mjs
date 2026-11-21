@@ -10,8 +10,8 @@ import {expansionDefinitions} from '../src/labs/expansion.js';
 import { experimentReadingsCSV } from '../src/labs/advanced.js';
 import { labLessons, labsForChapter } from '../src/labs/course-labs.js';
 const close=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);
-test('112 个实验分为四科各 28 个，全部过程模型边界可显示且没有NaN/Infinity',()=>{
- assert.equal(Object.keys(labDefinitions).length,112);for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,28);
+test('120 个实验分为四科各 30 个，全部过程模型边界可显示且没有NaN/Infinity',()=>{
+ assert.equal(Object.keys(labDefinitions).length,120);for(const subject of ['math','cs','physics','data'])assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,30);
  for(const [type,c] of Object.entries(configs)){const p=defaultParameters(c),cases=[p,...c.fields.flatMap(([key,,min,max])=>[{...p,[key]:min},{...p,[key]:max}])];for(const candidate of cases){const n=models[type](candidate,0).totalSteps;for(const step of [0,Math.floor(n/2),n]){const r=models[type](candidate,step);assert.ok(n>0&&r.step<=n);assert.doesNotMatch(advancedVisual(type,candidate,r),/NaN|Infinity|undefined/);const check=x=>{if(typeof x==='number')assert.ok(Number.isFinite(x));else if(x&&typeof x==='object')Object.values(x).forEach(check);};check(r);}}}
 });
 test('二分区间宽度按二分衰减，始终包含目标平方根',()=>{for(let i=0;i<20;i++){const r=models.bisection({target:2},i);assert.ok(r.a<=Math.sqrt(2)&&r.b>=Math.sqrt(2));close(r.width,3/2**i);assert.ok(r.error<=r.width/2);}});
@@ -44,10 +44,10 @@ test('新增实验的章节、知识点、读数和过程状态相互对应', ()
     assert.notEqual(advancedVisual(id, parameters, start), advancedVisual(id, parameters, end));
     for (const [metric] of config.metrics) assert.ok(Number.isFinite(end[metric]), id + '/' + metric);
   }
-  assert.equal(Object.keys(expansionDefinitions).length, 48);
+  assert.equal(Object.keys(expansionDefinitions).length, 56);
 });
 
-test('全部 112 个实验都双向关联到图谱章节', () => {
+test('全部 120 个实验都双向关联到图谱章节', () => {
   const chapterNodes = new Map(knowledge.map(node => [node.chapterId, node]));
   for (const id of Object.keys(labDefinitions)) {
     const lessons = labLessons(id);

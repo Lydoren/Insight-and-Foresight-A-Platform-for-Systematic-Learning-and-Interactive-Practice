@@ -6,13 +6,22 @@ import { dynamicMathRevision } from './dynamic-math-revision.js';
 import { dynamicCsRevision } from './dynamic-cs-revision.js';
 import { dynamicPhysicsRevision } from './dynamic-physics-revision.js';
 import { dynamicDataRevision } from './dynamic-data-revision.js';
+import { continuityMathRevision } from './continuity-math.js';
+import { continuityCsRevision } from './continuity-cs.js';
+import { continuityPhysicsRevision } from './continuity-physics.js';
+import { continuityDataRevision } from './continuity-data.js';
 
 export const revisedChapters = {
   ...revisionMathChapters, ...revisionCsChapters, ...revisionPhysicsChapters, ...revisionDataChapters,
   ...dynamicMathRevision, ...dynamicCsRevision, ...dynamicPhysicsRevision, ...dynamicDataRevision,
+  ...continuityMathRevision, ...continuityCsRevision, ...continuityPhysicsRevision, ...continuityDataRevision,
 };
 
 export const experimentBindings = {
+  'math-complex-analysis-complex-derivative':'complexQuotient',
+  'cs-computability-finite-state':'remainderMachine',
+  'physics-measurement-calibration':'twoPointCalibration',
+  'data-pipeline-idempotent-merge':'eventDeduplication',
   'math-multivariable-gradient-direction': 'surfaceGradient',
   'cs-graphs-5': 'routingDijkstra',
   'physics-rotation-inertia': 'rotorInertia',

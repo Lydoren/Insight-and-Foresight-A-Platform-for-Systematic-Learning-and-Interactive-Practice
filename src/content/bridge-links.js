@@ -7,6 +7,10 @@ export function connectCurriculumBridges(state) {
 
   const links = [
     ...graphCoverageBridges,
+    [concept('math-real-analysis', 3), concept('math-fixed-points', 1), '用中值定理把导数的统一上界转换成两点距离的压缩比例。'],
+    [concept('cs-digital', 0), concept('cs-address-routing', 0), '把二进制低位和高位解释为不同权重，再分出地址的网络位和主机位。'],
+    [concept('physics-analytical-mechanics', 4), concept('physics-vibration-modes', 1), '由小位移线性模型进入对称双质量系统的独立振动模式。'],
+    [concept('data-inference', 0), concept('data-monte-carlo', 2), '先区分模拟结果的随机波动与模型偏差，再估计重复抽样带来的误差量级。'],
     [concept('math-discrete', 1), concept('math-combinatorics', 0), '先分清计数对象是否区分顺序，再检查分类能否覆盖全部方案。'],
     [concept('math-proof', 4), concept('math-combinatorics', 2), '先写明递推的初值，再说明按最后一次选择拆开的情况互斥且穷尽。'],
     [concept('cs-graphs', 4), concept('cs-graph-algorithms', 1), '先用非负权最短路理解松弛，再比较负边下距离不能提前固定的原因。'],
@@ -87,6 +91,10 @@ export function connectCurriculumBridges(state) {
     edges.push({ from, to, type, explanation });
   }
   const applications = [
+    [concept('math-fixed-points', 2), concept('math-numerical-linear', 1), '都要分开比较残差、误差与停止阈值，在可用的假设下建立误差界。'],
+    [concept('math-random-variables', 3), concept('data-monte-carlo', 2), '用独立命中次数的二项方差推导面积估计的标准误。'],
+    [concept('physics-vibration-modes', 4), concept('data-timeseries', 1), '依据采样频率和观测时长讨论测得周期与真实振动模态的区别。'],
+    [concept('cs-address-routing', 2), concept('cs-graph-algorithms', 1), '区分按目的地址选择转发表项与根据边费用计算路径，各用独立输入核对。'],
     [concept('math-combinatorics', 2), concept('cs-computability', 0), '从记录有限的末尾信息出发，比较递推状态与自动机状态的职责。'],
     [concept('math-combinatorics', 3), concept('cs-image-processing', 1), '按目标索引把有限项逐个配对求和，区分多项式系数卷积与图像窗口的索引约定。'],
     [concept('physics-wave-optics', 3), concept('physics-atomic-spectra', 3), '先用光栅分开不同波长，再用分辨本领和线宽判断相邻光谱线能否区分。'],

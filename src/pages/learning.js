@@ -9,6 +9,7 @@ import { extensionForLesson } from '../content/lesson-extensions.js';
 import { labsForChapter } from '../labs/course-labs.js';
 import { workedSteps } from '../components/worked-steps.js';
 import { dynamicLabDefinitions } from '../labs/dynamic-lessons.js';
+import { continuityDefinitions } from '../labs/continuity-models.js';
 
 function lessonExtension(unit) {
   if (!unit) return '';
@@ -77,6 +78,7 @@ export function lesson(courseId, chapterId) {
   const course = courseBy(courseId);
   const chapter = course?.chapters.find((item) => item.id === chapterId) || course?.chapters[0];
   if (!course || !chapter) return missing();
+  if (chapterId && chapter.id!==chapterId) return missing(learnHref(course.id),'查看课程目录');
   const key = lessonKey(course, chapter);
   state.lastLesson = key; persist();
   const additionalLabs = labsForChapter(chapter.id).filter(id => id !== chapter.simulation);
@@ -98,7 +100,7 @@ export function lesson(courseId, chapterId) {
     .filter((id, i, all) => all.indexOf(id) === i).map(nodeBy).filter(Boolean).slice(0, 5);
   const chapterQuestion = questions.find((question) => question.courseId === course.id && question.chapterId === chapter.id);
   const practiceHref = chapterQuestion ? '#/practice/concept/' + chapterQuestion.concept : '#/practice/' + course.subject;
-  const hasInstrument = Object.hasOwn(dynamicLabDefinitions, chapter.simulation);
+  const hasInstrument = Object.hasOwn(dynamicLabDefinitions, chapter.simulation)||Object.hasOwn(continuityDefinitions, chapter.simulation);
   const studies = studiesForCourse(course.id);
   const labHref = id => '#/experiments/' + id + '/from/' + chapter.concepts[0];
   const lessonJump = '<nav class="lesson-jumps" aria-label="本节导航">'
@@ -111,7 +113,9 @@ export function lesson(courseId, chapterId) {
     + (hasInstrument ? '<button type="button" data-lesson-plot aria-controls="simulation-host" aria-pressed="false">放大实验图</button>' : '')
     + link(labHref(chapter.simulation), '打开实验中心 ' + icon('arrow'), 'text-link') + '</div></header>'
     + '<div id="simulation-host"></div></section>' : '';
-  const readingBlock = '<div class="lesson-reading" id="lesson-reading" tabindex="-1" aria-label="课程内容">' + reading + '</div>';
+  const formula = chapter.formula ? '<div class="formula">' + esc(chapter.formula) + '</div>' : '';
+  const readingBlock = '<div class="lesson-reading" id="lesson-reading" tabindex="-1" aria-label="课程内容">'
+    + (hasInstrument ? formula : '') + reading + '</div>';
   const outline = '<aside class="outline"><div class="lesson-series">'
     + link('#/series/' + course.subject, icon(subjectIcon(course.subject)) + esc(subjectLabel(course.subject)))
     + '<h2>' + esc(course.title) + '</h2><p>' + esc(stage?.title || '') + ' · 第 ' + (index + 1) + ' 节 / 共 ' + course.chapters.length + ' 节</p></div>'
@@ -136,7 +140,7 @@ export function lesson(courseId, chapterId) {
     + '<div class="learning-layout">' + outline + '<article class="lesson-main">'
     + '<h1>' + esc(chapter.title) + '</h1>' + lessonJump
     + (hasInstrument ? '' : readingBlock)
-    + (chapter.formula ? '<div class="formula">' + esc(chapter.formula) + '</div>' : '')
+    + (hasInstrument ? '' : formula)
     + (chapter.simulation === 'sliding' ? '<p class="lesson-simulation-context">切换窗口时，检查当前和是否始终等于窗口内数值的总和。</p>' : '')
     + (chapter.simulation === 'split' ? '<p class="lesson-simulation-context">此实验比较随机留出与按时间留出。完整交叉验证需要轮换并重新训练。</p>' : chapter.simulation === 'spring' ? '<p class="lesson-simulation-context">在无阻尼、无驱动的水平弹簧模型中观察周期和能量变化。</p>' : chapter.simulation === 'dfs' ? '<p class="lesson-simulation-context">此实验展示深度优先的访问与回退。比较它与本节的广度优先搜索。</p>' : '')
     + demonstration + (hasInstrument ? readingBlock : '')

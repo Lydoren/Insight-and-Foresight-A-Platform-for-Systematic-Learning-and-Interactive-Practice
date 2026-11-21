@@ -39,8 +39,9 @@
 | curriculum-advanced.js | 进一步深化到 40 课程、240 章/知识点 |
 | curriculum-202611.js、curriculum-nov-depth.js、curriculum-nov-contexts.js、curriculum-nov-cases.js、curriculum-nov-transfers.js | 新增12课程/72章，推演、独立题干、案例与16项应用迁移；保持内容层纯数据 |
 | lesson-depth.js | 分步推演、常见误区与迁移任务 |
-| course-cases.js | 129 个综合案例，每门课程末章一个，包含推导、模型限制和延伸任务 |
-| revision.js、revision-math.js、revision-cs.js、revision-physics.js、revision-data.js | 按既有章节 ID 深化 92 章，增加 184 道练习，并同步图谱说明及八个实验绑定 |
+| continuity-math.js、continuity-cs.js、continuity-physics.js、continuity-data.js | 四科新增 24 章及 28 个既有章节的深化稿 |
+| course-cases.js | 133 个综合案例，每门课程末章一个，包含推导、模型限制和延伸任务 |
+| revision.js、revision-math.js、revision-cs.js、revision-physics.js、revision-data.js | 按既有章节 ID 深化 120 章，增加 240 道练习，并同步图谱说明及十二个实验绑定 |
 | dynamic-*.js | 四门新增课程与旧章深化，沿用课程、练习、图谱的公共数据格式 |
 | practice-expansion.js、advanced-questions.js | 前两层题库扩充及章节映射 |
 | reasoning-questions.js | 160 道推理题 |
@@ -102,6 +103,7 @@
 | extension-models.js | 数值、算法、物理和统计扩充模型 |
 | extension-config.js | 参数边界、默认值、公式、指标、假设和观察引导 |
 | extension.js | 13 个扩充实验的工作台、播放/定位/速度控制、图形、重置与快照保存 |
+| continuity-models.js、continuity-visuals.js | 八个动态图、振动、选路与数据实验的参数、计算和绘图 |
 | advanced-models.js、advanced-config.js、advanced-visuals.js | 过程实验模型/配置/图形聚合入口 |
 | inquiry-models.js | 新增 8 个实验和升级向量合成的确定性模型 |
 | inquiry-config.js | 对应参数、假设、指标和明确课程/章节链接 |

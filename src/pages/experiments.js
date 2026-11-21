@@ -1,9 +1,28 @@
-import { subjectList, icon, esc, link, view, button, learnHref, nodeBy } from '../core/context.js';
+import { subjectList, icon, esc, link, view, button, learnHref, nodeBy, search } from '../core/context.js';
 import { disciplineArt } from '../components/discipline-art.js';
 import { labDefinitions } from '../labs/index.js';
 import { labLessons, orderedLabStages } from '../labs/course-labs.js';
 import { advancedDefinitions } from '../labs/advanced-config.js';
 import { extensionDefinitions } from '../labs/extension-config.js';
+
+const normalize = value => value.normalize('NFKC').toLowerCase().trim();
+const experimentSearchIndex = Object.entries(labDefinitions).map(([id,definition])=>{
+  const subject=subjectList.find(item=>item.id===definition.subject);
+  const chapters=labLessons(id);
+  const matches=[definition.label,subject.title,...chapters.flatMap(({course,chapter})=>[course.title,chapter.title])];
+  return {id,title:definition.label,subject:subject.title,terms:normalize(matches.join(' '))};
+});
+
+function searchExperiments() {
+  const query=view.experimentSearch||'';
+  const lookup=normalize(query).split(/\s+/u).filter(Boolean);
+  const field=search('experiment-search','搜索实验或课程',query);
+  if(!lookup.length)return field;
+  const results=experimentSearchIndex.filter(row=>lookup.every(term=>row.terms.includes(term)));
+  return field+'<p class="exp-search-status" aria-live="polite">'+(results.length?results.length+' 个实验':'没有找到匹配的实验')+'</p>'
+    +(results.length?'<ul class="exp-search-results" aria-label="实验搜索结果">'+results.map(row=>'<li>'
+      +link('#/experiments/'+row.id,'<strong>'+esc(row.title)+'</strong><span>'+esc(row.subject)+'</span>')+'</li>').join('')+'</ul>':'');
+}
 
 function relatedChapters(type) {
   const chapters = labLessons(type);
@@ -45,7 +64,7 @@ export function labs(originId) {
       '<option value="' + id + '"' + (id === view.lab ? ' selected' : '') + '>' + esc(lab.label) + '</option>'
     ).join('') + '</optgroup>').join('') + '</select></label>';
   const directory = '<aside class="exp-directory" aria-label="按课程阶段排列的实验目录"><div class="exp-directory-heading">'
-    + '<span>实验目录</span></div>' + mobileDirectory
+    + '<span>实验目录</span></div><div class="exp-directory-search">' + searchExperiments() + '</div>' + mobileDirectory
     + stages.map(stage => '<section class="exp-directory-group exp-directory-stage" aria-label="' + esc(stage.title) + '"><h2>'
       + esc(stage.title) + '</h2><div class="exp-directory-items">'
       + stage.items.map(({ id, lab }) => button('lab', esc(lab.label),

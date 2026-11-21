@@ -1,4 +1,60 @@
 /* Shared reading and interaction rhythm. Existing OFL fonts stay self-hosted. */
+/* Shared navigation and touch targets on all routes. */
+#header .site-navigation { min-width:0; }
+#header .site-navigation > .main-nav { min-width:0; overflow:visible; }
+.site-mobile-navigation { display:none; }
+.site-navigation a:focus-visible,.site-mobile-navigation summary:focus-visible {
+  outline:2px solid #39765d;
+  outline-offset:3px;
+}
+.error-page .button { margin:8px; }
+html { scroll-padding-block-start:16px; }
+#main .site-route-heading:focus { outline:none; }
+@media (max-width:1160px) {
+  #header .site-navigation {
+    position:relative;
+    display:flex;
+    flex-wrap:nowrap;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    min-height:62px;
+  }
+  #header .site-navigation > .main-nav,
+  #header .site-navigation > .user-link,
+  #header .site-navigation > .avatar { display:none; }
+  #header .site-navigation > .brand { margin-right:auto; }
+  #header .site-navigation > .header-search { display:grid; place-items:center; min-inline-size:44px; min-block-size:44px; }
+  .site-mobile-navigation { display:block; }
+  .site-mobile-navigation summary {
+    display:flex; align-items:center; gap:8px; cursor:pointer;
+    list-style:none; min-height:44px; padding:0 11px;
+    border:1px solid #c9d7cd; border-radius:7px; color:#214938;
+  }
+  .site-mobile-navigation summary::-webkit-details-marker { display:none; }
+  .site-mobile-navigation summary::after {
+    content:''; width:7px; height:7px; border:solid currentColor;
+    border-width:0 2px 2px 0; transform:rotate(45deg);
+  }
+  .site-mobile-navigation[open] summary::after { transform:rotate(225deg); }
+  .site-mobile-navigation nav {
+    position:absolute; inset-inline-end:12px; top:calc(100% + 5px); z-index:90;
+    width:min(460px,calc(100vw - 24px)); max-height:calc(100dvh - 85px);
+    overflow:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:2px; padding:10px; border:1px solid #bccdbf;
+    border-radius:11px; background:#fcfbf5; box-shadow:0 16px 40px #28433726;
+  }
+  .site-mobile-navigation nav a {
+    display:flex; align-items:center; min-height:46px; padding:8px 9px;
+    color:#284d3d; border-radius:5px;
+  }
+  .site-mobile-navigation nav a.active { color:#184532; background:#e0ece0; font-weight:650; }
+  .site-mobile-navigation nav a:hover { background:#edf2e7; }
+}
+@media (max-width:420px) {
+  #header .site-navigation .brand { font-size:19px; }
+  #header .site-navigation .brand img { width:33px; height:33px; }
+}
 html { scroll-behavior:auto; }
 h1,h2,h3,h4 { letter-spacing:0; }
 .page-heading h1,.workspace-hero h1,.exp-page-header h1,.transfer-page h1,.pw-title h1 { font-family:NotoSC,sans-serif; font-weight:550; letter-spacing:.015em; }

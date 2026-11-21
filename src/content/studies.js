@@ -6,7 +6,7 @@ const step = (id, title, courseId, chapterId, lab, problem, relation, reasoning,
 export const studies = [
   {
     id: 'reliable-calculation', subject: 'math', title: '从近似计算到可靠结论', summary: '误差、收敛与模型验证',
-    courseIds: ['math-basics','math-proof','math-trigonometry','math-complex','math-complex-analysis','math-fourier','math-calculus','math-multivariable','math-vector-calculus','math-curves','math-real-analysis','math-metric-topology','math-measure','math-function-spaces','math-numerical','math-numerical-linear','math-differential','math-pde'],
+    courseIds: ['math-basics','math-proof','math-trigonometry','math-complex','math-complex-analysis','math-fourier','math-calculus','math-multivariable','math-vector-calculus','math-curves','math-real-analysis','math-metric-topology','math-measure','math-function-spaces','math-numerical','math-fixed-points','math-numerical-linear','math-differential','math-pde'],
     goal: '给出近似值时，同时交代误差、停止条件和适用范围。',
     steps: [
       step('interval','用区间约束误差','math-numerical','bisection-method','bisection',
@@ -99,7 +99,7 @@ export const studies = [
   },
   {
     id:'program-machine',subject:'cs',title:'一条指令如何执行',summary:'连通源码、处理器、内存与系统',
-    courseIds:['cs-programming','cs-program-design','cs-compilers','cs-language-types','cs-computability','cs-digital','cs-information-coding','cs-architecture','cs-memory','cs-systems','cs-protocols','cs-network-performance','cs-os','cs-embedded','cs-concurrent','cs-parallel','cs-web','cs-hci','cs-graphics','cs-image-processing','cs-security'],
+    courseIds:['cs-programming','cs-program-design','cs-compilers','cs-language-types','cs-computability','cs-digital','cs-information-coding','cs-architecture','cs-memory','cs-systems','cs-protocols','cs-address-routing','cs-network-performance','cs-os','cs-embedded','cs-concurrent','cs-parallel','cs-web','cs-hci','cs-graphics','cs-image-processing','cs-security'],
     goal:'沿着执行和访存过程追踪状态，区分语义、地址与性能。',
     steps:[
       step('instruction','从表达式到状态变化','cs-architecture','cs-architecture-2','instruction',
@@ -130,7 +130,7 @@ export const studies = [
   },
   {
     id:'force-design',subject:'physics',title:'从受力分析到结构判断',summary:'平衡、应力与模型边界',
-    courseIds:['physics-measurement','physics-motion','physics-statics','physics-rotation','physics-analytical-mechanics','physics-materials','physics-fluids','physics-continuum','physics-engineering'],
+    courseIds:['physics-measurement','physics-motion','physics-statics','physics-rotation','physics-analytical-mechanics','physics-vibration-modes','physics-materials','physics-fluids','physics-continuum','physics-engineering'],
     goal:'建立受力图，核对力矩、单位与材料假设。',
     steps:[
       step('torque','力矩来自垂直力臂','physics-statics','physics-statics-2','lever',
@@ -192,7 +192,7 @@ export const studies = [
   },
   {
     id:'fair-comparison',subject:'data',title:'从抽样到公平比较',summary:'记录对象、共同权重与不确定性',
-    courseIds:['data-quality','data-collection','data-exploration','data-pipeline','data-features','data-inference','data-statistical-models','data-survey-estimation','data-bayesian-inference','data-missing-inference','data-experiment-design','data-causality','data-time-to-event'],
+    courseIds:['data-quality','data-collection','data-exploration','data-pipeline','data-features','data-inference','data-statistical-models','data-monte-carlo','data-survey-estimation','data-bayesian-inference','data-missing-inference','data-experiment-design','data-causality','data-time-to-event'],
     goal:'先说明比较的人群和指标，再给出差异及其限制。',
     steps:[
       step('unit','一行记录代表谁','data-quality','observation-unit','histogram',

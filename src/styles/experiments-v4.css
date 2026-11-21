@@ -289,3 +289,13 @@
   font: 650 14px/1.6 NotoSC, sans-serif;
 }
 .exp-return-lesson { min-height:44px; margin-top:10px; color:var(--exp-deep); font-size:16px; }
+.exp-directory-search { padding:0 0 12px; }
+.exp-directory-search .search { display:block; width:100%; min-width:0; }
+.exp-directory-search .search input { border-radius:6px; font-size:15px; padding-inline:34px 8px; }
+.exp-directory-search .search .icon { top:12px; left:9px; width:18px; height:18px; }
+.exp-search-status { margin:8px 0 3px; color:var(--exp-deep); }
+.exp-search-results { list-style:none; margin:0; padding:0; max-height:280px; overflow:auto; }
+.exp-search-results li + li { border-top:1px solid var(--exp-line); }
+.exp-search-results a { display:grid; padding:7px 4px; color:var(--exp-deep); min-height:44px; }
+.exp-search-results a:hover { text-decoration:underline; }
+.exp-search-results a span { font-size:14px; }

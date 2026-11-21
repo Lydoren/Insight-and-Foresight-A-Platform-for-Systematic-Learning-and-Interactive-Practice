@@ -31,7 +31,7 @@ export function lastHref(){const l=state.lastLesson;if(typeof l==='string')retur
 export function notify(message){const el=document.querySelector('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3500);}
 export function persist(message){const ok=saveState(state);if(message)notify(ok?message:'当前浏览器无法保存数据，请使用数据导出保留本次记录。');}
 
-export function missing(){return '<div class="error-page"><h1>这里还没有内容</h1><p>请从课程中心选择已有课程，或回到首页继续探索。</p>'+link('#/courses','返回课程中心','button primary')+'</div>';}
+export function missing(href='#/courses',label='返回课程中心'){return '<div class="error-page"><h1>找不到这个页面</h1>'+link(href,esc(label),'button primary')+link('#/home','回到首页','button')+'</div>';}
 
 export function knowledgeState(n){if(Object.entries(state.answers).some(([id,a])=>!a.correct&&questions.find(q=>q.id===id)?.concept===n.id))return 'review';if(state.completed.includes(n.courseId+'/'+n.chapterId))return 'done';return 'new';}
 

@@ -1,10 +1,15 @@
 // UI continuity only: learning records remain in storage.js.
-const scrollAreas = ['.km-scroll', '.kp-viewport', '.kg-viewport', '.outline', '.lesson-chapter-links', '.exp-directory', '.main-nav', '.pv-directory', '.kg-view-switch','.review-directory nav','.study-outline nav'];
+const scrollAreas = ['.km-scroll', '.kp-viewport', '.kg-viewport', '.outline', '.lesson-chapter-links', '.exp-directory', '.exp-search-results', '.main-nav', '.pv-directory', '.kg-view-switch','.review-directory nav','.study-outline nav'];
 const pageHistory = new Map();
-const viewKeys = ['subject','level','search','globalSearch','searchType','graphSearch','graphSubject','graphZoom','graphNode','graphMode','graphAll','graphTreeOpen','matrixFrom','matrixTo','panoramaCourse','panoramaZoom','lab','practiceSubject','practiceMode','practiceCourse','practiceStatus','practiceFilterIds','practiceSearch','practiceConcept','practiceStage','practiceChapter','practiceTest','practiceAttempts','question','choice','checked','hints','reviewIds','projectSubject','projectStatus','transferSubject','transferFilter','seriesStages','noteTab','accountPlanStatus','accountPlanWhen','accountPlanSort','accountNotesQuery','accountNotesCourse','reviewSubject','reviewScope','reviewKey','reviewRevealed'];
+const viewKeys = ['subject','level','search','globalSearch','searchType','graphSearch','graphSubject','graphZoom','graphNode','graphMode','graphAll','graphTreeOpen','matrixFrom','matrixTo','panoramaCourse','panoramaZoom','lab','experimentSearch','practiceSubject','practiceMode','practiceCourse','practiceStatus','practiceFilterIds','practiceSearch','practiceConcept','practiceStage','practiceChapter','practiceTest','practiceAttempts','question','choice','checked','hints','reviewIds','projectSubject','projectStatus','transferSubject','transferFilter','seriesStages','noteTab','accountPlanStatus','accountPlanWhen','accountPlanSort','accountNotesQuery','accountNotesCourse','reviewSubject','reviewScope','reviewKey','reviewRevealed'];
 function focusSelector(el) {
   if (!el || el === document.body || el.id === 'main') return null;
   if (el.id) return '#' + CSS.escape(el.id);
+  const href=el.matches?.('a[href^="#/"]') && el.getAttribute('href');
+  if(href){
+    const selector='a[href="'+CSS.escape(href)+'"]';
+    return el.closest('#main')?'#main '+selector:el.closest('.site-mobile-navigation')?'.site-mobile-navigation summary':'#header .main-nav '+selector;
+  }
   if (!el.dataset.action) return null;
   return ['action','value','key','id','subject','from','to'].filter(key=>el.dataset[key]!==undefined)
     .map(key=>'[data-'+key+'="'+CSS.escape(el.dataset[key])+'"]' ).join('');
@@ -42,9 +47,14 @@ export function restorePage(snapshot,{focus=true}={}) {
   if(focus&&snapshot.focus){const el=document.querySelector(snapshot.focus);el?.focus({preventScroll:true});if(typeof snapshot.start==='number')try{el?.setSelectionRange(snapshot.start,snapshot.end);}catch{}}
 }
 export function rememberPage(hash,view) {
+  pageHistory.delete(hash);
   pageHistory.set(hash,{page:capturePage(),view:Object.fromEntries(viewKeys.filter(key=>Object.hasOwn(view,key)).map(key=>[key,structuredClone(view[key])]))});
   if(pageHistory.size>60)pageHistory.delete(pageHistory.keys().next().value);
 }
 export function recalledPage(hash,view) {
-  const saved=pageHistory.get(hash);if(saved)Object.assign(view,structuredClone(saved.view));return saved?structuredClone(saved.page):undefined;
+  const saved=pageHistory.get(hash);
+  if(!saved)return;
+  for(const key of viewKeys)if(!Object.hasOwn(saved.view,key))delete view[key];
+  Object.assign(view,structuredClone(saved.view));
+  return structuredClone(saved.page);
 }

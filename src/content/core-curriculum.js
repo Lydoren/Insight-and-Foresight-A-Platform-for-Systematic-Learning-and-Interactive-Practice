@@ -47,6 +47,10 @@ import { dynamicMathCourses } from './dynamic-math.js';
 import { dynamicCsCourses } from './dynamic-cs.js';
 import { dynamicPhysicsCourses } from './dynamic-physics.js';
 import { dynamicDataCourses } from './dynamic-data.js';
+import { continuityMathCourses } from './continuity-math.js';
+import { continuityCsCourses } from './continuity-cs.js';
+import { continuityPhysicsCourses } from './continuity-physics.js';
+import { continuityDataCourses } from './continuity-data.js';
 
 export const coreCourses = [
   ...mathCore, ...csCore, ...physicsCore, ...pipelineCore, ...statisticsCore, ...trainingCore,
@@ -61,6 +65,7 @@ export const coreCourses = [
   ...methodsMathCourses, ...methodsCsCourses, ...methodsPhysicsCourses, ...methodsDataCourses,
   ...applicationMathCourses, ...applicationCsCourses, ...applicationPhysicsCourses, ...applicationDataCourses,
   ...dynamicMathCourses, ...dynamicCsCourses, ...dynamicPhysicsCourses, ...dynamicDataCourses,
+  ...continuityMathCourses, ...continuityCsCourses, ...continuityPhysicsCourses, ...continuityDataCourses,
 ];
 export const coreCourseById = new Map(coreCourses.map(course => [course.id, course]));
 

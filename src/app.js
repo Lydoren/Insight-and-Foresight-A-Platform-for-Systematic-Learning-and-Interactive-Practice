@@ -1,4 +1,4 @@
-import { courses, saveState, exportJSON, downloadText, mountSimulation, icon, link, state, view, main, navItems, labNames, current, courseBy, notify, persist, missing, applySettings, isSubjectId, nodeBy } from './core/context.js';
+import { courses, saveState, exportJSON, downloadText, mountSimulation, state, view, main, navItems, labNames, current, courseBy, notify, persist, missing, applySettings, isSubjectId, nodeBy } from './core/context.js';
 import { home, catalog, series } from './pages/catalog.js';
 import { lesson } from './pages/learning.js';
 import { labs } from './pages/experiments.js';
@@ -24,6 +24,7 @@ import { practicumPage, handlePracticumAction, handlePracticumInput, handlePract
 import { walkthroughPage, handleWalkthroughAction, handleWalkthroughChange } from './pages/walkthrough.js';
 import { specialtyPage, handleSpecialtyAction, handleSpecialtySubmit, handleSpecialtyChange } from './pages/specialty.js';
 import { handleLessonInteraction } from './components/worked-steps.js';
+import { updateSiteNavigation, closeMobileNavigation, focusPageTitle } from './components/site-navigation.js';
 
 let cleanup = null;
 let simulationKey = null;
@@ -35,8 +36,6 @@ function rememberExperiment(id, snapshot) {
 }
 let renderedHash = location.hash || '#/home';
 const isLab = id => Object.hasOwn(labNames, id);
-
-function header(section){document.querySelector('#header').innerHTML='<div class="header-inner">'+link('#/home','<img src="assets/logo.svg" alt=""><span>知微见远</span>','brand')+'<nav class="main-nav" aria-label="主要导航">'+navItems.map(([id,label])=>link('#/'+id,icon({home:'home',courses:'book',map:'graph',experiments:'flask',practice:'file',transfer:'target',practicum:'check',projects:'cube'}[id])+label,section===id?'active':'')).join('')+'</nav>'+link('#/search','<span class="sr-only">全站搜索</span>'+icon('search'),'header-search')+link('#/me','我的学习','user-link'+(section==='me'?' active':''))+link('#/me/settings','<span class="sr-only">阅读设置</span>'+icon('user'),'avatar')+'</div>';const footer=document.querySelector('#footer');footer.hidden=section==='practice';footer.innerHTML=footer.hidden?'':'<span>知微见远 · 系统学习与交互实践平台</span>';}
 
 function render(scroll=false,sync=false){
 const continuity = !scroll && !sync ? capturePage() : null;
@@ -50,8 +49,9 @@ if(route==='experiments'&&isLab(a))view.lab=a;
 if(route==='practice')syncPracticeRoute(a,b);
 if(route==='projects')view.projectSubject=isSubjectId(a)?a:'all';
 }
-header(section);applySettings();
-const pages={home:()=>home(),courses:()=>catalog(),series:()=>series(a,b),learn:()=>lesson(a,b),map:()=>graph(),experiments:()=>labs(b==='from'?c:undefined),practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>projectCatalog(),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
+updateSiteNavigation(document.querySelector('#header'),document.querySelector('#footer'),navItems,section);
+applySettings();
+const pages={home:()=>home(),courses:()=>catalog(),series:()=>series(a,b),learn:()=>lesson(a,b),map:()=>graph(),experiments:()=>a&&!isLab(a)?missing('#/experiments','返回实验中心'):labs(b==='from'?c:undefined),practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>projectCatalog(),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
 Object.assign(pages,{routes:()=>courseRoutePage(a,b),practicum:()=>practicumPage(a,b),walkthrough:()=>walkthroughPage(a,b),specialty:()=>specialtyPage(a,b),validate:()=>validationPage(a),diagnose:()=>diagnosticPage(a,b),compare:()=>comparisonPage(a),studies:()=>studyCatalog(a==='subject'?b:'all'),study:()=>studyDetail(a,b),review:()=>reviewPage()});
 main.innerHTML=(Object.hasOwn(pages,route)?pages[route]:missing)();
 document.title=(main.querySelector('h1')?.textContent||'知微见远')+' · 知微见远';
@@ -60,12 +60,13 @@ const host=document.querySelector('#simulation-host');if(host&&preserved){host.r
   session: experimentSessions.get(simulation),
   onSuspend: snapshot => rememberExperiment(simulation, snapshot),
   onSave:record=>{state.experiments.push({...record,at:new Date().toISOString()});const ok=saveState(state);notify(ok?'实验参数与结果已保存':'当前浏览器无法保存，请导出记录备份');return ok;}});simulationKey=nextKey;}
-if(scroll){window.scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true});}
+if(scroll){window.scrollTo({top:0,behavior:'instant'});focusPageTitle(main);}
 else if(continuity)restorePage(continuity);
 }
 function refreshInput(id){const el=document.getElementById(id),start=el?.selectionStart;render();const next=document.getElementById(id);next?.focus({preventScroll:true});try{next?.setSelectionRange(start,start);}catch{}}
 
 document.addEventListener('click',event=>{
+if(!event.target.closest('.site-mobile-navigation')||event.target.closest('.site-mobile-navigation a'))closeMobileNavigation();
 if(handleLessonInteraction(event))return;
 if(event.target.closest('.skip-link')){event.preventDefault();main.focus();return;}const el=event.target.closest('[data-action]');if(!el)return;const action=el.dataset.action,value=el.dataset.value,key=el.dataset.key,id=el.dataset.id;
 if(handleProjectAction(action,el,render)||handleTransferAction(action,el,render)||handleToolsAction(action,el,render)||handleAccountAction(action,el,render))return;
@@ -83,7 +84,20 @@ else if(action==='complete'){if(!state.completed.includes(key))state.completed.p
 else if(action==='bookmark'){state.bookmarks=state.bookmarks.includes(key)?state.bookmarks.filter(k=>k!==key):[...state.bookmarks,key];persist('收藏已更新');render();}
 else if(action==='save-note'){state.notes[key]=document.querySelector('#lesson-note').value;persist('笔记已保存');}
 else if(action==='graph-subject'){view.graphSubject=value;if(value!=='all')view.graphTreeOpen=[...(view.graphTreeOpen||[]),'subject:'+value];render();}
-else if(action==='graph-node'){view.graphNode=value;if(view.graphMode==='neighborhood'&&el.dataset.keepGraphSearch!=='true'){view.graphSearch='';view.graphSubject='all';}if(view.graphMode==='tree')view.graphTreeOpen=[...new Set([...(view.graphTreeOpen||[]),...treePath(nodeBy(value))])];render();if(view.graphMode==='tree')document.querySelector('.kt-leaf[data-value="'+CSS.escape(value)+'"]')?.focus({preventScroll:true});}
+else if(action==='graph-node'){
+  view.graphNode=value;
+  if(view.graphMode==='neighborhood'&&el.dataset.keepGraphSearch!=='true'){view.graphSearch='';view.graphSubject='all';}
+  if(view.graphMode==='tree')view.graphTreeOpen=[...new Set([...(view.graphTreeOpen||[]),...treePath(nodeBy(value))])];
+  const showDetail=window.matchMedia('(max-width: 780px)').matches && !!el.closest('.kg-svg,.kt-leaf,.kv-node');
+  render();
+  if(showDetail){
+    const detail=document.getElementById('kg-node-detail');
+    detail?.scrollIntoView({block:'start'});
+    detail?.focus({preventScroll:true});
+  }else if(view.graphMode==='tree'){
+    document.querySelector('.kt-leaf[data-value="'+CSS.escape(value)+'"]')?.focus({preventScroll:true});
+  }
+}
 else if(action==='graph-view'){view.graphMode=['tree','route','neighborhood','matrix','panorama'].includes(value)?value:'network';const scope=isSubjectId(view.graphSubject)?'/'+view.graphSubject:'';history.replaceState(null,'',view.graphMode==='network'?'#/map'+scope:'#/map/'+view.graphMode+scope);renderedHash=location.hash;render();}
 else if(action==='tree-expand'){view.graphTreeOpen=[...new Set(courses.flatMap(course=>['subject:'+course.subject,'course:'+course.id]))];render();}
 else if(action==='tree-collapse'){view.graphTreeOpen=[...new Set(courses.map(course=>'subject:'+course.subject))];render();}
@@ -104,6 +118,7 @@ if(el.id==='global-search'){view.globalSearch=el.value;refreshInput(el.id);}
 if(el.id==='practice-search'){setPracticeSearch(el.value);refreshInput(el.id);}
 if(el.id==='course-search'){view.search=el.value.trim();refreshInput(el.id);}
 if(el.id==='graph-search'){view.graphSearch=el.value.trim();refreshInput(el.id);}
+if(el.id==='experiment-search'){view.experimentSearch=el.value;refreshInput(el.id);}
 if(el.id==='lesson-note'){const [,c,ch]=current();const chapter=courseBy(c)?.chapters.find(x=>x.id===ch)||courseBy(c)?.chapters[0];if(chapter){state.notes[c+'/'+chapter.id]=el.value;persist();}}
 if(el.id==='project-note'){const [,id]=current();saveProject(id);persist();}
 });
@@ -120,9 +135,23 @@ if(el.id==='survey-fill'){const r=saveProject('survey');persist();render();}
 });
 document.addEventListener('submit',event=>{if(handleSpecialtySubmit(event,render)||handlePracticumSubmit(event,render)||handleValidationSubmit(event,render)||handleDiagnosticSubmit(event,render)||handleComparisonSubmit(event,render))return;handleAccountSubmit(event,render);});
 document.addEventListener('toggle',event=>{const element=event.target;if(!element.isConnected||!element.matches?.('details[data-tree-key]')||view.graphSearch)return;const opened=new Set(view.graphTreeOpen||[]);if(element.open)opened.add(element.dataset.treeKey);else opened.delete(element.dataset.treeKey);view.graphTreeOpen=[...opened];},true);
-document.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.classList.contains('graph-node')){event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
+let focusSearch=false;
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape')closeMobileNavigation(true);
+  if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='k'){
+    event.preventDefault();
+    const search=document.getElementById('global-search');
+    if(search)search.focus();
+    else {focusSearch=true;location.hash='/search';}
+  }
+  if((event.key==='Enter'||event.key===' ')&&event.target.classList.contains('graph-node')){
+    event.preventDefault();
+    event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  }
+});
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('hashchange', () => {
+  closeMobileNavigation();
   rememberPage(renderedHash, view);
   const [, lastRoute, lastSubject] = renderedHash.split('/');
   renderedHash = location.hash || '#/home';
@@ -137,6 +166,10 @@ window.addEventListener('hashchange', () => {
     const heading = main.querySelector('.teaching-content h2');
     heading?.scrollIntoView({ block: 'nearest' });
     heading?.focus({ preventScroll: true });
+  }
+  if (focusSearch) {
+    focusSearch=false;
+    document.getElementById('global-search')?.focus();
   }
 });
 render(false,true);

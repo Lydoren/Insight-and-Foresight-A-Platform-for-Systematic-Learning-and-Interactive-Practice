@@ -161,10 +161,6 @@ export const chapterConsolidations = {
     canonical: { courseId: 'cs-memory', chapterId: 'cs-memory-5' },
     focus: '从缓存访问序列读出命中率，再分别用未命中总时间和额外罚时计算平均值，核对两个口径。',
   },
-  'physics-statics/physics-statics-1': {
-    canonical: { courseId: 'physics-motion', chapterId: 'motion-forces' },
-    focus: '为水平桌面上的 2 kg 物体画出重力和支持力。分别把物体和桌面作为研究对象，判断作用反作用画在哪张图。',
-  },
   'physics-statics/physics-statics-5': {
     canonical: { courseId: 'physics-motion', chapterId: 'physics-motion-transfer' },
     focus: '以同一方向为正，比较 2 kg 物体从 1 m/s 变到 4 m/s 或 −2 m/s 时的冲量，说明符号差异。',

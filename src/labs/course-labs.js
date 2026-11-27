@@ -14,12 +14,27 @@ for (const course of courses) {
 }
 
 const extraLabChapters = {
+  phasePortrait: ['ode-euler','ode-case'],
+  trendDifference: ['causal-adjustment','data-causality-transfer'],
+  outlier: ['residual-pattern'],
+  deletedResidual: ['regression-fit', 'data-model-explanation-coefficients'],
+  integratingFactor: ['ode-case'],
+  avlRotation: ['cs-trees-6'],
+  spinAnalyzer: ['physics-quantum-two-level-time-evolution'],
+  objectiveSweep: ['math-optimization-2', 'math-optimization-3'],
+  impactRestitution: ['physics-statics-6'],
+  safeguardedNewton: ['math-local-approximation-tangent-model'],
+  embeddedSampling: ['cs-embedded-adc-and-sampling', 'cs-embedded-timer-period'],
+  boltzmannLevels: ['physics-statistical-boltzmann-weights', 'physics-statistical-energy-fluctuations'],
+  neuralBackprop: ['data-neural-forward-pass', 'data-neural-batch-and-step'],
+  matrix: ['cs-graphics-homogeneous-transforms'],
+  confidence: ['uncertainty-expression'],
   curveCurvature: ['vector-direction', 'math-vector-calculus-space-curves'],
   huffmanBuild: ['cs-trees-5'],
 
   intervalCoverage: ['validation-nested'],
   functionProjection: ['math-spectral-orthogonal-fit'],
-  stateWorkflow: ['database-transaction'],
+  stateWorkflow: ['database-transaction', 'web-state', 'security-identity'],
   lineReflection: ['physics-ac-circuits-series-impedance'],
   spatialInterpolation: ['validation-folds'],
   projection: ['geometry-projection'],
@@ -36,7 +51,7 @@ const extraLabChapters = {
   leastSquares: ['model-fitting'],
   induction: ['physics-electromagnetism-faraday-flux-change'],
   feedbackTank: ['control-feedback'],
-  hydrogenSpectrum: ['physics-light-measurement-photoelectric-threshold', 'physics-modern-atomic-spectrum'],
+  hydrogenSpectrum: ['physics-light-measurement-photoelectric-threshold', 'physics-modern-atomic-spectrum', 'physics-quantum-stationary-schrodinger-equation'],
   bandDispersion: ['physics-solid-state-electron-bands'],
   bayesianUpdate: ['data-statistical-models-prior-posterior'],
   remainderMachine: ['math-proof-induction'],
@@ -52,7 +67,7 @@ const extraLabChapters = {
   binary: ['testing-boundaries'],
   spring: ['materials-elastic'],
   coupledModes: ['physics-analytical-mechanics-coupled-tray-capstone'],
-  twoPointCalibration: ['engineering-uncertainty'],
+  twoPointCalibration: ['engineering-uncertainty', 'data-measurement-error-measurement-audit'],
 };
 const chapterOwners = new Map(courses.flatMap(course => course.chapters.map(chapter => [chapter.id, { course, chapter }])));
 

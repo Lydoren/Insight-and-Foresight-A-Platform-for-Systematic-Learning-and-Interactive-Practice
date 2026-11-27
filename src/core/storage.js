@@ -2,6 +2,8 @@ import { validationSuites, isValidationValue } from '../content/validation.js';
 import { learningSystems } from '../content/course-system.js';
 import { practicumRecord } from '../tools/practicum.js';
 import { specialties } from '../content/specialties.js';
+import { normalizeWorksheets } from '../tools/assignment-workbook.js';
+import { normalizeOpenAssignmentRecords } from '../tools/open-assignment.js';
 
 const STORAGE_KEY = 'zhiwei-learning-v1';
 const UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
@@ -22,6 +24,8 @@ export function createDefaultState() {
     validations: {},
     practicum: {},
     specialty: {},
+    worksheets: {},
+    openAssignmentRecords: {},
     studies: {},
     reviews: {},
     plan: [],
@@ -362,6 +366,8 @@ function normalizeState(value) {
   state.validations = normalizeValidations(value.validations);
   state.practicum = normalizePracticum(value.practicum);
   state.specialty = normalizeSpecialty(value.specialty);
+  state.worksheets = normalizeWorksheets(value.worksheets);
+  state.openAssignmentRecords = normalizeOpenAssignmentRecords(value.openAssignmentRecords);
   state.studies = normalizeStudyRecords(value.studies);
   state.reviews = normalizeReviewRecords(value.reviews);
   state.lastLesson = lastLesson(value.lastLesson);

@@ -79,7 +79,7 @@ function resourceLinks(subject, courses, outcome) {
   const experiment = courses.flatMap(course => course.chapters).find(chapter => chapter.simulation)?.simulation;
   return '<details class="series-resources"><summary>更多学习入口</summary><p>' + esc(outcome) + '</p>'
     + '<nav aria-label="更多学习入口">'
-    + link('#/map/route/' + subject, '知识先修图') + link('#/map/' + subject, '知识图谱')
+    + link('#/pathways/'+subject,'学习路径规划') + link('#/map/route/' + subject, '知识先修图') + link('#/map/' + subject, '知识图谱')
     + (experiment ? link('#/experiments/' + experiment, '交互实验') : '')
     + link('#/practice/' + subject, '练习中心') + link('#/projects/' + subject, '项目实践')
     + link('#/studies/subject/' + subject, '学科专题研习') + link('#/compare/' + subject, '方法对照')

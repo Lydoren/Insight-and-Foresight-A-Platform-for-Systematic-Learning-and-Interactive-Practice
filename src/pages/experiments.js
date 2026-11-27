@@ -74,7 +74,8 @@ export function labs(originId) {
 
   return '<div class="page experiments-v4 subject-' + selected.subject + (instrument ? ' exp-instrument' : '') + '" data-lab="' + view.lab + '">'
     + '<div class="exp-layout">' + directory + '<div class="exp-main">'
-    + '<div class="exp-heading-tools">' + shortcuts + link('#/me/experiments','实验记录','text-link') + '</div>'
+    + '<div class="exp-heading-tools">' + shortcuts + '<nav class="exp-heading-links" aria-label="实验工具">'
+    + link('#/reproduce','实验复现','text-link') + link('#/me/experiments','实验记录','text-link') + '</nav></div>'
     + back + '<header class="exp-page-heading"><div><p class="exp-heading-subject">' + esc(subject.title)
     + '</p><h1>' + esc(selected.label) + '</h1><p>' + esc(intro) + '</p></div>'
     + (instrument ? '' : '<div class="curriculum-apparatus">' + disciplineArt(selected.subject, 'experiment') + '</div>') + '</header>'

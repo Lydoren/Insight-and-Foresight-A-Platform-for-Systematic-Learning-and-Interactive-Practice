@@ -10,14 +10,35 @@ import { continuityMathRevision } from './continuity-math.js';
 import { continuityCsRevision } from './continuity-cs.js';
 import { continuityPhysicsRevision } from './continuity-physics.js';
 import { continuityDataRevision } from './continuity-data.js';
+import { undergraduateRevision } from './undergraduate-depth.js';
 
 export const revisedChapters = {
   ...revisionMathChapters, ...revisionCsChapters, ...revisionPhysicsChapters, ...revisionDataChapters,
   ...dynamicMathRevision, ...dynamicCsRevision, ...dynamicPhysicsRevision, ...dynamicDataRevision,
   ...continuityMathRevision, ...continuityCsRevision, ...continuityPhysicsRevision, ...continuityDataRevision,
+  ...undergraduateRevision,
 };
 
 export const experimentBindings = {
+  'ode-equilibrium': 'phasePortrait',
+  'causal-case': 'trendDifference',
+  'cs-architecture-5': 'pipelineCycle',
+  'ode-separation': 'integratingFactor',
+  'cs-trees-2': 'avlRotation',
+  'physics-quantum-operators-and-measurement': 'spinAnalyzer',
+  'residual-pattern': 'deletedResidual',
+  'math-optimization-6': 'objectiveSweep',
+  'cs-graphs-3': 'dfsTimeline',
+  'physics-statics-5': 'impactRestitution',
+  'data-features-missing': 'trainingImputer',
+  'cs-floating-point-rounding-scale': 'floatRounding',
+  'cs-hci-usability-comparison': 'pointingTargets',
+  'physics-similarity-competing-similarity': 'scaleFlume',
+  'data-operations-drift': 'residualMonitor',
+  'numerical-case': 'safeguardedNewton',
+  'cs-embedded-buffer-and-time-budget': 'embeddedSampling',
+  'physics-statistical-partition-function': 'boltzmannLevels',
+  'data-neural-backpropagation': 'neuralBackprop',
   'math-complex-analysis-complex-derivative':'complexQuotient',
   'cs-computability-finite-state':'remainderMachine',
   'physics-measurement-calibration':'twoPointCalibration',
@@ -45,6 +66,7 @@ export function reviseCourses(courses) {
         ...chapter,
         ...(revision ? {
           body: revision.body,
+          ...(revision.keyPoints ? { keyPoints: revision.keyPoints } : {}),
           formula: revision.depth.formula,
           example: revision.depth.scenario,
           depth: { ...chapter.depth, ...revision.depth },
@@ -65,6 +87,7 @@ export function revisionQuestions(courses) {
       concept: chapter.concepts[0], title: chapter.title + ' · ' + (index + 1),
       prompt: question.prompt, choices: question.options, answer: question.answer,
       explanation: question.explanation, hints: [question.hint],
+      ...(question.assessmentType ? { assessmentType: question.assessmentType } : {}),
       reasoning: [question.explanation], source: '平台原创教学练习',
     }));
   }));

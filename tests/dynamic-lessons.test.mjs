@@ -63,8 +63,8 @@ test('新课程贯通先修、动态工作台与真实练习', () => {
     }
   }
   const newQuestions=questions.filter(q=>q.id.startsWith('q-revision-'));
-  assert.equal(Object.keys(revisedChapters).length,120);
-  assert.equal(newQuestions.length,240);
+  assert.equal(Object.keys(revisedChapters).length,132);
+  assert.equal(newQuestions.length,276);
   assert.equal(new Set(newQuestions.map(q=>q.prompt)).size,newQuestions.length);
 });
 

@@ -40,7 +40,10 @@
 | curriculum-202611.js、curriculum-nov-depth.js、curriculum-nov-contexts.js、curriculum-nov-cases.js、curriculum-nov-transfers.js | 新增12课程/72章，推演、独立题干、案例与16项应用迁移；保持内容层纯数据 |
 | lesson-depth.js | 分步推演、常见误区与迁移任务 |
 | continuity-math.js、continuity-cs.js、continuity-physics.js、continuity-data.js | 四科新增 24 章及 28 个既有章节的深化稿 |
-| course-cases.js | 133 个综合案例，每门课程末章一个，包含推导、模型限制和延伸任务 |
+| core-gap-*.js、message-authentication.js、core-topics.js | 本科深入单元、章节归属与稳定练习编号，供图谱、课程和搜索共用 |
+| undergraduate-depth.js、course-assignments.js | 既有章节深化、跨课程连续任务与配套练习；tools/assignment-workbook.js 处理作答核对与报告，core/storage.js 保存草稿 |
+| transition-foundations.js | 四科衔接课、24 个章节和 48 道练习 |
+| course-cases.js | 课程综合案例，每门课程末章一个，包含推导、模型限制和延伸任务 |
 | revision.js、revision-math.js、revision-cs.js、revision-physics.js、revision-data.js | 按既有章节 ID 深化 120 章，增加 240 道练习，并同步图谱说明及十二个实验绑定 |
 | dynamic-*.js | 四门新增课程与旧章深化，沿用课程、练习、图谱的公共数据格式 |
 | practice-expansion.js、advanced-questions.js | 前两层题库扩充及章节映射 |
@@ -48,7 +51,7 @@
 | core-curriculum.js、core-math.js、core-cs.js、core-physics.js、core-data-pipeline.js、core-data-statistics.js、core-data-training.js | 四科主干课程稿与适配层，补充 12 门课程、72 章、144 题。|
 | bridge-math.js、bridge-cs.js、bridge-physics.js、bridge-data.js、bridge-links.js | 四科衔接课、完整例题与章节先修映射。新增 13 门课程、78 章、156 题，|
 | advanced-math-courses.js、advanced-cs-courses.js、advanced-physics-courses.js、advanced-data-courses.js | 四科进阶课程，增加 12 门、72 章、144 题，|
-| experiment-math-courses.js、experiment-cs-courses.js、experiment-physics-courses.js、experiment-data-courses.js | 四科实验对应课程。新增 8 门、48 章、96 题，公共题库共 1397 题 |
+| experiment-math-courses.js、experiment-cs-courses.js、experiment-physics-courses.js、experiment-data-courses.js | 四科实验对应课程。新增 8 门、48 章、96 题，练习进入公共题库 |
 | course-system.js | 四系列各四阶段、入门条件、完成目标、建议先修 |
 | transfer.js | 聚合 40 个双情境训练，保留旧任务 ID |
 | transfer-scenarios.js | 前一轮新增 12 项应用情境和数值、单位、图形数据 |
@@ -63,6 +66,8 @@
 | catalog.js | 首页、课程中心；重导出 series 页面 |
 | series.js | 四个学科体系、独立透明主图、阶段导航、连续课程行、进度、继续学习和相关入口 |
 | learning.js | 章节、推演、综合案例、迁移任务、笔记、收藏和内嵌实验 |
+| path-check.js | 路径抽题、作答、返回补学、复测与会话恢复 |
+| pathways.js | 选择目标、查看先修、进入关联活动和导出清单 |
 | knowledge.js | 六种图谱的切换、关系网/知识树、共用筛选和节点详情 |
 | knowledge-views.js | 学习路线与概念邻域 |
 | knowledge-panorama.js | 第六种图谱，学科与阶段全景、课程选择、缩放及章节入口 |
@@ -97,7 +102,8 @@
 | 文件 | 职责 |
 | --- | --- |
 | expansion.js 与各科 expansion-*.js | 八个新增实验的配置、计算与绘图，接入现有工作台 |
-| index.js | 72 个实验统一注册、挂载/缩略图分发、旧实验观察记录接入 |
+| learning-path-*.js、coverage-interaction-*.js | 数值求解、采样缓存、能级、梯度反传、浮点、相似模型、指向与监测实验 |
+| index.js | 实验统一注册、挂载/缩略图分发、旧实验观察记录接入 |
 | simulations.js | 首批数学和计算机模型、步骤、交互与 SVG；旧出口保持兼容 |
 | science-models.js、science.js | 运动、单摆、电路、回归、样本统计的模型与界面 |
 | extension-models.js | 数值、算法、物理和统计扩充模型 |
@@ -108,7 +114,7 @@
 | inquiry-models.js | 新增 8 个实验和升级向量合成的确定性模型 |
 | inquiry-config.js | 对应参数、假设、指标和明确课程/章节链接 |
 | inquiry-visuals.js | 模型驱动的数学坐标、算法状态、物理仪器和样本对照图 |
-| advanced.js | 41 个过程配置的工作台、图形、时间轴、快照和清理 |
+| advanced.js | 过程实验的工作台、图形、时间轴、快照和清理 |
 | scenes.js | labScene(type, parameters, result) 统一绘图分发；未匹配时返回 null |
 | scenes-math.js、scenes-cs.js、scenes-physics.js、scenes-data.js | 每学科 12 个模型驱动科学场景；透明 SVG/HTML，不改数值模型和学习记录 |
 | tactile-math-cs-*.js、tactile-physics-data-*.js | 新增16实验的配置、纯模型和材质SVG；整数step契约 |
@@ -117,7 +123,7 @@
 
 参数变化必须重新计算结果。挂载层将模型结果交给 scenes 绘图，原有 visual 函数保留兼容回退。保存回调提供快照，清理函数释放监听和计时器；页面不得绕过模型把读数写死。
 
-播放含义按实验区分：抛体、冷却等表示实际时间；共振、透镜等扫描频率或物距；算法显示执行步骤。25 个 advanced 配置与 13 个 extension 实验使用共用播放控制；运动/单摆及二分查找/排序保留原有播放，不能将所有实验描述为物理时间演示。
+播放含义按实验区分：抛体、冷却等表示实际时间；共振、透镜等扫描频率或物距；算法显示执行步骤。过程实验及扩充实验使用共用播放控制；运动/单摆及二分查找/排序保留原有播放，不能将所有实验描述为物理时间演示。
 
 ## src/tools：纯计算与查询
 
@@ -127,6 +133,8 @@
 | analysis-model.js | 表格准备、变量配对和关系分析 |
 | search-index.js | 课程、知识、项目、笔记等搜索条目 |
 | planning.js | 计划日期、过滤、排序与统计 |
+| path-check.js | 按先修序列抽题、恢复数据校验和待复核起点计算 |
+| pathway.js | 从目标回溯先修、去重、排序，结合本地记录确定学习步骤 |
 | graph-layout.js | 关系网覆盖、课程分组、坐标与实际边 |
 | knowledge-tree.js | 树的数据组织、搜索和节点路径 |
 | knowledge-views.js | 学习阶段组织与概念直接邻域提取 |

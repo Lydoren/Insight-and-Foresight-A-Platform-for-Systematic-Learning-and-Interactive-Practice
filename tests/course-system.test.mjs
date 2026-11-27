@@ -13,7 +13,7 @@ test('四体系各四个明确阶段覆盖全部课程一次，建议前置始�
   for(const [subject,system] of Object.entries(learningSystems)){
     assert.equal(system.stages.length,4);assert.ok(system.entry.length>=2);assert.ok(system.outcome.length>20);
     assert.deepEqual(coursePaths[subject].stages.map(stageCourseIds),system.stages.map(stage=>stage.courseIds));
-    const ids=system.stages.flatMap(stage=>stage.courseIds);assert.equal(ids.length,({ math: 33, cs: 36, physics: 32, data: 32 })[subject]);
+    const ids=system.stages.flatMap(stage=>stage.courseIds);assert.equal(ids.length,({ math: 34, cs: 37, physics: 33, data: 33 })[subject]);
     for(const id of ids){
       const course=courses.find(c=>c.id===id);assert.equal(course?.subject,subject);visited.push(id);
       assert.ok(course.summary.length>20);assert.ok(course.outcome.length>10);
@@ -77,4 +77,39 @@ test('新章节关键例题按单位和定义验算，边界与误区明确',()=
 
 test('每章至少两道实际绑定练习',()=>{
   for(const course of courses)for(const chapter of course.chapters){assert.ok(questions.filter(q=>q.chapterId===chapter.id&&q.courseId===course.id).length>=2,chapter.id);}
+});
+
+test('四科只有明确入门课无需先修，课内前置也必须先于使用章节', () => {
+  const entryCourses = ['cs-programming', 'data-quality', 'math-basics', 'physics-measurement'];
+  assert.deepEqual(courses.filter(course => courseDependencies[course.id].length === 0).map(course => course.id).sort(), entryCourses);
+  const nodes = new Map(knowledge.map(node => [node.id, node]));
+  const chapterPositions = new Map(courses.flatMap(course => course.chapters.map((chapter, index) => [chapter.id, index])));
+  for (const edge of edges.filter(edge => edge.type === '前置')) {
+    const from = nodes.get(edge.from), to = nodes.get(edge.to);
+    if (from.courseId !== to.courseId) continue;
+    assert.ok(chapterPositions.get(from.chapterId) < chapterPositions.get(to.chapterId), edge.from + ' → ' + edge.to);
+  }
+});
+
+test('偏导、期望、模态和误差修正具有具体补学入口，拓展理论不误作入门门槛', () => {
+  assert.ok(courseDependencies['math-complex-analysis'].includes('math-multivariable'));
+  assert.ok(courseDependencies['data-measurement-error'].includes('data-regression'));
+  assert.equal(coursePosition('data-measurement-error').stage.id, 'prediction');
+  const pairs = [
+    ['n-math-multivariable-gradient-direction', 'n-math-complex-analysis-cauchy-riemann'],
+    ['n-math-random-variables-expectation-variance', 'n-cs-information-coding-entropy-and-length'],
+    ['n-math-multivariable-gradient-direction', 'n-physics-analytical-mechanics-lagrangian-equation'],
+    ['n-math-local-approximation-quadratic-correction', 'n-physics-analytical-mechanics-linearized-oscillation'],
+    ['n-math-spectral-eigenbasis', 'n-physics-vibration-modes-modal-superposition'],
+    ['d-regression-fit', 'n-data-measurement-error-reliability-and-slope'],
+  ];
+  const byId = new Map(knowledge.map(node => [node.id, node]));
+  for (const [from, to] of pairs) {
+    assert.ok(byId.get(to)?.prerequisites.includes(from), from + ' → ' + to);
+    assert.ok(edges.some(edge => edge.from === from && edge.to === to && edge.type === '前置' && edge.explanation.length > 25));
+  }
+  assert.ok(!edges.some(edge => byId.get(edge.from)?.courseId === 'math-measure'
+    && byId.get(edge.to)?.courseId === 'data-statistical-models' && edge.type === '前置'));
+  assert.ok(edges.some(edge => byId.get(edge.from)?.courseId === 'math-measure'
+    && byId.get(edge.to)?.courseId === 'data-statistical-models' && edge.type === '应用'));
 });

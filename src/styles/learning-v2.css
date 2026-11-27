@@ -186,6 +186,13 @@
 .lesson-jumps > *:hover { text-decoration:underline; text-underline-offset:5px; }
 .lesson-reading, .lesson-demonstration h2 { scroll-margin-top:22px; }
 .lesson-demonstration { margin:28px 0; min-width:0; }
+.core-topic-detail { scroll-margin-top:90px; padding-block:12px; border-bottom:1px solid #c6cfc0; }
+.core-topic-detail summary { cursor:pointer; font-size:clamp(18px,1.7vw,24px); font-weight:600; }
+.core-topic-detail :where(p,li) { line-height:1.8; }
+.core-topic-detail li + li { margin-top:.55em; }
+.topic-readings { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; margin:12px 0; }
+.topic-readings a { padding-block:8px; overflow-wrap:anywhere; }
+#lesson-topics { scroll-margin-top:96px; }
 .lesson-demonstration > header {
   display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; justify-content:space-between;
   padding-bottom:12px; margin-bottom:16px; border-bottom:1px solid #cbd8d0;
@@ -274,4 +281,34 @@
   .lesson-page .lesson-worked-heading { align-items: flex-start; }
   .lesson-page .lesson-worked-heading > span { white-space: normal; text-align: right; }
   .lesson-page .lesson-reasoning { grid-template-columns: 1fr; }
+}
+
+/* Cross-course learner workbooks: forms stay inside the existing lesson. */
+.assignment-workbook { margin:24px 0; padding:22px; border:1px solid #c9d8d0; border-radius:14px; background:#f7faf8; min-width:0; }
+.assignment-workbook h4 { margin-top:0; }
+.workbook-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 20px; margin:20px 0; }
+.workbook-field { min-width:0; }
+.assignment-workbook label { display:block; font-weight:600; line-height:1.6; margin-bottom:7px; overflow-wrap:anywhere; }
+.assignment-workbook input,.assignment-workbook select,.assignment-workbook textarea { box-sizing:border-box; display:block; width:100%; min-width:0; max-width:100%; min-height:44px; padding:10px 12px; border:1px solid #b7c8c0; border-radius:7px; color:#23372f; background:#fff; font:inherit; }
+.assignment-workbook textarea { resize:vertical; line-height:1.7; }
+.assignment-workbook input:focus-visible,.assignment-workbook select:focus-visible,.assignment-workbook textarea:focus-visible,.workbook-feedback:focus-visible { outline:3px solid #3f7868; outline-offset:3px; }
+.assignment-workbook [aria-invalid="true"] { border-color:#9d542d; }
+.workbook-field-help,.workbook-field-result { margin:6px 0 0; overflow-wrap:anywhere; line-height:1.6; }
+.workbook-field-result:empty { display:none; }
+.workbook-field-result[data-status="pass"] { color:#205d43; }
+.workbook-field-result[data-status="retry"],.workbook-field-result[data-status="missing"],.workbook-field-result[data-status="invalid"] { color:#8a4422; }
+.workbook-progress { padding-left:24px; font-size:14px; line-height:1.8; }
+.workbook-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+.workbook-actions button { min-height:44px; white-space:normal; }
+.workbook-feedback { padding:12px 14px; background:#edf3ef; border-radius:8px; line-height:1.7; }
+.workbook-save-status[data-status="failed"] { padding:10px; background:#fff1e5; color:#7c361b; border-left:3px solid #ad5c29; }
+.workbook-report { margin-top:16px; min-width:0; }
+.workbook-report summary { cursor:pointer; min-height:44px; padding:10px 0; line-height:1.6; }
+.workbook-report-content { white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; min-width:0; max-height:520px; overflow:auto; padding:14px; background:#fff; border:1px solid #d2ddd7; font-size:14px; line-height:1.8; font-family:inherit; }
+@media (max-width:640px) {
+  .assignment-workbook { padding:16px 12px; }
+  .workbook-fields { grid-template-columns:minmax(0,1fr); gap:15px; }
+  .workbook-actions { display:grid; grid-template-columns:minmax(0,1fr); }
+  .workbook-actions button { width:100%; }
+  .assignment-workbook input,.assignment-workbook select,.assignment-workbook textarea { font-size:16px; }
 }

@@ -30,6 +30,11 @@ export function closeMobileNavigation(returnFocus=false) {
   menu.open=false;
   if(returnFocus)menu.querySelector('summary')?.focus();
 }
+export function handleNavigationFocus(event) {
+  const menu=document.querySelector('.site-mobile-navigation[open]');
+  // Let Tab follow document order; closing the overlay must not move focus back.
+  if(menu&&!menu.contains(event.target))menu.open=false;
+}
 export function focusPageTitle(main) {
   const heading=main.querySelector('h1');
   if (!heading) {main.focus({preventScroll:true});return;}

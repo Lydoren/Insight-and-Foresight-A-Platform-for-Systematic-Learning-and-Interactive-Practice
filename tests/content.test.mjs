@@ -24,14 +24,14 @@ function realConceptIds(ids, context) {
 
 test('学科、课程与章节规模明确，所有实体ID唯一', () => {
   assert.equal(subjects.length, 4);
-  assert.equal(courses.length, 133);
-  assert.equal(chapters.length, 798);
+  assert.equal(courses.length, 137);
+  assert.equal(chapters.length, 822);
   assert.equal(knowledge.length, chapters.length);
   assert.ok(questions.length >= 240);
   assert.equal(projects.length, 10);
   for (const subject of subjects) {
     const subjectCourses = courses.filter((item) => item.subject === subject.id);
-    assert.equal(subjectCourses.length, ({ math: 33, cs: 36, physics: 32, data: 32 })[subject.id], `${subject.id}课程不足`);
+    assert.equal(subjectCourses.length, ({ math: 34, cs: 37, physics: 33, data: 33 })[subject.id], `${subject.id}课程不足`);
     assert.equal(knowledge.filter((item) => item.subject === subject.id).length, subjectCourses.flatMap(course => course.chapters).length);
     assert.ok(questions.filter((item) => item.subject === subject.id).length >= 40);
   }

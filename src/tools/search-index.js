@@ -1,8 +1,30 @@
+function entry(type, id, title, text, href, subject, subjects) {
+  const subjectTitle = subjects.find(s => s.id === subject)?.title || (subject === 'both' ? '数学 计算机 跨学科' : '');
+  const titleKey = title.toLocaleLowerCase();
+  return { type, id, title, text: text || '', href, subject, subjectTitle, titleKey,
+    searchText: [titleKey, text || '', subjectTitle].join(' ').toLocaleLowerCase() };
+}
+
+export function noteSearchEntries(courses, subjects, notes) {
+  const entries = [];
+  for (const [key, note] of Object.entries(notes)) {
+    if (!note.trim()) continue;
+    const [courseId, chapterId] = key.split('/');
+    const course = courses.find(item => item.id === courseId);
+    const chapter = course?.chapters.find(item => item.id === chapterId);
+    if (chapter) entries.push(entry('notes', key, chapter.title + ' · 我的笔记', note, '#/learn/' + key, course.subject, subjects));
+  }
+  return entries;
+}
+
 export function buildSearchIndex({ courses, knowledge, questions, projects, labs, subjects = [], notes = {}, transfers = [], studies = [], diagnostics = [], teachingPlans = {}, walkthroughs = {}, lessonExtensions = [], specialties = {} }) {
   const entries = [];
-  const add = (type, id, title, text, href, subject) => entries.push({ type, id, title, text: text || '', href, subject, subjectTitle: subjects.find(s => s.id === subject)?.title || (subject === 'both' ? '数学 计算机 跨学科' : '') });
+  const add = (type, id, title, text, href, subject) => entries.push(entry(type, id, title, text, href, subject, subjects));
   for (const c of courses) {
     add('courses', c.id, c.title, c.summary, '#/learn/' + c.id + '/' + c.chapters[0].id, c.subject);
+    for(const ch of c.chapters) for(const unit of ch.topics || []) {
+      add('chapters',unit.id,unit.title,[c.title,...unit.body,unit.formula].join(' '),'#/learn/'+c.id+'/'+ch.id+'/'+unit.id,c.subject);
+    }
     for (const ch of c.chapters) add('chapters', c.id + '/' + ch.id, ch.title, [c.title, ...(ch.body || []), ...(ch.keyPoints || [])].join(' '), '#/learn/' + c.id + '/' + ch.id, c.subject);
   }
   for (const n of knowledge) add('knowledge', n.id, n.label || n.title, n.definition || n.description, '#/map/node/' + n.id, n.subject);
@@ -36,16 +58,18 @@ export function buildSearchIndex({ courses, knowledge, questions, projects, labs
     add('studies',study.id,study.title,study.summary+' '+study.goal,'#/study/'+study.id,study.subject);
     for(const step of study.steps) add('studies',study.id+'/'+step.id,step.title+' · '+study.title,[step.problem,step.relation,...step.reasoning,step.boundary].join(' '),'#/study/'+study.id+'/'+step.id,study.subject);
   }
-  for (const [key, note] of Object.entries(notes)) {
-    if (!note.trim()) continue;
-    const [cid, chid] = key.split('/'), c = courses.find(c => c.id === cid), ch = c?.chapters.find(ch => ch.id === chid);
-    if (ch) add('notes', key, ch.title + ' · 我的笔记', note, '#/learn/' + key, c.subject);
-  }
-  return entries;
+  return entries.concat(noteSearchEntries(courses, subjects, notes));
 }
 export function searchIndex(index, query, type = 'all') {
   const tokens = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   if (!tokens.length) return [];
-  return index.filter(item => (type === 'all' || item.type === type) && tokens.every(t => (item.title + ' ' + item.text + ' ' + (item.subjectTitle || '')).toLocaleLowerCase().includes(t)))
-    .sort((a, b) => Number(tokens.every(t => b.title.toLocaleLowerCase().includes(t))) - Number(tokens.every(t => a.title.toLocaleLowerCase().includes(t))));
+  const titles = [], body = [];
+  for (const item of index) {
+    if (type !== 'all' && item.type !== type) continue;
+    const text = item.searchText ?? [item.title, item.text, item.subjectTitle || ''].join(' ').toLocaleLowerCase();
+    if (!tokens.every(token => text.includes(token))) continue;
+    const title = item.titleKey ?? item.title.toLocaleLowerCase();
+    (tokens.every(token => title.includes(token)) ? titles : body).push(item);
+  }
+  return titles.concat(body);
 }

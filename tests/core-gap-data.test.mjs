@@ -1,0 +1,152 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { units } from '../src/content/core-gap-data.js';
+import { courses, knowledge, questions } from '../src/content/index.js';
+
+const close = (actual, expected, tolerance = 1e-8) =>
+  assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} differs from ${expected}`);
+
+const welch = units.find(unit => unit.title.includes('Welch 区间'));
+const regression = units.find(unit => unit.title.startsWith('多元回归系数的不确定性'));
+const correct = (unit, number) => {
+  const question = unit.questions[number];
+  return question.choices[question.answer];
+};
+
+function moments(values) {
+  const mean = values.reduce((sum, x) => sum + x, 0) / values.length;
+  return {
+    mean,
+    variance: values.reduce((sum, x) => sum + (x - mean) ** 2, 0) / (values.length - 1),
+  };
+}
+
+// With t=√ν tan θ, the Student density transforms to cos^(ν−1)(θ) dθ up
+// to a normalizer. Integrate it directly to check rounded course values.
+function centralStudentProbability(t, nu) {
+  const integrate = end => {
+    const slices = 2000;
+    const h = end / slices;
+    let sum = 1 + Math.cos(end) ** (nu - 1);
+    for (let i = 1; i < slices; i++) {
+      sum += (i % 2 === 0 ? 2 : 4) * Math.cos(i * h) ** (nu - 1);
+    }
+    return sum * h / 3;
+  };
+  return integrate(Math.atan(t / Math.sqrt(nu))) / integrate(Math.PI / 2);
+}
+
+test('独立组 Welch 推导的原始数据、非整数自由度和 95% 区间可以复算', () => {
+  const a = [8, 9, 10, 11, 12];
+  const b = [3, 6, 9, 12, 15, 18, 21];
+  const A = moments(a);
+  const B = moments(b);
+  const va = A.variance / a.length;
+  const vb = B.variance / b.length;
+  const se = Math.sqrt(va + vb);
+  const nu = (va + vb) ** 2 / (va ** 2 / (a.length - 1) + vb ** 2 / (b.length - 1));
+  const difference = B.mean - A.mean;
+  close(difference, 2);
+  close(se, Number(correct(welch, 0)), 0.005);
+  close(nu, Number(correct(welch, 1)), 0.005);
+  close(centralStudentProbability(2.367, nu), 0.95, 0.00002);
+  const bounds = [difference - 2.367 * se, difference + 2.367 * se];
+  assert.deepEqual(bounds.map(n => n.toFixed(2)), ['-4.03', '8.03']);
+  assert.match(welch.steps.join(' '), /\[−4\.03,8\.03\]/);
+  assert.match(correct(welch, 2), /未拒绝零差异/);
+});
+
+test('多元回归由实际八条记录复核估计量、残差和系数区间', () => {
+  const values = [4, 6, 10, 12, 8, 10, 14, 16];
+  const x = [-1, -1, -1, -1, 1, 1, 1, 1];
+  const z = [-1, -1, 1, 1, -1, -1, 1, 1];
+  const dot = (a, b) => a.reduce((total, v, i) => total + v * b[i], 0);
+  assert.equal(dot(x, z), 0);
+  const columns = [values.map(() => 1), x, z];
+  const coefficients = columns.map(column => dot(column, values) / dot(column, column));
+  assert.deepEqual(coefficients, [10, 2, 3]);
+  const fitted = values.map((_, i) => dot(coefficients, columns.map(column => column[i])));
+  const sse = values.reduce((sum, y, i) => sum + (y - fitted[i]) ** 2, 0);
+  assert.equal(sse, 8);
+  const dof = values.length - coefficients.length;
+  const residualVariance = sse / dof;
+  assert.equal(correct(regression, 0), `${dof}，${residualVariance}`);
+  close(centralStudentProbability(2.571, dof), 0.95, 0.00003);
+  const margin = 2.57058 * Math.sqrt(residualVariance / dot(x, x));
+  const ci = [coefficients[1] - margin, coefficients[1] + margin];
+  assert.equal(correct(regression, 1), '[' + ci.map(n => n.toFixed(3)).join(',') + ']');
+  assert.deepEqual(ci.map(n => (2 * n).toFixed(3)), ['1.701', '6.299']);
+
+  const relatedZ = [-1, -1, -1, 1, -1, 1, 1, 1];
+  const residualZ = relatedZ.map((v, i) => v - x[i] * dot(x, relatedZ) / dot(x, x));
+  close(1 / dot(residualZ, residualZ), 1 / 6);
+  assert.ok(1 / dot(residualZ, residualZ) > 1 / dot(z, z));
+  assert.equal(dot(x, x) * dot(x, x) - dot(x, x) ** 2, 0);
+  assert.match(correct(regression, 2), /不能分开识别/);
+});
+
+test('两个统计单元沿现有章节接入教案、图谱、三道配套题且不重排旧锚点', () => {
+  for (const [unit, oldTitleStart] of [[welch, '用成对差值'], [regression, '从四次观测']]) {
+    const course = courses.find(c => c.subject === 'data' && c.chapters.some(h => h.id === unit.chapterId));
+    const chapter = course.chapters.find(h => h.id === unit.chapterId);
+    const [original, added] = chapter.topics;
+    assert.equal(original.id, 'topic-' + unit.chapterId + '-1');
+    assert.ok(original.title.startsWith(oldTitleStart));
+    assert.equal(added.id, 'topic-' + unit.chapterId + '-2');
+    assert.equal(added.title, unit.title);
+    assert.ok(knowledge.find(k => k.chapterId === unit.chapterId).topics.some(t => t.id === added.id));
+    assert.deepEqual(added.prerequisiteChapters, unit.prerequisiteChapters);
+    assert.ok(added.readingBefore.some(link => link.href.includes(added.prerequisiteChapters[0])));
+    for (let index = 0; index < unit.questions.length; index++) {
+      const question = questions.find(q => q.id === 'q-' + added.id + '-' + (index + 1));
+      assert.equal(question.courseId, course.id);
+      assert.equal(question.chapterId, chapter.id);
+      assert.equal(question.choices[question.answer], correct(unit, index));
+    }
+  }
+});
+
+test('双重差分独立核对反事实插补、变动差和实施前差距', () => {
+  const unit = units.find(row=>row.chapterId==='causal-case');
+  const impute = (affectedBefore,comparisonBefore,comparisonAfter)=>
+    affectedBefore + comparisonAfter - comparisonBefore;
+  const oldScenario = impute(23,15,13);
+  assert.equal(oldScenario,21);
+  assert.equal(17-oldScenario,-4);
+  const questionScenario = impute(70,55,53);
+  assert.equal(63-questionScenario,-5);
+  assert.match(correct(unit,0),/−5/);
+  assert.deepEqual([24-16,23-12],[8,11]);
+  assert.match(correct(unit,1),/8 变 11/);
+  assert.match(correct(unit,2),/无法由该比较单独分离/);
+});
+
+test('分期实施独立核对可用同期参照、上线首期和目标汇总', () => {
+  const unit = units.find(row=>row.chapterId==='data-causality-transfer');
+  const a = [30,26,25,24], b = [20,21,19,18], c = [10,11,12,13];
+  const differences = (left,right) => left.map((value,i)=>value-right[i]);
+  const ac = differences(a,c), bc = differences(b,c);
+  const firstA = ac[1]-ac[0], firstB = bc[2]-bc[1];
+  assert.deepEqual([firstA,firstB],[-5,-3]);
+  assert.equal(ac[2]-ac[0],-7);
+  assert.match(correct(unit,0),/−7/);
+  const ab = differences(a,b);
+  assert.equal(ab[2]-ab[0],-4);
+  const siteEffects = [...Array(4).fill(firstA), ...Array(6).fill(firstB)];
+  assert.equal(siteEffects.reduce((sum,n)=>sum+n,0)/siteEffects.length,-3.8);
+  assert.match(correct(unit,1),/−3\.8/);
+  assert.match(correct(unit,2),/缺乏可用对照/);
+});
+
+test('两个因果设计单元保留原章节，图谱和题库引用有效', () => {
+  const course = courses.find(row=>row.id==='data-causality');
+  for (const chapterId of ['causal-case','data-causality-transfer']) {
+    const chapter = course.chapters.find(row=>row.id===chapterId);
+    const topic = chapter.topics[0];
+    const node = knowledge.find(row=>row.chapterId===chapterId);
+    assert.equal(topic.id,'topic-'+chapterId+'-1');
+    assert.ok(topic.readingBefore.some(item=>item.href.includes(topic.prerequisiteChapters[0])));
+    assert.ok(node.topics.some(item=>item.id===topic.id));
+    assert.equal(questions.filter(item=>item.id.startsWith('q-'+topic.id+'-')&&item.courseId===course.id&&item.concept===chapter.concepts[0]).length,3);
+  }
+});

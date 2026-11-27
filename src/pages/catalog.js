@@ -78,32 +78,45 @@ export function courseCard(course, { layout = 'catalog', index, routeEntry } = {
     + '</a>';
 }
 
-function resumeLesson() {
+function resumeTarget() {
   const saved = state.lastLesson;
-  const [courseId, chapterId] = typeof saved === 'string' ? saved.split('/')
-    : [saved?.courseId, saved?.chapterId];
-  const course = courseBy(courseId);
-  const chapter = course?.chapters.find((item) => item.id === chapterId);
-  if (!course || !chapter) return '';
-  return '<section class="cv-resume" aria-label="继续学习"><div><span>继续上次的学习</span><h2>'
-    + esc(course.title) + '<span class="cv-resume-divider"> / </span>' + esc(chapter.title)
-    + '</h2></div>' + link(learnHref(courseId, chapterId), '继续学习 ' + icon('arrow'), 'button secondary')
-    + '</section>';
+  const [cid, hid] = typeof saved === 'string' ? saved.split('/') : [saved?.courseId, saved?.chapterId];
+  const course = courseBy(cid);
+  const last = course?.chapters.find(ch => ch.id === hid);
+  if (!last) return null;
+  const done = new Set(state.completed);
+  const following = course.chapters.slice(course.chapters.indexOf(last) + 1);
+  const next = [ ...following, ...course.chapters ].find(ch => !done.has(cid + '/' + ch.id));
+  const chapter = done.has(cid + '/' + hid) && next ? next : last;
+  return { url: learnHref(cid, chapter.id), title: chapter.title, course: course.title,
+    label: done.has(cid + '/' + chapter.id) ? '重温最近章节' : '继续学习' };
 }
 
+const homeTools = [
+  ['课程与讲解', [['专题研习','studies'],['分步推演','walkthrough'],['算法与学科专项','specialty']]],
+  ['比较与验证', [['方法对照','compare'],['问题诊断','diagnose'],['验证工作台','validate']]],
+  ['动手实践', [['实验中心','experiments'],['实验复现','reproduce'],['开放作业','open-assignments'],['迁移训练','transfer'],['综合实训','practicum'],['项目实践','projects']]],
+];
+
 export function home() {
-  return '<div class="page catalog-v2 cv-home"><section class="cv-home-hero">'
-    + art('assets/home-v2-art.png', '610 82 926 500', 'cv-hero-art')
-    + '<div class="cv-hero-copy"><p class="cv-eyebrow">知微见远 · 系统学习与交互实践平台</p>'
-    + '<h1>看见知识的联系<br>走向更远的理解</h1>'
-    + '<p class="cv-hero-description">从一个概念到一套体系，在探索与实践中逐步进阶。</p>'
-    + '<div class="button-row">' + link('#/courses', '开始学习 ' + icon('arrow'), 'button primary')
-    + link('#/map', '探索知识图谱 ↗', 'text-link') + '</div></div></section>'
-    + '<section class="cv-subject-section" aria-labelledby="cv-subject-title">'
-    + '<div class="cv-section-heading"><h2 id="cv-subject-title">探索学习体系</h2>'
-    + link('#/courses', '查看课程 ' + icon('arrow'), 'text-link') + '</div>'
-    + '<div class="cv-subject-grid">' + subjects.map((subject) => subjectCard(subject.id)).join('')
-    + '</div></section>' + resumeLesson() + '<nav class="study-crosslinks" aria-label="深入学习">' + link('#/studies','专题研习 '+icon('arrow')) + '<span>把概念、推导与验证连起来</span>' + link('#/compare','方法对照 '+icon('arrow')) + link('#/diagnose','问题诊断 '+icon('arrow')) + link('#/validate','验证工作台 '+icon('arrow')) + link('#/practicum','综合实训 '+icon('arrow')) + link('#/specialty','算法与学科专项 '+icon('arrow')) + link('#/walkthrough','分步推演 '+icon('arrow')) + link('#/review','复习工作台 '+icon('arrow')) + '</nav></div>';
+  const resume = resumeTarget();
+  const wrong = Object.values(state.answers).filter(answer => answer.correct === false).length;
+  const subjectsHTML = subjects.map((s,i) =>
+    '<a href="#/series/'+s.id+'" style="--slot:'+i+';--accent:'+getSubject(s.id).visual.accent+'">' +
+    '<h3>'+esc(s.title)+'</h3><span class="home-subject-print" aria-hidden="true"></span>'+
+    '<span class="home-subject-count">'+subjectCourses(s.id).length+' 门课程 '+icon('arrow')+'</span></a>').join('');
+  return '<div class="page home-atlas"><section class="home-opening"><div class="home-lead">'+
+    '<h1>看见知识的联系<br>走向更远的理解</h1><p>'+
+    (resume ? esc(resume.course)+' · '+esc(resume.title) : '选择学科，或从目标章节开始。')+'</p>'+
+    '<div class="home-actions">'+link(resume?.url || '#/courses',resume?.label || '开始学习','button primary')+
+    link('#/pathways','规划学习路径','button secondary')+'</div></div>'+
+    '<img src="assets/home-ribbon.jpg" width="925" height="425" alt="" fetchpriority="high"></section>'+
+    '<nav class="home-band" aria-label="学习工具">'+link('#/map',icon('graph')+'知识图谱')+
+    link('#/path-check',icon('notes')+'路径自测')+
+    link('#/review',icon('layers')+'复习工作台'+(wrong?' <span>'+wrong+' 道错题</span>':''))+'</nav>'+
+    '<section class="home-disciplines"><h2>学科课程</h2><div class="home-shelf">'+subjectsHTML+'</div></section>'+
+    '<nav class="home-directory" aria-label="学习与实践目录">'+homeTools.map(([heading,items])=>
+      '<section><h2>'+heading+'</h2>'+items.map(([label,url])=>link('#/'+url,label+icon('arrow'))).join('')+'</section>').join('')+'</nav></div>';
 }
 
 export function catalog() {
@@ -130,7 +143,7 @@ export function catalog() {
     + subjects.map((subject) => subjectCard(subject.id, 'catalog')).join('') + '</section>'
     + '<div class="cv-catalog-heading"><h1>课程中心</h1>'
     + search('course-search', '搜索课程、章节、知识点', view.search || '') + '</div>'
-    + '<nav class="study-crosslinks" aria-label="课程拓展">' + link('#/routes' + (selected === 'all' ? '' : '/' + selected), '课程路线 ' + icon('arrow')) + link('#/studies','专题研习 '+icon('arrow')) + '<span>选一条主线，深入理解几门相关课程</span>' + link('#/compare','方法对照 '+icon('arrow')) + link('#/diagnose','问题诊断 '+icon('arrow')) + link('#/validate','验证工作台 '+icon('arrow')) + link('#/practicum','综合实训 '+icon('arrow')) + link('#/specialty','算法与学科专项 '+icon('arrow')) + link('#/walkthrough','分步推演 '+icon('arrow')) + link('#/review','复习工作台 '+icon('arrow')) + '</nav>'
+    + '<nav class="study-crosslinks" aria-label="课程拓展">' + link('#/pathways' + (selected === 'all' ? '' : '/' + selected), '学习路径规划 ' + icon('arrow')) + link('#/routes' + (selected === 'all' ? '' : '/' + selected), '课程路线 ' + icon('arrow')) + link('#/studies','专题研习 '+icon('arrow')) + '<span>选一条主线，深入理解几门相关课程</span>' + link('#/compare','方法对照 '+icon('arrow')) + link('#/diagnose','问题诊断 '+icon('arrow')) + link('#/validate','验证工作台 '+icon('arrow')) + link('#/practicum','综合实训 '+icon('arrow')) + link('#/specialty','算法与学科专项 '+icon('arrow')) + link('#/walkthrough','分步推演 '+icon('arrow')) + link('#/review','复习工作台 '+icon('arrow')) + '</nav>'
     + '<nav class="specialty-entry" aria-label="学科专项"><strong>学科专项</strong>' + Object.entries(specialties).map(([id, item]) => link('#/specialty/' + id, esc(item.title) + ' ' + icon('arrow'))).join('') + '</nav>'
     + '<div class="cv-filter-bar"><div class="cv-filter-group" role="group" aria-label="学科方向">'
     + '<span class="cv-filter-label">学科方向</span>' + filterButtons(direction, selected, 'course-subject')

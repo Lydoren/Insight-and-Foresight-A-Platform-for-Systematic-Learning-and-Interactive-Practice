@@ -1,6 +1,6 @@
 # 素材清单与许可
 
-2026-11-03 核对：**33 个运行资源、26 张 PNG**，合计 69,044,501 字节。以下包含字体许可；目录体积不等于单页下载量。
+素材目录含 62 个文件，其中 23 张 PNG，合计 56,157,269 字节。统计包含字体和随附许可，各页面按需加载。
 
 ## 运行资源
 
@@ -8,6 +8,10 @@
 
 | 文件 | 字节 | 用途 |
 | --- | ---: | --- |
+| bench-phasePortrait.jpg / bench-trendDifference.jpg / open-assignment-apparatus.jpg | 25,101 / 29,040 / 72,824 | ImageGen 参考图的仪器局部，用于相图、双重差分及开放作业。图表与读数由页面实时计算 |
+| bench-pipelineCycle.jpg / reproduce-apparatus.jpg | 26,385 / 66,273 | ImageGen 设计参考中的处理器与光学仪器裁片，分别用于流水线实验和实验复现首页 |
+| bench-integratingFactor.jpg / bench-avlRotation.jpg | 122,326 / 89,906 | 积分因子实验的机械积分仪、AVL 实验的实体转轴。由 ImageGen 为本项目绘制，实时代数与树图在代码中生成 |
+| bench-spinAnalyzer.jpg / bench-deletedResidual.jpg | 112,960 / 116,474 | 自旋测量的磁极与留一回归的散点板。由 ImageGen 为本项目绘制，分支概率与拟合曲线随输入变化 |
 | study-scenes.png | 1,940,077 | 八个专题与复习插画，九个独立区域；components/study-art.js |
 | practicum-math.jpg / practicum-cs.jpg | 55,400 / 84,295 | 数学曲面与计算机电路板，综合实训及课程路线 |
 | practicum-physics.jpg / practicum-data.jpg | 58,226 / 41,823 | 物理测量装置与数据玻璃直方图，综合实训及课程路线 |
@@ -29,10 +33,12 @@
 | fonts/JetBrainsMono-OFL.txt | 4,399 | JetBrains Mono 许可，随字体分发 |
 | fonts/JetBrainsMono-Regular.woff2 | 92,380 | 公式和代码；styles.css |
 | fonts/NotoSansSC-OFL.txt | 4,388 | Noto Sans SC 许可，随字体分发 |
-| fonts/NotoSansSC.ttf | 17,772,300 | 中文正文与工作区标题；styles.css |
+| fonts/NotoSansSC.woff2 | 8,490,924 | 中文正文与工作区标题；styles.css |
 | fonts/NotoSerifSC-Home600.ttf | 5,972 | 首页标题字形子集；styles/home.css |
 | fonts/NotoSerifSC-OFL.txt | 4,350 | Noto Serif SC 子集许可，随字体分发 |
-| home-v2-art.png | 1,834,762 | 首页主图；pages/catalog.js |
+| home-ribbon.jpg | 80,525 | 首页主视觉 |
+| home-disciplines.jpg | 54,913 | 首页四学科插画，按列显示 |
+| path-check-math.jpg | 34,926 | 数学路径自测页题头插画 |
 | logo.svg | 399 | 导航标志、网页图标；app.js、index.html |
 | practice-cs-tactile.png | 2,077,883 | 计算机练习页独立透明主图；pages/practice.js |
 | practice-data-tactile.png | 2,105,814 | 数据科学练习页独立透明主图；pages/practice.js |

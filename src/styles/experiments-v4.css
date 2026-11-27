@@ -259,11 +259,20 @@
   #main .experiments-v4.exp-instrument .exp-page-heading { padding: 12px 0; }
   #main .experiments-v4 .lab-instrument .advanced-visual { overflow-x: auto; }
   #main .experiments-v4 .lab-instrument .expansion-lab-plot { min-width: 460px; }
+  #main .experiments-v4 .lab-instrument .advanced-visual .bench-scene,
+  #main .lesson-instrument .advanced-visual .bench-scene { width:100%; min-width:464px; max-width:none; height:auto; }
+  #main .lesson-instrument .advanced-visual:has(.bench-scene) { overflow-x:auto; }
+  #main .lesson-instrument .advanced-visual:has(.bench-scene) + .lab-chart-scroll-hint { display:block; font-size:15px; }
   #main .experiments-v4 .lab-instrument .lab-chart-scroll-hint {
     display: block;
     margin: 5px 0 0;
     color: var(--exp-muted);
     font-size: 14px;
+  }
+  #main .lab-instrument .advanced-main:has(.bench-scene) { display:flex; flex-direction:column; min-width:0; }
+  #main .lab-instrument .advanced-main:has(.bench-scene) > .lab-chart-scroll-hint {
+    order:-1;
+    margin:0 0 8px;
   }
   #main .experiments-v4 .lab-instrument .lab-field { margin: 0; }
   #main .experiments-v4 .lab-instrument .advanced-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); }

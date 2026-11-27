@@ -57,7 +57,7 @@ function renderDetail(selected, nodes) {
   return `<aside class="graph-detail kg-detail" id="kg-node-detail" tabindex="-1" aria-label="知识点详情" style="--detail-color:${colors.accent};--detail-soft:${colors.soft}">
     ${navigation ? '<div class="kg-detail-top">' + navigation + '</div>' : ''}
     <header class="kg-detail-heading"><span class="kg-detail-symbol"></span><div><h2>${esc(selected.label)}</h2><span class="kg-subject-tag">${esc(subjectName(selected.subject))}</span><span class="kg-subject-tag">${esc(course?.title || "课程")}</span></div></header>
-    <section class="kg-definition"><h3>概念定义</h3><p>${esc(selected.description)}</p>${chapter?.formula ? `<h3 class="kg-formula-label">核心公式</h3><div class="kg-formula">${esc(chapter.formula)}</div>` : ''}<span class="kg-learning-status ${knowledgeState(selected)}"><i></i>${statusNames[knowledgeState(selected)]}</span></section>
+    <section class="kg-definition"><h3>概念定义</h3><p>${esc(selected.description)}</p>${chapter?.formula ? `<h3 class="kg-formula-label">核心公式</h3><div class="kg-formula">${esc(chapter.formula)}</div>` : ''}${selected.topics?.length ? '<h3>本章深入推导</h3>'+selected.topics.map(t=>link(learnHref(selected.courseId,selected.chapterId)+'/'+t.id,esc(t.title)+' →','text-link')).join('<br>') : ''}<span class="kg-learning-status ${knowledgeState(selected)}"><i></i>${statusNames[knowledgeState(selected)]}</span></section>
     ${prerequisites.length ? '<section><h3>前置知识</h3><div class="kg-detail-links">' + prerequisites.map(nodeLink).join('') + '</div></section>' : ''}
     <section><h3>关联课程</h3>${link(learningLink, icon('book') + `<span>${esc(course?.title || '查看课程')}<small>${esc(chapter?.title || selected.label)}</small></span>` + icon('arrow'), 'kg-detail-link')}</section>
     <section><h3>动手理解</h3><div class="kg-detail-links">${experiments.map(id => link('#/experiments/' + id, icon('flask') + `<span>${esc(labNames[id])}</span>` + icon('arrow'), 'kg-detail-link')).join('')}${link(relatedQuestions.length ? '#/practice/concept/' + selected.id : '#/practice/' + selected.subject, icon('check') + `<span>${relatedQuestions.length ? '练习这个知识点' : '浏览本学科练习'}</span>` + icon('arrow'), 'kg-detail-link')}</div></section>
@@ -70,6 +70,7 @@ function renderDetail(selected, nodes) {
     }).join('')}</details>` : ''}</section>` : ''}
     ${chapter?.example ? `<section><h3>理解与应用</h3><p>${esc(chapter.example)}</p></section>` : ''}
     ${link(learningLink, '前往学习 ' + icon('arrow'), 'button primary kg-start')}
+    ${link('#/pathways/'+selected.subject+'/'+selected.id,'规划到这里的学习路径','text-link')}
   </aside>`;
 }
 

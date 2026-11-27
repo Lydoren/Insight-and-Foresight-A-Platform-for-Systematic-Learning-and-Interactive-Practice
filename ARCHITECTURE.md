@@ -18,6 +18,8 @@ flowchart TD
   Pages --> Transfer[transfer 与 transfer-scenarios]
   Pages --> Components[components 展示组件]
   Pages --> Tools[tools 查询 布局 校验]
+  Pages --> Path[学习路径规划]
+  Path --> Prereq[章节先修与完成、错题记录]
   Context --> Storage[core/storage 本地记录]
   App --> Labs[labs/index 实验注册与清理]
   Labs --> Models[纯计算模型]
@@ -30,6 +32,20 @@ flowchart TD
 `app.js` 协调 hash 路由、全局事件和实验挂载；`pages/` 输出页面结构；`core/context.js` 汇总共享状态、内容和工具。页面不反向导入 app.js。独立功能按职责拆分，例如 catalog.js 重导出 series.js，projects.js 调用 project-workbook.js，knowledge.js 调用各图谱视图。
 
 内容层不操作 DOM、不访问用户记录；模型与查询可以独立测试。一次学习沿着“学科 → 课程 → 章节 → 知识点 → 实验/练习 → 迁移训练/项目 → 学习记录”连接，各入口复用稳定 ID，不为图谱、题库或实验另建课程目录。
+
+## 从知识图谱生成学习清单
+
+`tools/pathway.js` 接收目标节点、章节完成记录和待复核节点。从目标逆向遍历明确标记的先修，先输出依赖，再输出本章。已访问集合避免多次列出共同先修，递归栈识别环，缺失引用会报错。若目标涉及 V 个节点和 E 条先修，计算量为 O(V+E)。应用或相关关系可在图谱查看。
+
+`pages/pathways.js` 提供下一步学习、关联练习、实验、图谱与清单导出。链接携带目标节点 ID，返回时可恢复目标。课程路线按学科阶段给出全局顺序，学习路径规划针对目标列出所需章节。两处共用同一课程库。
+
+`tests/pathway.test.mjs` 对每个可选目标检查先修出现顺序，核对图边与节点中的先修声明，并将全部课程章节与知识点逐一对齐。
+
+## 路径自测与实验对照
+
+`tools/path-check.js` 接收已拓扑排序的步骤，保留目标，并从前面的区段选出不重复的知识点。重测轮数决定取哪个知识点及哪一道题。答错或跳过的知识点如果存在另一个已错先修，会先推荐较早的先修。依赖扫描经过未抽题的中间章，也保留彼此独立的薄弱起点。页面逻辑位于 `pages/path-check.js`，题目、进度和参数通过稳定 ID 校验。标签页会话可恢复本轮答案；课程完成与正式练习作答沿用原有记录。
+
+`labs/comparison.js` 在支持对照的模型中，把固定参数与当前参数放到同一进度计算。曲线、分布、读数及 CSV 都从模型结果派生。`labs/teaching-math-cs.js` 与 `labs/teaching-physics-data.js` 通过公共注册表进入课内演示、实验目录及图谱。
 
 ## 专题与复习
 
@@ -52,14 +68,15 @@ flowchart TD
 3. `curriculum-advanced.js` 继续深化，形成每系列 10 门、每门 6 章的结构。
 4. `curriculum-202611.js` 增加12门、72章、216题与16项迁移训练；`curriculum-nov-depth.js`、`curriculum-nov-contexts.js`、`curriculum-nov-cases.js`、`curriculum-nov-transfers.js`分别维护推演、独立题干条件、综合案例和配对情境。
 5. `lesson-depth.js` 为章节提供分步推演、误区与迁移任务。
-6. `course-cases.js` 按课程 ID 配置 133 个综合案例，挂到各课程末章的 `caseStudy`，不增加或替换章节 ID。
+6. `course-cases.js` 按课程 ID 配置课程综合案例，挂到各课程末章的 `caseStudy`，不增加或替换章节 ID。
 7. `practice-expansion.js`、`advanced-questions.js`、`reasoning-questions.js` 依次扩充基础题库，前序推理题使用 `qr-` ID，2026 年 11 月的数值与解释题使用 `qn-` ID，选择题选项轮换时同步换算答案位置。
 8. `core-curriculum.js` 将四科主干课程稿接入公共内容模型，共补充 12 门课程、72 章、72 个知识点和 144 道 `q-core-` 练习。
 9. 四个学科的衔接课与 `bridge-links.js` 补充 13 门课程、78 章、156 道练习，将既有章节中的先修概念和跨学科应用连到公共图谱。
 10. 四科 `advanced-*-courses.js` 用同一适配层加入 12 门进阶课程、72 章与 144 道练习，复用课程阅读、综合案例和图谱入口。
 11. `next-*.js` 在 `src/content/` 中定义四门进阶课及 48 道练习，在 `src/labs/` 中定义与课程相连的交互模型和绘图。两层分别由 `core-curriculum.js` 和 `expansion.js` 注册。
 12. 四科 `experiment-*-courses.js` 增加 8 门课程、48 章和 96 道练习。课程草稿中的 `simulation` 同时绑定章节内的工作台和对应知识点。
-13. `continuity-*.js` 提供四门六章课程及 28 段既有章节修订。模型及绘图位于 `labs/continuity-models.js` 和 `labs/continuity-visuals.js`，八个实验共用 `expansion.js` 播放和保存。
+13. `transition-foundations.js` 提供近似误差、浮点可靠性、相似实验和测量误差四门衔接课，通过公共内容入口接入课程序列、图谱和题库。配套模型及绘图位于 `labs/learning-path-*.js` 和 `labs/coverage-interaction-*.js`。
+14. `continuity-*.js` 提供四门六章课程及 28 段既有章节修订。模型及绘图位于 `labs/continuity-models.js` 和 `labs/continuity-visuals.js`，八个实验共用 `expansion.js` 播放和保存。
 
 `course-system.js` 声明四个系列的四个学习阶段、入门条件、完成目标和建议课程先修，供 series.js 和学习路线共用。它只组织课程，不复制正文。`transfer.js` 聚合旧训练、`transfer-scenarios.js` 与 `curriculum-nov-transfers.js` 的情境，共 40 项，均引用公共实体。
 
@@ -94,7 +111,6 @@ flowchart TD
 | 学习路线 | tools/knowledge-views.js、pages/knowledge-views.js | course-system 的四个建议阶段，包含章节完成情况 |
 | 概念邻域 | 同上 | 当前概念直接前置、后续/应用与关联；不生成传递边 |
 | 课程联系矩阵 | tools/knowledge-matrix.js、pages/knowledge-matrix.js | 按来源/去向课程聚合已有知识点边；单元格查看原始关系和章节入口 |
-
 | 学科全景 | tools/knowledge-panorama.js、pages/knowledge-panorama.js | 按学科和阶段定位全部课程；连线仅使用 courseDependencies 中明确配置的课程先修 |
 
 矩阵按 `[fromId,toId]` 保存选择，重复知识边按 from/to/type 去重。对角线代表同一课程内部关系，混合关系以分色表示；空白表示未配置直接关系，不证明绝对无关。关联边按原始存储方向放置，不据此推出先修方向。
@@ -103,7 +119,7 @@ flowchart TD
 
 ## 实验模型与界面
 
-`labs/index.js` 统一注册 120 个实验，分发挂载、缩略图与清理。各层有明确职责：
+`labs/index.js` 统一注册 139 个实验，分发挂载、缩略图与清理。各层有明确职责：
 
 - `simulations.js`：首批数学、算法模型与界面；部分旧实现仍作为兼容出口。
 - `science-models.js` / `science.js`：物理、回归和样本统计的纯计算与工作台。
@@ -117,6 +133,10 @@ flowchart TD
 挂载层先计算模型结果，再交给 scenes 绘制图形；参数、指标、播放和记录由工作台负责。原有 visual 函数继续保留兼容回退，不删除既有模型或更换实体 ID。四科场景使用透明背景，与参数、指标和记录组成连续页面。
 
 向量采用等比例坐标和真实平移；计算机实验显示实际数组/动态规划状态；RC 显示理想电路的响应；共振用驱动频率扫描而非假装时间振动；数据实验明确使用期望数量和已知入样率。13 个 extension 实验也接入共用播放控制，其中抛体、冷却沿物理时间推进，其余扫描配置参数或算法步骤。science 的运动/单摆与 simulations 的二分查找/排序保留原有播放。静态调参实验不据此获得物理时间轴，播放语义必须按实验说明。
+
+实验复现使用 `labs/reproduction.js` 组装和校验 JSON。从工作台提取已注册控件参数，重算起点与选中帧，选中步为零时使用末帧。导入时校验格式版本、控件范围、阶段上限和字段类型。页面在内存中对照两个观察点，数值采用绝对及相对容差，缺省结果保留为空。从复现页打开实验时使用独立会话键传入参数和阶段，常规会话中的草稿与对照不被覆盖。
+
+开放作业由 `content/open-assignments.js` 配置任务、原始输入、列口径与参考计算。`tools/open-assignment.js` 复用站内 CSV/TSV 解析器，验证学生结果的列、条件编号和有限数值，再逐项核对误差。它只接受结果数值，从可信任务数据生成核对基准。草稿进入既有本机学习状态，可与文字依据和自查结果一同导出。
 
 统一接口为 `mountSimulation(host, type, { onSave }) → cleanup`。保存调用 `onSave({ type, parameters, result })`，观察文本位于 `result.observation`；过程状态保存在 `parameters.step`。app.js 增加时间并写入存储，回传保存是否成功。未定义结果使用 null，不伪装为零。
 
@@ -231,5 +251,5 @@ hash 路由无需服务器重写；资源相对 index.html，适合静态站点�
 
 `#/practicum/:subject/:stage?` 与课程路线共用阶段 ID。`teaching-plans.js` 按阶段声明目标、学习顺序、任务、单位、数值范围容差、推导及课程和实验引用。`tools/practicum.js` 核对数值并导出整科记录，`pages/practicum.js` 管理交互。记录按 `subject/stage` 写入 `state.practicum`，读取时仅接受已注册阶段，正确性根据已核对答案重新计算。课程完成与实训记录分别保存。
 
-实验工作台通过同一个路由和视图覆盖 120 个实验。实验目录由 `labs/course-labs.js` 根据课程和章节绑定排列，移动端使用同样的分组。主图按学科从 `assets/experiment-scenes.png` 取图格，控制区和实时场景由原四套挂载模块及各学科渲染文件提供。主图用于辨识学科，实时图形按计算结果绘制。多套进阶工作台以实时仪器图为主。`src/labs/` 的 `sequence-*`、`topics-*`、`methods-*` 和 `application-*` 维护扩充实验的模型、绘图与参数。`src/content/` 的同名模块维护相应的课程与练习。`labs/course-labs.js` 将直接嵌入与扩展实验双向关联到课程章节，为图谱详情和实验目录提供同一来源。
+实验工作台通过同一个路由和视图覆盖已注册的全部实验。实验目录由 `labs/course-labs.js` 根据课程和章节绑定排列，移动端使用同样的分组。主图按学科从 `assets/experiment-scenes.png` 取图格，控制区和实时场景由原四套挂载模块及各学科渲染文件提供。主图用于辨识学科，实时图形按计算结果绘制。多套进阶工作台以实时仪器图为主。`src/labs/` 的 `sequence-*`、`topics-*`、`methods-*` 和 `application-*` 维护扩充实验的模型、绘图与参数。`src/content/` 的同名模块维护相应的课程与练习。`labs/course-labs.js` 将直接嵌入与扩展实验双向关联到课程章节，为图谱详情和实验目录提供同一来源。
 新增的八项实验由 `labs/expansion.js` 聚合四科配置、模型和图形，沿用高级工作台的参数、播放、记录和清理。

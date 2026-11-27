@@ -1,9 +1,10 @@
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { capturePage, restorePage, rememberPage, recalledPage } from '../src/core/navigation.js';
+import { capturePage, restorePage, rememberPage, recalledPage, captureAssignmentStep, restoreAssignmentStep, captureTopicLink, restoreTopicLink, revealTopic, cancelTopicAlignment } from '../src/core/navigation.js';
 
 const originals = new Map(['document', 'window', 'CSS'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
 afterEach(() => {
+  cancelTopicAlignment();
   for (const [key, descriptor] of originals) {
     if (descriptor) Object.defineProperty(globalThis, key, descriptor);
     else delete globalThis[key];
@@ -12,6 +13,8 @@ afterEach(() => {
 
 function element({id='',dataset={},open=false,summary='',scrollLeft=0,scrollTop=0,value=''}={}) {
   return {id,dataset,open,scrollLeft,scrollTop,value,selectionStart:0,selectionEnd:0,
+    attributes:{},setAttribute(key,value){this.attributes[key]=value;},removeAttribute(key){delete this.attributes[key];},
+    scrollIntoView(options){this.scrollOptions=options;},
     querySelector(selector){return selector==='summary'?{textContent:summary}:null;},
     focus(options){this.focusOptions=options;document.activeElement=this;},
     setSelectionRange(start,end){this.selectionStart=start;this.selectionEnd=end;}};
@@ -117,4 +120,120 @@ test('未知历史目标不覆盖当前筛选；可跳过焦点恢复避免浏�
   const live=element({id:'live'}),replacement=element({id:'target'});
   const next=environment({active:live,bySelector:{'#target':replacement}});
   restorePage(snapshot,{focus:false});assert.equal(next.document.activeElement,live);assert.equal(next.window.scrollY,72);
+});
+
+test('返回手机练习恢复章节横滚及收起的默认展开目录',()=>{
+  const strip=element({scrollLeft:871});
+  const picker=element({id:'test-practice-picker',open:false,summary:'章节'});
+  environment({areas:{'.pw-chapters':[strip]},details:[picker]});
+  const snapshot=capturePage();
+  const replacement=element({id:'test-practice-picker',open:true,summary:'章节'}),nextStrip=element();
+  environment({areas:{'.pw-chapters':[nextStrip]},details:[replacement]});
+  restorePage(snapshot);
+  assert.equal(replacement.open,false);assert.equal(nextStrip.scrollLeft,871);
+});
+
+test('旧会话快照仍可恢复展开状态，新增详情不被旧快照关闭',()=>{
+  const current=element({id:'original',open:false}),newDetail=element({id:'new',open:true});
+  environment({details:[current,newDetail]});
+  restorePage({y:0,scrolls:[],openDetails:['id:original']});
+  assert.equal(current.open,true);assert.equal(newDetail.open,true);
+});
+
+test('返回原章保留跨课作业段标记，且不改保存的精确阅读位置',()=>{
+  const marker=element({dataset:{lessonJump:'lesson-assignment'}});
+  environment({bySelector:{'[data-lesson-jump][aria-current="location"]':marker},y:2174});
+  const saved=capturePage();
+  const nextMarker=element({dataset:{lessonJump:'lesson-assignment'}}),other=element({dataset:{lessonJump:'lesson-reading'}});
+  const current=environment({areas:{'[data-lesson-jump]':[nextMarker,other]}});restorePage(saved);
+  assert.equal(nextMarker.attributes['aria-current'],'location');assert.equal(other.attributes['aria-current'],undefined);
+  assert.equal(current.window.scrollY,2174);
+});
+
+test('只有显式作业步骤链接定位下一章作业段，消费后浏览器返回不再定位',()=>{
+  const destination='#/learn/math-real-analysis/math-real-analysis-riemann-bounds';
+  const anchor={target:'',hasAttribute:()=>false,getAttribute:()=>destination};
+  const target=element({id:'lesson-assignment'}),marker=element({dataset:{lessonJump:'lesson-assignment'}});
+  environment({bySelector:{'#lesson-assignment':target},areas:{'[data-lesson-jump]':[marker]}});
+  captureAssignmentStep({target:{closest:()=>anchor},button:0});
+  assert.equal(restoreAssignmentStep(destination),true);
+  assert.deepEqual(target.scrollOptions,{block:'start',behavior:'instant'});
+  assert.deepEqual(target.focusOptions,{preventScroll:true});assert.equal(marker.attributes['aria-current'],'location');
+  assert.equal(restoreAssignmentStep(destination),false);
+  captureAssignmentStep({target:{closest:()=>anchor},button:0,ctrlKey:true});assert.equal(restoreAssignmentStep(destination),false);
+  captureAssignmentStep({target:{closest:()=>null},button:0});assert.equal(restoreAssignmentStep(destination),false);
+});
+
+test('明确点入深入单元覆盖旧关闭快照，展开且聚焦；返回历史不重复定位',()=>{
+  const href='#/learn/math-calculus/calculus-integral/topic-calculus-integral-1';
+  const anchor={target:'',dataset:{},hasAttribute:()=>false,getAttribute:()=>href};
+  const summary=element(),detail=element({id:'topic-calculus-integral-1',open:false});
+  detail.matches=selector=>selector==='details.core-topic-detail';detail.querySelector=selector=>selector==='summary'?summary:null;
+  const current=environment({bySelector:{'#topic-calculus-integral-1':detail}});
+  captureTopicLink({target:{closest:()=>anchor},button:0});assert.equal(restoreTopicLink(href),true);
+  assert.equal(detail.open,true);assert.equal(current.document.activeElement,summary);
+  assert.deepEqual(detail.scrollOptions,{block:'start',behavior:'instant'});
+  assert.equal(restoreTopicLink(href),false);
+});
+
+test('返回任务、新标签点击与普通章节链接不抢占单元阅读位置',()=>{
+  const href='#/learn/math-calculus/calculus-integral/topic-calculus-integral-1';
+  const anchor={target:'',dataset:{learningReturn:''},hasAttribute:()=>false,getAttribute:()=>href};
+  environment();
+  captureTopicLink({target:{closest:()=>anchor},button:0});assert.equal(restoreTopicLink(href),false);
+  delete anchor.dataset.learningReturn;
+  captureTopicLink({target:{closest:()=>anchor},button:0,ctrlKey:true});assert.equal(restoreTopicLink(href),false);
+  anchor.getAttribute=()=>'#/learn/math-calculus/calculus-integral';
+  captureTopicLink({target:{closest:()=>anchor},button:0});assert.equal(restoreTopicLink(href),false);
+});
+
+function delayedTopicEnvironment(){
+  const id='topic-cs-trees-6-1',hash='#/learn/cs-trees/cs-trees-6/'+id;
+  const summary=element(),detail=element({id});detail.isConnected=true;detail.scrollCount=0;
+  detail.scrollIntoView=function(){this.scrollCount++;};detail.matches=()=>true;
+  detail.querySelector=()=>summary;
+  const env=environment({bySelector:{['#'+id]:detail}}),listeners=new Map(),frames=new Map();let frameId=0,resolveFonts;
+  env.document.fonts={ready:new Promise(resolve=>{resolveFonts=resolve;})};env.window.location={hash};
+  env.window.addEventListener=(type,fn)=>{if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);};
+  env.window.removeEventListener=(type,fn)=>listeners.get(type)?.delete(fn);
+  env.window.requestAnimationFrame=fn=>{frames.set(++frameId,fn);return frameId;};
+  env.window.cancelAnimationFrame=id=>frames.delete(id);
+  return {...env,id,hash,detail,summary,listeners,frames,resolveFonts,
+    emit:type=>{for(const fn of [...listeners.get(type)||[]])fn();},
+    settle:async()=>{resolveFonts();await Promise.resolve();for(const [id,fn] of [...frames]){frames.delete(id);fn();}},
+  };
+}
+
+test('冷启动深入单元在字体完成后只校正一次，清理监听并保留焦点',async()=>{
+  const env=delayedTopicEnvironment();assert(revealTopic(env.id,env.hash));
+  assert.equal(env.detail.scrollCount,1);assert.equal(env.document.activeElement,env.summary);
+  await env.settle();assert.equal(env.detail.scrollCount,2);assert.equal(env.document.activeElement,env.summary);
+  assert([...env.listeners.values()].every(set=>set.size===0));assert.equal(env.frames.size,0);
+  await env.settle();assert.equal(env.detail.scrollCount,2);
+});
+
+test('等待字体时主动滚动、触摸、按键、焦点或路由操作均取消延迟定位',async()=>{
+  for(const type of ['wheel','touchstart','pointerdown','keydown','focusin','hashchange','popstate']){
+    const env=delayedTopicEnvironment();revealTopic(env.id,env.hash);env.emit(type);await env.settle();
+    assert.equal(env.detail.scrollCount,1,type);assert([...env.listeners.values()].every(set=>set.size===0));
+  }
+});
+
+test('字体等待结束前关闭单元、换节点或无事件改路由也不会抢回阅读位置',async()=>{
+  for(const change of [env=>{env.detail.open=false;},env=>{env.detail.isConnected=false;},env=>{env.window.location.hash='#/courses';},env=>{env.document.activeElement=element();}]){
+    const env=delayedTopicEnvironment();revealTopic(env.id,env.hash);change(env);await env.settle();
+    assert.equal(env.detail.scrollCount,1);
+  }
+});
+
+test('返回快照与同页重渲染优先于字体延迟定位，已排队帧也能取消',async()=>{
+  const env=delayedTopicEnvironment();revealTopic(env.id,env.hash);
+  env.resolveFonts();await Promise.resolve();assert.equal(env.frames.size,1);
+  restorePage({y:2468,scrolls:[]});assert.equal(env.window.scrollY,2468);
+  await env.settle();assert.equal(env.detail.scrollCount,1);assert.equal(env.frames.size,0);
+});
+
+test('新的明确深链替换旧字体任务，旧回调不能再次滚动',async()=>{
+  const env=delayedTopicEnvironment();revealTopic(env.id,env.hash);revealTopic(env.id,env.hash);
+  assert.equal(env.detail.scrollCount,2);await env.settle();assert.equal(env.detail.scrollCount,3);
 });

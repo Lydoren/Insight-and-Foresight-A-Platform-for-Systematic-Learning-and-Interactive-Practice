@@ -51,6 +51,7 @@ import { continuityMathCourses } from './continuity-math.js';
 import { continuityCsCourses } from './continuity-cs.js';
 import { continuityPhysicsCourses } from './continuity-physics.js';
 import { continuityDataCourses } from './continuity-data.js';
+import { transitionFoundationCourses } from './transition-foundations.js';
 
 export const coreCourses = [
   ...mathCore, ...csCore, ...physicsCore, ...pipelineCore, ...statisticsCore, ...trainingCore,
@@ -66,6 +67,7 @@ export const coreCourses = [
   ...applicationMathCourses, ...applicationCsCourses, ...applicationPhysicsCourses, ...applicationDataCourses,
   ...dynamicMathCourses, ...dynamicCsCourses, ...dynamicPhysicsCourses, ...dynamicDataCourses,
   ...continuityMathCourses, ...continuityCsCourses, ...continuityPhysicsCourses, ...continuityDataCourses,
+  ...transitionFoundationCourses,
 ];
 export const coreCourseById = new Map(coreCourses.map(course => [course.id, course]));
 

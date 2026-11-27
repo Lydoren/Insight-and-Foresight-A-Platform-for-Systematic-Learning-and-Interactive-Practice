@@ -2,6 +2,18 @@ import { mathExpansionDefinitions, mathExpansionModels, mathExpansionVisuals } f
 import { dynamicLabDefinitions, dynamicLabModels, dynamicLabVisuals } from './dynamic-lessons.js';
 import { continuityDefinitions, continuityModels } from './continuity-models.js';
 import { continuityVisuals } from './continuity-visuals.js';
+import { definitions as coverageInteractionCS, models as interactionCSModels, visuals as interactionCSVisuals } from './coverage-interaction-cs.js';
+import { definitions as coverageInteractionScience, models as interactionScienceModels, visuals as interactionScienceVisuals } from './coverage-interaction-science.js';
+import { learningPathDefinitions, learningPathModels } from './learning-path-models.js';
+import { learningPathVisuals } from './learning-path-visuals.js';
+import * as mathPhysicsBench from './bench-math-physics.js';
+import * as avlBench from './bench-avl.js';
+import { pipelineDefinition, pipelineCycle, pipelineVisual } from './bench-pipeline.js';
+import { phaseDefinition, phasePortrait, phaseVisual } from './bench-phase.js';
+import { didDefinition, trendDifference, didVisual } from './bench-did.js';
+import * as regressionBench from './bench-regression.js';
+import { teachingMathCsDefinitions, teachingMathCsModels, teachingMathCsVisuals } from './teaching-math-cs.js';
+import { teachingPhysicsDataDefinitions, teachingPhysicsDataModels, teachingPhysicsDataVisuals } from './teaching-physics-data.js';
 import { coverageMathDefinitions, coverageMathModels, coverageMathVisuals } from './coverage-math.js';
 import { coverageCsDefinitions, coverageCsModels, coverageCsVisuals } from './coverage-cs.js';
 import { coveragePhysicsDefinitions, coveragePhysicsModels, coveragePhysicsVisuals } from './coverage-physics.js';
@@ -41,6 +53,12 @@ import { topicsDataDefinitions, topicsDataModels, topicsDataVisuals } from './to
 import { methodsDataDefinitions, methodsDataModels, methodsDataVisuals } from './methods-data.js';
 import { applicationDataDefinitions, applicationDataModels, applicationDataVisuals } from './application-data.js';
 export const expansionDefinitions = {
+  pipelineCycle:pipelineDefinition,
+  phasePortrait:phaseDefinition,
+  trendDifference:didDefinition,
+  ...mathPhysicsBench.definitions, ...avlBench.definitions, ...regressionBench.definitions,
+  ...teachingMathCsDefinitions, ...teachingPhysicsDataDefinitions,
+  ...coverageInteractionCS, ...coverageInteractionScience, ...learningPathDefinitions,
   ...continuityDefinitions,
   ...dynamicLabDefinitions,
   ...coverageMathDefinitions, ...coverageCsDefinitions, ...coveragePhysicsDefinitions, ...coverageDataDefinitions, ...foundationDefinitions,
@@ -77,6 +95,12 @@ export const expansionDefinitions = {
 };
 
 export const expansionModels = {
+  pipelineCycle,
+  phasePortrait,
+  trendDifference,
+  ...mathPhysicsBench.models, ...avlBench.models, ...regressionBench.models,
+  ...teachingMathCsModels, ...teachingPhysicsDataModels,
+  ...interactionCSModels, ...interactionScienceModels, ...learningPathModels,
   ...continuityModels,
   ...dynamicLabModels,
   ...coverageMathModels, ...coverageCsModels, ...coveragePhysicsModels, ...coverageDataModels, ...foundationModels,
@@ -113,6 +137,12 @@ export const expansionModels = {
 };
 
 export const expansionVisuals = {
+  pipelineCycle:pipelineVisual,
+  phasePortrait:phaseVisual,
+  trendDifference:didVisual,
+  ...mathPhysicsBench.visuals, ...avlBench.visuals, ...regressionBench.visuals,
+  ...teachingMathCsVisuals, ...teachingPhysicsDataVisuals,
+  ...interactionCSVisuals, ...interactionScienceVisuals, ...learningPathVisuals,
   ...continuityVisuals,
   ...dynamicLabVisuals,
   ...coverageMathVisuals, ...coverageCsVisuals, ...coveragePhysicsVisuals, ...coverageDataVisuals, ...foundationVisuals,

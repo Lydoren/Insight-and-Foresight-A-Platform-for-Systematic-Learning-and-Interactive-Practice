@@ -33,7 +33,7 @@ function rk4(a, b, forcing, y0, v0, end, count = 2000) {
 }
 
 test('所有数学深入单元绑定真实数学章节，保留旧单元次序且都有三例三题', () => {
-  assert.equal(units.length, 16);
+  assert.equal(units.length, 19);
   assert.deepEqual(units.slice(0, 3).map(unit => unit.chapterId), [
     'calculus-integral', 'math-random-variables-continuous-cdf', 'ode-case'
   ]);
@@ -300,7 +300,7 @@ test('数学深入单元均经公共入口导出，图谱搜索和学习链接�
         [q.prompt, q.choices, q.answer, q.explanation]);
     });
   }
-  assert.equal(new Set(topicIds).size, 16);
+  assert.equal(new Set(topicIds).size, 19);
   assert.deepEqual(topicIds.slice(0, 3), [
     'topic-calculus-integral-1', 'topic-math-random-variables-continuous-cdf-1', 'topic-ode-case-1'
   ]);
@@ -308,7 +308,8 @@ test('数学深入单元均经公共入口导出，图谱搜索和学习链接�
     'topic-calculus-integral-2', 'topic-math-calculus-transfer-1', 'topic-ode-separation-1', 'topic-ode-case-2', 'topic-ode-case-3',
     'topic-linear-system-1', 'topic-linear-transform-1', 'topic-math-real-analysis-cauchy-series-1',
     'topic-math-real-analysis-uniform-convergence-1', 'topic-ode-equilibrium-1', 'topic-ode-euler-1',
-    'topic-math-numerical-linear-temperature-model-verification-1', 'topic-numerical-case-1'
+    'topic-math-numerical-linear-temperature-model-verification-1', 'topic-numerical-case-1',
+    'topic-math-fourier-harmonic-acceptance-case-1', 'topic-math-numerical-linear-conditioning-and-perturbation-1', 'topic-numerical-integral-1'
   ]);
 });
 
@@ -531,4 +532,40 @@ test('重复更新状态向量可复算步长边界、固定时刻的误差和�
   ]);
   const ch=courses.find(c=>c.id==='math-differential').chapters.find(c=>c.id==='ode-euler');
   assert.ok(ch.topics[0].readingBefore.some(x=>x.href.endsWith('/ode-equilibrium/topic-ode-equilibrium-1')));
+});
+
+
+test('新单元使用实际先修及题库，频域采样、最小二乘和外推可独立复算', () => {
+  const [fourier, qr, quadrature] = units.slice(-3);
+  const expected = unit => unit.questions.map(q => q.choices[q.answer]);
+  for (const unit of [fourier, qr, quadrature]) {
+    const chapter = courses.flatMap(c => c.chapters).find(h => h.id === unit.chapterId);
+    const topic = chapter.topics.find(t => t.title === unit.title);
+    assert.equal(topic.readingBefore.length, 3);
+    assert.equal(questions.filter(q => q.id.startsWith('q-' + topic.id + '-')).length, 3);
+  }
+  assert.equal(expected(fourier)[0], 'k=7');
+  const estimates = Array.from({length:13}, (_, k) => Math.abs(
+    Array.from({length:24}, (_, n) => Math.cos(2*Math.PI*n*28/96) * Math.cos(2*Math.PI*n*k/24))
+      .reduce((s, v) => s + v, 0)
+  ));
+  assert.equal(estimates.indexOf(Math.max(...estimates)), 7);
+  near(.8 * Array.from({length:16}, (_, n) => Math.sin(Math.PI*n/16)**2).reduce((s, w) => s+w, 0) / 2, 3.2);
+  assert.equal(expected(fourier)[1], '0.8');
+  assert.equal(expected(fourier)[2], '以 128 Hz 重新采样');
+  near(Math.cos(2*Math.PI*30/80), Math.cos(2*Math.PI*50/80));
+  assert.notEqual(Math.cos(2*Math.PI*30/128), Math.cos(2*Math.PI*50/128));
+  const projection = (9*3 + 2*4) / (3**2 + 4**2);
+  near((9-3*projection)**2 + (2-4*projection)**2, +expected(qr)[0]);
+  assert.equal(expected(qr)[1], '10⁸');
+  const [a, b] = [-20,20];
+  assert.equal(expected(qr)[2], '(−20,20)');
+  near(a+b, 0);
+  near(1e-6*b, 2e-5);
+  const trap = (f, n) => Array.from({length:n}, (_, i) => (f(i/n) + f((i+1)/n))/2/n).reduce((s, value) => s+value, 0);
+  const [coarse, fine, finer] = [1,2,4].map(n => trap(x => Math.abs(x-.3), n));
+  near((coarse-fine)/(fine-finer),3);
+  near((4*.515625-.5625)/3, +expected(quadrature)[0]);
+  near((2.040-2.010)/3, +expected(quadrature)[1]);
+  assert.equal(expected(quadrature)[2], '在折点处分开求积再相加');
 });

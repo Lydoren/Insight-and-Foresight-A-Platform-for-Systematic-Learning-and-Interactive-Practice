@@ -12,6 +12,6 @@ export function transferArt(task){
  const index=isNovember?november-1:boards[task.subject]?.indexOf(task.id);if(index===undefined||index<0)return '';
  const columns=isNovember?4:3,w=isNovember?384:512,h=isNovember?256:512;
  const x=index%columns*w,y=Math.floor(index/columns)*h;
- const clip='tr-art-'+task.id+'-'+(++artworkSerial),file=isNovember?'transfer-nov-board.png':'transfer-art-'+task.subject+(task.subject==='math'?'.webp':'.png');
+ const clip='tr-art-'+task.id+'-'+(++artworkSerial),file=isNovember?'transfer-nov-board.webp':'transfer-art-'+task.subject+(task.subject==='math'?'.webp':'.png');
  return '<svg class="tr-card-art" viewBox="'+[x,y,w,h].join(' ')+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs><clipPath id="'+clip+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/></clipPath></defs><g clip-path="url(#'+clip+')"><image href="assets/'+file+'" width="1536" height="1024"/></g></svg>';
 }

@@ -85,6 +85,7 @@ function resourceLinks(subject, courses, outcome) {
     + link('#/studies/subject/' + subject, '学科专题研习') + link('#/compare/' + subject, '方法对照')
     + link('#/diagnose/' + subject, '问题诊断') + link('#/validate/' + subject, '验证工作台')
     + link('#/practicum/' + subject, '综合实训')
+    + link('#/model-check/' + subject, '模型检验')
     + (specialty ? link('#/specialty/' + subject, esc(specialty.title)) : '')
     + link('#/walkthrough/' + subject, '分步推演') + link('#/review', '复习工作台')
     + '</nav></details>';

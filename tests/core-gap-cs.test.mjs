@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { units } from '../src/content/core-gap-cs.js';
 import { courses, questions, knowledge } from '../src/content/index.js';
 
-const byChapter=new Map(units.map(unit=>[unit.chapterId,unit]));
-const selected=(id,index)=>{const question=byChapter.get(id).questions[index];return question.choices[question.answer];};
+const firstUnit=id=>units.find(unit=>unit.chapterId===id);
+const selected=(id,index)=>{const question=firstUnit(id).questions[index];return question.choices[question.answer];};
 
-test('十三个补充单元关联计算机章节，具有正文、推演、反例和 39 道原创完整题目',()=>{
+test('十六个补充单元关联计算机章节，具有正文、推演、反例和 48 道原创完整题目',()=>{
   const valid=new Set(courses.filter(course=>course.subject==='cs').flatMap(course=>course.chapters.map(ch=>ch.id)));
-  assert.equal(units.length,13);assert.equal(byChapter.size,10);
+  assert.equal(units.length,16);assert.equal(new Set(units.map(unit=>unit.chapterId)).size,12);
   const prompts=new Set();
   for(const unit of units){
     assert(valid.has(unit.chapterId),unit.chapterId);
@@ -23,7 +23,7 @@ test('十三个补充单元关联计算机章节，具有正文、推演、反�
       assert(q.explanation.length>=30);
     }
   }
-  assert.equal(prompts.size,39);
+  assert.equal(prompts.size,48);
 });
 
 function mergeSortTrace(records,takeLeftOnEqual=true){
@@ -160,7 +160,7 @@ test('职业责任例题独立复算完整均值/中位数/异常排除后的不
 });
 
 test('许可题限定到给定材料与原文，正文说明工程判断边界及出处',()=>{
-  const unit=byChapter.get('testing-version');
+  const unit=firstUnit('testing-version');
   assert(unit.body.some(p=>p.includes('特定法域')&&p.includes('法律结论')));
   assert(unit.body.some(p=>p.includes('ACM')&&p.includes('SPDX')&&p.includes('第4条')));
   assert.equal(selected('testing-version',1),'附许可副本，标明文件修改，保留相关通知及适用的NOTICE信息');
@@ -560,7 +560,7 @@ test('数据库深入单元可从课程与图谱进入，旧章节及练习登�
     const owner = courses.find(course=>course.chapters.some(ch=>ch.id===chapterId));
     const chapter = owner.chapters.find(ch=>ch.id===chapterId);
     const node = knowledge.find(row=>row.chapterId===chapterId);
-    const topic = chapter.topics.find(unit=>unit.title===byChapter.get(chapterId).title);
+    const topic = chapter.topics.find(unit=>unit.title===firstUnit(chapterId).title);
     assert.equal(topic.id,'topic-'+chapterId+'-1');
     assert.ok(node.topics.some(unit=>unit.id===topic.id));
     assert.ok(topic.readingBefore.some(reading=>reading.href.includes(topic.prerequisiteChapters[0])));
@@ -629,5 +629,94 @@ test('等待与进展的两个小节连续可达，练习和图谱使用原有�
     assert.ok(node.topics.some(row => row.id === id));
     assert.ok(topic.readingBefore.some(row => row.href.includes(unit.prerequisiteChapters[0])));
     assert.equal(questions.filter(row => row.id.startsWith('q-' + id + '-') && row.courseId === course.id).length,3);
+  }
+});
+
+function selectedTopic(chapterId, suffix) {
+  return units.find(unit => unit.chapterId === chapterId && unit.title.includes(suffix));
+}
+
+test('以真实分段长度独立核对外存排序读写次数、段数和同键稳定性', () => {
+  const unit = selectedTopic('cs-db-internals-join-plans','外存');
+  function runCount(pages, buffers) {
+    let segments = Array.from({length: Math.ceil(pages / buffers)}, (_, i) => Math.min(buffers, pages - i * buffers));
+    const layout = [segments.length];
+    let movement = segments.reduce((sum, size) => sum + size * 2, 0);
+    while (segments.length > 1) {
+      const next = [];
+      for (let i = 0; i < segments.length; i += buffers - 1) {
+        next.push(segments.slice(i, i + buffers - 1).reduce((sum, size) => sum + size, 0));
+      }
+      segments = next;
+      layout.push(segments.length);
+      movement += segments.reduce((sum, size) => sum + size * 2, 0);
+    }
+    return {layout, movement};
+  }
+  const four = runCount(25,4);
+  assert.deepEqual(four.layout, [7,3,1]);
+  assert.equal(answer(unit,0),four.movement + ' 次');
+  assert.equal(answer(unit,1),runCount(25,6).layout.length + ' 轮');
+  const records = ['30A','20A','20B','35B'];
+  const ordered = records.toSorted((a,b) => parseInt(a)-parseInt(b));
+  assert.equal(answer(unit,2),'先取 ' + ordered[0]);
+});
+
+test('统一访问日志能复算 FIFO 扩容异常和 LRU 栈包含关系', () => {
+  const unit = selectedTopic('cs-os-working-set','FIFO');
+  const trace = 'ABC DAB EAB CDE'.replaceAll(' ','');
+  function replay(size, lru) {
+    const arrivals = new Map();
+    let faults = 0;
+    const outcomes = [...trace].map((page,index) => {
+      if (!arrivals.has(page)) {
+        faults++;
+        if (arrivals.size === size) {
+          const first = [...arrivals].sort((a,b)=>a[1]-b[1])[0][0];
+          arrivals.delete(first);
+        }
+        arrivals.set(page,index);
+      } else if (lru) {
+        arrivals.set(page,index);
+      }
+      return [...arrivals.keys()];
+    });
+    return {faults,outcomes};
+  }
+  const fifo3 = replay(3,false);
+  const fifo4 = replay(4,false);
+  assert.equal(answer(unit,0),fifo3.faults + ' 和 ' + fifo4.faults);
+  assert.equal(answer(unit,1),fifo4.outcomes[5].find(page=>!fifo4.outcomes[6].includes(page)));
+  const lru3 = replay(3,true);
+  const lru4 = replay(4,true);
+  assert.deepEqual([lru3.faults,lru4.faults],[10,8]);
+  assert.ok(lru3.outcomes.every((pages,i)=>pages.every(page=>lru4.outcomes[i].includes(page))));
+  assert.match(answer(unit,2),/包含/);
+});
+
+test('逐对核对同对象写访问，判断冲突方向和可用串行顺序', () => {
+  const unit = selectedTopic('database-transaction','串行');
+  function edges(operations) {
+    return new Set(operations.flatMap(([transaction,object,access], index) => operations.slice(index+1)
+      .filter(([later,target,mode]) => later !== transaction && object === target && (access==='w'||mode==='w'))
+      .map(([later]) => transaction + '→' + later)));
+  }
+  const [ar, bw, br, aw] = [['甲','X','r'],['乙','X','w'],['乙','Y','r'],['甲','Y','w']];
+  assert.equal(answer(unit,0),[...edges([ar,bw,br,aw])].join('和'));
+  assert.deepEqual([...edges([ar,bw,aw,br])],['甲→乙']);
+  assert.match(answer(unit,1),/^甲先/);
+  assert.equal(edges([['甲','Z','r'],['乙','Z','r']]).size,0);
+  assert.match(answer(unit,2),/不因/);
+});
+
+test('外存、缺页与串行化保留原章标识，并连接实际知识图谱与练习', () => {
+  for (const [id,index] of [['cs-db-internals-join-plans',2],['cs-os-working-set',1],['database-transaction',1]]) {
+    const course = courses.find(row => row.chapters.some(chapter=>chapter.id===id));
+    const chapter = course.chapters.find(row=>row.id===id);
+    const topicId = 'topic-' + id + '-' + index;
+    const topic = chapter.topics.find(row=>row.id===topicId);
+    assert.ok(topic.readingBefore.length);
+    assert.ok(knowledge.find(row=>row.chapterId===id).topics.some(row=>row.id===topicId));
+    assert.equal(questions.filter(row=>row.id.startsWith('q-' + topicId + '-') && row.chapterId === id).length,3);
   }
 });

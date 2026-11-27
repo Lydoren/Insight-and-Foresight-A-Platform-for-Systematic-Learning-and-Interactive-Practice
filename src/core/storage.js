@@ -5,6 +5,7 @@ import { specialties } from '../content/specialties.js';
 import { normalizeWorksheets } from '../tools/assignment-workbook.js';
 import { normalizeOpenAssignmentRecords } from '../tools/open-assignment.js';
 import { normalizeRepairRecords, repairQuestions, trackRepairWrong } from '../tools/repair.js';
+import { normalizeModelChecks } from '../tools/model-check.js';
 
 const STORAGE_KEY = 'zhiwei-learning-v1';
 const UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
@@ -28,6 +29,7 @@ export function createDefaultState() {
     worksheets: {},
     openAssignmentRecords: {},
     repairRecords: {},
+    modelChecks: {},
     studies: {},
     reviews: {},
     plan: [],
@@ -371,6 +373,7 @@ function normalizeState(value) {
   state.worksheets = normalizeWorksheets(value.worksheets);
   state.openAssignmentRecords = normalizeOpenAssignmentRecords(value.openAssignmentRecords);
   state.repairRecords = normalizeRepairRecords(value.repairRecords);
+  state.modelChecks = normalizeModelChecks(value.modelChecks);
   for (const [id,answer] of Object.entries(state.answers)) {
     const question = repairQuestions.get(id);
     if (question && answer.correct===false) {

@@ -72,9 +72,9 @@ test('用独立累计边界功及储热量核对同步推进与异步误差', ()
 });
 
 test('物理补实均挂到既有章节，每条都有三道可判答案与解析', () => {
-  assert.equal(units.length, 14);
+  assert.equal(units.length, 17);
   assert.equal(new Set(units.map(u => `${u.chapterId}/${u.title}`)).size, units.length);
-  assert.equal(new Set(units.map(u => u.chapterId)).size, 12);
+  assert.equal(new Set(units.map(u => u.chapterId)).size, 15);
   for (const u of units) {
     const course = courses.find(c => c.subject === 'physics' && c.chapters.some(h => h.id === u.chapterId));
     assert.ok(course, u.chapterId);
@@ -574,4 +574,31 @@ test('串联回路关源后的读数与功率积分、扫频带宽和过阻尼�
   const lateB=integrateDampedState(inductance,320,1/capacitance,[initialCharge,0],.06);
   close(Math.log(lateB[0]/lateA[0])/.01,-155.05102572168,1e-5);
   assert.equal(answer(11,2),'过阻尼，两个实根，慢根约 −155 s⁻¹');
+});
+
+
+test('新单元的匹配、霍尔和低阻读数能逐项独立复算', () => {
+  const [line, hall, kelvin] = units.slice(-3);
+  const expected = unit => unit.questions.map(q => q.choices[q.answer]);
+  const zMatch = Math.sqrt(200*50);
+  assert.equal(expected(line)[0], zMatch+' Ω');
+  const quarter = 2e8/100e6/4;
+  assert.equal(expected(line)[1], quarter.toFixed(2)+' m');
+  const direct = (100-50)/(100+50);
+  assert.equal(expected(line)[2], '1/9');
+  assert.ok(Math.abs(direct**2-1/9)<1e-12);
+  const voltage = (3.2-(-2.8))/2;
+  assert.equal(expected(hall)[0], '+'+voltage.toFixed(1)+' mV');
+  assert.equal(expected(hall)[1], '负');
+  assert.ok(-.024*.50/(2.5e22*(-1.6e-19)*.001)>0);
+  assert.equal(expected(hall)[2], '不变');
+  assert.equal(.024/.001, .012/.0005);
+  const twoWire = .10+.08+.12;
+  assert.equal(expected(kelvin)[0], twoWire.toFixed(2)+' Ω');
+  const reversed= (1.020-(-.980))/20;
+  assert.equal(expected(kelvin)[1], reversed.toFixed(3)+' Ω');
+  assert.equal(expected(kelvin)[2], '仅稳定热偏置抵消');
+  const positive = .010*twoWire + 20e-6;
+  const negative = -.010*twoWire + 20e-6;
+  assert.ok(Math.abs((positive-negative)/.020-twoWire)<1e-12);
 });

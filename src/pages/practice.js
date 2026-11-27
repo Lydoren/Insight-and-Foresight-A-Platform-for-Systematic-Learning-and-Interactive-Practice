@@ -270,7 +270,7 @@ function top(subject) {
 
   const specialty = specialties[subject];
   return '<header class="pw-hero"><div><h1>练习中心</h1></div>'
-    + '<img src="assets/practice-' + esc(subject) + '-tactile.' + (subject==='cs'||subject==='data'?'webp':'png') + '" alt="" width="1536" height="1024"></header>'
+    + '<img src="assets/practice-' + esc(subject) + '-tactile.webp" alt="" width="1536" height="1024"></header>'
     + '<div class="pw-toolbar"><nav class="pw-subjects" aria-label="练习学科">'
     + subjectList.map(item => '<a href="#/practice/' + item.id + '"'
       + (item.id === subject ? ' aria-current="page"' : '') + '>' + esc(item.title) + '</a>').join('')

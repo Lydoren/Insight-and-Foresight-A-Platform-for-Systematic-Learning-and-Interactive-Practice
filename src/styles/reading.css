@@ -167,8 +167,7 @@ h1,h2,h3,h4 { letter-spacing:0; }
 .worked-prediction-recall p { white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0; }
 .worked-reflection { margin-top:20px; border-top:1px solid color-mix(in srgb,var(--learning-accent) 22%,transparent); }
 .worked-reflection > button { margin-top:10px; }
-.lesson-page .worked-session-note { font-size:13px; color:#62746b; margin:14px 0 0; }
-.lesson-page .worked-feedback { font-size:14px; color:var(--learning-accent); margin:8px 0 0; }
+.lesson-page .worked-feedback { font-size:16px; color:var(--learning-accent); margin:8px 0 0; }
 .worked-feedback:empty { display:none; }
 .worked-predict .worked-step-list > li.is-current { background:#fffefa99; border-radius:0; min-height:110px; }
 .worked-predict .worked-step-controls output { font-variant-numeric:tabular-nums; color:#486157; }
@@ -183,7 +182,6 @@ body.large-text #main :where(.learning-layout,.lesson-instrument .learning-layou
 body.large-text #main .lesson-aside { grid-column:2; position:static; }
 body.large-text #main :where(.lesson-depth-pair,.lesson-case-intro) { grid-template-columns:minmax(0,1fr); }
 body.large-text #main .lesson-case-art { height:170px; }
-body.large-text #main .worked-session-note { font-size:15px; }
 body.large-text #main .practice-workbench :where(.pw-prompt,.pw-choice>span:not(.pw-letter),.pw-feedback p,.pw-feedback li,.pw-hints li),
 body.large-text #main .pw-workspace :where(.pw-editor header p,.pw-field>span,.pw-field textarea,.pw-guide li,.pw-material p,.pw-check-intro),
 body.large-text #main .experiments-v4 :is(.advanced-observe p,.advanced-observe details,.lab-theory>p,.lab-playback-note,.lab-observation p,.advanced-caption,.science-assumptions,.lab-existing-observation p) {
@@ -219,6 +217,9 @@ body.large-text #main .pw-workspace .pw-actionbar button { font-size:18px; }
 @media(forced-colors:active) {
   #main :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible { outline-color:Highlight; }
   .worked-predict .worked-step-list > li.is-current { border-color:Highlight; }
+}
+@media(max-width:470px) {
+  .worked-predict .worked-step-controls > [data-worked-play] { flex-basis:100%; }
 }
 
 /* Keep descriptions and actions readable on the site's pale subject surfaces. */
@@ -342,3 +343,31 @@ body.large-text #main .pw-workspace .pw-actionbar button { font-size:18px; }
 }
 body.large-text #main :is(.knowledge-v2 .kg-detail,.tr-detail .tr-guide,.project-catalog-v4,.account-v2)
   :where(p,li,.tr-resource strong,.av-task-time,.project-card-summary) { font-size:20px; line-height:1.8; }
+
+.site-page-top {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  position:fixed; inset-inline-end:max(16px,env(safe-area-inset-right));
+  inset-block-end:max(16px,env(safe-area-inset-bottom)); z-index:9;
+  padding:0 12px; min-height:44px; min-width:44px;
+  border:1px solid #b6c6ba; border-radius:8px;
+  background:#fcfbf5; color:#244c3d; font-size:15px;
+  box-shadow:0 3px 16px #294e3f18;
+}
+.site-page-top[hidden] { display:none; }
+.site-page-top[data-corner="start"] { inset-inline-start:max(16px,env(safe-area-inset-left)); inset-inline-end:auto; }
+.site-page-top .icon:first-child { width:19px; height:19px; margin:0; transform:rotate(-90deg); }
+.site-page-top:hover { background:#e4eee4; }
+.site-page-top:focus-visible { outline-color:#39765d; }
+@media(max-width:600px) {
+  .site-page-top { padding:0; }
+  .site-page-top > span { display:none; }
+}
+
+/* The same reading preference now scales descriptions in the main learning directories and tools. */
+body.large-text #main :is(.cv-catalog,.series-core,.study-page,.pathplan-page,.diagnostic-page,.comparison-page,
+  .validation-page,.oa-page,.repro-page,.repair-page,.model-page,.search-page,.transfer-page,.projects-v4)
+  :where(p,blockquote,dd) {
+  font-size:clamp(17px,1.12em,21px);
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}

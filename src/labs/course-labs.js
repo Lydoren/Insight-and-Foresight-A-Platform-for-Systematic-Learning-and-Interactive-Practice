@@ -16,6 +16,10 @@ for (const course of courses) {
 const extraLabChapters = {
   phasePortrait: ['ode-euler','ode-case'],
   boundaryGrid: ['math-pde-laplace-equation', 'math-pde-cooling-grid-case'],
+  externalMerge: ['algorithms-sort'],
+  windowSpectrum: ['math-fourier-period-and-orthogonality'],
+  quarterWaveMatch: ['physics-transmission-lines-reflection-and-load'],
+  priorShift: ['class-imbalance'],
   trendDifference: ['causal-adjustment','data-causality-transfer'],
   outlier: ['residual-pattern'],
   deletedResidual: ['regression-fit', 'data-model-explanation-coefficients'],

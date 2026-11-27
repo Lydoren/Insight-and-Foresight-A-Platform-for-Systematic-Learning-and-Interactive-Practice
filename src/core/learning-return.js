@@ -1,6 +1,6 @@
 // Transient navigation context, separate from saved learning records.
 const origins=new Map();
-const modules=new Set(['learn','experiments','reproduce','practice','repair','project','transfer','study','practicum','open-assignments','pathways','path-check','routes','walkthrough','specialty','compare','diagnose','validate','map']);
+const modules=new Set(['learn','experiments','reproduce','practice','repair','project','transfer','study','practicum','open-assignments','pathways','path-check','routes','walkthrough','specialty','compare','diagnose','validate','map','model-check']);
 const routeOf=hash=>/^#\/[a-z-]+(?:\/[\w-]+)*$/.test(hash||'')?hash.split('/')[1]:null;
 
 export function rememberLearningOrigin(source,target,title) {

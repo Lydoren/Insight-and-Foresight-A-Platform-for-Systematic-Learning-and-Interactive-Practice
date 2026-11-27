@@ -47,6 +47,12 @@ flowchart TD
 
 `labs/comparison.js` 在支持对照的模型中，把固定参数与当前参数放到同一进度计算。曲线、分布、读数及 CSV 都从模型结果派生。`labs/teaching-math-cs.js` 与 `labs/teaching-physics-data.js` 通过公共注册表进入课内演示、实验目录及图谱。
 
+## 模型检验
+
+`content/model-cases.js` 按学科声明拟合与留出观测、稳定课程锚点和案例边界。拟合函数只使用拟合分区，公开后由同一个模型实例预测留出记录。评分约定为观测减预测，使用平均绝对误差描述本批次。两组条件之间的选择可以不同，避免把某种模型写成固定正确答案。
+
+`tools/model-check.js` 负责数值计算、报告和本地状态验证，`pages/model-check.js` 负责选择及公开流程，`components/model-check-chart.js` 绘制实际使用的参数和结果。浏览器仅保存分区编号、步骤和用户选择，固定教学观测由课程库提供。
+
 ## 专题与复习
 
 `content/studies.js` 是八个专题及 32 个深入环节的纯数据源，按稳定的 courseId/chapterId/lab 引用已有内容。`tools/studies.js` 负责严格数值解析、核对、进度和 Markdown 导出；`pages/studies.js` 负责目录、环节导航、输入和保存。专题不是课程副本，也不自动标记课程完成。公开解释不被自动评分。
@@ -119,7 +125,7 @@ flowchart TD
 
 ## 实验模型与界面
 
-`labs/index.js` 统一注册 141 个实验，分发挂载、缩略图与清理。各层有明确职责：
+`labs/index.js` 统一注册 145 个实验，分发挂载、缩略图与清理。各层有明确职责：
 
 - `simulations.js`：首批数学、算法模型与界面；部分旧实现仍作为兼容出口。
 - `science-models.js` / `science.js`：物理、回归和样本统计的纯计算与工作台。

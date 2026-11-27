@@ -12,6 +12,7 @@ import { advancedDefinitions } from '../labs/advanced-config.js';
 import { coreTopicSection } from '../components/core-topic.js';
 import { courseAssignmentSection } from '../components/course-assignment.js';
 import { openAssignments } from '../content/open-assignments.js';
+import { modelCases } from '../content/model-cases.js';
 
 function lessonExtension(unit) {
   if (!unit) return '';
@@ -107,11 +108,13 @@ export function lesson(courseId, chapterId) {
   const labHref = id => '#/experiments/' + id + '/from/' + chapter.concepts[0];
   const assignment = courseAssignmentSection(course.id, chapter.id, state.worksheets);
   const openAssignment = openAssignments.find(item=>item.courseId===course.id && item.chapterId===chapter.id);
+  const modelCase = modelCases[course.subject];
   const lessonJump = '<nav class="lesson-jumps" aria-label="本节导航">'
     + '<button type="button" data-lesson-jump="lesson-reading">课程内容</button>'
     + (chapter.simulation ? '<button type="button" data-lesson-jump="lesson-demonstration">课内推演</button>' : '')
     + (chapter.topics?.length ? '<button type="button" data-lesson-jump="lesson-topics">深入推导</button>' : '')
     + (assignment ? '<button type="button" data-lesson-jump="lesson-assignment">跨课作业</button>' : '')
+    + (modelCase?.chapterId === chapter.id ? link('#/model-check/'+course.subject, '检验本章模型 ' + icon('arrow')) : '')
     + link(practiceHref, '本节练习 ' + icon('arrow')) + '</nav>';
   const demonstration = chapter.simulation ? '<section class="lesson-demonstration" aria-labelledby="lesson-demonstration">'
     + '<header><h2 id="lesson-demonstration" tabindex="-1">课内推演</h2>'

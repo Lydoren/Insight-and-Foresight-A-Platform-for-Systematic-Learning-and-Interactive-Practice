@@ -20,7 +20,7 @@ const art = (source, viewBox, className) => {
 
 function illustration(subject, className = '') {
   if (subject.visual.cardViewBox) {
-    return art('assets/subject-board.png', subject.visual.cardViewBox, 'cv-subject-art ' + className);
+    return art('assets/subject-board.webp', subject.visual.cardViewBox, 'cv-subject-art ' + className);
   }
   return '<div class="cv-subject-symbol ' + className + '" aria-hidden="true">'
     + icon(subject.visual.icon) + '</div>';
@@ -94,7 +94,7 @@ function resumeTarget() {
 
 const homeTools = [
   ['课程与讲解', [['专题研习','studies'],['分步推演','walkthrough'],['算法与学科专项','specialty']]],
-  ['比较与验证', [['错题修复','repair'],['方法对照','compare'],['问题诊断','diagnose'],['验证工作台','validate']]],
+  ['比较与验证', [['模型检验','model-check'],['错题修复','repair'],['方法对照','compare'],['问题诊断','diagnose'],['验证工作台','validate']]],
   ['动手实践', [['实验中心','experiments'],['实验复现','reproduce'],['开放作业','open-assignments'],['迁移训练','transfer'],['综合实训','practicum'],['项目实践','projects']]],
 ];
 

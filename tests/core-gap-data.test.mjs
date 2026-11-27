@@ -221,3 +221,64 @@ test('召回和模型差异各有连续的课程、题库和图谱入口', () =>
     assert.equal(questions.filter(row => row.id.startsWith('q-'+topic.id+'-') && row.courseId === course.id).length,3);
   }
 });
+
+test('从逐类人数独立核对先验变化、条件率变化以及正确的抽查规则', () => {
+  const unit = units.find(row=>row.chapterId==='data-classification-transfer');
+  function credibility(positives, trueAlerts, falseAlerts) {
+    const records = Array.from({length:1000},(_,index) => {
+      if (index < positives) return {event:true,alert:index < trueAlerts};
+      return {event:false,alert:index - positives < falseAlerts};
+    });
+    const alerts = records.filter(item=>item.alert);
+    return (100*alerts.filter(item=>item.event).length/alerts.length).toFixed(1)+'%';
+  }
+  assert.equal(credibility(100,80,90),'47.1%');
+  assert.equal(correct(unit,0),credibility(20,16,98));
+  assert.equal(correct(unit,1),credibility(20,12,196));
+  assert.match(correct(unit,2),/抽查预警与未预警/);
+});
+
+test('直接按缺餐和剩餐的货币成本核对分位数损失', () => {
+  const unit = units.find(row=>row.chapterId==='data-seasonal-forecasting-horizon-and-coverage');
+  const cost = (needed,cooked) => cooked < needed ? (needed - cooked)*4 : cooked - needed;
+  const shortageValue = cost(95,80) / 5;
+  assert.equal(Number(correct(unit,0)),shortageValue);
+  const days = [60,85,95];
+  const dailyCosts = days.map(need=>cost(need,90));
+  const [a,b] = correct(unit,1).split('/').map(Number);
+  assert.equal(a/b,dailyCosts.reduce((sum,value)=>sum+value,0)/days.length/5);
+  const possiblePlans = Array.from({length:100},(_,quantity)=>[quantity,days.reduce((sum,need)=>sum+cost(need,quantity),0)]);
+  assert.equal(possiblePlans.toSorted((x,y)=>x[1]-y[1])[0][0],95);
+  assert.match(correct(unit,2),/未用于选法的后续日期/);
+});
+
+test('逐次变更风险集，独立核对 Greenwood 项和边界', () => {
+  const unit = units.find(row=>row.chapterId==='data-time-to-event-km-steps');
+  const timeline = [{events:2,exit:0},{events:0,exit:3},{events:1,exit:0}];
+  let remaining = 10, survival = 1, contribution = 0;
+  for (const [index,{events,exit}] of timeline.entries()) {
+    const after = remaining - events;
+    if (events) contribution += 1/after - 1/remaining;
+    survival *= after/remaining;
+    if (index===0) close(Number(correct(unit,0)),contribution);
+    remaining = after - exit;
+  }
+  close(survival,0.64);
+  close(contribution,0.075);
+  const se = Math.sqrt(survival**2*contribution);
+  assert.equal(correct(unit,1),se.toFixed(3));
+  assert.equal(2*(2-2),0);
+  assert.match(correct(unit,2),/零分母/);
+});
+
+test('新数据单元连接三张已有课图，连同先修和独立练习进入索引', () => {
+  for (const id of ['data-classification-transfer','data-seasonal-forecasting-horizon-and-coverage','data-time-to-event-km-steps']) {
+    const course = courses.find(row=>row.chapters.some(chapter=>chapter.id===id));
+    const chapter = course.chapters.find(row=>row.id===id);
+    const topicId = 'topic-' + id + '-1';
+    const topic = chapter.topics.find(unit=>unit.id===topicId);
+    assert.ok(topic.readingBefore.length);
+    assert.ok(knowledge.find(row=>row.chapterId===id).topics.some(row=>row.id===topicId));
+    assert.equal(questions.filter(row=>row.id.startsWith('q-' + topicId + '-') && row.chapterId === id).length,3);
+  }
+});

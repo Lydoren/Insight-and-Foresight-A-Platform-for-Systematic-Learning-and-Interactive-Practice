@@ -12,6 +12,10 @@ import { pipelineDefinition, pipelineCycle, pipelineVisual } from './bench-pipel
 import { phaseDefinition, phasePortrait, phaseVisual } from './bench-phase.js';
 import { gridDefinition, boundaryGrid, gridVisual } from './bench-grid.js';
 import { deadlockDefinition, deadlockBench, deadlockVisual } from './bench-deadlock.js';
+import { spectrumDefinition, windowSpectrum, spectrumVisual } from './bench-spectrum.js';
+import { quarterWaveDefinition, quarterWaveMatch, quarterWaveVisual } from './bench-quarter-wave.js';
+import { externalMergeDefinition, externalMerge, externalMergeVisual } from './bench-external-merge.js';
+import { priorShiftDefinition, priorShift, priorShiftVisual } from './bench-prior-shift.js';
 import { didDefinition, trendDifference, didVisual } from './bench-did.js';
 import * as regressionBench from './bench-regression.js';
 import { teachingMathCsDefinitions, teachingMathCsModels, teachingMathCsVisuals } from './teaching-math-cs.js';
@@ -59,6 +63,10 @@ export const expansionDefinitions = {
   phasePortrait:phaseDefinition,
   boundaryGrid:gridDefinition,
   deadlockBench:deadlockDefinition,
+  windowSpectrum:spectrumDefinition,
+  quarterWaveMatch:quarterWaveDefinition,
+  externalMerge:externalMergeDefinition,
+  priorShift:priorShiftDefinition,
   trendDifference:didDefinition,
   ...mathPhysicsBench.definitions, ...avlBench.definitions, ...regressionBench.definitions,
   ...teachingMathCsDefinitions, ...teachingPhysicsDataDefinitions,
@@ -103,6 +111,10 @@ export const expansionModels = {
   phasePortrait,
   boundaryGrid,
   deadlockBench,
+  windowSpectrum,
+  quarterWaveMatch,
+  externalMerge,
+  priorShift,
   trendDifference,
   ...mathPhysicsBench.models, ...avlBench.models, ...regressionBench.models,
   ...teachingMathCsModels, ...teachingPhysicsDataModels,
@@ -147,6 +159,10 @@ export const expansionVisuals = {
   phasePortrait:phaseVisual,
   boundaryGrid:gridVisual,
   deadlockBench:deadlockVisual,
+  windowSpectrum:spectrumVisual,
+  quarterWaveMatch:quarterWaveVisual,
+  externalMerge:externalMergeVisual,
+  priorShift:priorShiftVisual,
   trendDifference:didVisual,
   ...mathPhysicsBench.visuals, ...avlBench.visuals, ...regressionBench.visuals,
   ...teachingMathCsVisuals, ...teachingPhysicsDataVisuals,

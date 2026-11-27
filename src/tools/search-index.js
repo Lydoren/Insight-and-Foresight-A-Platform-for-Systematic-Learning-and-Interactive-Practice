@@ -17,7 +17,7 @@ export function noteSearchEntries(courses, subjects, notes) {
   return entries;
 }
 
-export function buildSearchIndex({ courses, knowledge, questions, projects, labs, subjects = [], notes = {}, transfers = [], studies = [], diagnostics = [], teachingPlans = {}, walkthroughs = {}, lessonExtensions = [], specialties = {} }) {
+export function buildSearchIndex({ courses, knowledge, questions, projects, labs, subjects = [], notes = {}, transfers = [], studies = [], diagnostics = [], teachingPlans = {}, walkthroughs = {}, lessonExtensions = [], specialties = {}, modelCases = {} }) {
   const entries = [];
   const add = (type, id, title, text, href, subject) => entries.push(entry(type, id, title, text, href, subject, subjects));
   for (const c of courses) {
@@ -33,6 +33,7 @@ export function buildSearchIndex({ courses, knowledge, questions, projects, labs
   for (const task of transfers) add('transfers', task.id, task.title, [task.theme, task.summary, ...task.scenes.map(scene => scene.title + ' ' + scene.text)].join(' '), '#/transfer/' + task.id, task.subject);
   for (const p of projects) add('projects', p.id, p.title, p.description || p.summary || p.goal, '#/project/' + p.id, p.subject);
   for (const item of diagnostics) add('diagnostics',item.id,item.title,item.intro+' '+item.claim,'#/diagnose/'+item.subject+'/'+item.id,item.subject);
+  for (const item of Object.values(modelCases)) add('models',item.id,item.title+' · 模型检验',item.description,'#/model-check/'+item.id,item.id);
   for (const [subject, plan] of Object.entries(teachingPlans)) {
     for (const [stageId, { task }] of Object.entries(plan.stages)) {
       const id = subject + '/' + stageId;

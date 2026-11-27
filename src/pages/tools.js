@@ -2,6 +2,7 @@ import { disciplineArt } from '../components/discipline-art.js';
 import { transferTasks } from '../content/transfer.js';
 import { studies } from '../content/studies.js';
 import { diagnosticCases } from '../content/diagnostics.js';
+import { modelCases } from '../content/model-cases.js';
 import { teachingPlans } from '../content/teaching-plans.js';
 import { walkthroughs } from '../content/walkthroughs.js';
 import { specialties } from '../content/specialties.js';
@@ -11,12 +12,12 @@ import { buildSearchIndex, searchIndex, noteSearchEntries } from '../tools/searc
 import { prepareDataset, analyzePair, sampleCSV } from '../tools/analysis-model.js';
 import { csvExport } from '../tools/data-analysis.js';
 
-const types=[['all','全部'],['courses','课程'],['chapters','章节'],['knowledge','知识点'],['labs','实验'],['questions','练习'],['transfers','迁移训练'],['projects','项目'],['studies','专题研习'],['diagnostics','问题诊断'],['practicum','综合实训'],['walkthroughs','分步推演'],['specialties','学科专项'],['notes','笔记']];
+const types=[['all','全部'],['courses','课程'],['chapters','章节'],['knowledge','知识点'],['labs','实验'],['questions','练习'],['transfers','迁移训练'],['projects','项目'],['studies','专题研习'],['diagnostics','问题诊断'],['models','模型检验'],['practicum','综合实训'],['walkthroughs','分步推演'],['specialties','学科专项'],['notes','笔记']];
 const typeName=id=>types.find(x=>x[0]===id)?.[1]||id;
 let contentIndex;
 export function searchPage(){
   const query=view.globalSearch||'', kind=view.searchType||'all';
-  if (query.trim() && !contentIndex) contentIndex = buildSearchIndex({courses,knowledge,questions,projects,labs:labDefinitions,transfers:transferTasks,studies,diagnostics:diagnosticCases,teachingPlans,walkthroughs,lessonExtensions,specialties,subjects:subjectList});
+  if (query.trim() && !contentIndex) contentIndex = buildSearchIndex({courses,knowledge,questions,projects,labs:labDefinitions,transfers:transferTasks,studies,diagnostics:diagnosticCases,modelCases,teachingPlans,walkthroughs,lessonExtensions,specialties,subjects:subjectList});
   const found = query.trim() ? searchIndex(contentIndex.concat(noteSearchEntries(courses,subjectList,state.notes)),query,kind) : [];
   const groups=types.slice(1).map(([id,label])=>[id,label,found.filter(x=>x.type===id)]).filter(x=>x[2].length);
   return '<div class="page search-page"><div class="search-page-head"><h1>搜索</h1>'+search('global-search','搜索课程、知识点、实验或笔记',query)+'</div>'+pills(types,kind,'search-type')+'<div class="search-layout"><section aria-live="polite">'+(!query.trim()?'<div class="empty">输入一个概念、问题或课程名称，找到相连的学习内容。</div>':!found.length?'<div class="empty">没有找到“'+esc(query)+'”，试试更短的关键词。</div>':'<p class="small">找到 '+found.length+' 条结果</p>'+groups.map(([id,label,items])=>'<section class="search-group"><div class="section-head"><h2>'+label+' <small>'+items.length+'</small></h2>'+(items.length>8?button('search-type','查看全部','text-button','data-value="'+id+'"'):'')+'</div>'+items.slice(0,kind==='all'?8:80).map(item=>'<a class="search-result '+esc(item.subject||'')+'" href="'+esc(item.href)+'">'+(id==='courses'||id==='labs'?'<div class="result-visual">'+miniSVG(id==='labs'?item.id:({math:'function',cs:'binary',physics:'motion',data:'regression'}[item.subject]))+'</div>':'')+'<div><h3>'+esc(item.title)+'</h3><p>'+esc(item.text.slice(0,145))+(item.text.length>145?'…':'')+'</p></div><span class="result-subject">'+esc(getSubject(item.subject)?.title||'跨学科')+'</span>'+icon('arrow')+'</a>').join('')+(kind!=='all'&&items.length>80?'<p class="small">已显示前 80 条，请增加关键词缩小范围。</p>':'')+'</section>').join(''))+'</section><aside><div class="panel"><h2>常用入口</h2><div class="search-shortcuts">'+subjectList.map(s=>link('#/series/'+s.id,miniSVG({math:'function',cs:'matrix',physics:'pendulum',data:'regression'}[s.id])+'<strong>'+esc(s.title)+'</strong>','shortcut '+s.id)).join('')+'</div></div><div class="panel"><h3>继续探索</h3>'+link('#/map',icon('graph')+'知识图谱','search-shortcut-link')+link('#/pathways',icon('graph')+'学习路径规划','search-shortcut-link')+link('#/analysis',icon('chart')+'数据分析','search-shortcut-link')+link('#/me/notes',icon('notes')+'我的笔记','search-shortcut-link')+'</div></aside></div></div>';

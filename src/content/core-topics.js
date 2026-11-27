@@ -30,6 +30,7 @@ const beforeTopic = {
   'topic-cs-architecture-5-2': ['topic-cs-architecture-5-1'],
   'topic-cs-db-internals-join-plans-1': ['topic-database-query-1'],
   'topic-data-causality-transfer-1': ['topic-causal-case-1'],
+  'topic-cs-concurrent-locks-deadlock-2': ['topic-cs-concurrent-locks-deadlock-1'],
 };
 
 export function withCoreTopics(courses) {

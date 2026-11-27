@@ -150,3 +150,74 @@ test('两个因果设计单元保留原章节，图谱和题库引用有效', ()
     assert.equal(questions.filter(item=>item.id.startsWith('q-'+topic.id+'-')&&item.courseId===course.id&&item.concept===chapter.concepts[0]).length,3);
   }
 });
+
+function invertedScoreInterval(successes, actual) {
+  if (actual === 0) return null;
+  const observed = successes / actual;
+  function contains(candidate) {
+    const variance = candidate * (1 - candidate) / actual;
+    return Math.abs(observed - candidate) <= 1.96 * Math.sqrt(variance);
+  }
+  function boundary(first, last) {
+    const firstAccepted = contains(first);
+    for (let i = 0; i < 52; i++) {
+      const middle = (first + last) / 2;
+      if (contains(middle) === firstAccepted) first = middle;
+      else last = middle;
+    }
+    return (first + last) / 2;
+  }
+  return [contains(0) ? 0 : boundary(0, observed), contains(1) ? 1 : boundary(observed, 1)];
+}
+
+test('独立反解比分检验核对召回区间、满召回下界与 0 分母', () => {
+  const unit = units.find(row => row.chapterId === 'confusion-matrix');
+  const interval = invertedScoreInterval(4,5);
+  const sameRate = invertedScoreInterval(80,100);
+  const fullyRecalled = invertedScoreInterval(10,10);
+  const show = value => value.toFixed(3);
+  assert.equal(correct(unit,0),'[' + interval.map(show).join(',') + ']');
+  assert.deepEqual(sameRate.map(show),['0.711','0.867']);
+  assert.equal(correct(unit,1),show(fullyRecalled[0]));
+  assert.equal(fullyRecalled[1],1);
+  assert.equal(invertedScoreInterval(0,0),null);
+  assert.match(correct(unit,2),/补充真实异常样本/);
+});
+
+test('以完整站点为单位枚举配对抽样并核对区间、目标和相关层级', () => {
+  const unit = units.find(row => row.chapterId === 'data-model-explanation-repeatability');
+  const oldErrors = [[9,7],[4,6],[1,5,3],[8]];
+  const newErrors = [[4,8],[6,8],[4,9,8],[4]];
+  const mean = values => values.reduce((sum,x) => sum+x,0)/values.length;
+  const pairedRows = oldErrors.map((group, i) => group.map((old, j) => newErrors[i][j] - old));
+  const siteDifferences = pairedRows.map(mean);
+  assert.deepEqual(siteDifferences,[-2,2,4,-4]);
+  assert.equal(correct(unit,0),mean(siteDifferences)+' 分钟');
+  assert.equal(mean(pairedRows.flat()),1);
+  const repeated = [0,0,1,3].map(i => siteDifferences[i]);
+  assert.equal(correct(unit,1),String(mean(repeated)).replace('-', '−')+' 分钟');
+  const allMeans = siteDifferences
+    .flatMap(a => siteDifferences.flatMap(b => siteDifferences.flatMap(c => siteDifferences.map(d => mean([a,b,c,d])))))
+    .sort((a,b) => a-b);
+  assert.equal(allMeans.length,256);
+  assert.deepEqual([allMeans[6],allMeans[249]],[-3,3]);
+  close(Math.sqrt(mean(allMeans.map(value => (value - mean(allMeans)) ** 2))),Math.sqrt(2.5));
+  const stations = Array.from({length:12},(_,i) => ({line:Math.floor(i/3)}));
+  assert.equal(new Set(stations.map(station => station.line)).size,4);
+  assert.match(correct(unit,2),/按线路抽取/);
+});
+
+test('召回和模型差异各有连续的课程、题库和图谱入口', () => {
+  for (const id of ['confusion-matrix','data-model-explanation-repeatability']) {
+    const course = courses.find(row => row.chapters.some(chapter => chapter.id === id));
+    const chapter = course.chapters.find(row => row.id === id);
+    const unit = units.find(row => row.chapterId === id);
+    const topic = chapter.topics.find(row => row.id === 'topic-'+id+'-1');
+    assert.equal(topic.title,unit.title);
+    assert.ok(knowledge.find(row => row.chapterId === id).topics.some(row => row.id === topic.id));
+    for (const prior of unit.prerequisiteChapters) {
+      assert.ok(topic.readingBefore.some(row => row.href.includes(prior)),prior);
+    }
+    assert.equal(questions.filter(row => row.id.startsWith('q-'+topic.id+'-') && row.courseId === course.id).length,3);
+  }
+});

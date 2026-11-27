@@ -10,6 +10,8 @@ import * as mathPhysicsBench from './bench-math-physics.js';
 import * as avlBench from './bench-avl.js';
 import { pipelineDefinition, pipelineCycle, pipelineVisual } from './bench-pipeline.js';
 import { phaseDefinition, phasePortrait, phaseVisual } from './bench-phase.js';
+import { gridDefinition, boundaryGrid, gridVisual } from './bench-grid.js';
+import { deadlockDefinition, deadlockBench, deadlockVisual } from './bench-deadlock.js';
 import { didDefinition, trendDifference, didVisual } from './bench-did.js';
 import * as regressionBench from './bench-regression.js';
 import { teachingMathCsDefinitions, teachingMathCsModels, teachingMathCsVisuals } from './teaching-math-cs.js';
@@ -55,6 +57,8 @@ import { applicationDataDefinitions, applicationDataModels, applicationDataVisua
 export const expansionDefinitions = {
   pipelineCycle:pipelineDefinition,
   phasePortrait:phaseDefinition,
+  boundaryGrid:gridDefinition,
+  deadlockBench:deadlockDefinition,
   trendDifference:didDefinition,
   ...mathPhysicsBench.definitions, ...avlBench.definitions, ...regressionBench.definitions,
   ...teachingMathCsDefinitions, ...teachingPhysicsDataDefinitions,
@@ -97,6 +101,8 @@ export const expansionDefinitions = {
 export const expansionModels = {
   pipelineCycle,
   phasePortrait,
+  boundaryGrid,
+  deadlockBench,
   trendDifference,
   ...mathPhysicsBench.models, ...avlBench.models, ...regressionBench.models,
   ...teachingMathCsModels, ...teachingPhysicsDataModels,
@@ -139,6 +145,8 @@ export const expansionModels = {
 export const expansionVisuals = {
   pipelineCycle:pipelineVisual,
   phasePortrait:phaseVisual,
+  boundaryGrid:gridVisual,
+  deadlockBench:deadlockVisual,
   trendDifference:didVisual,
   ...mathPhysicsBench.visuals, ...avlBench.visuals, ...regressionBench.visuals,
   ...teachingMathCsVisuals, ...teachingPhysicsDataVisuals,

@@ -15,10 +15,66 @@ const midpoint = (f, a, b, n = 20000) => {
   return total;
 };
 
+test('枚举共同偏移及独立扰动，核算协方差、差值与共同项的方差下限', () => {
+  const readings = [-.3, .3].flatMap(offset => [-.1, .1].flatMap(first =>
+    [-.2, .2].map(second => [offset + first, offset + second])));
+  const mean = samples => samples.reduce((sum, sample) => sum + sample, 0) / samples.length;
+  const variance = samples => {
+    const center = mean(samples);
+    return mean(samples.map(value => (value - center) ** 2));
+  };
+  close(variance(readings.map(([a]) => a)), .10);
+  close(variance(readings.map(([, b]) => b)), .13);
+  close(mean(readings.map(([a, b]) => a * b)), .09);
+  const differences = readings.map(([a, b]) => b - a);
+  close(variance(differences), .05);
+  close(variance(readings.map(([a, b]) => b + a)), .41);
+  close(variance(differences.flatMap(diff => [diff - .005 * 20, diff + .005 * 20])), .06);
+  // Sum probabilities for 0..25 positive signs independently of sigma²/n.
+  let probability = 2 ** -25;
+  let weightedSecondMoment = 0;
+  for (let count = 0; count <= 25; count++) {
+    const noiseMean = .20 * (2 * count - 25) / 25;
+    weightedSecondMoment += probability * ((-.30 + noiseMean) ** 2 + (.30 + noiseMean) ** 2) / 2;
+    probability *= (25 - count) / (count + 1);
+  }
+  close(weightedSecondMoment, .0916);
+  assert.equal(answer(12, 0), Math.sqrt(variance(differences)).toFixed(3) + ' mm');
+  assert.equal(answer(12, 1), Math.sqrt(weightedSecondMoment).toFixed(3) + ' mm');
+  assert.equal(answer(12, 2), Math.sqrt(.06).toFixed(3) + ' mm');
+});
+
+test('用独立累计边界功及储热量核对同步推进与异步误差', () => {
+  const step = .50;
+  function temperatures(left, right, incoming, conductance, ambient) {
+    // Matrix form of the explicit update, with inlet power as an additive term.
+    return [left * .95 + right * .05 + incoming * .25,
+      left * .05 + right * (.95 - conductance * .25) + ambient * conductance * .25];
+  }
+  const startingTotal = 100;
+  const energyRise = pair => 2 * (pair[0] + pair[1]) - startingTotal;
+  const cooling = temperatures(30, 20, .8, .05, 18);
+  close(cooling[0], 29.7);
+  close(cooling[1], 20.475);
+  close(energyRise(cooling), step * (.8 - .1));
+  close(.20 * (cooling[0] - cooling[1]), 1.845);
+  close(.05 * (cooling[1] - 18), .12375);
+  const heating = temperatures(30, 20, .8, .05, 25);
+  close(energyRise(heating), step * (.8 + .25));
+  const insulated = temperatures(30, 20, 0, 0, 18);
+  close(energyRise(insulated), 0);
+  close(30 - insulated[0], insulated[1] - 20);
+  assert.ok(insulated[0] < 30);
+  close(step * .20 * (30 - cooling[0]), .03);
+  assert.equal(answer(13, 0), cooling[0].toFixed(3) + '°C');
+  assert.equal(answer(13, 1), energyRise(heating).toFixed(3) + ' J');
+  assert.equal(answer(13, 2), '左侧能量减少，右侧增加同样多');
+});
+
 test('物理补实均挂到既有章节，每条都有三道可判答案与解析', () => {
-  assert.equal(units.length, 12);
+  assert.equal(units.length, 14);
   assert.equal(new Set(units.map(u => `${u.chapterId}/${u.title}`)).size, units.length);
-  assert.equal(new Set(units.map(u => u.chapterId)).size, 10);
+  assert.equal(new Set(units.map(u => u.chapterId)).size, 12);
   for (const u of units) {
     const course = courses.find(c => c.subject === 'physics' && c.chapters.some(h => h.id === u.chapterId));
     assert.ok(course, u.chapterId);

@@ -7,6 +7,8 @@ const plates = {
   avlRotation: ['./assets/bench-avlRotation.jpg', '#335f80'],
   pipelineCycle: ['./assets/bench-pipelineCycle.jpg', '#335f80'],
   phasePortrait: ['./assets/bench-phasePortrait.jpg', '#336a4c'],
+  boundaryGrid: ['./assets/bench-boundaryGrid.jpg', '#336a4c'],
+  deadlockBench: ['./assets/bench-deadlockBench.jpg', '#335f80'],
   trendDifference: ['./assets/bench-trendDifference.jpg', '#1f716d'],
   spinAnalyzer: ['./assets/bench-spinAnalyzer.jpg', '#95552c'],
   deletedResidual: ['./assets/bench-deletedResidual.jpg', '#1f716d'],

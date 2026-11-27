@@ -10,9 +10,9 @@ import {expansionDefinitions} from '../src/labs/expansion.js';
 import { experimentReadingsCSV } from '../src/labs/advanced.js';
 import { labLessons, labsForChapter } from '../src/labs/course-labs.js';
 const close=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);
-test('四科 139 个实验，全部过程模型边界可显示且没有NaN/Infinity',()=>{
- assert.equal(Object.keys(labDefinitions).length,139);
- for (const [subject,count] of Object.entries({math:34, cs:36, physics:34, data:35})) {
+test('四科 141 个实验，全部过程模型边界可显示且没有NaN/Infinity',()=>{
+ assert.equal(Object.keys(labDefinitions).length,141);
+ for (const [subject,count] of Object.entries({math:35, cs:37, physics:34, data:35})) {
    assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,count,subject);
  }
  for(const [type,c] of Object.entries(configs)){const p=defaultParameters(c),cases=[p,...c.fields.flatMap(([key,,min,max])=>[{...p,[key]:min},{...p,[key]:max}])];for(const candidate of cases){const n=models[type](candidate,0).totalSteps;for(const step of [0,Math.floor(n/2),n]){const r=models[type](candidate,step);assert.ok(n>0&&r.step<=n);assert.doesNotMatch(advancedVisual(type,candidate,r),/NaN|Infinity|undefined/);const check=x=>{if(typeof x==='number')assert.ok(Number.isFinite(x));else if(x&&typeof x==='object')Object.values(x).forEach(check);};check(r);}}}
@@ -47,7 +47,7 @@ test('新增实验的章节、知识点、读数和过程状态相互对应', ()
     assert.notEqual(advancedVisual(id, parameters, start), advancedVisual(id, parameters, end));
     for (const [metric] of config.metrics) assert.ok(Number.isFinite(end[metric]), id + '/' + metric);
   }
-  assert.equal(Object.keys(expansionDefinitions).length, 75);
+  assert.equal(Object.keys(expansionDefinitions).length, 77);
 });
 
 test('每个实验都双向关联到图谱章节，每门课都有适用实验', () => {

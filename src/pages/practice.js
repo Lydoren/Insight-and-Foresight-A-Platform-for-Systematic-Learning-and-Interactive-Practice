@@ -4,6 +4,7 @@ import { learningSystems, coursePosition } from '../content/course-system.js';
 import { questionFigure } from '../components/question-figure.js';
 import { specialties } from '../content/specialties.js';
 import { assessmentLimit, assessmentResults, createAssessment, chooseAssessmentAnswer } from '../tools/practice-session.js';
+import { trackRepairWrong } from '../tools/repair.js';
 
 const modes = [['all', '章节练习'], ['test', '阶段检测'], ['wrong', '错题复习']];
 const statuses = [['all', '全部题目'], ['unanswered', '未作答'], ['correct', '已答对'], ['review', '待复习']];
@@ -48,9 +49,6 @@ export function currentQuestion(list = questionList()) {
 
 export function resetQuestion() {
   view.question = 0;
-  view.choice = null;
-  view.checked = false;
-  view.hints = 0;
 }
 
 function resetScope() {
@@ -104,13 +102,29 @@ function focusQuestion() {
 function recordAnswers(items) {
   const at = new Date().toISOString();
   for (const { question, choice } of items) {
-    state.answers[question.id] = { choice, correct: choice === question.answer, at };
+    const correct = choice === question.answer;
+    state.answers[question.id] = { choice, correct, at };
+    if (!correct) {
+      state.repairRecords ||= {};
+      state.repairRecords[question.id] = trackRepairWrong(state.repairRecords[question.id], question, choice, at);
+    }
   }
   persist();
 }
 
+const emptyAttempt = { choice: null, checked: false, hints: 0 };
 function currentAttempt(question) {
-  return view.practiceAttempts?.[question.id];
+  return view.practiceAttempts?.[question.id] || emptyAttempt;
+}
+
+function updateAttempt(question, changes) {
+  view.practiceAttempts ||= {};
+  view.practiceAttempts[question.id] = { ...currentAttempt(question), ...changes };
+}
+
+function repairLink(question, label, className) {
+  return link('#/repair/' + question.id, label + ' <span class="sr-only">' + esc(question.title)
+    + '</span>' + icon('arrow'), className);
 }
 
 export function handlePracticeAction(action, element, render) {
@@ -184,8 +198,6 @@ export function handlePracticeAction(action, element, render) {
   }
   if (action === 'practice-redo' && !assessment) {
     delete view.practiceAttempts?.[question.id];
-    view.choice = null;
-    view.hints = 0;
     render();
     focusQuestion();
     return true;
@@ -199,21 +211,21 @@ export function handlePracticeAction(action, element, render) {
     const choice = Number(value);
     if (assessment) {
       chooseAssessmentAnswer(assessment, question, choice);
-    } else if (!Number.isInteger(currentAttempt(question)) && Number.isInteger(choice) && choice >= 0 && choice < question.choices.length) {
-      view.choice = choice;
+    } else if (!currentAttempt(question).checked && Number.isInteger(choice) && choice >= 0 && choice < question.choices.length) {
+      updateAttempt(question, { choice });
     }
   }
-  if (action === 'check-answer' && !assessment && !Number.isInteger(currentAttempt(question))) {
-    if (!Number.isInteger(view.choice)) {
+  if (action === 'check-answer' && !assessment && !currentAttempt(question).checked) {
+    const { choice } = currentAttempt(question);
+    if (!Number.isInteger(choice)) {
       notify('请先选择一个答案');
       return true;
     }
-    view.practiceAttempts ||= {};
-    view.practiceAttempts[question.id] = view.choice;
-    recordAnswers([{ question, choice: view.choice }]);
+    updateAttempt(question, { checked: true });
+    recordAnswers([{ question, choice }]);
   }
-  if (action === 'hint' && !assessment) {
-    view.hints = Math.min((view.hints || 0) + 1, question.hints.length);
+  if (action === 'hint' && !assessment && !currentAttempt(question).checked) {
+    updateAttempt(question, { hints: Math.min(currentAttempt(question).hints + 1, question.hints.length) });
   }
   if (action === 'practice-test-submit' && assessment && !assessment.submitted) {
     const results = assessmentResults(assessment, questionsById);
@@ -258,7 +270,7 @@ function top(subject) {
 
   const specialty = specialties[subject];
   return '<header class="pw-hero"><div><h1>练习中心</h1></div>'
-    + '<img src="assets/practice-' + esc(subject) + '-tactile.png" alt="" width="1536" height="1024"></header>'
+    + '<img src="assets/practice-' + esc(subject) + '-tactile.' + (subject==='cs'||subject==='data'?'webp':'png') + '" alt="" width="1536" height="1024"></header>'
     + '<div class="pw-toolbar"><nav class="pw-subjects" aria-label="练习学科">'
     + subjectList.map(item => '<a href="#/practice/' + item.id + '"'
       + (item.id === subject ? ' aria-current="page"' : '') + '>' + esc(item.title) + '</a>').join('')
@@ -344,18 +356,20 @@ function choiceMarkup(question, choice, checked) {
   }).join('') + '</div>';
 }
 
-function feedback(question, choice) {
+function feedback(question, choice, usedHints) {
   const course = courseBy(question.courseId);
   const chapter = course?.chapters.find(item => item.id === question.chapterId);
   const steps = question.reasoning?.filter(step => step.trim()) || [];
-  const review = question.hints.slice(0, Math.min(view.hints || 0, question.hints.length));
-  return '<section class="pw-feedback' + (choice === question.answer ? '' : ' needs-review') + '">'
-    + '<h3 id="pw-feedback-title" tabindex="-1">解析 · ' + (choice === question.answer ? '回答正确' : '待复习') + '</h3>'
+  const review = question.hints.slice(0, usedHints);
+  const correct = choice === question.answer;
+  return '<section class="pw-feedback' + (correct ? '' : ' needs-review') + '">'
+    + '<h3 id="pw-feedback-title" tabindex="-1">解析 · ' + (correct ? '回答正确' : '待复习') + '</h3>'
     + (steps.length > 1 ? '<ol>' + steps.map(step => '<li>' + esc(step) + '</li>').join('') + '</ol>'
       : '<p>' + esc(steps[0] || question.explanation) + '</p>')
     + (review.length ? '<details><summary>查看已用提示</summary><ol>'
       + review.map(hint => '<li>' + esc(hint) + '</li>').join('') + '</ol></details>' : '')
     + '<div class="pw-feedback-links">'
+    + (correct ? '' : repairLink(question, '修复这道错题', 'pw-repair-link'))
     + link(learnHref(question.courseId, question.chapterId), '相关课程：' + esc(chapter?.title || course?.title || '') + ' ' + icon('arrow'))
     + link('#/map/node/' + question.concept, '查看知识图谱 ' + icon('arrow')) + '</div></section>';
 }
@@ -366,11 +380,11 @@ function headerPosition(text) {
 
 function questionPaper(question, list, assessment) {
   const attempt = currentAttempt(question);
-  const checked = assessment ? assessment.submitted : Number.isInteger(attempt);
-  const choice = assessment ? assessment.choices[question.id] : checked ? attempt : view.choice;
+  const checked = assessment ? assessment.submitted : attempt.checked;
+  const choice = assessment ? assessment.choices[question.id] : attempt.choice;
   const figure = questionFigure(question);
   const bookmarked = state.bookmarks.includes(question.courseId + '/' + question.chapterId);
-  const hints = assessment || checked ? [] : question.hints.slice(0, view.hints || 0);
+  const hints = assessment || checked ? [] : question.hints.slice(0, attempt.hints);
   const bookmark = assessment && !assessment.submitted ? '' : button('practice-bookmark',
     icon('bookmark') + (bookmarked ? '已收藏本节' : '收藏本节'), 'pw-plain', 'aria-pressed="' + bookmarked + '"');
   const check = assessment
@@ -389,7 +403,7 @@ function questionPaper(question, list, assessment) {
     + bookmark + '</div><div>'
     + button('previous-question', '上一题', 'pw-button', view.question === 0 ? 'disabled' : '')
     + check + button('next-question', '下一题', 'pw-button', view.question === list.length - 1 ? 'disabled' : '')
-    + '</div></div>' + (checked ? feedback(question, choice) : '') + '</article>';
+    + '</div></div>' + (checked ? feedback(question, choice, assessment ? 0 : attempt.hints) : '') + '</article>';
 }
 
 function resultPaper(assessment) {
@@ -401,7 +415,7 @@ function resultPaper(assessment) {
     + '<progress aria-label="正确题数" value="' + result.correct + '" max="' + result.total + '"></progress></div>'
     + (wrong.length ? '<h3>待复习题目</h3><ol class="pw-result-list">' + wrong.map(({ question, index }) =>
       '<li>' + button('practice-jump', '<span>第 ' + (index + 1) + ' 题</span>' + esc(question.title) + icon('arrow'),
-        'pw-result-link', 'data-value="' + index + '"') + '</li>').join('') + '</ol>' : '<p>本次全部答对。</p>')
+        'pw-result-link', 'data-value="' + index + '"') + repairLink(question, '修复错题', 'pw-repair-link') + '</li>').join('') + '</ol>' : '<p>本次全部答对。</p>')
     + button('practice-test-restart', '重新检测', 'pw-button primary') + '</article>';
 }
 

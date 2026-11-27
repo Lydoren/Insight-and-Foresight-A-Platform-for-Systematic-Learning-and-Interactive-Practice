@@ -1,6 +1,6 @@
 # 素材清单与许可
 
-素材目录含 62 个文件，其中 23 张 PNG，合计 56,157,269 字节。统计包含字体和随附许可，各页面按需加载。
+素材目录含 65 个文件，其中 17 张 PNG，合计 51,750,580 字节。统计包含字体和随附许可，各页面按需加载。
 
 ## 运行资源
 
@@ -8,6 +8,7 @@
 
 | 文件 | 字节 | 用途 |
 | --- | ---: | --- |
+| repair-apparatus.jpg / bench-boundaryGrid.jpg / bench-deadlockBench.jpg | 93,586 / 17,330 / 21,470 | ImageGen 整页参考的仪器裁片，用于错题修复、边值网格和互斥等待 |
 | bench-phasePortrait.jpg / bench-trendDifference.jpg / open-assignment-apparatus.jpg | 25,101 / 29,040 / 72,824 | ImageGen 参考图的仪器局部，用于相图、双重差分及开放作业。图表与读数由页面实时计算 |
 | bench-pipelineCycle.jpg / reproduce-apparatus.jpg | 26,385 / 66,273 | ImageGen 设计参考中的处理器与光学仪器裁片，分别用于流水线实验和实验复现首页 |
 | bench-integratingFactor.jpg / bench-avlRotation.jpg | 122,326 / 89,906 | 积分因子实验的机械积分仪、AVL 实验的实体转轴。由 ImageGen 为本项目绘制，实时代数与树图在代码中生成 |
@@ -28,7 +29,7 @@
 | course-advanced-board.jpg | 231,959 | 四科 12 门进阶课程的专用图板，课程中心和综合案例使用；components/course-art.js |
 | course-bridge-board.jpg | 199,341 | 数学证明、操作系统、物理测量、逻辑回归等 13 门课程的专用插画；components/course-art.js |
 | course-core-board.jpg | 233,089 | 四科新主干课程的 12 幅专用插画；components/course-art.js |
-| course-nov-board.png | 2,104,276 | 新增12门课程独立插画；components/course-art.js |
+| course-nov-board.webp | 1,427,420 | 新增12门课程独立插画；components/course-art.js |
 | course-physics-board.png | 1,804,107 | 物理课程插画；同上 |
 | fonts/JetBrainsMono-OFL.txt | 4,399 | JetBrains Mono 许可，随字体分发 |
 | fonts/JetBrainsMono-Regular.woff2 | 92,380 | 公式和代码；styles.css |
@@ -40,11 +41,11 @@
 | home-disciplines.jpg | 54,913 | 首页四学科插画，按列显示 |
 | path-check-math.jpg | 34,926 | 数学路径自测页题头插画 |
 | logo.svg | 399 | 导航标志、网页图标；app.js、index.html |
-| practice-cs-tactile.png | 2,077,883 | 计算机练习页独立透明主图；pages/practice.js |
-| practice-data-tactile.png | 2,105,814 | 数据科学练习页独立透明主图；pages/practice.js |
+| practice-cs-tactile.webp | 1,501,472 | 计算机练习页独立透明主图；pages/practice.js |
+| practice-data-tactile.webp | 1,476,078 | 数据科学练习页独立透明主图；pages/practice.js |
 | practice-math-tactile.png | 1,970,007 | 数学练习页独立透明主图；pages/practice.js |
 | practice-physics-tactile.png | 1,674,216 | 物理与工程练习页独立透明主图；pages/practice.js |
-| project-hero.png | 2,681,467 | 项目目录新主图；pages/projects.js |
+| project-hero.webp | 1,740,966 | 项目目录新主图；pages/projects.js |
 | project-mixed-v4.png | 1,715,865 | 数学、计算机及跨学科项目插画；components/project-art.js |
 | project-science-v4.png | 1,928,388 | 物理、数据项目插画；同上 |
 | series-core-cs.jpg | 97,735 | 计算机体系页主图，双芯片与电路连接；pages/series.js |
@@ -54,9 +55,9 @@
 | subject-board.png | 1,473,869 | 首页、课程中心四科学科图；pages/catalog.js |
 | transfer-art-cs.png | 1,885,304 | 6 个计算机迁移任务独立场景；同上 |
 | transfer-art-data.png | 2,045,095 | 6 个数据迁移任务独立场景；同上 |
-| transfer-art-math.png | 2,898,438 | 6 个数学迁移任务独立场景；components/transfer-art.js |
+| transfer-art-math.webp | 1,950,260 | 6 个数学迁移任务独立场景；components/transfer-art.js |
 | transfer-art-physics.png | 1,986,322 | 6 个物理迁移任务独立场景；同上 |
-| transfer-hero.png | 2,195,211 | 迁移目录主图；pages/transfer.js |
+| transfer-hero.webp | 1,427,818 | 迁移目录主图；pages/transfer.js |
 | transfer-nov-board.png | 2,152,958 | 新增16项迁移任务独立场景；components/transfer-art.js |
 
 课程图板和迁移图板通过 SVG viewBox 裁切，使用每门课程、每个任务对应的独立区域。四学科的体系页和练习页主图单独加载：`series-core-{subject}.jpg`、`practice-{subject}-tactile.png`。动态路径不能仅靠全文文件名搜索判断是否闲置。

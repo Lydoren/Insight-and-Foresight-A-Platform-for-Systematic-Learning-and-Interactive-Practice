@@ -2,7 +2,13 @@ import { inquiryVisual } from './inquiry-visuals.js';
 import { expansionVisuals } from './expansion.js';
 import { DFS_EDGES, LRU_SEQUENCE, spring as springModel } from './advanced-models.js';
 export const labEscape=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const labNumber=x=>x===null?'—':typeof x==='number'?(Math.abs(x)>1e6?x.toExponential(2):Number(x.toFixed(4)).toString()):labEscape(x);
+export function labNumber(value) {
+  if (value===null) return '—';
+  if (typeof value!=='number') return labEscape(value);
+  const magnitude = Math.abs(value);
+  return magnitude>1e6 || (magnitude>0 && magnitude<1e-4)
+    ? value.toExponential(2) : Number(value.toFixed(4)).toString();
+}
 const colors=['#27848a','#507fb0','#b58249'];
 const text=(x,y,t,extra='')=>`<text x="${x}" y="${y}" ${extra}>${labEscape(t)}</text>`;
 const line=(x,y,a,b,extra='')=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" ${extra}/>`;

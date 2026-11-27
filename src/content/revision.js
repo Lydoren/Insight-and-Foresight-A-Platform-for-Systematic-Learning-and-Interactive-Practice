@@ -21,6 +21,8 @@ export const revisedChapters = {
 
 export const experimentBindings = {
   'ode-equilibrium': 'phasePortrait',
+  'math-numerical-linear-temperature-model-verification': 'boundaryGrid',
+  'cs-concurrent-locks-deadlock': 'deadlockBench',
   'causal-case': 'trendDifference',
   'cs-architecture-5': 'pipelineCycle',
   'ode-separation': 'integratingFactor',

@@ -6,9 +6,9 @@ import { courses, questions, knowledge } from '../src/content/index.js';
 const byChapter=new Map(units.map(unit=>[unit.chapterId,unit]));
 const selected=(id,index)=>{const question=byChapter.get(id).questions[index];return question.choices[question.answer];};
 
-test('十一个补充单元关联真实CS章节，具有正文、推演、反例和33道原创完整题目',()=>{
+test('十三个补充单元关联计算机章节，具有正文、推演、反例和 39 道原创完整题目',()=>{
   const valid=new Set(courses.filter(course=>course.subject==='cs').flatMap(course=>course.chapters.map(ch=>ch.id)));
-  assert.equal(units.length,11);assert.equal(byChapter.size,9);
+  assert.equal(units.length,13);assert.equal(byChapter.size,10);
   const prompts=new Set();
   for(const unit of units){
     assert(valid.has(unit.chapterId),unit.chapterId);
@@ -23,7 +23,7 @@ test('十一个补充单元关联真实CS章节，具有正文、推演、反例
       assert(q.explanation.length>=30);
     }
   }
-  assert.equal(prompts.size,33);
+  assert.equal(prompts.size,39);
 });
 
 function mergeSortTrace(records,takeLeftOnEqual=true){
@@ -567,5 +567,67 @@ test('数据库深入单元可从课程与图谱进入，旧章节及练习登�
     const exercises = questions.filter(item=>item.id.startsWith('q-'+topic.id+'-'));
     assert.equal(exercises.length,3);
     assert.ok(exercises.every(item=>item.courseId===owner.id&&item.chapterId===chapterId&&item.concept===chapter.concepts[0]));
+  }
+});
+
+const concurrencyChapter = 'cs-concurrent-locks-deadlock';
+const concurrencyUnits = units.filter(unit => unit.chapterId === concurrencyChapter);
+const answer = (unit, index) => unit.questions[index].choices[unit.questions[index].answer];
+
+function traceWaits(start, owners, requests) {
+  const visited = [];
+  let current = start;
+  while (current && !visited.includes(current)) {
+    visited.push(current);
+    current = owners.get(requests.get(current));
+  }
+  const loop = visited.indexOf(current);
+  const cycle = loop < 0 ? [] : [...visited.slice(loop), current];
+  return {visited, cycle};
+}
+
+test('按实际锁归属独立验证等待环、可解除等待链及多实例资源', () => {
+  const unit = concurrencyUnits[0];
+  const owners = new Map([[1,'甲'],[2,'乙'],[3,'丙']]);
+  const requests = new Map([['甲',2],['乙',3],['丙',1]]);
+  assert.equal(answer(unit,0),traceWaits('甲',owners,requests).cycle.join('→'));
+  requests.delete('丙');
+  const chain = traceWaits('甲',owners,requests);
+  assert.deepEqual(chain.visited,['甲','乙','丙']);
+  assert.deepEqual(chain.cycle,[]);
+  assert.match(answer(unit,1),/可随丙释放而解除/);
+  const permits = ['乙', null];
+  assert.equal(permits.findIndex(owner => owner === null),1);
+  assert.match(answer(unit,2),/不产生阻塞边/);
+});
+
+test('把活动、完成和已观察等待分开检验，并复算 FIFO 等待上界', () => {
+  const unit = concurrencyUnits[1];
+  const events = Array.from({length:4},()=>['取一','取一','试二','试二','释放','释放']).flat();
+  assert.equal(events.length,24);
+  assert.equal(answer(unit,0),events.filter(event => event === '完成').length + ' 项');
+  const startsAt = [3,5,5].reduce((sum,time) => sum + time,0);
+  assert.equal(answer(unit,1),startsAt + ' 秒后');
+  const makeFuture = oldStartsAt => [{start:50},{start:150},{start:250},{start:oldStartsAt,queuedAt:0}];
+  const observation = 300;
+  for (const future of [makeFuture(301),makeFuture(Infinity)]) {
+    assert.equal(future.filter(event => event.start <= observation).length,3);
+    assert.equal(observation - future[3].queuedAt,300);
+  }
+  assert.match(answer(unit,2),/至少等了观察到的时长/);
+});
+
+test('等待与进展的两个小节连续可达，练习和图谱使用原有课程入口', () => {
+  const course = courses.find(row => row.id === 'cs-concurrent');
+  const chapter = course.chapters.find(row => row.id === concurrencyChapter);
+  const node = knowledge.find(row => row.chapterId === concurrencyChapter);
+  assert.equal(concurrencyUnits.length,2);
+  for (const [index, unit] of concurrencyUnits.entries()) {
+    const id = 'topic-' + concurrencyChapter + '-' + (index + 1);
+    const topic = chapter.topics.find(row => row.id === id);
+    assert.equal(topic.title,unit.title);
+    assert.ok(node.topics.some(row => row.id === id));
+    assert.ok(topic.readingBefore.some(row => row.href.includes(unit.prerequisiteChapters[0])));
+    assert.equal(questions.filter(row => row.id.startsWith('q-' + id + '-') && row.courseId === course.id).length,3);
   }
 });

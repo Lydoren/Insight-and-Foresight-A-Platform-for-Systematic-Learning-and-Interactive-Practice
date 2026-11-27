@@ -4,6 +4,7 @@ import { practicumRecord } from '../tools/practicum.js';
 import { specialties } from '../content/specialties.js';
 import { normalizeWorksheets } from '../tools/assignment-workbook.js';
 import { normalizeOpenAssignmentRecords } from '../tools/open-assignment.js';
+import { normalizeRepairRecords, repairQuestions, trackRepairWrong } from '../tools/repair.js';
 
 const STORAGE_KEY = 'zhiwei-learning-v1';
 const UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
@@ -26,6 +27,7 @@ export function createDefaultState() {
     specialty: {},
     worksheets: {},
     openAssignmentRecords: {},
+    repairRecords: {},
     studies: {},
     reviews: {},
     plan: [],
@@ -368,6 +370,13 @@ function normalizeState(value) {
   state.specialty = normalizeSpecialty(value.specialty);
   state.worksheets = normalizeWorksheets(value.worksheets);
   state.openAssignmentRecords = normalizeOpenAssignmentRecords(value.openAssignmentRecords);
+  state.repairRecords = normalizeRepairRecords(value.repairRecords);
+  for (const [id,answer] of Object.entries(state.answers)) {
+    const question = repairQuestions.get(id);
+    if (question && answer.correct===false) {
+      state.repairRecords[id] = trackRepairWrong(state.repairRecords[id],question,answer.choice,answer.at);
+    }
+  }
   state.studies = normalizeStudyRecords(value.studies);
   state.reviews = normalizeReviewRecords(value.reviews);
   state.lastLesson = lastLesson(value.lastLesson);

@@ -2,6 +2,7 @@ import { courses, saveState, exportJSON, downloadText, mountSimulation, state, v
 import { pathCheckPage, handlePathCheck } from './pages/path-check.js';
 import { reproductionPage, handleReproductionClick, handleReproductionInput } from './pages/reproduction.js';
 import { openAssignmentsPage, handleOpenAssignmentClick, handleOpenAssignmentInput } from './pages/open-assignments.js';
+import { repairPage, handleRepairChange, handleRepairClick, handleRepairSubmit } from './pages/repair.js';
 import { pathwayPage, changePathway, exportPathway } from './pages/pathways.js';
 import { home, catalog, series } from './pages/catalog.js';
 import { lesson } from './pages/learning.js';
@@ -130,6 +131,7 @@ if(route==='series'||route==='learn')section='courses';if(route==='project')sect
 if(route==='path-check'||route==='pathways'||route==='compare'||route==='diagnose'||route==='validate'||route==='routes'||route==='walkthrough'||route==='specialty')section='courses';
 if(route==='studies'||route==='study')section='courses';if(route==='review')section='me';
 if(route==='open-assignments')section='practicum';
+if(route==='repair')section='practice';
 if(sync){
 if(route==='map'){view.graphSearch='';if(['tree','route','neighborhood','matrix','panorama'].includes(a)){view.graphMode=a;view.graphSubject=isSubjectId(b)?b:'all';}else if(a==='node'){if(['matrix','panorama'].includes(view.graphMode))view.graphMode='neighborhood';view.graphNode=b;view.graphSearch='';view.graphSubject='all';if(view.graphMode==='tree')view.graphTreeOpen=[...new Set([...(view.graphTreeOpen||[]),...treePath(nodeBy(b))])];}else if(isSubjectId(a))view.graphSubject=a;else view.graphSubject='all';}
 if(route==='experiments'&&isLab(a))view.lab=a;
@@ -141,6 +143,7 @@ applySettings();
 const pages={home:()=>home(),courses:()=>catalog(),series:()=>series(a,b),learn:()=>lesson(a,b),map:()=>graph(),experiments:()=>a&&!isLab(a)?missing('#/experiments','返回实验中心'):labs(b==='from'?c:undefined),practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>projectCatalog(),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
 Object.assign(pages,{reproduce:reproductionPage,'path-check':()=>pathCheckPage(a),pathways:()=>pathwayPage(a,b),routes:()=>courseRoutePage(a,b),practicum:()=>practicumPage(a,b),walkthrough:()=>walkthroughPage(a,b),specialty:()=>specialtyPage(a,b),validate:()=>validationPage(a),diagnose:()=>diagnosticPage(a,b),compare:()=>comparisonPage(a),studies:()=>studyCatalog(a==='subject'?b:'all'),study:()=>studyDetail(a,b),review:()=>reviewPage()});
 pages['open-assignments']=()=>openAssignmentsPage(a);
+pages.repair=()=>repairPage(a);
 main.innerHTML=(Object.hasOwn(pages,route)?pages[route]:missing)();
 showWorkbookSaveStatus();
 mountLearningReturn(main,location.hash);
@@ -164,7 +167,7 @@ captureLearningLink(event,main,location.hash);
 captureAssignmentStep(event);
 captureTopicLink(event);
 if(!event.target.closest('.site-mobile-navigation')||event.target.closest('.site-mobile-navigation a'))closeMobileNavigation();
-if(handleOpenAssignmentClick(event)||handleReproductionClick(event,render,(id,snapshot)=>rememberExperiment(replayKey(id),snapshot))||handlePathCheck(event,render)||handleLessonInteraction(event))return;
+if(handleRepairClick(event,render)||handleOpenAssignmentClick(event)||handleReproductionClick(event,render,(id,snapshot)=>rememberExperiment(replayKey(id),snapshot))||handlePathCheck(event,render)||handleLessonInteraction(event))return;
 if(event.target.closest('.skip-link')){event.preventDefault();main.focus();return;}const el=event.target.closest('[data-action]');if(!el)return;const action=el.dataset.action,value=el.dataset.value,key=el.dataset.key,id=el.dataset.id;
 if(handleWorkbookAction(action,el))return;
 if(action==='pathplan-export'){exportPathway();return;}
@@ -226,7 +229,7 @@ if(el.id==='project-note'){const [,id]=current();saveProject(id);persist();}
 });
 document.addEventListener('compositionend',event=>{event.target.dispatchEvent(new Event('input',{bubbles:true}));});
 document.addEventListener('change',event=>{
-const el=event.target;if(handleOpenAssignmentInput(event,render)||handleReproductionInput(event,render)||handleWorkbookInput(event))return;if(changePathway(event))return;handleTransferInput(event);handleProjectInput(event);
+const el=event.target;if(handleRepairChange(event)||handleOpenAssignmentInput(event,render)||handleReproductionInput(event,render)||handleWorkbookInput(event))return;if(changePathway(event))return;handleTransferInput(event);handleProjectInput(event);
 if(el.id==='exp-mobile-lab'&&isLab(el.value)){location.hash='/experiments/'+el.value;return;}
 if(handlePracticeChange(event,render))return;
 if(handleReviewChange(event,render)||handleWalkthroughChange(event,render)||handleSpecialtyChange(event))return;
@@ -235,7 +238,7 @@ if(el.dataset.setting){state.settings[el.dataset.setting]=el.checked;applySettin
 if(el.name==='strategy'){const r=saveProject('survey');r.strategy=el.value;persist();render();}
 if(el.id==='survey-fill'){const r=saveProject('survey');persist();render();}
 });
-document.addEventListener('submit',event=>{if(handleWorkbookSubmit(event)||handlePathCheck(event,render)||handleSpecialtySubmit(event,render)||handlePracticumSubmit(event,render)||handleValidationSubmit(event,render)||handleDiagnosticSubmit(event,render)||handleComparisonSubmit(event,render))return;handleAccountSubmit(event,render);});
+document.addEventListener('submit',event=>{if(handleRepairSubmit(event,render)||handleWorkbookSubmit(event)||handlePathCheck(event,render)||handleSpecialtySubmit(event,render)||handlePracticumSubmit(event,render)||handleValidationSubmit(event,render)||handleDiagnosticSubmit(event,render)||handleComparisonSubmit(event,render))return;handleAccountSubmit(event,render);});
 document.addEventListener('toggle',event=>{const element=event.target;if(!element.isConnected||!element.matches?.('details[data-tree-key]')||view.graphSearch)return;const opened=new Set(view.graphTreeOpen||[]);if(element.open)opened.add(element.dataset.treeKey);else opened.delete(element.dataset.treeKey);view.graphTreeOpen=[...opened];},true);
 let focusSearch=false;
 document.addEventListener('focusin',handleNavigationFocus);

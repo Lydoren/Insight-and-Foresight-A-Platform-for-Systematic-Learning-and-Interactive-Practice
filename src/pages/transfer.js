@@ -6,7 +6,7 @@ import {transferFigure} from '../components/transfer-figures.js';
 const subjectIds=['math','cs','physics','data'];
 const style=id=>{const s=getSubject(id);return '--tr-accent:'+s.visual.accent+';--tr-soft:'+s.visual.soft;};
 const statusLabels={new:'开始训练',progress:'继续训练',done:'回看记录'};
-function transferHero(){return '<div class="tr-hero-art" aria-hidden="true"><svg viewBox="0 155 1536 705" preserveAspectRatio="xMidYMid meet"><image href="assets/transfer-hero.png" width="1536" height="1024"/></svg></div>';}
+function transferHero(){return '<div class="tr-hero-art" aria-hidden="true"><svg viewBox="0 155 1536 705" preserveAspectRatio="xMidYMid meet"><image href="assets/transfer-hero.webp" width="1536" height="1024"/></svg></div>';}
 export function transferCatalog(){
  const subject=subjectIds.includes(view.transferSubject)?view.transferSubject:'all',filter=view.transferFilter||'all';
  const filtered=transferTasks.filter(task=>(subject==='all'||task.subject===subject)&&(filter==='all'||transferStatus(task,state.transfers[task.id])===filter));

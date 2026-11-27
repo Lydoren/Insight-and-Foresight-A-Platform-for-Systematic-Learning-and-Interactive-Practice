@@ -164,10 +164,14 @@ function notesPage() {
     }).join('') || empty('还没有收藏章节', '在课程页面收藏想再次阅读的内容。')) + '</section>';
 }
 export function wrongHTML() {
-  return Object.entries(state.answers).filter(([, answer]) => !answer.correct).map(([id]) => questions.find((question) => question.id === id)).filter(Boolean)
-    .map((question) => '<article class="av-card av-note"><h3>' + esc(question.title) + '</h3><p>' + esc(question.prompt)
-      + '</p>' + link('#/practice/question/' + question.id, '重新练习 ' + icon('arrow'), 'text-link') + '</article>').join('')
-    || empty('目前没有待复习的错题', '完成练习后，可以回来巩固尚未理解的内容。');
+  const entries = Object.entries(state.answers).filter(([, answer]) => answer.correct === false)
+    .map(([id]) => questions.find(question => question.id === id)).filter(Boolean);
+  return '<div class="av-wrong-hub">' + link('#/repair', '打开错题修复' + icon('arrow'), 'button primary') + '</div>'
+    + (entries.map(question => '<article class="av-card av-note av-wrong-item"><h3>' + esc(question.title) + '</h3><p>'
+      + esc(question.prompt) + '</p><div class="av-wrong-actions">'
+      + link('#/repair/' + question.id, '修复错题 <span class="sr-only">' + esc(question.title) + '</span>' + icon('arrow'), 'button primary')
+      + link('#/practice/question/' + question.id, '重新练习 <span class="sr-only">' + esc(question.title) + '</span>' + icon('arrow'), 'text-link')
+      + '</div></article>').join('') || empty('目前没有待复习的错题', '完成练习后，可以回来巩固尚未理解的内容。'));
 }
 export function worksHTML() {
   const workbooks = Object.entries(state.projects).map(([id, record]) => {
@@ -245,7 +249,8 @@ function overviewHTML() {
       + esc(notes.at(-1).text.slice(0, 240)) + '</p>' : '<p>用自己的语言记下理解、疑问和新的例子。</p>')
     + link('#/me/notes', '整理笔记 ' + icon('arrow'), 'text-link') + '</section>'
     + '<section class="av-card av-overview-review"><h2>' + icon('clock') + '需要巩固的内容</h2><p>' + Object.values(state.answers).filter((answer) => !answer.correct).length
-    + ' 道练习待复习</p>' + link('#/me/wrong', '查看错题 ' + icon('arrow'), 'text-link') + '</section></div>';
+    + ' 道练习待复习</p>' + link('#/me/wrong', '查看错题 ' + icon('arrow'), 'text-link')
+    + link('#/repair', '错题修复 ' + icon('arrow'), 'text-link') + '</section></div>';
 }
 export function myLearning(tab = 'overview') {
   if (!myLinks.some(([id]) => id === tab)) tab = 'overview';

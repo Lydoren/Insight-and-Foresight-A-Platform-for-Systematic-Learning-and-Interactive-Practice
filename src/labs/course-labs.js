@@ -15,6 +15,7 @@ for (const course of courses) {
 
 const extraLabChapters = {
   phasePortrait: ['ode-euler','ode-case'],
+  boundaryGrid: ['math-pde-laplace-equation', 'math-pde-cooling-grid-case'],
   trendDifference: ['causal-adjustment','data-causality-transfer'],
   outlier: ['residual-pattern'],
   deletedResidual: ['regression-fit', 'data-model-explanation-coefficients'],

@@ -263,24 +263,51 @@
   border-top: 1px solid var(--practice-line);
 }
 .practice-workbench .pw-feedback-links a { display: inline-flex; gap: 5px; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+.practice-workbench a.pw-repair-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 16px;
+  font-weight: 650;
+  color: #fff;
+  background: var(--practice-active);
+  border-radius: 6px;
+  text-decoration: none;
+}
+.practice-workbench a.pw-repair-link svg { width: 17px; height: 17px; flex: 0 0 auto; }
 .practice-workbench .pw-empty p, .practice-workbench .pw-result p { font-size: 17px; margin: 0 0 14px; }
 .practice-workbench .pw-score { margin: 18px 0; font-size: 19px; }
 .practice-workbench .pw-score strong { font-size: 38px; color: var(--practice-active); }
 .practice-workbench .pw-score progress { display: block; height: 12px; width: min(320px, 100%); accent-color: var(--practice-active); }
 .practice-workbench .pw-result-list { list-style: none; padding: 0; margin: 0 0 18px; }
+.practice-workbench .pw-result-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-top: 1px solid var(--practice-line);
+}
 .practice-workbench .pw-result-link {
   display: grid;
   align-items: center;
-  grid-template-columns: 84px 1fr auto;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
   gap: 9px;
   text-align: left;
   min-height: 44px;
   width: 100%;
   font-size: 17px;
   color: inherit;
+  overflow-wrap: anywhere;
   background: none;
   border: 0;
-  border-top: 1px solid var(--practice-line);
+}
+@media (max-width: 425px) {
+  .practice-workbench .pw-result-list li { grid-template-columns: minmax(0, 1fr); }
+  .practice-workbench .pw-result-list a.pw-repair-link { justify-self: start; }
 }
 .practice-workbench :is(button:not(:disabled), a, select, input, summary):focus-visible,
 .practice-workbench [tabindex="-1"]:focus-visible { outline: 2px solid var(--practice-active); outline-offset: 3px; }

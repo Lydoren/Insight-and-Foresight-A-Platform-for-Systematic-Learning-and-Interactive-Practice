@@ -39,7 +39,7 @@ export function projectCatalog() {
     + '<div class="project-card-footer"><span class="project-card-duration">' + icon('clock') + esc(project.duration) + '</span>'
     + '<span class="project-card-open">' + (state.projects[project.id] ? '继续项目' : '查看项目') + icon('arrow') + '</span></div></div></a></article>').join('');
   return '<div class="page projects-v4 project-catalog-v4" style="--learning-accent:' + theme.accent + ';--learning-soft:' + theme.soft + '">'
-    + '<header class="project-catalog-hero"><div><h1>项目实践</h1><p>完成一件有依据的作品。</p>'+ (recent?link('#/project/'+recent.id,'继续上次项目 '+icon('arrow'),'button primary'):'') + '</div><div class="project-hero-art"><img src="assets/project-hero.png" alt=""></div></header>'
+    + '<header class="project-catalog-hero"><div><h1>项目实践</h1><p>完成一件有依据的作品。</p>'+ (recent?link('#/project/'+recent.id,'继续上次项目 '+icon('arrow'),'button primary'):'') + '</div><div class="project-hero-art"><img src="assets/project-hero.webp" alt=""></div></header>'
     + '<div class="project-toolbar-v4">' + pills([['all', '全部项目'], ...subjectList.map((subject) => [subject.id, subject.title])], selected, 'project-subject')
     + pills([['all','全部状态'],['progress','进行中'],['done','已完成']],status,'project-status') + '<p class="project-result-count" role="status">' + (selected === 'all' ? '四个学习系列' : esc(getSubject(selected).title)) + ' · ' + list.length + ' 个项目</p></div>'
     + (list.length ? '<div class="project-grid-v4' + (list.length === 2 ? ' is-pair' : '') + '">' + cards + '</div>' : '<div class="panel empty"><h2>当前筛选下没有项目</h2>'+button('project-status','查看全部状态','secondary','data-value="all"')+'</div>')

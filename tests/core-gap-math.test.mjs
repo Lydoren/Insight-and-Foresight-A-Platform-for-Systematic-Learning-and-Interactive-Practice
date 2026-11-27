@@ -33,7 +33,7 @@ function rk4(a, b, forcing, y0, v0, end, count = 2000) {
 }
 
 test('所有数学深入单元绑定真实数学章节，保留旧单元次序且都有三例三题', () => {
-  assert.equal(units.length, 14);
+  assert.equal(units.length, 16);
   assert.deepEqual(units.slice(0, 3).map(unit => unit.chapterId), [
     'calculus-integral', 'math-random-variables-continuous-cdf', 'ode-case'
   ]);
@@ -300,18 +300,99 @@ test('数学深入单元均经公共入口导出，图谱搜索和学习链接�
         [q.prompt, q.choices, q.answer, q.explanation]);
     });
   }
-  assert.equal(new Set(topicIds).size, 14);
+  assert.equal(new Set(topicIds).size, 16);
   assert.deepEqual(topicIds.slice(0, 3), [
     'topic-calculus-integral-1', 'topic-math-random-variables-continuous-cdf-1', 'topic-ode-case-1'
   ]);
   assert.deepEqual(topicIds.slice(3), [
     'topic-calculus-integral-2', 'topic-math-calculus-transfer-1', 'topic-ode-separation-1', 'topic-ode-case-2', 'topic-ode-case-3',
     'topic-linear-system-1', 'topic-linear-transform-1', 'topic-math-real-analysis-cauchy-series-1',
-    'topic-math-real-analysis-uniform-convergence-1', 'topic-ode-equilibrium-1', 'topic-ode-euler-1'
+    'topic-math-real-analysis-uniform-convergence-1', 'topic-ode-equilibrium-1', 'topic-ode-euler-1',
+    'topic-math-numerical-linear-temperature-model-verification-1', 'topic-numerical-case-1'
   ]);
 });
 
 const answerText = ({ choices, answer }) => choices[answer];
+
+// Independently fit a dense linear system to the original constraints.
+function solveRows(rows) {
+  const matrix = rows.map(row => [...row]);
+  for (let pivot = 0; pivot < rows.length; pivot++) {
+    const best = matrix.reduce((bestRow, row, i) => i >= pivot &&
+      Math.abs(row[pivot]) > Math.abs(matrix[bestRow][pivot]) ? i : bestRow, pivot);
+    [matrix[best], matrix[pivot]] = [matrix[pivot], matrix[best]];
+    const divisor = matrix[pivot][pivot];
+    assert.ok(Math.abs(divisor) > 1e-12);
+    matrix[pivot] = matrix[pivot].map(value => value / divisor);
+    for (let i = 0; i < rows.length; i++) {
+      if (i === pivot) continue;
+      const factor = matrix[i][pivot];
+      matrix[i] = matrix[i].map((value, j) => value - factor * matrix[pivot][j]);
+    }
+  }
+  return matrix.map(row => row.at(-1));
+}
+
+test('对离散方程独立消元，分别核对网格误差、残差和非零边界', () => {
+  function grid(segments, left = 0, right = 0) {
+    const h = 1 / segments;
+    const rows = Array.from({ length: segments - 1 }, (_, i) => {
+      const coefficients = Array.from({ length: segments - 1 }, (_, j) =>
+        i === j ? 2 : Math.abs(i - j) === 1 ? -1 : 0);
+      return [...coefficients, h ** 2 * 12 * ((i + 1) * h) ** 2
+        + (i === 0 ? left : 0) + (i === segments - 2 ? right : 0)];
+    });
+    const values = [left, ...solveRows(rows), right];
+    const error = Math.max(...values.map((value, i) => {
+      const x = i * h;
+      return Math.abs(value - (x - x ** 4 + left * (1 - x) + right * x));
+    }));
+    const residual = Math.max(...values.slice(1, -1).map((value, i) =>
+      Math.abs(12 * ((i + 1) * h) ** 2 - (2 * value - values[i] - values[i + 2]) / h ** 2)));
+    return { values, error, residual };
+  }
+  const results = [2, 4, 8, 16].map(size => grid(size));
+  near(results[0].error, .0625);
+  for (let i = 0; i < results.length; i++) {
+    near(results[i].residual, 0, 5e-11);
+    if (i > 0) near(results[i - 1].error / results[i].error, 4);
+  }
+  const unit = units.find(entry => entry.chapterId === 'math-numerical-linear-temperature-model-verification');
+  near(results[2].values[4], Number(answerText(unit.questions[0])));
+  const candidate = results[0].values[1] + .001;
+  const residual = Math.abs(3 - 2 * candidate / .25);
+  near(residual, .008);
+  near(Math.abs(candidate - results[0].values[1]), Number(answerText(unit.questions[1])));
+  near(grid(2, 2, 4).values[1], Number(answerText(unit.questions[2])));
+  near(grid(4, 1, 3).error, results[1].error);
+});
+
+test('从分段三次多项式的约束独立拟合，复算过冲和边界条件', () => {
+  function fit(values, slopes) {
+    const [a, b, c] = values;
+    const rows = [
+      [1, 0, 0, 0, 0, 0, 0, 0, a],
+      [1, 1, 1, 1, 0, 0, 0, 0, b],
+      [0, 0, 0, 0, 1, 0, 0, 0, b],
+      [0, 0, 0, 0, 1, 1, 1, 1, c],
+      [0, 1, 2, 3, 0, -1, 0, 0, 0],
+      [0, 0, 2, 6, 0, 0, -2, 0, 0],
+      slopes ? [0, 1, 0, 0, 0, 0, 0, 0, slopes[0]] : [0, 0, 2, 0, 0, 0, 0, 0, 0],
+      slopes ? [0, 0, 0, 0, 0, 1, 2, 3, slopes[1]] : [0, 0, 0, 0, 0, 0, 2, 6, 0],
+    ];
+    return solveRows(rows);
+  }
+  const sample = (coefficients, local) =>
+    coefficients.reduce((total, coefficient, power) => total + coefficient * local ** power, 0);
+  const counterexample = fit([0, 1, 1]);
+  const unit = units.find(entry => entry.chapterId === 'numerical-case');
+  near(2 * fit([0, 2, 0])[6], Number(answerText(unit.questions[0]).replace('−', '-')));
+  near(sample(fit([0, 1, 0]).slice(0, 4), .5), .6875);
+  near(sample(counterexample.slice(4), .5), parseFloat(answerText(unit.questions[1])));
+  near(sample(fit([0, 1, 8]).slice(0, 4), .5), -.0625);
+  near(sample(fit([0, 1, 8], [0, 12]).slice(0, 4), .5), .125);
+  assert.equal(answerText(unit.questions[2]), '分别指定两端的一阶导数');
+});
 const sensor = ([a, b, c, d]) => [a + b + 2*c, b + c - d, a + 2*b + 3*c - d];
 const dot = (left, right) => left.reduce((sum, x, i) => sum + x * right[i], 0);
 

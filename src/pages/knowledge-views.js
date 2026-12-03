@@ -2,6 +2,7 @@ import {state,view,esc,link,button,pills,search,knowledgeState,getSubject,learnH
 import { computerGraphCourses as courses, computerGraphEdges as edges, computerGraphNodes as knowledge, computerGraphSubjects as subjects } from '../content/computer-roadmap.js';
 import {learningSystems,courseDependencies} from '../content/course-system.js';
 import {courseArt} from '../components/course-art.js';
+import { knowledgeDetailJump, knowledgeWorkspace } from '../components/knowledge-actions.js';
 import {conceptNeighborhood,routeGroups} from '../tools/knowledge-views.js';
 import { matchKnowledgeNodes } from '../tools/knowledge-search.js';
 const symbol={math:'∫',cs:'⌘',physics:'φ',data:'▥'};
@@ -27,7 +28,7 @@ function neighborhoodCanvas(selected){
  for(const y of positions(group.before))paths.push('<path d="M230 '+y+' C320 '+y+' 290 '+centerY+' 365 '+centerY+'" class="kv-link-before" marker-end="url(#kv-arrow)"/>');
  for(const y of positions(group.after))paths.push('<path d="M615 '+centerY+' C690 '+centerY+' 660 '+y+' 750 '+y+'" class="kv-link-after" marker-end="url(#kv-arrow)"/>');
  const renderColumn=(items,heading,side)=>'<section class="kv-neighbour-column '+side+'"><h2>'+heading+'</h2>'+items.map(({node,edge},i)=>'<div class="kv-neighbour-item" style="top:'+positions(items)[i]+'px">'+topicButton(node)+'<small class="kv-relation-label">'+esc(edge.type)+'</small></div>').join('')+(!items.length?'<p class="kv-none">暂无直接'+(side==='before'?'先修':'后续')+'关系</p>':'')+'</section>';
- return '<div class="kv-neighborhood-scroll" tabindex="0" role="region" aria-label="概念邻域，可横向和纵向滚动"><div class="kv-neighborhood" style="height:'+h+'px"><svg class="kv-connectors" viewBox="0 0 980 '+h+'" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="kv-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10" fill="#82968c"/></marker></defs>'+paths.join('')+'</svg>'+renderColumn(group.before,'前置知识','before')+'<div class="kv-center" style="top:'+centerY+'px;--node-color:'+color(selected.subject)+';--node-soft:'+soft(selected.subject)+'"><span>'+symbol[selected.subject]+'</span><h2>'+esc(selected.label)+'</h2><p>'+esc(name(selected.subject))+' · 当前概念</p></div>'+renderColumn(group.after,'后续学习与应用','after')+'</div></div>' + (group.related.length ? '<section class="kv-related"><h2>相关联系 <span>'+group.related.length+'</span></h2><div>'+group.related.map(({node})=>topicButton(node)).join('')+'</div></section>' : '');
+ return '<div class="kv-neighborhood-scroll" tabindex="0" role="region" aria-label="概念邻域关系图"><div class="kv-neighborhood" style="height:'+h+'px"><svg class="kv-connectors" viewBox="0 0 980 '+h+'" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="kv-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10" fill="#82968c"/></marker></defs>'+paths.join('')+'</svg>'+renderColumn(group.before,'前置知识','before')+'<div class="kv-center" style="top:'+centerY+'px;--node-color:'+color(selected.subject)+';--node-soft:'+soft(selected.subject)+'"><span>'+symbol[selected.subject]+'</span><h2>'+esc(selected.label)+'</h2><p>'+esc(name(selected.subject))+' · 当前概念</p></div>'+renderColumn(group.after,'后续学习与应用','after')+'</div></div>' + (group.related.length ? '<section class="kv-related"><h2>相关联系 <span>'+group.related.length+'</span></h2><div>'+group.related.map(({node})=>topicButton(node)).join('')+'</div></section>' : '');
 }
 function searchResults(matches, selected) {
   if (!matches.length) return '';
@@ -38,11 +39,18 @@ function searchResults(matches, selected) {
     + '</ul></section>';
 }
 
-export function alternateGraph(mode,modeSwitch,renderDetail){
+export function alternateGraph(mode,modeSwitch,renderDetail,detailFirst=false){
  const route=mode==='route';const subject = route ? (learningSystems[view.graphSubject] ? view.graphSubject : (nodeBy(view.graphNode)?.subject || 'cs')) : (view.graphSubject || 'all');
  const query=(view.graphSearch||'').trim().toLocaleLowerCase();
  const matches = matchKnowledgeNodes(knowledge, courses, { subject, query });
  const selected=matches.find(n=>n.id===view.graphNode)||matches.find(n=>n.id==='k-programming-variables')||matches[0];if(selected)view.graphNode=selected.id;
  const subjectOptions=subjects.map(subject=>[subject.id,subject.title]);
- return '<div class="page wide knowledge-v2 knowledge-views"><header class="kg-page-heading"><div><h1>知识图谱</h1></div></header><div class="kg-view-bar">'+modeSwitch+'</div><div class="kg-filter-bar">'+pills(route?subjectOptions:[['all','整个体系'],...subjectOptions],subject,'graph-subject')+search('graph-search','搜索知识点或课程',view.graphSearch||'')+'</div><div class="graph-layout kg-layout kv-layout" style="--kv-accent:'+color(subject)+';--kv-soft:'+soft(subject)+'"><section class="kv-main" aria-label="'+(route?'按阶段组织的学习路线':'当前概念的直接邻域')+'">'+(route ? routeCanvas(subject, query, selected, matches) : (query ? searchResults(matches, selected) : '') + neighborhoodCanvas(selected))+'</section>'+renderDetail(selected,matches)+'</div></div>';
+ const content = route ? routeCanvas(subject, query, selected, matches)
+  : (query ? searchResults(matches, selected) : '') + neighborhoodCanvas(selected);
+ const canvas = '<section class="kv-main" id="kg-relationship-canvas" tabindex="-1" aria-label="'
+  +(route?'按阶段组织的学习路线':'当前概念的直接邻域')+'">'+content+'</section>';
+ return '<div class="page wide knowledge-v2 knowledge-views"><header class="kg-page-heading"><div><h1>知识图谱</h1></div></header><div class="kg-view-bar">'+modeSwitch+'</div><div class="kg-filter-bar">'+pills(route?subjectOptions:[['all','整个体系'],...subjectOptions],subject,'graph-subject')+search('graph-search','搜索知识点或课程',view.graphSearch||'')+'</div>'
+  +knowledgeDetailJump(selected,detailFirst)
+  +'<div class="graph-layout kg-layout kv-layout" data-ka-layout'+(detailFirst?' data-ka-detail-first':'')+' style="--kv-accent:'+color(subject)+';--kv-soft:'+soft(subject)+'">'
+  +knowledgeWorkspace(canvas,renderDetail(selected,matches),detailFirst)+'</div></div>';
 }

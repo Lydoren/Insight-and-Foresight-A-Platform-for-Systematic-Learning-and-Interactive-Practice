@@ -14,6 +14,8 @@ import { reductionCodingHref, serviceQueueCodingHref, utf8CodingHref } from '../
 import { reductionFrameStatus } from './expansion-cs.js';
 import { icon } from '../components/ui.js';
 import { rasterCodingHref } from '../tools/raster-coding-bridge.js';
+import { cacheCodingHref } from '../tools/cache-coding-bridge.js';
+import { bindLogicGateWorkspace, logicGateWorkspace } from './logic-gate-ui.js';
 
 export function experimentReadingsCSV(id, parameters, result, baseline) {
   const config = advancedDefinitions[id];
@@ -52,6 +54,7 @@ export function mountAdvanced(host,type,{onSave,session,onSuspend}={}){
  const hasInstrument = config.instrument;
  const isReduction = type === 'parallelReduction';
  const isRaster = type === 'triangleRaster';
+ const isLogic = type === 'gates';
  const scrollableChart = hasInstrument || isReduction;
  const presets = (config.presets || []).map(([label], index) => '<button type="button" class="text-link" data-advanced-preset="' + index + '">' + esc(label) + '</button>').join('');
  const p=Object.assign(defaultParameters(config), session?.parameters);
@@ -59,8 +62,13 @@ export function mountAdvanced(host,type,{onSave,session,onSuspend}={}){
  const fields=config.fields.map(([key,label,min,max,step,v,unit])=>`<label class="lab-field" for="${id}-${key}"><span>${esc(label)}<output data-advanced-output="${key}">${v} ${unit}</output></span><input id="${id}-${key}" data-advanced-param="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${v}"><small>${min} ${unit}<span>${max} ${unit}</span></small></label>`).join('');
  const select=config.select?`<label class="lab-field" for="${id}-select"><span>${config.select[1]}</span><select id="${id}-select" data-advanced-select="${config.select[0]}">${config.select[2].map(([v,label])=>`<option value="${esc(v)}" ${v===config.select[3]?'selected':''}>${esc(label)}</option>`).join('')}</select></label>`:'';
  const rasterPanelMarkup = isRaster ? rasterCodePanel(id) : '';
- host.innerHTML=`<section class="lab-advanced${isExpansion ? ' lab-expansion' : ''}${hasInstrument ? ' lab-instrument' : ''}${isReduction ? ' lab-parallel-reduction' : ''} subject-${config.subject}" style="--lab-accent:${colors[config.subject]}">${rasterPanelMarkup}<div class="advanced-workspace"><div class="advanced-main"><div class="advanced-visual"${scrollableChart ? ' tabindex="0" role="region" aria-label="实验图，可在窄屏横向滚动"' : ''}></div>${scrollableChart ? '<p class="lab-chart-scroll-hint">左右滑动查看全图</p>' : ''}${isReduction ? '<p class="reduction-visual-summary" aria-hidden="true"></p>' : ''}</div><aside class="lab-controls"><div class="advanced-control-heading"><h3>实验参数</h3><button type="button" data-advanced-action="reset" class="text-link">重置</button></div>${fields}${select}${presets ? '<div class="lab-presets" role="group" aria-label="快速对照条件">' + presets + '</div>' : ''}${config.controlReadout ? '<div class="lab-control-readout"></div>' : ''}</aside></div>${playbackMarkup(id)}${hasInstrument ? '' : '<div class="advanced-formula">' + esc(config.formula) + '</div>'}<div class="advanced-metrics" aria-live="off"></div><div class="advanced-model-feedback"></div><div class="advanced-baseline-tools"><button type="button" data-advanced-action="baseline" class="button secondary">固定当前读数作对照</button><button type="button" data-advanced-action="seek-baseline" class="text-link" hidden>回到对照步</button><button type="button" data-advanced-action="restore-baseline" class="text-link" hidden>恢复对照条件</button><button type="button" data-advanced-action="clear-baseline" class="text-link" hidden>清除对照</button><button type="button" data-advanced-action="export" class="button secondary">导出读数 CSV</button><button type="button" data-advanced-action="reproduce-export" class="button secondary">导出实验文件</button><span class="advanced-baseline-status" role="status"></span></div><div class="advanced-bottom"><section class="advanced-observe"><h3>观察与解释</h3><p>${esc(config.guide)}</p><details><summary>模型条件与计算说明</summary>${hasInstrument ? '<p class="advanced-formula">' + esc(config.formula) + '</p>' : ''}<p>${esc(config.assumption)}</p></details></section><section class="advanced-record"><label for="${id}-note">实验记录</label><textarea id="${id}-note" maxlength="1200" placeholder="记录你的预测、参数改变、观察结果与解释…"></textarea><div><button type="button" data-advanced-action="save" class="primary">保存实验记录</button><span role="status" class="advanced-save-status"></span></div></section></div></section>`;
+ host.innerHTML=`<section class="lab-advanced${isExpansion ? ' lab-expansion' : ''}${hasInstrument ? ' lab-instrument' : ''}${isReduction ? ' lab-parallel-reduction' : ''}${isLogic ? ' logic-gate-lab' : ''} subject-${config.subject}" style="--lab-accent:${colors[config.subject]}">${rasterPanelMarkup}${isLogic ? logicGateWorkspace(id) : `<div class="advanced-workspace"><div class="advanced-main"><div class="advanced-visual"${scrollableChart ? ' tabindex="0" role="region" aria-label="实验图，可在窄屏横向滚动"' : ''}></div>${scrollableChart ? '<p class="lab-chart-scroll-hint">左右滑动查看全图</p>' : ''}${isReduction ? '<p class="reduction-visual-summary" aria-hidden="true"></p>' : ''}</div><aside class="lab-controls"><div class="advanced-control-heading"><h3>实验参数</h3><button type="button" data-advanced-action="reset" class="text-link">重置</button></div>${fields}${select}${presets ? '<div class="lab-presets" role="group" aria-label="快速对照条件">' + presets + '</div>' : ''}${config.controlReadout ? '<div class="lab-control-readout"></div>' : ''}</aside></div>${playbackMarkup(id)}`}${hasInstrument ? '' : '<div class="advanced-formula">' + esc(config.formula) + '</div>'}<div class="advanced-metrics" aria-live="off"></div><div class="advanced-model-feedback"></div><div class="advanced-baseline-tools"><button type="button" data-advanced-action="baseline" class="button secondary">固定当前读数作对照</button><button type="button" data-advanced-action="seek-baseline" class="text-link" hidden>回到对照步</button><button type="button" data-advanced-action="restore-baseline" class="text-link" hidden>恢复对照条件</button><button type="button" data-advanced-action="clear-baseline" class="text-link" hidden>清除对照</button><button type="button" data-advanced-action="export" class="button secondary">导出读数 CSV</button><button type="button" data-advanced-action="reproduce-export" class="button secondary">导出实验文件</button><span class="advanced-baseline-status" role="status"></span></div><div class="advanced-bottom"><section class="advanced-observe"><h3>观察与解释</h3><p>${esc(config.guide)}</p><details><summary>模型条件与计算说明</summary>${hasInstrument ? '<p class="advanced-formula">' + esc(config.formula) + '</p>' : ''}<p>${esc(config.assumption)}</p></details></section><section class="advanced-record"><label for="${id}-note">实验记录</label><textarea id="${id}-note" maxlength="1200" placeholder="记录你的预测、参数改变、观察结果与解释…"></textarea><div><button type="button" data-advanced-action="save" class="primary">保存实验记录</button><span role="status" class="advanced-save-status"></span></div></section></div></section>`;
  const root=host.firstElementChild,q=s=>root.querySelector(s);
+ const logic = isLogic ? bindLogicGateWorkspace(root, {
+   seek: step => playback.seek(step),
+   setGate: gate => { p.gate = gate; playback.seek(result.step); },
+   refresh: () => update(result.step),
+ }) : null;
  const rasterPanel = isRaster ? q('.raster-code-panel') : null;
  const rasterCodeLink = isRaster ? q('[data-raster-code-entry]') : null;
  const rasterProgress = isRaster ? q('[data-raster-code-progress]') : null;
@@ -85,6 +93,13 @@ export function mountAdvanced(host,type,{onSave,session,onSuspend}={}){
    queueCodeLink.textContent = '用已完成轮次练习排队';
    q('.lab-controls').append(queueCodeLink);
  }
+ const cacheCodeLink = type === 'cacheAddress' ? host.ownerDocument.createElement('a') : null;
+ if (cacheCodeLink) {
+   cacheCodeLink.className = 'button secondary';
+   cacheCodeLink.dataset.cacheCodingEntry = '';
+   cacheCodeLink.textContent = '用这组地址做代码题';
+   q('.lab-controls').append(cacheCodeLink);
+ }
  const displayedValue = (key, unit, value) => metricValue(type,key,unit,value);
  const updateMetrics = () => {
    q('.advanced-metrics').innerHTML = config.metrics.map(([key,label,unit='']) => {
@@ -103,13 +118,19 @@ export function mountAdvanced(host,type,{onSave,session,onSuspend}={}){
    if (utf8CodeLink) utf8CodeLink.href = utf8CodingHref(p.sample);
    if (reductionCodeLink) reductionCodeLink.href = reductionCodingHref(p);
    if (queueCodeLink) queueCodeLink.href = serviceQueueCodingHref(p, result.step);
+   if (cacheCodeLink) {
+     const href = cacheCodingHref({ linePower: result.offsetBits, workload: p.workload }, result.step);
+     if (href) cacheCodeLink.href = href;
+     else cacheCodeLink.removeAttribute('href');
+   }
    if (rasterPanel) {
      rasterCodeLink.href = rasterCodingHref(p, result.step);
      rasterProgress.textContent = '已扫描 '+result.step+' / '+result.totalSteps+' 行';
      rasterPanel.setAttribute('data-raster-complete', String(result.step===result.totalSteps));
    }
    comparison=compareLabConditions(type,p,baseline?.parameters,result.step);
-   q('.advanced-visual').innerHTML = labComparisonVisual(comparison) ?? labScene(type,p,result) ?? advancedVisual(type,p,result);
+   if (logic) logic.render(result, baseline);
+   else q('.advanced-visual').innerHTML = labComparisonVisual(comparison) ?? labScene(type,p,result) ?? advancedVisual(type,p,result);
    if (isReduction) q('.reduction-visual-summary').textContent = '第 ' + result.step + ' / ' + result.totalSteps + ' 轮 · ' + reductionFrameStatus(result);
    if (config.controlReadout) q('.lab-control-readout').innerHTML = config.controlReadout(result);
    updateMetrics();
@@ -136,7 +157,7 @@ export function mountAdvanced(host,type,{onSave,session,onSuspend}={}){
      parameter.value = p[key];
      q(`[data-advanced-output="${key}"]`).textContent = num(p[key]) + ' ' + unit;
    }
-   if (config.select) q('[data-advanced-select]').value = p[config.select[0]];
+   if (config.select && !logic) q('[data-advanced-select]').value = p[config.select[0]];
    playback.reset();
  };
  if (session) {
@@ -218,6 +239,7 @@ export function mountAdvanced(host,type,{onSave,session,onSuspend}={}){
      return;
    }
    if (action === 'reset') {
+     logic?.clearPrediction();
      Object.assign(p, defaultParameters(config));
      sync();
    }
@@ -254,6 +276,7 @@ export function mountAdvanced(host,type,{onSave,session,onSuspend}={}){
    viewport?.removeEventListener?.('change', relayout);
    onSuspend?.({parameters:{...p},step:result.step,speed:playback.state().speed,baseline,observation:q('textarea').value});
    playback.dispose();
+   logic?.dispose();
    root.removeEventListener('input',input);root.removeEventListener('change',change);root.removeEventListener('click',click);root.remove();
  };
 }

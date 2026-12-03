@@ -1,10 +1,11 @@
 import { esc, icon, link } from '../components/ui.js';
 import { parseMemoryTrace, simulateVirtualMemory, virtualMemoryScenarios } from '../tools/virtual-memory.js';
+import { pagingCodingHref, pagingExerciseId } from '../tools/paging-coding-bridge.js';
 import { bindPlayback } from './playback.js';
 
 const type = 'virtualMemoryTrace';
 const scenarioDefault = virtualMemoryScenarios[0];
-const codingHref = '#/code/page-fault-counter';
+const codingHref = '#/code/' + pagingExerciseId;
 const policies = ['FIFO', 'LRU'];
 const capacities = [2, 3, 4];
 const outcomeLabels = {
@@ -126,7 +127,8 @@ function workspace(onSave) {
     + '<div data-vm-history></div></section>'
     + '<section class="vm-compare" aria-labelledby="vm-compare-heading"><h2 id="vm-compare-heading">用同一记录比较缺页</h2>'
     + '<p>下表重放完整记录。FIFO 淘汰最早装入的页，LRU 淘汰最长时间未使用的页。</p>'
-    + '<div data-vm-comparison></div>' + link(codingHref, '编写 FIFO 缺页计数器 ' + icon('arrow'), 'vm-code text-link') + '</section>'
+    + '<div data-vm-comparison></div><p>练习采用 FIFO，用本次记录中允许访问的页核对缺页和淘汰次序。</p>'
+    + '<a class="vm-code text-link" data-vm-code href="' + codingHref + '">用本次记录编写 FIFO 缺页计数器 ' + icon('arrow') + '</a></section>'
     + '<section class="vm-notes"><h2>观察与记录</h2><p>每页 16 字节，TLB 保留最近使用的两个翻译。虚拟页 0–4 有映射，其中页 1 只读。</p>'
     + '<p>在「分页、缺页和写保护」中对照第 3、4、6 步。哪两步查了页表，为什么只有一步缺页？</p>'
     + '<p>本实验采用单进程和单级页表，装页过程忽略外存读写延迟。</p>'
@@ -155,6 +157,7 @@ export function mountVirtualMemory(host, {session, onSave, onSuspend} = {}) {
   const capacityInput = q('#vm-capacity');
   const note = q('#vm-note');
   const message = q('#vm-input-message');
+  const codingLink = q('[data-vm-code]');
   const feedback = q('[data-vm-feedback]');
   const sequence = q('[data-vm-sequence]');
   const details = q('.vm-settings');
@@ -181,6 +184,10 @@ export function mountVirtualMemory(host, {session, onSave, onSuspend} = {}) {
       + access.address + '">' + accessLabel(access) + '</button></li>').join('');
   }
 
+  const parameters = () => ({
+    scenario: virtualMemoryScenarios.find(item => item.trace === trace)?.id ?? 'custom', trace, frameCount, policy,
+  });
+
   updateSequence();
   updateComparison();
   const playback = bindPlayback(root, {
@@ -188,6 +195,7 @@ export function mountVirtualMemory(host, {session, onSave, onSuspend} = {}) {
     interval: 1100,
     initialStep: session?.step,
     onFrame(step) {
+      codingLink.href = pagingCodingHref(parameters(), step) ?? codingHref;
       const snapshot = snapshots[step];
       for (const button of sequence.querySelectorAll('button')) {
         const position = Number(button.dataset.vmStep);
@@ -253,10 +261,6 @@ export function mountVirtualMemory(host, {session, onSave, onSuspend} = {}) {
     delete message.dataset.invalid;
     traceInput.removeAttribute('aria-invalid');
   }
-
-  const parameters = () => ({
-    scenario: virtualMemoryScenarios.find(item => item.trace === trace)?.id ?? 'custom', trace, frameCount, policy,
-  });
 
   async function click(event) {
     const stepButton = event.target.closest('[data-vm-step]');

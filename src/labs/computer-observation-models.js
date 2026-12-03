@@ -78,6 +78,7 @@ export const cacheAddressDefinition = {
   frameInterval:660,
 };
 const rowCount=4;
+const cacheLineSizes=[2,4,8];
 
 function readAddresses(sequence, lineBytes, step) {
   const rows=Array(rowCount).fill(null);
@@ -96,10 +97,25 @@ function readAddresses(sequence, lineBytes, step) {
   return {rows,history};
 }
 
+export function directCacheTrace(input) {
+  const { lineBytes, addresses } = input ?? {};
+  if (!cacheLineSizes.includes(lineBytes) || !Array.isArray(addresses) || addresses.length > 64) return null;
+  const sequence = Array.from(addresses, address => Object.is(address, -0) ? 0 : address);
+  if (sequence.some(address => !Number.isInteger(address) || address < 0 || address > 63)) return null;
+  const { rows, history } = readAddresses(sequence, lineBytes, sequence.length);
+  const hits = history.filter(entry => entry.hit).length;
+  return {
+    accesses: history.map(({ tag, row, offset, outcome }) => ({ tag, row, offset, outcome })),
+    rows: rows.map(record => record?.tag ?? null),
+    hits,
+    misses: history.length - hits,
+  };
+}
+
 export function cacheAddress(parameters={}, frame=0) {
   const key=Object.hasOwn(addressWorkloads,parameters.workload)?parameters.workload:'sequential';
   const addresses=addressWorkloads[key];
-  const lineBytes=[2,4,8].includes(parameters.lineBytes)?parameters.lineBytes
+  const lineBytes=cacheLineSizes.includes(parameters.lineBytes)?parameters.lineBytes
     :2**([1,2,3].includes(parameters.linePower)?parameters.linePower:2);
   const step=clampFrame(frame,addresses.length);
   const {rows,history}=readAddresses(addresses,lineBytes,step);

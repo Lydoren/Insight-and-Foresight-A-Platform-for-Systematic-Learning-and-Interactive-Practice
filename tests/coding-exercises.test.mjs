@@ -388,7 +388,7 @@ test('编程练习从基础走向算法、系统与科研，每道题有可运�
   }
 });
 
-test('入门题保留整数签名，算法和空间练习共享结构化用例与五种语言', () => {
+test('入门题保留整数签名，支持的结构化练习共用五种语言的用例', () => {
   const parameters = new Map([
     ['study-minutes', ['minutes', 'bound']],
     ['filtered-study-minutes', ['minutes', 'minMinutes']],
@@ -396,7 +396,8 @@ test('入门题保留整数签名，算法和空间练习共享结构化用例�
   ]);
   const structuredIds = new Set(['stable-work-order', 'campus-route-costs', 'service-queue',
     'graph-route-bfs', 'graph-route-traversal', 'stable-dispatch-queue', 'parcel-hash-index', 'knapsack-capacity-limit',
-    'affine-transform-replay', 'camera-grid-projection', 'raster-coverage-audit', 'depth-buffer-replay', 'diffuse-lighting']);
+    'affine-transform-replay', 'camera-grid-projection', 'raster-coverage-audit', 'depth-buffer-replay', 'diffuse-lighting',
+    'device-occupancy-intervals', 'logic-gate-trace', 'direct-cache-trace', 'page-fault-counter', 'scheduler-log-metrics']);
   for (const exercise of codingExercises) {
     const argumentsForTask = parameters.get(exercise.id);
     const structured = structuredIds.has(exercise.id);
@@ -459,6 +460,103 @@ test('算法判题接收 Unicode 和空值，拒绝题意之外的值与不安�
   assert.equal(encodeNativeCaseInput('campus-route-costs', {
     edges: [{a:'A',b:'B',weight:0}, {a:'B',b:'A',weight:2}],
   }), null);
+});
+
+test('预约用例逐分钟核对占用和冲突，保留半开边界和输入次序', () => {
+  const id = 'device-occupancy-intervals';
+  const exercise = codingExercises.find(item => item.id === id);
+  assert.deepEqual(exercise.links, {
+    lesson: '#/learn/cs-program-design/cs-program-design-interval-case',
+    graph: '#/map/node/n-cs-program-design-interval-case',
+    lab: '#/experiments/intervalMerge/from/n-cs-program-design-interval-case',
+  });
+  assert.equal(exercise.cases.length, 6);
+  for (const { input, expected } of exercise.cases) {
+    const { appointments } = input;
+    const ranges = [];
+    let occupied = 0;
+    let overlap = 0;
+    for (let minute = 0; minute < 1440; minute++) {
+      const active = appointments.filter(([start, end]) => start <= minute && minute < end).length;
+      if (active === 0) continue;
+      occupied++;
+      if (active >= 2) overlap++;
+      const range = ranges.at(-1);
+      if (range?.[1] === minute) range[1] = minute + 1;
+      else ranges.push([minute, minute + 1]);
+    }
+    assert.deepEqual(expected, { ranges, occupied, overlap });
+    assert.deepEqual(JSON.parse(encodeNativeCaseInput(id, input)).appointments, appointments);
+  }
+  const maximum = { appointments: Array.from({ length: 48 }, () => [0, 1440]) };
+  assert.deepEqual(JSON.parse(encodeNativeCaseInput(id, maximum)), maximum);
+  for (const appointments of [
+    [...maximum.appointments, [0, 1]],
+    [[-1, 1]], [[0, 1441]], [[2, 2]], [[9, 3]], [[0.5, 2]], [[null, 1]], [[0, 1, 2]],
+  ]) assert.equal(encodeNativeCaseInput(id, { appointments }), null);
+});
+
+test('真值表用例覆盖六组输入和逐项判题边界', () => {
+  const id = 'logic-gate-trace';
+  const exercise = codingExercises.find(item => item.id === id);
+  assert.deepEqual(exercise.links, {
+    lesson: '#/learn/cs-digital/digital-logic',
+    graph: '#/map/node/a-digital-logic',
+    lab: '#/experiments/gates/from/a-digital-logic',
+  });
+  assert.equal(exercise.cases.length, 6);
+  const examples = exercise.cases.filter(item => item.example);
+  assert.deepEqual(examples[0].input.inputs.map(row => row.join('')),
+    ['000', '001', '010', '011', '100', '101', '110', '111']);
+  assert.deepEqual(examples[1].input.inputs, examples[2].input.inputs);
+  assert.deepEqual([examples[1].expected[0].first, examples[2].expected[0].first], [1, 0]);
+  const firstGate = { AND: [0, 0, 0, 1], OR: [0, 1, 1, 1], XOR: [0, 1, 1, 0] };
+  for (const { input: { gate, inputs }, expected } of exercise.cases) {
+    assert.deepEqual(expected, inputs.map(([a, b, c]) => {
+      const first = firstGate[gate][2 * a + b];
+      return { first, output: c === 1 ? 1 - first : first };
+    }));
+  }
+  for (const input of [
+    { gate: 'NOT', inputs: [] },
+    { gate: 'AND', inputs: [[0, 1]] },
+    { gate: 'AND', inputs: [[0, 1, 2]] },
+    { gate: 'AND', inputs: [[false, 1, 0]] },
+    { gate: 'AND', inputs: [[0, '1', 0]] },
+    { gate: 'AND', inputs: Array.from({ length: 25 }, () => [0, 0, 0]) },
+  ]) assert.equal(encodeNativeCaseInput(id, input), null);
+});
+
+test('系统判题接受空日志、边界整数和 Unicode 标识，拒绝无效记录', () => {
+  const cache = 'direct-cache-trace';
+  const paging = 'page-fault-counter';
+  const schedule = 'scheduler-log-metrics';
+  const max = Number.MAX_SAFE_INTEGER;
+  const id = '任务🧪\n1';
+  const correct = {
+    jobs: [{ id, arrival: max - 2 }],
+    runs: [{ id, start: max - 2, end: max - 1 }, { id, start: max - 1, end: max }],
+  };
+  for (const [exercise, input] of [
+    [cache, { lineBytes: 2, addresses: Array(64).fill(63) }],
+    [paging, { capacity: 8, pages: Array(60).fill(31) }],
+    [schedule, correct],
+    [schedule, { jobs: [], runs: [] }],
+  ]) assert.deepEqual(JSON.parse(encodeNativeCaseInput(exercise, input)), input);
+  for (const [exercise, input] of [
+    [cache, { lineBytes: 3, addresses: [] }],
+    [cache, { lineBytes: 8, addresses: [64] }],
+    [cache, { lineBytes: 8, addresses: Array(65).fill(0) }],
+    [paging, { capacity: 0, pages: [] }],
+    [paging, { capacity: 8, pages: [32] }],
+    [paging, { capacity: 8, pages: Array(61).fill(0) }],
+    [schedule, { ...correct, jobs: [...correct.jobs, ...correct.jobs] }],
+    [schedule, { ...correct, runs: [] }],
+    [schedule, { ...correct, runs: [...correct.runs].reverse() }],
+    [schedule, { ...correct, runs: [{ id: '未知', start: max - 1, end: max }] }],
+    [schedule, { ...correct, runs: [{ id, start: max, end: max + 1 }] }],
+    [schedule, { ...correct, runs: [{ id, start: 0.5, end: 2 }] }],
+  ]) assert.equal(encodeNativeCaseInput(exercise, input), null);
 });
 
 test('空间判题保留真实小数和极端尺度，允许完整 16×16 遮挡用例', () => {

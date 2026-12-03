@@ -1,10 +1,13 @@
 import {
-  edges as archiveEdges, questions, icon, esc, link, view, current,
+  edges as archiveEdges, icon, esc, link, view, current,
   courseBy, nodeBy, learnHref, button, pills, search, knowledgeState, getSubject,
 } from '../core/context.js';
 import { selectOverviewNodes, createGraphLayout, selectVisibleEdges, graphEdgePath, shortNodeLabel, courseLabels } from '../tools/graph-layout.js';
 import { computerGraphCourses as courses, computerGraphEdges as edges, computerGraphNodes as knowledge, computerGraphSubjects as subjects, computerKnowledgeIds } from '../content/computer-roadmap.js';
-import { chapterActionLinks } from '../tools/chapter-actions.js';
+import { knowledgeActions } from '../tools/knowledge-actions.js';
+import {
+  knowledgeActionHeader, knowledgeActionPanel, knowledgeDetailJump, knowledgeWorkspace,
+} from '../components/knowledge-actions.js';
 import { buildKnowledgeTree, treeNodes, treePath } from '../tools/knowledge-tree.js';
 import { matchKnowledgeNodes } from '../tools/knowledge-search.js';
 import { alternateGraph } from './knowledge-views.js';
@@ -38,54 +41,68 @@ function renderSVG(nodes, selected, layout, visibleEdges, expanded) {
   return `<svg class="graph-svg kg-svg${expanded ? ' is-expanded' : ''}${layout.compact ? ' is-compact' : ''}${layout.panels.length === 1 ? ' is-single-subject' : ''}" viewBox="0 0 ${layout.width} ${layout.height}" width="${layout.width}" height="${layout.height}" style="--kg-zoom:${zoom};--kg-min-width:${layout.panels.length === 1 ? 700 : 900}px" aria-label="${nodes.length}个知识点，${layout.groups.length}门课程，${visibleEdges.length}条实际知识关系；使用Tab选择知识点，按回车或空格查看详情"><defs>${markers}</defs>${panels}${groups}<g class="kg-edges">${connections}</g><g class="kg-nodes">${items}</g></svg>`;
 }
 
-function nodeLink(node) {
-  return link('#/map/node/' + node.id, `<span class="kg-link-dot" style="--node-color:${visual(node.subject).accent}"></span><span>${esc(node.label)}<small>${esc(subjectName(node.subject))}</small></span>${icon('arrow')}`, 'kg-detail-link');
+function conceptRelations(selected, sourceEdges) {
+  const relationships = sourceEdges.filter(edge => edge.from === selected.id || edge.to === selected.id);
+  const groups = [
+    ['直接先修', relationships.filter(edge => edge.type === '前置' && edge.to === selected.id)],
+    ['后续学习', relationships.filter(edge => edge.type === '前置' && edge.from === selected.id)],
+    ['应用联系', relationships.filter(edge => edge.type === '应用')],
+    ['其他直接关联', relationships.filter(edge => edge.type === '关联')],
+  ];
+  function item(edge) {
+    const incoming = edge.to === selected.id;
+    const other = nodeBy(incoming ? edge.from : edge.to);
+    if (!other) return '';
+    const direction = edge.type === '应用'
+      ? '<span class="ka-relation-direction">' + (incoming ? '应用于本节' : '应用到') + '</span>'
+      : '';
+    return '<li class="kg-connection">' + direction
+      + link('#/map/node/' + other.id, esc(other.label) + icon('arrow'))
+      + (edge.explanation ? '<p>' + esc(edge.explanation) + '</p>' : '') + '</li>';
+  }
+  const groupsMarkup = groups.map(([title, items]) => {
+    if (!items.length) return '';
+    const extra = items.length - 3;
+    return '<section class="ka-relation-group"><h4>' + title + '</h4>'
+      + '<ul>' + items.slice(0, 3).map(item).join('') + '</ul>'
+      + (extra > 0 ? '<details><summary>展开其余 ' + extra + ' 条</summary><ul>'
+        + items.slice(3).map(item).join('') + '</ul></details>' : '') + '</section>';
+  }).join('');
+  return groupsMarkup ? '<section class="ka-relations"><h3>直接关系</h3>' + groupsMarkup + '</section>' : '';
 }
 
-function renderDetail(selected, nodes) {
-  if (!selected) return '<aside class="graph-detail kg-detail"><div class="kg-detail-empty">' + icon('search') + '<h2>换个关键词试试</h2></div></aside>';
-  const colors = visual(selected.subject), course = courseBy(selected.courseId);
-  const chapter = course?.chapters.find((item) => item.id === selected.chapterId);
+function renderDetail(selected, nodes, { showCanvas = true } = {}) {
+  if (!selected) return '<aside class="graph-detail kg-detail"><div class="kg-detail-empty">'
+    + icon('search') + '<h2>换个关键词试试</h2></div></aside>';
+  const colors = visual(selected.subject);
+  const course = courseBy(selected.courseId);
+  const chapter = course?.chapters.find(item => item.id === selected.chapterId);
   const inScope = computerKnowledgeIds.has(selected.id);
-  const prerequisites = (selected.prerequisites || [])
-    .filter(id => !inScope || computerKnowledgeIds.has(id)).map(nodeBy).filter(Boolean);
-  const relatedQuestions = questions.filter((question) => question.concept === selected.id);
-  const sourceEdges = inScope ? edges : archiveEdges;
-  const connections = sourceEdges.filter((edge) => edge.from === selected.id || edge.to === selected.id);
-  const crossConnections = connections.filter((edge) => nodeBy(edge.from)?.subject !== nodeBy(edge.to)?.subject);
-  const learningLink = learnHref(selected.courseId, selected.chapterId);
-  const { labs, code } = chapterActionLinks(course, chapter, {
-    conceptId: selected.id,
-    scope: inScope ? 'computer' : 'all',
-  });
-  const practice = link(relatedQuestions.length ? '#/practice/concept/' + selected.id : '#/practice/' + selected.subject,
-    icon('check') + `<span>${relatedQuestions.length ? '练习这个知识点' : '浏览本学科练习'}</span>` + icon('arrow'), 'kg-detail-link');
-  const activities = [
-    ...labs.map(({ label, href }) => link(href, icon('flask') + `<span>${esc(label)}</span>` + icon('arrow'), 'kg-detail-link')),
-    ...code.map(({ label, href }) => link(href, icon('code') + `<span>${esc(label)}</span>` + icon('arrow'), 'kg-detail-link')),
-    practice,
-  ].join('');
-  const connectionItems = [...crossConnections, ...connections.filter((edge) => !crossConnections.includes(edge))];
+  const resources = knowledgeActions(selected);
   const selectedIndex = nodes.findIndex(node => node.id === selected.id);
-  const navigation = nodes.length > 1 ? `<div class="kg-detail-nav">${button('graph-node', '‹ 上一个', 'secondary', `data-value="${nodes[(selectedIndex - 1 + nodes.length) % nodes.length].id}" aria-label="查看上一个知识点"`)}${button('graph-node', '下一个 ›', 'secondary', `data-value="${nodes[(selectedIndex + 1) % nodes.length].id}" aria-label="查看下一个知识点"`)}</div>` : '';
-  return `<aside class="graph-detail kg-detail" id="kg-node-detail" tabindex="-1" aria-label="知识点详情" style="--detail-color:${colors.accent};--detail-soft:${colors.soft}">
-    ${navigation ? '<div class="kg-detail-top">' + navigation + '</div>' : ''}
-    <header class="kg-detail-heading"><span class="kg-detail-symbol"></span><div><h2>${esc(selected.label)}</h2><span class="kg-subject-tag">${esc(subjectName(selected.subject))}</span><span class="kg-subject-tag">${esc(course?.title || "课程")}</span></div></header>
-    <section class="kg-definition"><h3>概念定义</h3><p>${esc(selected.description)}</p>${chapter?.formula ? `<h3 class="kg-formula-label">核心公式</h3><div class="kg-formula">${esc(chapter.formula)}</div>` : ''}${selected.topics?.length ? '<h3>本章深入推导</h3>'+selected.topics.map(t=>link(learnHref(selected.courseId,selected.chapterId)+'/'+t.id,esc(t.title)+' →','text-link')).join('<br>') : ''}<span class="kg-learning-status ${knowledgeState(selected)}"><i></i>${statusNames[knowledgeState(selected)]}</span></section>
-    ${prerequisites.length ? '<section><h3>前置知识</h3><div class="kg-detail-links">' + prerequisites.map(nodeLink).join('') + '</div></section>' : ''}
-    <section><h3>关联课程</h3>${link(learningLink, icon('book') + `<span>${esc(course?.title || '查看课程')}<small>${esc(chapter?.title || selected.label)}</small></span>` + icon('arrow'), 'kg-detail-link')}</section>
-    <section><h3>动手理解</h3><div class="kg-detail-links">${activities}</div></section>
-    ${connectionItems.length ? `<section><h3>知识如何相连 <span>${connections.length}</span></h3><div class="kg-connections">${connectionItems.slice(0, 6).map((edge) => {
-      const other = nodeBy(edge.from === selected.id ? edge.to : edge.from), incoming = edge.to === selected.id;
-      return `<div class="kg-connection"><div><span class="kg-edge-type">${edge.type === '关联' ? '相关联系' : incoming ? edge.type === '前置' ? '从这里开始' : '应用于本节' : edge.type === '前置' ? '接下来学习' : '应用到'}</span>${link('#/map/node/' + other.id, esc(other.label) + icon('arrow'))}</div>${edge.explanation ? `<p>${esc(edge.explanation)}</p>` : ''}</div>`;
-    }).join('')}</div>${connectionItems.length > 6 ? `<details class="kg-more-connections"><summary>其余 ${connectionItems.length - 6} 条联系</summary>${connectionItems.slice(6).map((edge) => {
-      const other = nodeBy(edge.from === selected.id ? edge.to : edge.from);
-      return nodeLink(other) + (edge.explanation ? `<p>${esc(edge.explanation)}</p>` : '');
-    }).join('')}</details>` : ''}</section>` : ''}
-    ${chapter?.example ? `<section><h3>理解与应用</h3><p>${esc(chapter.example)}</p></section>` : ''}
-    ${link(learningLink, '前往学习 ' + icon('arrow'), 'button primary kg-start')}
-    ${link('#/pathways/'+selected.subject+'/'+selected.id,'规划到这里的学习路径','text-link')}
-  </aside>`;
+  const navigation = nodes.length > 1 && selectedIndex >= 0 ? '<div class="kg-detail-nav">'
+    + button('graph-node', '‹ 上一个', 'secondary',
+      'data-value="' + esc(nodes[(selectedIndex - 1 + nodes.length) % nodes.length].id) + '" aria-label="查看上一个知识点"')
+    + button('graph-node', '下一个 ›', 'secondary',
+      'data-value="' + esc(nodes[(selectedIndex + 1) % nodes.length].id) + '" aria-label="查看下一个知识点"') + '</div>' : '';
+  const topics = selected.topics?.length ? '<h3>本章深入推导</h3><ul>'
+    + selected.topics.map(topic => '<li>' + link(learnHref(selected.courseId, selected.chapterId) + '/' + topic.id,
+      esc(topic.title) + ' ' + icon('arrow'), 'text-link') + '</li>').join('') + '</ul>' : '';
+  return '<aside class="graph-detail kg-detail ka-panel" id="kg-node-detail" tabindex="-1" aria-labelledby="kg-detail-heading"'
+    + ' style="--detail-color:' + colors.accent + ';--detail-soft:' + colors.soft + '">'
+    + knowledgeActionHeader(selected.label, { id: 'kg-detail-heading',
+      tag: inScope ? course?.title : '归档 · ' + (course?.title || subjectName(selected.subject)),
+      status: statusNames[knowledgeState(selected)],
+    })
+    + '<div class="ka-body">' + knowledgeActionPanel(resources)
+    + (showCanvas ? button('graph-canvas', icon('graph') + '查看关系图' + icon('arrow'), 'ka-canvas-link') : '')
+    + '<section class="kg-definition"><h3>概念定义</h3><p>' + esc(selected.description) + '</p>'
+    + (chapter?.formula ? '<h3 class="kg-formula-label">核心公式</h3><div class="kg-formula">' + esc(chapter.formula) + '</div>' : '')
+    + topics + '</section>'
+    + conceptRelations(selected, inScope ? edges : archiveEdges)
+    + (chapter?.example ? '<section><h3>理解与应用</h3><p>' + esc(chapter.example) + '</p></section>' : '')
+    + '<div class="ka-detail-footer">' + link('#/pathways/' + selected.subject + '/' + selected.id, '规划到这里的学习路径', 'text-link')
+    + navigation + '</div></div></aside>';
 }
 
 function graphModeSwitch() {
@@ -94,7 +111,7 @@ function graphModeSwitch() {
  return '<div class="kg-view-switch" aria-label="图谱视图">'+link('#/map','图谱索引')+items.map(([id,label])=>button('graph-view',label,mode===id?'active':'','data-value="'+id+'" aria-pressed="'+(mode===id)+'"')).join('')+'</div>';
 }
 
-function treeGraph(activeSubject, query) {
+function treeGraph(activeSubject, query, detailFirst) {
   const tree = buildKnowledgeTree(subjects, courses, knowledge, { subject: activeSubject, query, subjects });
   const nodes = treeNodes(tree);
   const selected = nodes.find(node => node.id === view.graphNode) || nodes[0] || null;
@@ -102,29 +119,32 @@ function treeGraph(activeSubject, query) {
   if (!Array.isArray(view.graphTreeOpen)) view.graphTreeOpen = treePath(selected);
   const display = renderKnowledgeTree(tree, { selectedId: selected?.id, opened: view.graphTreeOpen,
     searching: Boolean(query), statusOf: knowledgeState, colorsOf: visual });
+  const canvas = `<div class="kg-map-column" id="kg-relationship-canvas" tabindex="-1"><div class="kt-canvas"><div class="kt-toolbar"><span>学科 / 课程 / 章节</span><div>${button('tree-expand', '展开全部', 'text-link')}${button('tree-collapse', '收起课程', 'text-link')}</div></div>${display}</div></div>`;
   return `<div class="page wide knowledge-v2 knowledge-tree-page">
     <header class="kg-page-heading"><div><h1>知识图谱</h1></div><div class="kg-total"><strong>${knowledge.length}</strong><span>个知识点<small>${courses.length} 门课程 · ${subjects.length} 类课程</small></span></div></header>
     <div class="kg-view-bar">${graphModeSwitch()}${search('graph-search', '搜索知识点或课程', view.graphSearch || '')}</div>
     <div class="kg-filter-bar">${pills([['all', '整个体系'], ...subjects.map(item => [item.id, item.title])], activeSubject, 'graph-subject')}<span class="kt-result-count">${query ? '匹配 ' : ''}${nodes.length} 个知识点</span></div>
-    <div class="graph-layout kg-layout kt-layout"><div class="kg-map-column"><div class="kt-canvas"><div class="kt-toolbar"><span>学科 / 课程 / 章节</span><div>${button('tree-expand', '展开全部', 'text-link')}${button('tree-collapse', '收起课程', 'text-link')}</div></div>${display}</div></div>${renderDetail(selected, nodes)}</div>
+    ${knowledgeDetailJump(selected, detailFirst)}
+    <div class="graph-layout kg-layout kt-layout" data-ka-layout${detailFirst ? ' data-ka-detail-first' : ''}>${knowledgeWorkspace(canvas, renderDetail(selected, nodes), detailFirst)}</div>
   </div>`;
 }
 
 export function graph() {
   const [,mode,concept]=typeof location==='undefined'?[]:current();
-  if(mode==='node'){
+  const detailFirst = mode === 'node' && Boolean(concept);
+  if(detailFirst){
     const archived=nodeBy(concept);
     if(archived&&!computerKnowledgeIds.has(archived.id)){
       return '<div class="page wide knowledge-v2"><header class="kg-page-heading"><h1>知识点</h1></header>'
-        +link('#/map','返回知识图谱','button primary')+renderDetail(archived,[archived])+'</div>';
+        +link('#/map','返回知识图谱','button primary')+renderDetail(archived,[archived],{showCanvas:false})+'</div>';
     }
   }
   if (view.graphMode === 'panorama') return panoramaGraph(graphModeSwitch());
   if (view.graphMode === 'matrix') return matrixGraph(graphModeSwitch());
   const activeSubject = subjects.some((subject) => subject.id === view.graphSubject) ? view.graphSubject : 'all';
   const query = (view.graphSearch || '').trim().toLocaleLowerCase();
-  if (['route','neighborhood'].includes(view.graphMode)) return alternateGraph(view.graphMode, graphModeSwitch(), renderDetail);
-  if (view.graphMode === 'tree') return treeGraph(activeSubject, query);
+  if (['route','neighborhood'].includes(view.graphMode)) return alternateGraph(view.graphMode, graphModeSwitch(), renderDetail, detailFirst);
+  if (view.graphMode === 'tree') return treeGraph(activeSubject, query, detailFirst);
   const matches = matchKnowledgeNodes(knowledge, courses, { subject: activeSubject, query });
   let selected = nodeBy(view.graphNode) || nodeBy('k-programming-variables') || knowledge[0];
   if (!matches.includes(selected)) selected = matches[0] || null;
@@ -142,10 +162,12 @@ export function graph() {
   const tabs = [['all', `整个体系 (${tabNodes.length})`], ...subjects.map(subject => [subject.id,
     `${subject.title} (${tabNodes.filter(node => node.subject === subject.id).length})`])];
   const modeButton = button('graph-all', `<span>${query ? '全部匹配结果' : activeSubject !== 'all' ? '本学科已展开' : '完整图谱'}</span><i class="kg-switch${expanded ? ' is-on' : ''}"></i>`, 'secondary kg-mode', `aria-pressed="${expanded}" aria-label="${view.graphAll ? '收起为每门课程两个重点概念' : '展开全部' + knowledge.length + '个知识点'}" ${activeSubject !== 'all' || query ? 'disabled title="单学科和搜索结果已显示全部匹配知识点；切换整个体系并清空搜索后可使用此开关"' : 'title="关闭时显示每课2个概念；开启时显示全部知识点"'}`);
+  const canvas = `<div class="kg-map-column" id="kg-relationship-canvas" tabindex="-1"><div class="graph-canvas kg-canvas"><div class="kg-canvas-heading"><span><i></i>${modeText}${activeSubject !== 'all' && !query ? ' · 本类课程知识点已展开' : ''}</span><span>当前显示 <strong>${nodes.length}</strong> / ${knowledge.length} 个知识点 · ${layout.groups.length} 门课程</span></div><div class="kg-viewport" tabindex="0" role="region" aria-label="知识图谱画布，可横向和纵向滚动">${display}</div><div class="kg-map-footer"><div class="graph-legend kg-legend"><span><i class="kg-solid-line"></i>前置 / 应用</span><span><i class="kg-dashed-line"></i>关联</span><span><i class="kg-done-dot"></i>章节完成</span></div><div class="graph-tools kg-tools"><span class="kg-zoom-label">${Math.round((view.graphZoom || 1) * 100)}%</span>${button('zoom-out', icon('minus'), 'secondary', 'aria-label="缩小知识图谱"')}${button('zoom-in', icon('plus'), 'secondary', 'aria-label="放大知识图谱"')}${button('zoom-reset', icon('expand'), 'secondary', 'aria-label="重置知识图谱缩放"')}</div></div></div></div>`;
   return `<div class="page wide knowledge-v2">
     <header class="kg-page-heading"><div><h1>知识图谱</h1></div><div class="kg-total"><strong>${knowledge.length}</strong><span>个知识点<small>${courses.length} 门课程 · ${subjects.length} 类课程</small></span></div></header>
     <div class="kg-view-bar">${graphModeSwitch()}</div>
     <div class="kg-filter-bar">${pills(tabs, activeSubject, 'graph-subject')}<div class="kg-filter-tools">${search('graph-search', '搜索知识点或课程', view.graphSearch || '')}${modeButton}</div></div>
-    <div class="graph-layout kg-layout"><div class="kg-map-column"><div class="graph-canvas kg-canvas"><div class="kg-canvas-heading"><span><i></i>${modeText}${activeSubject !== 'all' && !query ? ' · 本类课程知识点已展开' : ''}</span><span>当前显示 <strong>${nodes.length}</strong> / ${knowledge.length} 个知识点 · ${layout.groups.length} 门课程</span></div><div class="kg-viewport" tabindex="0" role="region" aria-label="知识图谱画布，可横向和纵向滚动">${display}</div><div class="kg-map-footer"><div class="graph-legend kg-legend"><span><i class="kg-solid-line"></i>前置 / 应用</span><span><i class="kg-dashed-line"></i>关联</span><span><i class="kg-done-dot"></i>章节完成</span></div><div class="graph-tools kg-tools"><span class="kg-zoom-label">${Math.round((view.graphZoom || 1) * 100)}%</span>${button('zoom-out', icon('minus'), 'secondary', 'aria-label="缩小知识图谱"')}${button('zoom-in', icon('plus'), 'secondary', 'aria-label="放大知识图谱"')}${button('zoom-reset', icon('expand'), 'secondary', 'aria-label="重置知识图谱缩放"')}</div></div></div></div>${renderDetail(selected, nodes)}</div>
+    ${knowledgeDetailJump(selected, detailFirst)}
+    <div class="graph-layout kg-layout" data-ka-layout${detailFirst ? ' data-ka-detail-first' : ''}>${knowledgeWorkspace(canvas, renderDetail(selected, nodes), detailFirst)}</div>
   </div>`;
 }

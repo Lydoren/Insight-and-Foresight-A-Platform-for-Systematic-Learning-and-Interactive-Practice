@@ -26,9 +26,12 @@ test('章内关联实验与代码按课程和章节生成精确入口', () => {
   assert.deepEqual(chapterActionLinks(undefined, undefined), { labs: [], code: [] });
 });
 
-test('第一段程序推演从四节基础课返回原章节，条件与循环保留两道代码题', () => {
+test('第一段程序推演从基础课和循环不变量章返回各自课程', () => {
   const chapters = ['programming-control', 'programming-variables', 'programming-functions', 'programming-errors'];
-  assert.deepEqual(labLessons('studyMinutes').map(({ chapter }) => chapter.id), chapters);
+  const invariant = 'cs-program-design-loop-invariants';
+  assert.deepEqual(labLessons('studyMinutes').map(({ chapter }) => chapter.id), [chapters[0], invariant, ...chapters.slice(1)]);
+  const invariantActions = chapterActionLinks(...findChapter('cs-program-design', invariant), {scope:'computer'});
+  assert.deepEqual(invariantActions.labs.map(item => item.href), ['#/experiments/studyMinutes/from/n-' + invariant]);
   for (const id of chapters) {
     const [course, chapter] = findChapter('cs-programming', id);
     const { labs, code } = chapterActionLinks(course, chapter, { scope: 'computer' });

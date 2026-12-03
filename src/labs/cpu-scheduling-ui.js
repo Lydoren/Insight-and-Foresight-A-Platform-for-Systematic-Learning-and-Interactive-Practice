@@ -3,11 +3,12 @@ import { downloadText } from '../core/storage.js';
 import { siteName } from '../core/brand.js';
 import { storeSchedulingCodingCase } from '../tools/coding-lab-bridge.js';
 import { parseSchedulingWorkload, schedulingScenarios, simulateScheduling } from '../tools/cpu-scheduling.js';
+import { schedulingCodingHref, schedulingExerciseId, schedulingLogCase, schedulingWorkloadText as configText } from '../tools/scheduling-coding-bridge.js';
 import { bindPlayback } from './playback.js';
 
 const labId = 'scheduler';
 const legacyScenario = schedulingScenarios[0];
-const codingHref = '#/code/scheduler-log-metrics/trace';
+const codingHref = '#/code/' + schedulingExerciseId + '/trace';
 const modes = {fcfs:'先来先服务', 'round-robin':'时间片轮转'};
 
 export function schedulingScenarioForChapter(chapterId) {
@@ -33,7 +34,6 @@ export function cpuSchedulingPage(back, related) {
     + '<div id="simulation-host"></div>' + related + '</div>';
 }
 
-const configText = tasks => tasks.map(({id,arrival,bursts}) => id + ' ' + arrival + ' ' + bursts.join('/')).join('\n');
 const milliseconds = value => value === null ? '—' : value + ' ms';
 const taskIndex = (tasks,id) => tasks.findIndex(task => task.id === id);
 const taskBadge = (tasks,id) => '<span class="sc-job sc-job-' + taskIndex(tasks,id) + '">' + esc(id) + '</span>';
@@ -157,16 +157,6 @@ function renderComparison(tasks, quantum) {
   return activeTable(['策略','平均响应','平均周转','平均就绪等待','切换次数'], rows);
 }
 
-function exportCase(tasks, report) {
-  return {
-    input: {
-      jobs:tasks.map(({id,arrival}) => ({id,arrival})),
-      runs:report.timeline.filter(segment => segment.task !== null).map(({task,start,end}) => ({id:task,start,end})),
-    },
-    expected:report.summary.map(({id,response,turnaround,cpu}) => ({id,response,turnaround,cpu})),
-  };
-}
-
 export function mountCpuScheduling(host, {chapterId,session,onSave,onSuspend} = {}) {
   const params = session?.parameters;
   const initialId = params?.scenario ?? (params ? 'legacy' : schedulingScenarioForChapter(chapterId));
@@ -190,6 +180,7 @@ export function mountCpuScheduling(host, {chapterId,session,onSave,onSuspend} = 
   const error = q('#sc-error');
   const note = q('#sc-note');
   const quantumOption = q('#sc-quantum');
+  const codingLink = q('.sc-code');
   const narrow = matchMedia('(max-width:780px)');
   const syncDetails = () => { details.open = !narrow.matches; };
   syncDetails();
@@ -211,11 +202,16 @@ export function mountCpuScheduling(host, {chapterId,session,onSave,onSuspend} = 
   }
   updateParameters();
 
+  const parameters = () => ({
+    scenario: schedulingScenarios.find(item => configText(item.tasks) === workload)?.id ?? 'custom', workload, mode, quantum,
+  });
+
   const playback = bindPlayback(root, {
     getMax: () => report.frames.length - 1,
     interval:1000,
     initialStep: session?.step ?? (params && !params.scenario && !params.workload ? report.frames.length - 1 : 0),
     onFrame(step) {
+      codingLink.href = schedulingCodingHref(parameters(),step) ?? codingHref;
       const frame = report.frames[step];
       q('[data-sc-time]').textContent = '第 ' + milliseconds(frame.time);
       q('[data-sc-chart]').innerHTML = renderTimeline(report,frame,tasks);
@@ -276,17 +272,13 @@ export function mountCpuScheduling(host, {chapterId,session,onSave,onSuspend} = 
     rebuild();
   }
 
-  const parameters = () => ({
-    scenario: schedulingScenarios.find(item => configText(item.tasks) === workload)?.id ?? 'custom', workload, mode, quantum,
-  });
-
   async function click(event) {
     if (event.target.closest('.sc-code') && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-      storeSchedulingCodingCase(exportCase(tasks,report));
+      storeSchedulingCodingCase(schedulingLogCase(tasks,report));
       return;
     }
     if (event.target.closest('[data-sc-export]')) {
-      downloadText(siteName + '-调度日志.json',JSON.stringify(exportCase(tasks,report).input,null,2),'application/json');
+      downloadText(siteName + '-调度日志.json',JSON.stringify(schedulingLogCase(tasks,report).input,null,2),'application/json');
       return;
     }
     const save = event.target.closest('[data-sc-save]');

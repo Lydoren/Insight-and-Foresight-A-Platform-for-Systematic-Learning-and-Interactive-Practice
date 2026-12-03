@@ -1,0 +1,48 @@
+import { esc, icon, link } from './ui.js';
+import { illustratedIcon } from './illustrated-icon.js';
+
+const labels = {
+  course: ['course', '学习课程'],
+  lab: ['lab', '做可视化实验'],
+  code: ['code', '写代码'],
+  practice: ['practice', '练习题'],
+};
+
+function actionLink(type, action) {
+  const [art, title] = labels[type];
+  return '<a class="ka-card ka-' + type + '" data-knowledge-action="' + type + '" href="' + esc(action.href) + '">'
+    + illustratedIcon(art) + '<span><span>' + title + '</span><strong>' + esc(action.label) + '</strong></span>'
+    + icon('arrow') + '</a>';
+}
+
+export function knowledgeActionHeader(label, { id, tag = '', status = '' } = {}) {
+  return '<header class="ka-title"><img src="assets/shiji-graph-detail.webp" alt="" width="840" height="280" decoding="async">'
+    + '<div><h2 id="' + esc(id) + '" tabindex="-1">' + esc(label) + '</h2>'
+    + (tag ? '<p>' + esc(tag) + '</p>' : '') + (status ? '<p class="ka-status">' + esc(status) + '</p>' : '')
+    + '</div></header>';
+}
+
+export function knowledgeActionPanel({ course, labs, code, practice, chapterLabs, chapterCode }) {
+  const extras = [...chapterLabs.map(action => ['lab',action]), ...chapterCode.map(action => ['code',action])];
+  return '<nav class="ka-actions" aria-label="学习与实作" data-knowledge-actions>'
+    + '<h3>学习与实作</h3>'
+    + '<div class="ka-cards">'
+    + (course ? actionLink('course', course) : '')
+    + labs.map(action => actionLink('lab', action)).join('')
+    + code.map(action => actionLink('code', action)).join('')
+    + (practice ? actionLink('practice', practice) : '')
+    + '</div>'
+    + (extras.length ? '<details class="ka-extension" data-knowledge-extension><summary>本章延伸</summary><ul>'
+      + extras.map(([type,action]) => '<li>' + link(action.href, icon(type === 'lab' ? 'flask' : 'code')
+        + '<span>' + esc(action.label) + '</span>' + icon('arrow')) + '</li>').join('')
+      + '</ul></details>' : '') + '</nav>';
+}
+
+export function knowledgeWorkspace(canvas, detail, detailFirst) {
+  return detailFirst ? detail + canvas : canvas + detail;
+}
+
+export function knowledgeDetailJump(selected, detailFirst) {
+  return selected && !detailFirst ? '<button type="button" class="ka-detail-jump" data-action="graph-detail">'
+    + '查看当前知识点 ' + icon('arrow') + '</button>' : '';
+}

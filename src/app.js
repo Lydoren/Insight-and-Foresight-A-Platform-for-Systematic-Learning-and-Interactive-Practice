@@ -36,6 +36,11 @@ import { codingCatalogueHref, readCodingCatalogue } from './tools/coding-catalog
 import { queueFeedbackReplayParameters, reductionReplayParameters, utf8ReplaySample } from './tools/coding-lab-bridge.js';
 import { readGraphTraversalReplay } from './tools/graph-coding-bridge.js';
 import { readRasterReplay } from './tools/raster-coding-bridge.js';
+import { readCacheReplay } from './tools/cache-coding-bridge.js';
+import { readPagingReplay } from './tools/paging-coding-bridge.js';
+import { readSchedulingReplay } from './tools/scheduling-coding-bridge.js';
+import { readLogicGateReplay } from './tools/logic-gate-bridge.js';
+import { readIntervalReplay } from './tools/interval-merge.js';
 import { decodeAffineConfig } from './tools/affine-transform.js';
 import { decodePriorityQueue } from './tools/priority-queue.js';
 import { decodeHashIndex } from './tools/hash-index.js';
@@ -171,6 +176,11 @@ const replayParameterReaders={
   cableEcho:decodeCableEchoConfig,
   queueFeedback:queueFeedbackReplayParameters,
   triangleRaster:readRasterReplay,
+  cacheAddress:readCacheReplay,
+  virtualMemoryTrace:readPagingReplay,
+  scheduler:readSchedulingReplay,
+  gates:readLogicGateReplay,
+  intervalMerge:readIntervalReplay,
   affine2D:decodeAffineConfig,
   compilerTrace(token) {
     const project = decodeCompilerProjectState(token);
@@ -181,6 +191,7 @@ const replayParameterReaders={
     return scenario ? {scenario} : null;
   },
 };
+const replayWithEmbeddedStep = new Set(['triangleRaster', 'cacheAddress', 'virtualMemoryTrace', 'scheduler', 'gates', 'intervalMerge']);
 function rememberExperiment(id, snapshot) {
   experimentSessions.delete(id);
   experimentSessions.set(id, snapshot);
@@ -203,6 +214,12 @@ function replaceCodingCatalogue(state) {
   renderedHash=location.hash;
 }
 
+function focusGraphPanel(id) {
+  const panel = document.getElementById(id);
+  panel?.scrollIntoView({block:'start',behavior:'instant'});
+  panel?.focus({preventScroll:true});
+}
+
 function render(scroll=false,sync=false,recordVisit=false){
 const continuity = !scroll && !sync ? capturePage() : null;
 const segments=current();
@@ -221,13 +238,14 @@ const savedScheduleRoute=route==='experiments'&&a==='scheduler'&&b==='saved';
 const schedulesAtKey=savedScheduleRoute&&c&&!row?state.experiments.filter(record=>schedulingRecordKey(record)===c):[];
 const savedSchedule=schedulesAtKey.length===1?schedulesAtKey[0]:null;
 const isLinkedReplay=route==='experiments'&&b==='replay'&&Boolean(c)&&Object.hasOwn(replayParameterReaders,a);
+const hasEmbeddedStep=replayWithEmbeddedStep.has(a);
 const replayFrameFormat=a==='cableEcho'?/^(0|[1-9]\d{0,3})$/u:/^(0|[1-9]\d{0,2})$/u;
-const hasReplayFrame=a==='triangleRaster'?row===undefined
+const hasReplayFrame=hasEmbeddedStep?row===undefined
   :a==='affine2D'?row===undefined||/^[0-3]$/u.test(row)
   :!row||replayFrameFormat.test(row);
 const linkedReplayRecord=isLinkedReplay&&!column&&hasReplayFrame?replayParameterReaders[a](c):null;
-const linkedReplay=a==='triangleRaster'?linkedReplayRecord?.parameters:linkedReplayRecord;
-const linkedReplayStep=a==='triangleRaster'?linkedReplayRecord?.step:undefined;
+const linkedReplay=hasEmbeddedStep?linkedReplayRecord?.parameters:linkedReplayRecord;
+const linkedReplayStep=hasEmbeddedStep?linkedReplayRecord?.step:undefined;
 const legacyKmeans=route==='experiments'&&a==='kmeans'&&(b==='classic'||(b==='replay'&&!c));
 const expectedType=route==='learn'?displayedChapter?.simulation:route==='experiments'?(isLab(a)?a:view.lab):null;
 const nextKey=expectedType?[route,a,b,c,row,column,expectedType].join('/') : null;
@@ -251,7 +269,7 @@ if(route==='map'){
     view.graphMode=a;
     view.graphSubject=isSubjectId(b)?b:'all';
   }else if(a==='node'){
-    if(['matrix','panorama','route'].includes(view.graphMode))view.graphMode='neighborhood';
+    if(view.graphMode!=='tree')view.graphMode='neighborhood';
     view.graphNode=b;
     view.graphSubject='all';
     if(view.graphMode==='tree')view.graphTreeOpen=[...new Set([...(view.graphTreeOpen||[]),...treePath(nodeBy(b))])];
@@ -353,7 +371,12 @@ const host=document.querySelector('#simulation-host');if(host&&preserved){host.r
     :recipe||replaySession,
   onSuspend: snapshot => {if(!isDesignRun&&!savedScheduleRoute) rememberExperiment(sessionKey,snapshot);},
   onSave:record=>{state.experiments.push({...record,at:new Date().toISOString()});const ok=saveState(state);notify(ok?'实验参数与结果已保存':'当前浏览器无法保存，请导出记录备份');return ok;}});simulationKey=nextKey;}
-if(scroll){window.scrollTo({top:0,behavior:'instant'});focusPageTitle(main);}
+if(scroll){
+  window.scrollTo({top:0,behavior:'instant'});
+  if(route==='map'&&a==='node'&&window.matchMedia('(max-width: 1100px)').matches
+    && main.querySelector('[data-ka-detail-first] #kg-node-detail')) focusGraphPanel('kg-node-detail');
+  else focusPageTitle(main);
+}
 else if(continuity)restorePage(continuity);
 if(route==='learn' && (scroll || sync)) revealActiveLessonChapter(main);
 if(codeCatalogueState?.from&&(scroll||sync))focusCodingCatalogueCard(codeCatalogueRoot,codeCatalogueState.from);
@@ -387,18 +410,22 @@ else if(action==='complete'){if(!state.completed.includes(key))state.completed.p
 else if(action==='bookmark'){state.bookmarks=state.bookmarks.includes(key)?state.bookmarks.filter(k=>k!==key):[...state.bookmarks,key];persist('收藏已更新');render();}
 else if(action==='save-note'){state.notes[key]=document.querySelector('#lesson-note').value;persist('笔记已保存');}
 else if(action==='graph-subject'){view.graphSubject=value;if(value!=='all')view.graphTreeOpen=[...(view.graphTreeOpen||[]),'subject:'+value];render();}
+else if(action==='graph-detail'){focusGraphPanel('kg-node-detail');}
+else if(action==='graph-canvas'){focusGraphPanel('kg-relationship-canvas');}
 else if(action==='graph-node'){
   view.graphNode=value;
   if(view.graphMode==='neighborhood'&&el.dataset.keepGraphSearch!=='true'){view.graphSearch='';view.graphSubject='all';}
   if(view.graphMode==='tree')view.graphTreeOpen=[...new Set([...(view.graphTreeOpen||[]),...treePath(nodeBy(value))])];
-  const showDetail=window.matchMedia('(max-width: 780px)').matches && !!el.closest('.kg-svg,.kt-leaf,.kv-node');
+  const showDetail=window.matchMedia('(max-width: 1100px)').matches || Boolean(el.closest('.kg-detail-nav'));
+  if(current()[1]==='node'&&nodeBy(value)){
+    history.replaceState(history.state,'','#/map/node/'+encodeURIComponent(value));
+    renderedHash=location.hash;
+  }
   render();
-  if(showDetail){
-    const detail=document.getElementById('kg-node-detail');
-    detail?.scrollIntoView({block:'start'});
-    detail?.focus({preventScroll:true});
-  }else if(view.graphMode==='tree'){
-    document.querySelector('.kt-leaf[data-value="'+CSS.escape(value)+'"]')?.focus({preventScroll:true});
+  if(showDetail) focusGraphPanel('kg-node-detail');
+  else {
+    document.querySelector('#kg-relationship-canvas [data-action="graph-node"][data-value="'+CSS.escape(value)+'"]')
+      ?.focus({preventScroll:true});
   }
 }
 else if(action==='graph-view'){view.graphMode=['tree','route','neighborhood','matrix','panorama'].includes(value)?value:'network';const scope=isSubjectId(view.graphSubject)?'/'+view.graphSubject:'';history.replaceState(null,'','#/map/'+view.graphMode+scope);renderedHash=location.hash;render();}

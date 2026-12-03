@@ -3,7 +3,7 @@
   margin-inline: auto;
   padding: 0 0 3rem;
 }
-.cp-crumb { display: flex; align-items: center; gap: .45rem .72rem; min-height: 42px; padding-inline: .6rem; font-weight: 750; }
+.cp-crumb { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .72rem; min-height: 42px; padding-inline: .6rem; font-weight: 750; }
 .cp-crumb a { display: inline-flex; align-items: center; gap: .4rem; }
 .cp-crumb .exp-return-lesson { margin-inline-start: auto; }
 .cp-hero {

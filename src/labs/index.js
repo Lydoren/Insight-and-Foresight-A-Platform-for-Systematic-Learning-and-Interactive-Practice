@@ -24,6 +24,7 @@ import { studyMinutesDefinition, studyMinutesThumbnail, mountStudyMinutes } from
 import { kmeansDefinition, kmeansThumbnail, mountKmeans } from './kmeans-workbench-ui.js';
 import { cableEchoDefinition, cableEchoThumbnail, mountCableEcho } from './cable-echo-ui.js';
 import { affineTransformDefinition, affineTransformThumbnail, mountAffineTransform } from './affine-transform-ui.js';
+import { intervalMergeDefinition, intervalMergeThumbnail, mountIntervalMerge } from './interval-merge-ui.js';
 
 export const labDefinitions = Object.freeze({
   derivative: { label: '割线与切线', subject: 'math' },
@@ -53,6 +54,7 @@ export const labDefinitions = Object.freeze({
   depthBuffer: depthBufferDefinition,
   diffuseLighting: diffuseLightingDefinition,
   affine2D: affineTransformDefinition,
+  intervalMerge: intervalMergeDefinition,
   studyMinutes: studyMinutesDefinition,
   ...Object.fromEntries(Object.entries(advancedDefinitions).map(([key,value])=>[key,{label:value.label,subject:value.subject}])),
   ...Object.fromEntries(Object.entries(extensionDefinitions).map(([key,value])=>[key,{label:value.label,subject:value.subject}])),
@@ -79,6 +81,7 @@ export function mountSimulation(host, type, options = {}) {
   if (type==='depthBuffer') return mountDepthBuffer(host,options);
   if (type==='diffuseLighting') return mountDiffuseLighting(host,options);
   if (type==='affine2D') return mountAffineTransform(host,options);
+  if (type==='intervalMerge') return mountIntervalMerge(host,options);
   if (type==='studyMinutes') return mountStudyMinutes(host,options);
   if (type==='kmeans' && !options.legacyKmeans) return mountKmeans(host,options);
   if (type==='cableEcho') return mountCableEcho(host,options);
@@ -96,6 +99,7 @@ export function mountSimulation(host, type, options = {}) {
 }
 export function miniSVG(type) {
   if (type==='affine2D') return affineTransformThumbnail();
+  if (type==='intervalMerge') return intervalMergeThumbnail();
   if (type==='ruleInference') return ruleInferenceThumbnail();
   if (type==='switchLearning') return switchLearningThumbnail();
   if (type==='virtualMemoryTrace') return virtualMemoryThumbnail();

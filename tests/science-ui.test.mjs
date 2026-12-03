@@ -129,7 +129,7 @@ test('a false save result reports failure and permits retry', async () => {
 });
 
 test('unified lab entry dispatches registered experiments across subjects', () => {
-  assert.equal(Object.keys(labDefinitions).length, 173);
+  assert.equal(Object.keys(labDefinitions).length, 174);
   assert.equal(labDefinitions.affine2D.subject, 'cs');
   assert.match(miniSVG('affine2D'), /点 P \(-1, 3\)，方向 v \(-4, 2\)/u);
   assert.equal(labDefinitions.cableEcho.subject, 'physics');

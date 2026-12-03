@@ -1,11 +1,12 @@
-import { courseBy, esc, icon, learnHref, link, view } from '../core/context.js';
+import { courseBy, esc, icon, link, view } from '../core/context.js';
 import { exerciseSticker } from '../components/exercise-sticker.js';
+import { knowledgeActionHeader, knowledgeActionPanel } from '../components/knowledge-actions.js';
 import {
   computerGraphCourses, computerGraphEdges, computerGraphNodes, computerGraphSubjects,
   computerModuleById, computerModules,
 } from '../content/computer-roadmap.js';
-import { chapterActionLinks } from '../tools/chapter-actions.js';
 import { computerConceptFocus } from '../tools/computer-concept-graph.js';
+import { knowledgeActions } from '../tools/knowledge-actions.js';
 import { computerGroups, moduleForLesson, modulePrerequisitePath } from '../tools/computer-path.js';
 import { shortNodeLabel } from '../tools/graph-layout.js';
 import { matchKnowledgeNodes } from '../tools/knowledge-search.js';
@@ -58,21 +59,16 @@ function connectList(items, empty = '没有直接关系') {
 }
 
 function focusDetails({node, prerequisites, successors, related}) {
-  const course = courseBy(node.courseId);
-  const chapter = course?.chapters.find(item => item.id === node.chapterId);
-  const { labs, code } = chapterActionLinks(course, chapter, { conceptId: node.id, scope: 'computer' });
   const continuing = related.filter(item => item.direction === 'outgoing');
   const background = related.filter(item => item.direction === 'incoming');
-  return '<p class="fg-current-label">当前知识点</p>'
-    + '<h2 id="fg-current-heading" tabindex="-1">' + esc(node.label) + '</h2>'
-    + '<p class="fg-definition">' + esc(node.description.split(/(?<=[。！？])\s*/u).slice(0, 2).join('')) + '</p>'
+  return knowledgeActionHeader(node.label, { id: 'fg-current-heading', tag: courseBy(node.courseId)?.title })
+    + '<div class="ka-body">' + knowledgeActionPanel(knowledgeActions(node))
+    + '<section class="fg-summary"><h3>概念定义</h3><p class="fg-definition">'
+    + esc(node.description.split(/(?<=[。！？])\s*/u).slice(0, 2).join('')) + '</p></section>'
     + '<div class="fg-relations"><section><h3>直接先修</h3>' + connectList(prerequisites, '可以从这里开始') + '</section>'
     + '<section><h3>后续去向</h3>' + connectList([...successors, ...continuing], '此处没有后续知识点') + '</section></div>'
     + (background.length ? '<section class="fg-related"><h3>关联背景</h3>' + connectList(background) + '</section>' : '')
-    + '<div class="fg-current-actions">' + link(learnHref(node.courseId, node.chapterId), icon('play') + '打开课程', 'fg-primary')
-    + labs.map(({ label, href }) => link(href, icon('flask') + esc(label), 'fg-extra-link')).join('')
-    + code.map(({ label, href }) => link(href, icon('code') + esc(label), 'fg-extra-link')).join('')
-    + link('#/map/node/' + node.id, '完整知识点', 'fg-extra-link') + '</div>';
+    + link('#/map/node/' + node.id, icon('graph') + '查看完整知识点', 'ka-canvas-link') + '</div>';
 }
 
 function dependencyTrail(id) {
@@ -101,7 +97,7 @@ function indexRow(node) {
 export function computerGraphPage() {
   const selection = computerConceptFocus(view.computerGraphSelection);
   return '<div class="page cs-main cs-graph focus-graph" data-cs-graph><header class="fg-hero">'
-    + '<div class="fg-hero-copy"><h1>知识图谱</h1><p>从一个知识点出发，查清它的先修、去向与对应实验。<br>顺着所需的知识关系，找到下一节课。</p></div>'
+    + '<div class="fg-hero-copy"><h1>知识图谱</h1><p>从一个知识点出发，找到直接先修、可视化实验和编程练习。</p></div>'
     + '<div class="fg-hero-visual" aria-hidden="true">'
     + '<img class="fg-hero-art" src="assets/shiji-graph-observatory.webp" alt="" width="832" height="262" fetchpriority="high">'
     + exerciseSticker('retest', 'fg-hero-mascot') + '</div></header>'
@@ -110,7 +106,7 @@ export function computerGraphPage() {
     + '" placeholder="如：数组、链表、二分查找…" maxlength="150"></div><button class="fg-primary" type="submit">搜索 ' + icon('search') + '</button></form>'
     + '<nav class="fg-view-nav" aria-label="图谱视图">' + views.map(graphTile).join('') + '</nav>'
     + '<section class="fg-focus-grid" id="fg-workbench" aria-label="知识点关系工作台"><div class="fg-stage" data-fg-stage>'
-    + stageMarkup(selection) + '</div><aside class="fg-focus-details" data-fg-details aria-labelledby="fg-current-heading">'
+    + stageMarkup(selection) + '</div><aside class="fg-focus-details ka-panel" data-fg-details aria-labelledby="fg-current-heading">'
     + focusDetails(selection) + '</aside></section>'
     + '<section class="fg-index" aria-labelledby="fg-index-heading"><header><h2 id="fg-index-heading" tabindex="-1">浏览全部知识点</h2>'
     + '<div class="fg-facets" role="group" aria-label="按领域筛选">' + facets.map(([id, title]) => '<button type="button" data-fg-subject="' + id
@@ -160,7 +156,9 @@ export function mountComputerGraph(root) {
     stage.innerHTML = stageMarkup(selected);
     details.innerHTML = focusDetails(selected);
     const heading = details.querySelector('#fg-current-heading');
-    if (jump) root.querySelector('#fg-workbench').scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (globalThis.matchMedia('(max-width: 680px)').matches) {
+      details.scrollIntoView({ block: 'start', behavior: 'instant' });
+    } else if (jump) root.querySelector('#fg-workbench').scrollIntoView({ block: 'start', behavior: 'instant' });
     heading.focus({ preventScroll: true });
   }
 

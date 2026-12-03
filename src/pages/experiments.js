@@ -8,6 +8,8 @@ import { extensionDefinitions } from '../labs/extension-config.js';
 import { ruleInferencePage } from '../labs/rule-inference-ui.js';
 import { switchLearningPage } from '../labs/switch-learning-ui.js';
 import { virtualMemoryPage } from '../labs/virtual-memory-ui.js';
+import { logicGatePage } from '../labs/logic-gate-ui.js';
+import { intervalMergePage } from '../labs/interval-merge-ui.js';
 import { cpuSchedulingPage } from '../labs/cpu-scheduling-ui.js';
 import { compilerTracePage } from '../labs/compiler-trace-ui.js';
 import { transactionReplayPage } from '../labs/transaction-replay-ui.js';
@@ -53,7 +55,7 @@ function relatedChapters(type) {
   if (!chapters.length) return '';
   const node = chapters[0].chapter.concepts[0];
   return '<section class="exp-related" aria-label="关联学习"><h2>' + icon('book') + '关联学习</h2><div>'
-    + chapters.slice(0, type==='studyMinutes'?4:3).map(({ course, chapter }) => link(learnHref(course.id, chapter.id),
+    + chapters.slice(0, type==='studyMinutes'?5:3).map(({ course, chapter }) => link(learnHref(course.id, chapter.id),
       '<strong>' + esc(chapter.title) + '</strong>' + icon('arrow'), 'exp-related-link')).join('')
     + link('#/map/node/' + node, '<strong>查看知识图谱</strong>' + icon('graph'), 'exp-related-link') + '</div></section>';
 }
@@ -73,8 +75,10 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false} =
     : '';
   if (view.lab==='ruleInference') return ruleInferencePage(back,relatedChapters(view.lab));
   if (view.lab==='switchLearning') return switchLearningPage(back,relatedChapters(view.lab));
-  if (view.lab==='virtualMemoryTrace') return virtualMemoryPage(back,relatedChapters(view.lab));
-  if (view.lab==='compilerTrace') return compilerTracePage(back,relatedChapters(view.lab));
+  if (view.lab==='gates') return logicGatePage(back + seriesBack,relatedChapters(view.lab));
+  if (view.lab==='intervalMerge') return intervalMergePage(back,relatedChapters(view.lab));
+  if (view.lab==='virtualMemoryTrace') return virtualMemoryPage(back + seriesBack,relatedChapters(view.lab));
+  if (view.lab==='compilerTrace') return compilerTracePage(back + seriesBack,relatedChapters(view.lab));
   if (view.lab==='transactionReplay') return transactionReplayPage(back,relatedChapters(view.lab));
   if (view.lab==='sqlWorkbench') return sqlWorkbenchPage(back,relatedChapters(view.lab));
   if (view.lab==='priorityQueue') return priorityQueuePage(back,relatedChapters(view.lab));
@@ -93,7 +97,7 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false} =
   if (view.lab==='scheduler') {
     const returnLink=fromSavedRecord
       ? link('#/me/experiments',icon('book')+'返回实验记录','exp-return-lesson text-link') : back;
-    return cpuSchedulingPage(returnLink,relatedChapters(view.lab));
+    return cpuSchedulingPage(returnLink + seriesBack,relatedChapters(view.lab));
   }
   const instrument = advancedDefinitions[view.lab]?.instrument;
   const intro = advancedDefinitions[view.lab]?.intro || extensionDefinitions[view.lab]?.intro || ({derivative:'让割线逐渐靠近切线，理解瞬时变化率。',vector:'改变两个向量的分量，观察合成结果。',function:'调节系数，看抛物线的形状与位置如何变化。',matrix:'把矩阵作用到平面，观察方向、长度与面积的变化。',binary:'逐步缩小查找范围，读懂每次比较的作用。',sort:'逐步比较元素，观察不同排序方法的过程。',motion:'改变初速度与加速度，对照位置和速度图像。',pendulum:'改变摆长与振幅，观察周期和近似条件。',circuit:'搭配电阻并切换连接方式，比较电压和电流。',regression:'把观测数据放进坐标系，比较拟合值与残差。',sampling:'用同一组观测，比较均值和两种方差口径。'}[view.lab]);

@@ -3,8 +3,32 @@ import assert from 'node:assert/strict';
 import {mountAdvanced} from '../src/labs/advanced.js';
 import {advancedDefinitions} from '../src/labs/advanced-config.js';
 function fixture(){
- const nodes=new Map(),listeners=new Map();
- const root={removed:false,querySelector(s){if(!nodes.has(s))nodes.set(s,{innerHTML:'',textContent:'',value:'',disabled:false,children:[],append(child){this.children.push(child);},setAttribute(){}});return nodes.get(s);},addEventListener(n,f){if(!listeners.has(n))listeners.set(n,new Set());listeners.get(n).add(f);},removeEventListener(n,f){listeners.get(n)?.delete(f);if(!listeners.get(n)?.size)listeners.delete(n);},remove(){this.removed=true;}};
+ const listeners = new Map();
+ const node = (dataset = {}) => {
+  const children = new Map();
+  return {
+   dataset, innerHTML:'', textContent:'', value:'', disabled:false, children:[],
+   append(child) { this.children.push(child); },
+   querySelector(selector) {
+    if (!children.has(selector)) children.set(selector,node());
+    return children.get(selector);
+   },
+   setAttribute() {},
+   toggleAttribute() {},
+  };
+ };
+ const groups = {
+  '[data-logic-gate]': ['AND','OR','XOR'].map(logicGate => node({logicGate})),
+  '[data-logic-row]': Array.from({length:8}, (_, index) => node({logicRow:String(index)})),
+  '[data-logic-wire]': ['a','b','first','c','output'].map(logicWire => node({logicWire})),
+ };
+ const root = Object.assign(node(), {
+  removed:false,
+  querySelectorAll(selector) { return groups[selector] ?? []; },
+  addEventListener(n,f) { if (!listeners.has(n)) listeners.set(n,new Set()); listeners.get(n).add(f); },
+  removeEventListener(n,f) { listeners.get(n)?.delete(f); if (!listeners.get(n)?.size) listeners.delete(n); },
+  remove() { this.removed=true; },
+ });
  const dispatch=(name,target)=>Promise.all([...(listeners.get(name)||[])].map(fn=>fn({target})));
  const ownerDocument={createElement(tag){return {tagName:tag.toUpperCase(),dataset:{}};}};
  return{root,listeners,host:{innerHTML:'',firstElementChild:root,ownerDocument},click(action){return dispatch('click',{closest:s=>s==='[data-advanced-action]'?{dataset:{advancedAction:action}}:null});},preset(index){return dispatch('click',{closest:s=>s==='[data-advanced-preset]'?{dataset:{advancedPreset:String(index)}}:null});},seek(n){return dispatch('input',{dataset:{},value:String(n),matches:s=>s==='[data-playback-range]'});},input(k,v){return dispatch('input',{dataset:{advancedParam:k},value:String(v),matches:()=>false});}};
@@ -12,7 +36,12 @@ function fixture(){
 test('所有过程实验挂载、时间轴、保存快照和卸载清理',async()=>{
  for(const [type,c] of Object.entries(advancedDefinitions)){
   const dom=fixture(),records=[],cleanup=mountAdvanced(dom.host,type,{onSave:r=>{records.push(r);return true;}});
-  assert.match(dom.root.querySelector('.advanced-visual').innerHTML,/role="img"/);
+  if (type === 'gates') {
+   assert.match(dom.host.innerHTML, /class="logic-circuit".*<svg/u);
+   assert.equal(dom.root.querySelector('[data-logic-code]').href, '#/code/logic-gate-trace/trace/and.0');
+  } else {
+   assert.match(dom.root.querySelector('.advanced-visual').innerHTML,/role="img"/);
+  }
   await dom.seek(2);dom.root.querySelector('textarea').value='先预测，再改变参数并解释。';await dom.click('save');
   assert.equal(records[0].type,type);assert.equal(records[0].parameters.step,2);assert.equal(records[0].result.observation,'先预测，再改变参数并解释。');
   const previous=JSON.stringify(records[0]);if(c.fields.length)await dom.input(c.fields[0][0],c.fields[0][3]);await dom.seek(3);assert.equal(JSON.stringify(records[0]),previous);

@@ -23,6 +23,7 @@
 | compiler-observatory.webp / compiler-observatory-mobile.webp | 16,488 / 26,492 | 表达式编译推演台的玻璃语法树，来自 ImageGen 图版 |
 | compiler-project-shiji.webp / compiler-project-shiji-mobile.webp | 54,206 / 52,256 | 拾迹用乘号连接语法树与指令栈，取自「拾迹编译器实作」的桌面和手机原稿 |
 | series-*.webp | 新增 14 张，共 351,210 | 算法与二维／三维空间系列的桌面和手机横幅与十张实验示意图。取自「拾迹首页实验系列」准备目录的桌面、手机及进阶图稿 |
+| series-{systems,systems-mobile,logic-gates,stack-code,cache-address,virtual-pages,cpu-scheduling}.webp | 7 张，共 183,362 | 系统实验系列的拾迹与处理器桌面、手机横幅，以及门电路、指令栈、缓存行、页框和调度时间线五幅装置。横幅和双输入与门分别由 ImageGen 单独绘制，其余装置取自整页参考的无字区域。原稿位于 `准备/拾迹系统实验系列/图稿/` |
 | transaction-observatory.webp / transaction-observatory-mobile.webp | 38,318 / 51,006 | 事务并发推演台的双账册，来自 ImageGen 图版 |
 | sql-observatory.webp / sql-observatory-mobile.webp | 28,708 / 36,848 | SQL 查询实作台的表与连接光路，来自 ImageGen 图版 |
 | sqlite-runtime/sqlite3.mjs / sqlite-runtime/sqlite3.wasm | 438,757 / 879,430 | 官方 SQLite 3.54.1 浏览器运行库。见[上游版本与许可](../assets/sqlite-runtime/NOTICE.md) |
@@ -121,6 +122,12 @@
 课程图板和迁移图板通过 SVG viewBox 裁切，使用每门课程、每个任务对应的区域。练习图包含透明通道。清点素材时需要核对组件生成的动态链接和浏览器资源请求。
 
 ## 教学图与交互场景
+
+`interval-merge-shiji.webp`（1280×427）和 `interval-merge-shiji-mobile.webp`（690×405）由 ImageGen 绘制，呈现拾迹在时间尺上对齐相接的预约色块。区间合并桌面、手机参考及原稿在 `准备/拾迹区间合并实验/图稿/`。实验轴的刻度、区间位置和读数由当前输入计算。
+
+`shiji-graph-detail.webp`（840×280，14,798 字节）为 ImageGen 绘制的拾迹连接知识点横幅，供图谱概览和节点详情共用。课程、实验、代码和习题入口沿用已绘制的四类学习图标。桌面和手机参考、横幅原稿位于 `准备/拾迹知识图谱实作入口/图稿/`。
+
+`logic-gate-shiji.webp`（1280×427）和 `logic-gate-shiji-mobile.webp`（700×375）来自 ImageGen 绘制的拾迹拨动开关插画。逻辑门实验的桌面和手机参考及插画原稿位于 `准备/拾迹真值表实验/图稿/`。开关读数、连线明暗、真值表和播放状态来自当前实验数据。
 
 `affine-shiji-rotate.webp` 为 720×480 透明插画，由 ImageGen 依照用户认可的二维拾迹角色绘制。它用于二维仿射实验页的横幅。真实坐标图、图形轨迹和矩阵由实验参数计算。桌面、手机参考和透明原稿归档在 `准备/拾迹二维仿射变换/图稿/`。
 

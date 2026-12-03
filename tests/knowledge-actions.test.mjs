@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { codingExercises } from '../src/content/coding-exercises.js';
+import { computerKnowledgeIds, computerLabIds, computerModules } from '../src/content/computer-roadmap.js';
+import { courses, knowledge, questions } from '../src/content/index.js';
+import { labLessons } from '../src/labs/course-labs.js';
+import { labDefinitions } from '../src/labs/index.js';
+import { chapterActionLinks } from '../src/tools/chapter-actions.js';
+import { knowledgeActions } from '../src/tools/knowledge-actions.js';
+
+const actions = id => knowledgeActions({id});
+const hrefs = entries => entries.map(({href}) => href);
+
+test('直接给出本知识点的课、主实验与代码，重复的实验入口只出现一次', () => {
+  const active = actions('k-programming-control');
+  assert.deepEqual(active.course,{href:'#/learn/cs-programming/programming-control',label:'条件与循环'});
+  assert.deepEqual(hrefs(active.labs),['#/experiments/studyMinutes/from/k-programming-control']);
+  assert.deepEqual(hrefs(active.code),['#/code/study-minutes','#/code/filtered-study-minutes']);
+  assert.deepEqual(active.chapterLabs,[]);
+  assert.deepEqual(active.chapterCode,[]);
+  assert.equal(active.practice.href,'#/practice/concept/k-programming-control');
+
+  const binary = actions('k-binary-search');
+  assert.deepEqual(hrefs(binary.labs),['#/experiments/binary/from/k-binary-search']);
+  assert.deepEqual(hrefs(binary.chapterLabs),['#/experiments/searchBenchmark/from/k-binary-search']);
+});
+
+test('代码明确引用的独立实验保留自己的入口和真实关联', () => {
+  const weighted = actions('n-cs-graphs-5');
+  assert.deepEqual(hrefs(weighted.labs),['#/experiments/routingDijkstra/from/n-cs-graphs-5','#/algorithm-workbench/path']);
+  assert.deepEqual(hrefs(actions('n-cs-graphs-2').labs),['#/computer-visual/traversal/shorter']);
+  const projection = actions('n-cs-graphics-projection');
+  assert.deepEqual(hrefs(projection.labs),['#/spatial-computing']);
+  assert.deepEqual(hrefs(projection.chapterLabs),['#/experiments/triangleRaster/from/n-cs-graphics-projection']);
+  assert.deepEqual(hrefs(actions('n-cs-sequences-6').labs),['#/experiments/queueFeedback']);
+  assert.deepEqual(hrefs(actions('n-cs-research-methods-reproduction').labs),['#/reproduce']);
+  assert.deepEqual(hrefs(actions('n-cs-embedded-greenhouse-logger-case').labs),[]);
+});
+
+test('计算机范围过滤旧实验，直达旧知识点仍有原实验与实际习题', () => {
+  const vector = actions('k-vector-direction');
+  assert.equal(computerKnowledgeIds.has('k-vector-direction'),true);
+  assert.deepEqual(hrefs(vector.labs),['#/experiments/vector/from/k-vector-direction']);
+  assert.ok(![...vector.labs,...vector.chapterLabs].some(item => item.id === 'curveCurvature'));
+
+  const motion = actions('p-motion-velocity');
+  assert.equal(computerKnowledgeIds.has('p-motion-velocity'),false);
+  assert.deepEqual(hrefs(motion.labs),['#/experiments/motion/from/p-motion-velocity']);
+  assert.equal(motion.practice.href,'#/practice/concept/p-motion-velocity');
+  assert.deepEqual(knowledgeActions({id:'missing'}),{course:null,labs:[],code:[],practice:null,chapterLabs:[],chapterCode:[]});
+});
+
+test('图形方向的线代补学可从矩阵实验返回精确的线性变换章', () => {
+  const transform = actions('k-linear-transform');
+  assert.equal(transform.course.href,'#/learn/math-linear/linear-transform');
+  assert.deepEqual(hrefs(transform.labs),['#/experiments/matrix/from/k-linear-transform']);
+  assert.ok(!transform.chapterLabs.some(lab => lab.id === 'matrix'));
+  const graphics = actions('n-cs-graphics-homogeneous-transforms');
+  assert.equal(graphics.labs[0].href,'#/experiments/affine2D/from/n-cs-graphics-homogeneous-transforms');
+  assert.ok(graphics.chapterLabs.some(lab => lab.href === '#/experiments/matrix/from/n-cs-graphics-homogeneous-transforms'));
+});
+
+test('合并日程区间不会推荐求根实验，数值案例仍能打开二分求根', () => {
+  const interval = knowledge.find(node => node.chapterId === 'cs-program-design-interval-case');
+  const numerical = knowledge.find(node => node.chapterId === 'numerical-case');
+  assert.ok(interval && numerical);
+  assert.ok(!labLessons('bisection').some(({chapter}) => chapter.id === interval.chapterId));
+  const intervals = knowledgeActions(interval);
+  const numbers = knowledgeActions(numerical);
+  assert.deepEqual(intervals.labs.map(lab => lab.href), ['#/experiments/intervalMerge/from/' + interval.id]);
+  assert.deepEqual(intervals.code.map(task => task.href), ['#/code/device-occupancy-intervals']);
+  assert.ok(![...intervals.labs,...intervals.chapterLabs].some(lab => lab.id === 'bisection'));
+  assert.ok([...numbers.labs,...numbers.chapterLabs].some(lab => lab.href === '#/experiments/bisection/from/' + numerical.id));
+});
+
+test('全部知识点的精准题目、课程资源和实验锚点都可核对', () => {
+  const courseById = new Map(courses.map(course => [course.id,course]));
+  const nodeById = new Map(knowledge.map(node => [node.id,node]));
+  const conceptsWithQuestions = new Set(questions.map(question => question.concept));
+  const surfacedCode = new Set();
+
+  for (const node of knowledge) {
+    const { id,courseId,chapterId } = node;
+    const course = courseById.get(courseId);
+    const chapter = course.chapters.find(item => item.id === chapterId);
+    const scope = computerKnowledgeIds.has(id) ? 'computer' : 'all';
+    const authored = chapterActionLinks(course,chapter,{conceptId:id,scope});
+    const resolved = knowledgeActions(node);
+    assert.equal(resolved.course.href,'#/learn/' + courseId + '/' + chapterId,id);
+    assert.equal(resolved.course.label,chapter.title,id);
+    assert.equal(resolved.practice?.href,conceptsWithQuestions.has(id) ? '#/practice/concept/' + id : undefined,id);
+
+    const exact = codingExercises.filter(exercise => exercise.links.graph === '#/map/node/' + id).map(exercise => exercise.id);
+    assert.deepEqual(resolved.code.map(({id}) => id),exact,id);
+    exact.forEach(codeId => surfacedCode.add(codeId));
+    assert.deepEqual(resolved.chapterCode,authored.code.filter(item => !exact.includes(item.id)),id);
+
+    const allLabs = [...resolved.labs,...resolved.chapterLabs];
+    assert.equal(new Set(allLabs.map(({id}) => id)).size,allLabs.length,id);
+    assert.ok(authored.labs.every(item => allLabs.some(candidate => candidate.href === item.href)),id);
+    for (const lab of allLabs.filter(item => item.href.startsWith('#/experiments/'))) {
+      const [,,labId,from,origin] = lab.href.split('/');
+      assert.ok(Object.hasOwn(labDefinitions,labId),lab.href);
+      if (scope === 'computer') assert.ok(computerLabIds.has(labId),lab.href);
+      if (!origin) continue;
+      const owner = nodeById.get(origin);
+      assert.equal(from,'from',lab.href);
+      assert.ok(labLessons(labId).some(({course,chapter}) => course.id === owner?.courseId && chapter.id === owner?.chapterId),lab.href);
+    }
+  }
+
+  assert.deepEqual(surfacedCode,new Set(codingExercises.map(({id}) => id)));
+});
+
+test('课程方向明确声明的补学实验均可回到对应章节', () => {
+  for (const {support} of computerModules) {
+    for (const {courseId,chapterId,labId} of support) {
+      if (!labId) continue;
+      const node = knowledge.find(item => item.courseId === courseId && item.chapterId === chapterId);
+      assert.ok(node,chapterId);
+      assert.ok(knowledgeActions(node).labs.some(({id,href}) => id === labId && href === '#/experiments/' + labId + '/from/' + node.id),chapterId);
+    }
+  }
+});

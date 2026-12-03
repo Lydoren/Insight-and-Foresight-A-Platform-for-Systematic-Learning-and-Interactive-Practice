@@ -13,6 +13,11 @@ export const nativeJsonExerciseIds = Object.freeze([
   'depth-buffer-replay',
   'diffuse-lighting',
   'affine-transform-replay',
+  'device-occupancy-intervals',
+  'logic-gate-trace',
+  'direct-cache-trace',
+  'page-fault-counter',
+  'scheduler-log-metrics',
 ]);
 export const nativeExerciseIds = Object.freeze([...integerExerciseIds, ...nativeJsonExerciseIds]);
 export const nativeLanguageFiles = Object.freeze({
@@ -125,6 +130,28 @@ function dispatchInput(operations) {
   }, 1, 18);
 }
 
+function schedulerLogInput({ jobs, runs }) {
+  const isTime = value => Number.isSafeInteger(value) && value >= 0;
+  const arrivals = new Map();
+  if (!entries(jobs, job => {
+    if (!plainObject(job) || !jsonText(job.id) || job.id.length === 0
+      || !isTime(job.arrival) || arrivals.has(job.id)) return false;
+    arrivals.set(job.id, job.arrival);
+    return true;
+  })) return false;
+
+  const seen = new Set();
+  let previousEnd = 0;
+  const valid = entries(runs, run => {
+    if (!plainObject(run) || !arrivals.has(run.id) || !isTime(run.start) || !isTime(run.end)
+      || run.start < arrivals.get(run.id) || run.start < previousEnd || run.start >= run.end) return false;
+    previousEnd = run.end;
+    seen.add(run.id);
+    return true;
+  });
+  return valid && seen.size === arrivals.size;
+}
+
 const jsonInputs = {
   'stable-work-order': ({ orders }) => entries(orders, item =>
     plainObject(item) && jsonText(item.id) && Number.isSafeInteger(item.priority))
@@ -151,6 +178,15 @@ const jsonInputs = {
   'diffuse-lighting': ({ normal, light, material, strength }) => direction(normal) && direction(light)
     && vector(material, unitReal) && unitReal(strength),
   'affine-transform-replay': affineInput,
+  'device-occupancy-intervals': ({ appointments }) => entries(appointments, interval =>
+    entries(interval, value => integerIn(value, 0, 1440), 2, 2) && interval[0] < interval[1], 0, 48),
+  'logic-gate-trace': ({ gate, inputs }) => ['AND', 'OR', 'XOR'].includes(gate)
+    && entries(inputs, row => entries(row, bit => bit === 0 || bit === 1, 3, 3), 0, 24),
+  'direct-cache-trace': ({ lineBytes, addresses }) => [2, 4, 8].includes(lineBytes)
+    && entries(addresses, value => integerIn(value, 0, 63), 0, 64),
+  'page-fault-counter': ({ capacity, pages }) => integerIn(capacity, 1, 8)
+    && entries(pages, value => integerIn(value, 0, 31), 0, 60),
+  'scheduler-log-metrics': schedulerLogInput,
 };
 
 export function readNativeCaseInput(exercise, input) {

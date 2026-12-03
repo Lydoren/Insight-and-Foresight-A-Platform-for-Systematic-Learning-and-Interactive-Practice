@@ -56,6 +56,10 @@ const parcelPut = (key, value) => ({ type: 'put', key, value });
 const parcelGet = key => ({ type: 'get', key });
 const parcelDelete = key => ({ type: 'delete', key });
 const slotResult = (probes, result) => ({ probes, result });
+const truthTableInputs = [[0, 0, 0], [0, 0, 1], [0, 1, 0], [0, 1, 1],
+  [1, 0, 0], [1, 0, 1], [1, 1, 0], [1, 1, 1]];
+const gateComparisonInputs = [[1, 1, 0], [1, 1, 1], [0, 1, 0], [1, 0, 1]];
+const truthTableRows = (...rows) => rows.map(([first, output]) => ({ first, output }));
 const fifoTrace = [0, 1, 2, 3, 0, 1, 4, 0, 1, 2, 3, 4];
 const dnsOldAddress = '192.0.2.10';
 const dnsNewAddress = '198.51.100.20';
@@ -705,6 +709,157 @@ export const codingExercises = [
     ],
   },
   {
+    id: 'device-occupancy-intervals',
+    title: '核对设备预约的占用与重叠时间',
+    level: 'foundation',
+    summary: '合并半开区间，分别核算设备被预约的时长和有冲突的时长。',
+    task: '根据一整天的预约记录整理实际占用时段。重复或重叠的预约只占用同一台设备，核算冲突时，每分钟即使同时有三条以上预约，也只计一次。',
+    input: 'appointments 是预约列表，每项为 [start, end]。时间以当天零点后的整数分钟表示，起点计入预约，终点不计入。',
+    output: '返回 {ranges, occupied, overlap}。ranges 按起点排序，包含合并后的区间。occupied 是被至少一条预约覆盖的分钟数，overlap 是被至少两条预约覆盖的分钟数。',
+    constraints: [
+      '允许 0 至 48 条预约。起点和终点都是 0 至 1440 的整数，且起点小于终点。1440 表示下一天的零点。',
+      '输入可能乱序，也可能有相同的预约。若需要排序，先复制列表，保留原记录顺序。',
+      '合并相交或紧邻的预约。两个区间只有终点和起点重合时，占用连续，该交界不增加重叠时长。',
+      '没有预约时 ranges 为空，occupied 和 overlap 都为 0。',
+    ],
+    pseudocode: [
+      '整理起止时刻，或逐分钟统计有多少条预约覆盖当前分钟。',
+      '逐段累加并发数至少为 1 的时长。把相邻的占用段连接起来，整理出合并后的 ranges。',
+      '另计并发数至少为 2 的时长。同一段只累加一次，得到 overlap。',
+    ],
+    hints: [
+      '[9,15) 占 9 至 14 这六个整分钟。与 [15,20) 相接时两段能合并，15 不会被两段同时覆盖。',
+      '三条记录同时占用一分钟时，原预约时长之和会计三次。结果中的 overlap 在这一分钟只增加 1。',
+    ],
+    links: links('cs-program-design', 'cs-program-design-interval-case', 'n-cs-program-design-interval-case', {
+      lab: '#/experiments/intervalMerge/from/n-cs-program-design-interval-case',
+    }),
+    starters: withNativeStarters('device-occupancy-intervals',
+      'const { appointments } = input;', 'appointments = input["appointments"]'),
+    cases: [
+      example('三条乱序预约合成一个时段', { appointments: [[15, 20], [0, 10], [9, 15]] },
+        { ranges: [[0, 20]], occupied: 20, overlap: 1 }),
+      example('三重覆盖只计一次重叠时间', { appointments: [[2, 8], [0, 10], [4, 6]] },
+        { ranges: [[0, 10]], occupied: 10, overlap: 6 }),
+      check('保留空档，只合并邻接区间', { appointments: [[35, 40], [8, 10], [1, 4], [4, 6]] },
+        { ranges: [[1, 6], [8, 10], [35, 40]], occupied: 12, overlap: 0 }),
+      check('零点到次日零点只接续不重叠', { appointments: [[1439, 1440], [0, 1], [1, 1439]] },
+        { ranges: [[0, 1440]], occupied: 1440, overlap: 0 }),
+      check('重复预约计作两条记录', { appointments: [[100, 110], [100, 110], [108, 113]] },
+        { ranges: [[100, 113]], occupied: 13, overlap: 10 }),
+      check('空预约列表', { appointments: [] }, { ranges: [], occupied: 0, overlap: 0 }),
+    ],
+  },
+  {
+    id: 'logic-gate-trace',
+    title: '逐行复算组合逻辑的真值表',
+    level: 'foundation',
+    summary: '保留每行的中间信号与输出，用相同的三个输入比较 AND、OR 和 XOR。',
+    task: '给组合电路写一个真值表核对程序。先把 A 和 B 送入指定的逻辑门，再将该门的结果与 C 做异或。记录两级信号，方便对照实验定位哪一层出现差异。',
+    input: '对象包含 gate 和 inputs。gate 为 AND（与）、OR（或）或 XOR（异或）。inputs 按给定顺序保存每一行的三个整数 [A, B, C]。',
+    output: '返回按输入顺序排列的数组 [{first, output}, ...]。first 是 A 通过指定逻辑门与 B 组合的结果，output 等于 first 与 C 的异或。两项都写成整数 0 或 1。',
+    constraints: [
+      'inputs 可以为空，最多 24 行。每行恰好包含三个整数 0 或 1。',
+      '只有两个输入都是 1 时 AND 为 1，至少一个为 1 时 OR 为 1，两个输入不同时 XOR 为 1。',
+      'C 只参与第二级计算。保留输入先后顺序和重复行，没有输入时返回空数组。',
+    ],
+    pseudocode: [
+      '为输出准备一个空数组，按顺序读取每一行的 A、B、C。',
+      '根据 gate 计算 A 与 B 的中间信号 first，再判断 first 与 C 是否不同。',
+      '把中间信号和输出组成一行追加到数组，直到处理完所有输入。',
+    ],
+    hints: [
+      '先试 110。选 OR 时 first 为 1，选 XOR 时 first 为 0。',
+      '第一级是 1、C 也是 1 时，第二级异或结果为 0。',
+    ],
+    links: links('cs-digital', 'digital-logic', 'a-digital-logic', {
+      lab: '#/experiments/gates/from/a-digital-logic',
+    }),
+    starters: withNativeStarters('logic-gate-trace',
+      'const { gate, inputs } = input;', 'gate, inputs = input["gate"], input["inputs"]'),
+    cases: [
+      example('与门的完整真值表', { gate: 'AND', inputs: truthTableInputs },
+        truthTableRows([0, 0], [0, 1], [0, 0], [0, 1], [0, 0], [0, 1], [1, 1], [1, 0])),
+      example('同组输入用或门', { gate: 'OR', inputs: gateComparisonInputs },
+        truthTableRows([1, 1], [1, 0], [1, 1], [1, 0])),
+      example('同组输入换异或门', { gate: 'XOR', inputs: gateComparisonInputs },
+        truthTableRows([0, 0], [0, 1], [1, 1], [1, 0])),
+      check('输入顺序与重复行', { gate: 'XOR', inputs: [[0, 1, 1], [1, 1, 0], [0, 1, 1], [0, 0, 1], [1, 1, 0]] },
+        truthTableRows([1, 0], [0, 0], [1, 0], [0, 1], [0, 0])),
+      check('没有输入就没有结果', { gate: 'OR', inputs: [] }, []),
+      check('完整记录允许 24 行', { gate: 'OR', inputs: [...truthTableInputs, ...truthTableInputs, ...truthTableInputs] },
+        Array.from({ length: 3 }, () => truthTableRows([0, 0], [0, 1], [1, 1], [1, 0], [1, 1], [1, 0], [1, 1], [1, 0])).flat()),
+    ],
+  },
+  {
+    id: 'direct-cache-trace',
+    title: '复算四行缓存的命中与替换',
+    level: 'systems',
+    summary: '把每个字节地址拆成标签、行索引和偏移，找出重复读取仍然未命中的原因。',
+    task: '同一份读地址记录在两种缓存行大小下出现了不同的命中次数。实现四行直接映射缓存，逐次核对每条读取是命中、调入还是替换。',
+    input: '对象含 lineBytes 和 addresses。lineBytes 是 2、4 或 8。addresses 是按读取顺序排列的字节地址数组。',
+    output: '返回 {accesses, rows, hits, misses}。accesses 的每项包含 {tag, row, offset, outcome}。rows 按行索引顺序保存最后的四个标签，空行写 null。hits 和 misses 是命中与未命中的次数。',
+    constraints: [
+      '地址为 0 到 63 的整数，最多 64 条，可以为空。四行缓存初始全为空。',
+      '块号是地址整除行字节数，行索引是块号除以 4 的余数。标签是块号整除 4，偏移是地址除以行字节数的余数。',
+      '同一行已有相同标签时结果为 hit。空行首次使用为 fill，已有其他标签时为 replace。fill 和 replace 都算未命中，并将标签写入该行。',
+      '逐条处理并保持输入顺序。标签 0 有效，空访问的四行均为 null，命中与未命中均为 0。',
+    ],
+    pseudocode: [
+      '用四个空槽记录缓存行，准备命中计数和访问记录。',
+      '按原顺序拆分地址，在对应行比较旧标签，记录本次状态。',
+      '需要调入或替换时更新该行。完成后返回访问记录、四行标签和计数。',
+    ],
+    hints: [
+      '按四字节行读取 0 和 16，它们的块号不同，行索引都是 0。',
+      '先判定旧行状态，再更新标签。否则每条读取看起来都会命中。',
+    ],
+    links: links('cs-memory', 'cs-memory-4', 'n-cs-memory-4', {
+      lab: '#/experiments/cacheAddress/from/n-cs-memory-4',
+    }),
+    starters: withNativeStarters('direct-cache-trace',
+      'const { lineBytes, addresses } = input;', 'line_bytes, addresses = input["lineBytes"], input["addresses"]'),
+    cases: [
+      example('四字节行中反复替换', { lineBytes: 4, addresses: [0, 16, 0, 16, 0, 16, 0, 16] }, {
+        accesses: [{ tag: 0, row: 0, offset: 0, outcome: 'fill' },
+          ...[1, 0, 1, 0, 1, 0, 1].map(tag => ({ tag, row: 0, offset: 0, outcome: 'replace' }))],
+        rows: [1, null, null, null], hits: 0, misses: 8,
+      }),
+      example('八字节行中两个块各占一行', { lineBytes: 8, addresses: [0, 16, 0, 16, 0, 16, 0, 16] }, {
+        accesses: [{ tag: 0, row: 0, offset: 0, outcome: 'fill' }, { tag: 0, row: 2, offset: 0, outcome: 'fill' },
+          ...[0, 2, 0, 2, 0, 2].map(row => ({ tag: 0, row, offset: 0, outcome: 'hit' }))],
+        rows: [0, null, 0, null], hits: 6, misses: 2,
+      }),
+      check('不同行内偏移共享一个块', { lineBytes: 4, addresses: [4, 5, 7, 7, 4] }, {
+        accesses: [{ tag: 0, row: 1, offset: 0, outcome: 'fill' },
+          ...[1, 3, 3, 0].map(offset => ({ tag: 0, row: 1, offset, outcome: 'hit' }))],
+        rows: [null, 0, null, null], hits: 4, misses: 1,
+      }),
+      check('替换后再次读取旧标签', { lineBytes: 2, addresses: [0, 1, 8, 9, 1] }, {
+        accesses: [
+          { tag: 0, row: 0, offset: 0, outcome: 'fill' },
+          { tag: 0, row: 0, offset: 1, outcome: 'hit' },
+          { tag: 1, row: 0, offset: 0, outcome: 'replace' },
+          { tag: 1, row: 0, offset: 1, outcome: 'hit' },
+          { tag: 0, row: 0, offset: 1, outcome: 'replace' },
+        ],
+        rows: [0, null, null, null], hits: 2, misses: 3,
+      }),
+      check('最高地址与标签 0 争用末行', { lineBytes: 2, addresses: [62, 63, 6, 63] }, {
+        accesses: [
+          { tag: 7, row: 3, offset: 0, outcome: 'fill' },
+          { tag: 7, row: 3, offset: 1, outcome: 'hit' },
+          { tag: 0, row: 3, offset: 0, outcome: 'replace' },
+          { tag: 7, row: 3, offset: 1, outcome: 'replace' },
+        ],
+        rows: [null, null, null, 7], hits: 1, misses: 3,
+      }),
+      check('没有读取时四行都是空的', { lineBytes: 8, addresses: [] }, {
+        accesses: [], rows: [null, null, null, null], hits: 0, misses: 0,
+      }),
+    ],
+  },
+  {
     id: 'dns-cache-replay',
     title: '复算域名切换后的缓存应答',
     level: 'systems',
@@ -803,7 +958,8 @@ export const codingExercises = [
     links: links('cs-os', 'cs-os-working-set', 'n-cs-os-working-set', {
       lab: '#/experiments/virtualMemoryTrace/from/n-cs-os-working-set',
     }),
-    starters: starters('const { capacity, pages } = input;', 'capacity, pages = input["capacity"], input["pages"]'),
+    starters: withNativeStarters('page-fault-counter',
+      'const { capacity, pages } = input;', 'capacity, pages = input["capacity"], input["pages"]'),
     cases: [
       example('三个页框', { capacity: 3, pages: fifoTrace }, { faults: 9, evicted: [0, 1, 2, 3, 0, 1] }),
       example('同一序列用四个页框', { capacity: 4, pages: fifoTrace }, { faults: 10, evicted: [0, 1, 2, 3, 4, 0] }),
@@ -819,7 +975,7 @@ export const codingExercises = [
     level: 'systems',
     summary: '从时间片回放计算首次响应时间、周转时间和实际 CPU 用时。',
     task: '读取单核调度留下的完整日志，核算每个任务从到达到首次运行、从到达到完成，以及实际占用 CPU 的时间。',
-    input: 'jobs 是任务列表，每项含 id 和 arrival。runs 是运行片段，每项含 id、start 和 end。所有时间均以毫秒计。',
+    input: 'jobs 是任务列表，每项含 id 和 arrival。runs 是运行片段，每项含 id、start 和 end。所有时间均为非负整数毫秒，最大值为 9,007,199,254,740,991。',
     output: '按 jobs 的原有顺序返回 [{id, response, turnaround, cpu}]。响应时间为首次片段的 start 减到达时刻，周转时间为最后片段的 end 减到达时刻，CPU 用时为该任务各运行片段的 end 减 start 之和。',
     constraints: [
       'jobs 的 id 是唯一非空字符串。每个运行片段都属于已列任务，且运行时刻不早于该任务到达。',
@@ -838,7 +994,8 @@ export const codingExercises = [
     links: links('cs-os', 'cs-os-cpu-scheduling', 'n-cs-os-cpu-scheduling', {
       lab: '#/experiments/scheduler/from/n-cs-os-cpu-scheduling',
     }),
-    starters: starters('const { jobs, runs } = input;', 'jobs, runs = input["jobs"], input["runs"]'),
+    starters: withNativeStarters('scheduler-log-metrics',
+      'const { jobs, runs } = input;', 'jobs, runs = input["jobs"], input["runs"]'),
     cases: [
       example('本章两毫秒时间片轮转', {
         jobs: [{ id: 'A', arrival: 0 }, { id: 'B', arrival: 0 }, { id: 'C', arrival: 0 }],

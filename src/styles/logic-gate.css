@@ -1,0 +1,275 @@
+.logic-gate-page,
+.logic-gate-lab {
+  --logic-navy: #082536;
+  --logic-ink: #172a3e;
+  --logic-teal: #51eee4;
+  --logic-gold: #ffbc49;
+  --logic-cream: #fff3e2;
+  color: var(--logic-ink);
+}
+
+.logic-gate-page {
+  width: min(1510px, calc(100% - clamp(16px, 4vw, 48px)));
+  margin: 0 auto;
+  padding: 0 0 2rem;
+}
+
+.logic-crumb {
+  display: flex;
+  min-height: 46px;
+  flex-wrap: wrap;
+  gap: 0 .65rem;
+  align-items: center;
+  font-weight: 700;
+}
+
+.logic-crumb a { display: inline-flex; gap: .35rem; align-items: center; }
+.logic-crumb .exp-return-lesson { margin-inline-start: auto; }
+
+.logic-hero {
+  position: relative;
+  display: flex;
+  isolation: isolate;
+  overflow: hidden;
+  align-items: center;
+  min-height: clamp(176px, 19vw, 245px);
+  margin-bottom: clamp(10px, 1.3vw, 18px);
+  border-radius: 16px;
+  background: #051c29;
+  color: #fff4e9;
+}
+
+.logic-hero picture { position: absolute; inset: 0 0 0 auto; width: 73%; z-index: -2; }
+.logic-hero picture img { width: 100%; height: 100%; object-fit: contain; object-position: right center; }
+.logic-hero::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #051c29 12%, #051c29ed 34%, #051c292b 64%, transparent 73%);
+  content: "";
+}
+.logic-hero > div { padding: clamp(14px, 3.4vw, 52px); width: 55%; }
+.logic-hero h1 {
+  margin: 0;
+  padding-inline-start: .24em;
+  border-inline-start: .14em solid var(--logic-teal);
+  color: #fff5e7;
+  font: 750 clamp(29px, 4.2vw, 62px)/1.08 ZhiweiTitle, NotoSC, sans-serif;
+}
+.logic-gate-page .logic-hero p { margin: .55rem 0 0; color: #fff5e7; font-size: clamp(16px, 1.8vw, 25px); font-weight: 650; }
+
+.logic-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+  gap: clamp(9px, 1vw, 16px);
+  align-items: stretch;
+}
+.logic-console,
+.logic-table-panel { min-width: 0; padding: clamp(12px, 1.7vw, 24px); border-radius: 16px; }
+.logic-console {
+  display: flex;
+  flex-direction: column;
+  color: #fff7e9;
+  background: radial-gradient(ellipse at 57% 44%, #113c50 0, var(--logic-navy) 64%, #051c28 100%);
+  border: 1px solid #31566b;
+  box-shadow: inset 0 1px 12px #1f45526b;
+}
+.logic-gates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-inline: auto; width: min(92%, 490px); }
+.logic-gates button,
+.logic-bit {
+  min-height: 44px;
+  border: 1px solid #54bcce;
+  border-radius: 9px;
+  background: #0e3a50;
+  color: #fff8ea;
+  font: 750 clamp(16px, 1.65vw, 24px)/1 JetBrains, monospace;
+  cursor: pointer;
+}
+.logic-gates button[aria-pressed="true"] {
+  border-color: var(--logic-gold);
+  box-shadow: 0 0 14px #ffb53d7f, inset 0 0 13px #ffab3b82;
+  background: #79501f;
+}
+.logic-gates button:hover { border-color: #ffecbd; }
+
+.logic-circuit { position: relative; width: 100%; aspect-ratio: 600 / 266; margin: auto 0; }
+.logic-circuit svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.logic-circuit path { stroke-linecap: round; stroke-linejoin: round; }
+.logic-circuit [data-logic-wire] {
+  fill: none;
+  stroke: #52768a;
+  stroke-width: 3.6;
+  transition: stroke .18s ease, filter .18s ease;
+}
+.logic-circuit [data-level="1"] { stroke: var(--logic-teal); filter: drop-shadow(0 0 4px #39dacb); }
+.logic-circuit [data-level="hidden"] { stroke-dasharray: 6 6; }
+.logic-symbol path { fill: #0b334a; stroke: #69c7d7; stroke-width: 3; }
+.logic-symbol path + path { fill: none; }
+.logic-symbol text { fill: #fff5e4; font: 750 25px JetBrains, monospace; text-anchor: middle; }
+.logic-bit,
+.logic-result {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  transform: translateY(-50%);
+  font: 750 clamp(15px, 2.1vw, 28px)/1 JetBrains, monospace;
+  white-space: nowrap;
+}
+.logic-bit { left: 1.5%; width: 15.5%; min-height: 44px; padding: 0 clamp(3px, .6vw, 9px); border-color: #38596b; }
+.logic-bit[aria-pressed="true"] { border-color: var(--logic-teal); box-shadow: 0 0 9px #49dbd384; }
+.logic-bit[aria-pressed="true"] strong { color: #82fff2; }
+.logic-bit[data-logic-toggle="a"] { top: 20.68%; }
+.logic-bit[data-logic-toggle="b"] { top: 43.98%; }
+.logic-bit[data-logic-toggle="c"] { top: 77.82%; }
+.logic-result strong {
+  padding: .14em .28em;
+  border: 1px solid #65c8d8;
+  border-radius: 5px;
+  color: #9dfffa;
+  background: #0a2738;
+}
+.logic-intermediate { left: 50%; top: 31%; }
+.logic-final { left: 86.5%; top: 70.3%; }
+.logic-equation { margin: 2px 0 8px; text-align: center; font: 650 clamp(14px, 1.55vw, 20px)/1.5 JetBrains, monospace; color: #c3f2ef; }
+
+.logic-console .lab-timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 9px 0 0;
+  margin: 0;
+  border-radius: 0;
+  border-top: 1px solid #325365;
+  background: transparent;
+}
+.logic-console .lab-timeline button,
+.logic-console .lab-speed select {
+  min-height: 44px;
+  padding: 4px 5px;
+  border-color: #577e8e;
+  background: #12394b;
+  color: #fff8ed;
+  font: 700 clamp(14px, 1.28vw, 18px)/1.2 NotoSC, sans-serif;
+}
+.logic-console .lab-timeline button.primary {
+  order: 2;
+  background: linear-gradient(145deg, #ffcf75, var(--logic-gold));
+  color: #261b0d;
+}
+.logic-console .lab-timeline [data-playback="previous"] { order: 1; }
+.logic-console .lab-timeline [data-playback="next"] { order: 3; }
+.logic-console .lab-timeline-track { order: 4; grid-column: 1 / -1; min-width: 0; min-height: 36px; }
+.logic-console .lab-timeline-track > span,
+.logic-console .lab-speed { color: #d8ecf2; font-size: 14px; }
+.logic-console .lab-timeline-track input { accent-color: var(--logic-gold); }
+.logic-console .lab-speed select { padding-inline: 8px; }
+.logic-console .lab-timeline-settings { order: 5; grid-column: 1 / -1; }
+.logic-console .lab-timeline-settings summary {
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d8ecf2;
+  font-size: 14px;
+  cursor: pointer;
+}
+.logic-console .lab-timeline-settings > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.logic-table-panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #dbc09e;
+  background: linear-gradient(154deg, #fff7e9, var(--logic-cream));
+}
+.logic-table-panel h3 { margin: 0; color: var(--logic-ink); font: 750 clamp(24px, 2.5vw, 36px)/1.2 ZhiweiTitle, NotoSC, sans-serif; }
+.logic-table-panel p { margin: 6px 0 10px; font-size: clamp(15px, 1.25vw, 18px); }
+.logic-table-wrap { overflow: hidden; border: 1px solid #d7b994; border-radius: 10px; }
+.logic-table-panel table { width: 100%; table-layout: fixed; border-collapse: collapse; font: 650 clamp(15px, 1.6vw, 21px)/1.15 JetBrains, monospace; text-align: center; }
+.logic-table-panel table :is(td,th) { border: 1px solid #e2cbb0; padding: 0; text-align: center; }
+.logic-table-panel table th { height: 36px; background: #f7dec0; }
+.logic-table-panel table abbr { text-decoration: none; }
+.logic-table-panel tbody tr { background: #fff7e9; cursor: pointer; }
+.logic-table-panel tbody tr:hover { background: #ffe8be; }
+.logic-table-panel tbody tr[data-active] { background: var(--logic-gold); color: #21190e; }
+.logic-table-panel td button {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.logic-table-panel td button:focus-visible { position: relative; z-index: 1; outline-offset: -4px; }
+.logic-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+.logic-actions :is(a,button),
+.logic-guess button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 1px solid #7b6c55;
+  border-radius: 8px;
+  background: #fff9ed;
+  color: var(--logic-ink);
+  font: 750 clamp(14px, 1.25vw, 18px)/1.25 NotoSC, sans-serif;
+  text-decoration: none;
+}
+.logic-actions a { flex: 1 1 auto; border-color: #117585; background: #20cbd0; color: #102637; }
+.logic-actions button:disabled { opacity: .54; }
+.logic-actions a:hover { background: #60e4e5; }
+.logic-guess:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 9px; }
+.logic-guess button { min-width: 44px; }
+.logic-guess span { margin-inline-end: auto; font-weight: 700; }
+.logic-table-panel .logic-feedback:empty { display: none; }
+.logic-gate-lab .advanced-formula,
+.logic-gate-lab[data-logic-baseline="false"] .advanced-metrics,
+.logic-gate-lab[data-logic-predicting="true"] :is(.advanced-metrics, .advanced-model-feedback, .advanced-baseline-tools) { display: none; }
+.logic-gate-lab .advanced-baseline-tools { margin-top: 16px; }
+.logic-gate-page .exp-related { margin-top: 18px; }
+.logic-gate-page .exp-related h2 { display: flex; align-items: center; gap: .45rem; margin: 0 0 .65rem; }
+.logic-gate-page .exp-related > div { display: flex; flex-wrap: wrap; gap: .56rem; }
+.logic-gate-page .exp-related-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .48rem .75rem;
+  border: 1px solid #d3bc9b;
+  border-radius: 8px;
+  background: var(--logic-cream);
+  color: var(--logic-ink);
+}
+.logic-gate-page .exp-related-link .icon { flex: none; }
+
+@media (max-width: 835px) {
+  .logic-workspace { grid-template-columns: minmax(0, 1fr); }
+  .logic-console, .logic-table-panel { padding: 12px; }
+}
+@media (max-width: 640px) {
+  .logic-crumb { gap: .12rem .5rem; font-size: 14px; }
+  .logic-crumb > span { display: none; }
+  .logic-crumb .exp-return-lesson { margin-inline-start: 0; }
+  .logic-hero { min-height: 135px; border-radius: 13px; }
+  .logic-hero picture { width: 61%; }
+  .logic-hero picture img { object-fit: cover; object-position: center; }
+  .logic-hero::after { background: linear-gradient(90deg, #051c29 16%, #051c29eb 36%, #051c2948 61%, transparent 74%); }
+  .logic-hero > div { width: 58%; padding: 12px; }
+  .logic-hero h1 { font-size: clamp(23px, 5.9vw, 33px); white-space: nowrap; }
+  .logic-gate-page .logic-hero p { margin-top: .42rem; font-size: 15px; line-height: 1.4; }
+  .logic-gates { gap: 7px; }
+  .logic-circuit { min-height: 202px; }
+  .logic-bit { left: .5%; width: 16.5%; }
+  .logic-table-panel td button { min-height: 42px; }
+  .logic-console .lab-timeline button { white-space: normal; }
+  .logic-gate-page .exp-related-link { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logic-circuit [data-logic-wire] { transition: none; }
+}
+.reduce-motion .logic-circuit [data-logic-wire] { transition: none; }

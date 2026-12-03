@@ -11,6 +11,11 @@ import { nativeCaseFormat } from '../../assets/native-coding/native-case.mjs';
 import { graphBfsExerciseId, graphCodingCase, graphTraversalExerciseId } from '../tools/graph-coding-bridge.js';
 import { rasterCodingCase, rasterCoverageExerciseId } from '../tools/raster-coding-bridge.js';
 import { affineCodingCase, affineExerciseId } from '../tools/affine-transform.js';
+import { cacheCodingCase, cacheTraceExerciseId } from '../tools/cache-coding-bridge.js';
+import { pagingCodingCase, pagingExerciseId } from '../tools/paging-coding-bridge.js';
+import { schedulingCodingCase, schedulingExerciseId } from '../tools/scheduling-coding-bridge.js';
+import { logicGateCodingCase, logicGateExerciseId } from '../tools/logic-gate-bridge.js';
+import { intervalCodingCase, intervalExerciseId } from '../tools/interval-merge.js';
 import {
   cableEchoCodingCase, cableEchoExerciseId,
   compilerCodingCase, compilerExerciseId,
@@ -72,7 +77,11 @@ const labInputLabels = {
   [studyMinutesExerciseId]:'本次学习记录',
   [filteredStudyMinutesExerciseId]:'本次学习记录',
   [kmeansExerciseId]:'本次传感器坐标',
-  'scheduler-log-metrics':'本次调度记录',
+  [cacheTraceExerciseId]:'本次缓存访问',
+  [pagingExerciseId]:'本次虚拟页访问',
+  [schedulingExerciseId]:'本次调度记录',
+  [logicGateExerciseId]:'本次电路的八组输入',
+  [intervalExerciseId]:'本次设备预约记录',
   [compilerExerciseId]:'本次编译指令',
   'snapshot-visible-value':'本次事务快照',
 };
@@ -91,6 +100,11 @@ const linkLabCases = {
   [projectionExerciseId]: projectionCodingCase,
   [rasterCoverageExerciseId]: rasterCodingCase,
   [affineExerciseId]: affineCodingCase,
+  [cacheTraceExerciseId]: cacheCodingCase,
+  [pagingExerciseId]: pagingCodingCase,
+  [schedulingExerciseId]: token => token === undefined ? readLabCodingCase(schedulingExerciseId) : schedulingCodingCase(token),
+  [logicGateExerciseId]: logicGateCodingCase,
+  [intervalExerciseId]: intervalCodingCase,
   [stableSortExerciseId]: stableSortCodingCase,
   [pathExerciseId]: pathCodingCase,
   [graphBfsExerciseId]: token => graphCodingCase(graphBfsExerciseId, token),
@@ -220,6 +234,10 @@ export function codingWorkspacePage(id, showTrace = false, sampleId, { catalogue
   const source = readCodeDraft(exercise.id,language) ?? exercise.starters[language];
   const sample = exercise.cases.find(item=>item.example);
   const labCase = showTrace ? labCaseFor(exercise, sampleId) : null;
+  const customLimit = customInputLimitFor(exercise.id);
+  const customInput = (labCase ?? sample).input;
+  const formattedInput = pretty(customInput);
+  const initialInput = formattedInput.length <= customLimit ? formattedInput : JSON.stringify(customInput);
   const neighbouring = codingExercises.filter(item=>item.level===exercise.level);
   const compact = globalThis.matchMedia?.('(max-width: 680px)').matches;
   const paths = levels.map(([key,title,image])=>{
@@ -280,7 +298,7 @@ export function codingWorkspacePage(id, showTrace = false, sampleId, { catalogue
     +'<div class="cw-result-body" data-code-result>'+resultFields(labCase ?? sample, undefined, labCase?.replay)+'</div>'
     +'<details class="cw-custom-panel"><summary>试一组自定义输入</summary>'
     +'<label for="cw-custom-input">输入 JSON</label><textarea id="cw-custom-input" data-code-custom-input aria-describedby="cw-custom-error"'
-    +' maxlength="'+customInputLimitFor(exercise.id)+'" spellcheck="false" autocapitalize="off" autocomplete="off" rows="5">'+esc(pretty((labCase??sample).input))+'</textarea>'
+    +' maxlength="'+customLimit+'" spellcheck="false" autocapitalize="off" autocomplete="off" rows="5">'+esc(initialInput)+'</textarea>'
     +'<p id="cw-custom-error" role="alert" data-code-custom-error hidden></p>'
     +'<div class="cw-custom-actions"><button type="button" data-code-run="custom">运行自定义输入</button>'
     +'<button type="button" data-code-stop-custom disabled>停止运行</button>'

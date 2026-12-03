@@ -36,7 +36,7 @@ const systemLabs = new Set(['cacheAddress','gates','instruction','paging','pipel
   'deadlockBench','embeddedSampling','prefixForwarding','queueFeedback','lostUpdate','parallelReduction',
   'distributedQuorum','replicaRead','journalingRecovery','floatRounding']);
 const buildLabs = new Set(['pointingTargets','queryPlan','externalMerge','stateWorkflow','imageConvolution','affine2D','triangleRaster','depthBuffer','diffuseLighting','hash','eventDeduplication','compilerTrace','transactionReplay','sqlWorkbench','gitMerge']);
-const starterOrder = ['textBytes','studyMinutes','binary','gates','cacheAddress','matrix','ruleInference','stateWorkflow','switchLearning','dnsCache','instruction','scheduler','virtualMemoryTrace','sqlWorkbench','transactionReplay','gitMerge','compilerTrace','sort','searchBenchmark','priorityQueue','hash','hashIndex','kmeans','thresholdEvaluation','circuit','queryPlan','taylor'];
+const starterOrder = ['textBytes','studyMinutes','binary','gates','cacheAddress','matrix','ruleInference','stateWorkflow','switchLearning','dnsCache','instruction','scheduler','virtualMemoryTrace','sqlWorkbench','transactionReplay','gitMerge','compilerTrace','sort','intervalMerge','searchBenchmark','priorityQueue','hash','hashIndex','kmeans','thresholdEvaluation','circuit','queryPlan','taylor'];
 const labRoute = href => href?.split('/').slice(0,3).join('/');
 
 function linkedCodingExercise(observation) {
@@ -52,6 +52,7 @@ function linkedCodingExercise(observation) {
 
 function extraTopicsFor(id) {
   const specialties = Object.keys(curatedTopics).filter(topic=>curatedTopics[topic].includes(id));
+  if(id==='compilerTrace') return ['systems',...specialties];
   return id==='hash' ? ['algorithm',...specialties] : specialties;
 }
 
@@ -84,6 +85,7 @@ const aliases = {
   virtualMemoryTrace:'virtual memory TLB 快表 地址转换缓存 页表 缺页 page fault 驻留 页框 局部性 页面置换 页面替换 replacement FIFO LRU 权限',
   textBytes:'Unicode UTF-8 UTF8 字符编码 文件大小',
   studyMinutes:'第一段代码 零基础 入门 逐行执行 变量 循环 条件 分支 累计 求和 学习用时 伪代码 JavaScript Python',
+  intervalMerge:'区间合并 半开区间 设备预约 累计占用 重叠分钟 时间轴 排序 扫描 interval merge',
   cableEcho:'TDR 时域反射 传输线 电缆 同轴 线缆 回波 开路 短路 端接 匹配 反射系数 示波器 电压 时延 线速 GPIO 传感器验收',
   kmeans:'K-means kmeans 无监督学习 聚类迭代 最近质心 簇内平方和 SSE 初始质心 分配 更新 空簇',
   binary:'binary search 有序数组 查找首个位置', sort:'sorting 排序稳定性 比较次数',

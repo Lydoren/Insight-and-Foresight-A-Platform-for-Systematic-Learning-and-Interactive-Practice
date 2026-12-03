@@ -38,13 +38,18 @@ test('目录从真实任务读取名称、章、语言、原始编辑地址与�
 });
 
 test('图形、数据、硬件和软件任务按真实主题归类，学习阶段独立',()=>{
-  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[37,4,9,5,10,5,4]);
-  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[37,4,14,12,7]);
+  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[40,5,9,5,12,5,4]);
+  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[40,6,14,13,7]);
   assert.deepEqual(ids(findCodingCatalogueEntries({topic:'graphics'})),
     ['affine-transform-replay','camera-grid-projection','depth-buffer-replay','diffuse-lighting','raster-coverage-audit']);
   assert.equal(entryById('sensor-log-audit').topic,'systems');
   assert.equal(entryById('sensor-log-audit').module.id,'embedded');
   assert.equal(entryById('cable-echo-check').topic,'systems');
+  assert.equal(entryById('direct-cache-trace').topic,'systems');
+  assert.equal(entryById('logic-gate-trace').topic,'systems');
+  assert.equal(entryById('logic-gate-trace').module.id,'hardware');
+  assert.equal(entryById('device-occupancy-intervals').topic,'foundation');
+  assert.equal(entryById('device-occupancy-intervals').module.id,'programming');
   assert.equal(entryById('three-way-config-merge').topic,'development');
   assert.equal(entryById('topic-report').topic,'development');
   assert.equal(entryById('kmeans-iteration').topic,'data');
@@ -68,7 +73,8 @@ test('按入门到科研的阶段呈现，每个阶段内先找先修课和前�
   const ordered = codingCatalogueEntries.map(entry=>sequence.get(entry.stage));
   assert.deepEqual(ordered,[...ordered].sort((a,b)=>a-b));
   const foundations = ids(findCodingCatalogueEntries({stage:'foundation'}));
-  assert.deepEqual(foundations,['utf8-byte-budget','study-minutes','filtered-study-minutes','valid-study-records']);
+  assert.deepEqual(foundations,['utf8-byte-budget','study-minutes','filtered-study-minutes','valid-study-records',
+    'device-occupancy-intervals','logic-gate-trace']);
   const graphics = ids(findCodingCatalogueEntries({topic:'graphics',stage:'algorithms'}));
   assert.ok(graphics.indexOf('camera-grid-projection') < graphics.indexOf('depth-buffer-replay'));
   assert.ok(graphics.indexOf('depth-buffer-replay') < graphics.indexOf('diffuse-lighting'));
@@ -86,6 +92,8 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
     ['电缆 TDR','cable-echo-check'],
     ['事务 SQL','snapshot-visible-value'],
     ['配对计时','paired-timing'],
+    ['真值表 XOR','logic-gate-trace'],
+    ['设备预约 半开区间','device-occupancy-intervals'],
     ['Ｋ－ＭＥＡＮＳ','kmeans-iteration'],
     ['KMeans','kmeans-iteration'],
   ]) assert.deepEqual(ids(findCodingCatalogueEntries({query})),[expected],query);
@@ -98,9 +106,10 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
   assert.deepEqual(findCodingCatalogueEntries({topic:'foundation',query:'深度缓冲'}),[]);
   for (const query of ['Java','C','C++','本机编译']) {
     assert.deepEqual(ids(findCodingCatalogueEntries({query})),[
-      'study-minutes','filtered-study-minutes','first-sensor-reading','service-queue','stable-dispatch-queue',
+      'study-minutes','filtered-study-minutes','device-occupancy-intervals','logic-gate-trace','first-sensor-reading','service-queue','stable-dispatch-queue',
       'parcel-hash-index','graph-route-bfs','graph-route-traversal','campus-route-costs','stable-work-order','knapsack-capacity-limit',
-      'affine-transform-replay','camera-grid-projection','depth-buffer-replay','diffuse-lighting','raster-coverage-audit',
+      'affine-transform-replay','camera-grid-projection','depth-buffer-replay','diffuse-lighting',
+      'direct-cache-trace','scheduler-log-metrics','page-fault-counter','raster-coverage-audit',
     ],query);
   }
 });

@@ -5,6 +5,7 @@ import { missing } from '../core/context.js';
 const indexIcons = {
   search: 'search', sort: 'layers', traversal: 'graph', weighted: 'route', knapsack: 'table',
   transform: 'graph', projection: 'cube', raster: 'table', depth: 'layers', lighting: 'sun',
+  'logic-gates': 'wave', 'stack-code': 'layers', 'cache-address': 'table', 'virtual-pages': 'route', 'cpu-scheduling': 'calendar',
 };
 
 const asset = name => 'assets/series-' + name + '.webp';
@@ -51,8 +52,8 @@ export function visualExperimentSeriesPage(id) {
       <nav class="vs-index" data-series-index aria-labelledby="vs-index-title">
         <h2 id="vs-index-title">${icon('layers')} 学习顺序</h2>
         <div class="vs-index-buttons">
-          ${steps.map((step, index) => `<button type="button" data-series-jump="${step.id}" aria-controls="series-step-${step.id}"${index === 0 ? ' aria-current="location"' : ''}>
-            ${icon(indexIcons[step.id])}<span>${esc(step.title)}</span></button>`).join('')}
+          ${steps.map((step, index) => `<button type="button" data-series-jump="${step.id}" aria-controls="series-step-${step.id}"${step.indexTitle ? ` aria-label="${esc(step.title)}"` : ''}${index === 0 ? ' aria-current="location"' : ''}>
+            ${icon(indexIcons[step.id])}<span class="vs-index-name">${esc(step.title)}</span>${step.indexTitle ? `<span class="vs-index-short" aria-hidden="true">${esc(step.indexTitle)}</span>` : ''}</button>`).join('')}
         </div>
       </nav>
       <section class="vs-content" aria-labelledby="vs-work-title">

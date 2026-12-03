@@ -27,6 +27,8 @@ export const computerLearningPaths = [
           ['学习函数与返回值', '#/learn/cs-programming/programming-functions'],
           ['写出累计用时函数', '#/code/study-minutes'],
           ['编写按门槛累计函数', '#/code/filtered-study-minutes'],
+          ['逐条合并设备预约', '#/experiments/intervalMerge/from/n-cs-program-design-interval-case'],
+          ['编写设备占用时间函数', '#/code/device-occupancy-intervals'],
           ['运行本机学习报告', '#/learn/cs-cli-project/cs-cli-project-aggregate'],
         ],
         checks: ['15、0、25 三段记录合计 40 分钟，空列表返回 0。', '定位每轮清零最早丢掉旧合计的位置，再用含相同用时的记录复跑测试。'],
@@ -170,12 +172,15 @@ export const computerLearningPaths = [
       {
         id: 'systems', title: '追踪地址转换与调度',
         deliverable: '用访问日志解释地址转换与缺页，再用调度事件区分就绪等待和设备阻塞。',
-        action: ['学习缺页处理', '#/learn/cs-memory/cs-memory-3'],
+        action: ['打开计算机系统实验系列', '#/computer-visual/series/systems'],
         resources: [
+          ['学习缺页处理', '#/learn/cs-memory/cs-memory-3'],
           ['推演一次虚拟地址访问', '#/experiments/virtualMemoryTrace/from/n-cs-memory-3'],
           ['对照工作集与页面替换', '#/learn/cs-os/cs-os-working-set'],
+          ['用代码复算 FIFO 缺页和淘汰次序', '#/code/page-fault-counter'],
           ['回放课堂轮转调度', '#/experiments/scheduler/from/n-cs-os-cpu-scheduling'],
           ['回放设备阻塞与唤醒', '#/experiments/scheduler/from/n-cs-os-process-thread-states'],
+          ['用代码核对任务用时', '#/code/scheduler-log-metrics'],
         ],
         checks: ['从页表确认快表未命中时访问页仍然驻留。', '核对同一访问序列在 FIFO 与 LRU 下的淘汰页或缺页总数。',
           '标出一次线程阻塞与重新入队，用时间戳分开计算阻塞和就绪等待。'],
@@ -210,6 +215,7 @@ export const computerLearningPaths = [
         deliverable: '沿一位加法追到定点存储。记录同一位串的两种解释、进位与溢出的差异，以及采样记录的边界样例。',
         action: ['学习机器整数与定点表示', '#/learn/cs-machine-numbers/cs-machine-numbers-interpret-bits'],
         resources: [
+          ['选学计算机系统实验系列', '#/computer-visual/series/systems'],
           ['改变门电路输入', '#/experiments/gates/from/n-cs-machine-numbers-carry-and-overflow'],
           ['比较舍入边界', '#/experiments/floatRounding/from/n-cs-machine-numbers-fixed-point'],
           ['复跑定点编码', '#/code/quantize-sensor-reading'],

@@ -83,12 +83,17 @@ test('plan cards show only open items for the current calendar day and never mak
 
 test('code summary counts known language drafts and tests but leaves continuation on the generic workspace', () => {
   const [first, second] = codingExercises;
+  const unsupported = codingExercises.find(exercise => exercise.id === 'valid-study-records');
   const input = new Map([
     ['zhiwei:code:v1:' + first.id + ':javascript', first.starters.javascript],
     ['zhiwei:code:v1:' + first.id + ':python', 'def solve(data):\n    return len(data)'],
     ['zhiwei:code:v1:' + second.id + ':javascript', 'function solve(data) { return data.length; }'],
     ['zhiwei:code:v1:' + second.id + ':python', '  '],
     ['zhiwei:code:v1:' + first.id + ':javascript:passed', '1'],
+    ['zhiwei:code:v1:' + first.id + ':java', 'public final class Learner {}'],
+    ['zhiwei:code:v1:' + second.id + ':cpp', second.starters.cpp],
+    ['zhiwei:code:v1:' + unsupported.id + ':c', 'int solve(void) { return 0; }'],
+    ['zhiwei:code:v1:' + unsupported.id + ':c:passed', '1'],
     ['zhiwei:code:v1:unknown:javascript:passed', '1'],
   ]);
   const existing = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
@@ -98,7 +103,7 @@ test('code summary counts known language drafts and tests but leaves continuatio
     const model = learningDashboard(createDefaultState(), { today, coding });
     assert.equal(model.coding.href, '#/code');
     assert.deepEqual(model.coding.languages.map(({ id, completed, drafts }) => [id, completed, drafts]),
-      [['javascript', 1, 1], ['python', 0, 1]]);
+      [['javascript', 1, 1], ['python', 0, 1], ['java', 0, 1], ['c', 0, 0], ['cpp', 0, 0]]);
   } finally {
     if (existing) Object.defineProperty(globalThis, 'localStorage', existing);
     else delete globalThis.localStorage;

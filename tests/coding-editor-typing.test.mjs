@@ -22,6 +22,9 @@ test('Enter 保留当前缩进，只在行尾有明确的语法起点时多一�
   assert.equal(newline('    formatter = lambda x:', 'python'), '\n    ');
   assert.equal(newline('    if {"key":', 'python'), '\n    ');
   assert.equal(newline('    text = """\n    if value:', 'python'), '\n    ');
+  assert.equal(newline('public final class Learner {', 'java'), '\n    ');
+  assert.equal(newline('    if (target == values[0]) {', 'c'), '\n        ');
+  assert.equal(newline('    // if (ready) {', 'cpp'), '\n    ');
 });
 
 test('选区缩进使用 UTF-16 位移，在下一行起点结束时保留下一行', () => {

@@ -179,6 +179,13 @@
 
 .codecat-results { grid-area: results; min-width: 0; }
 .codecat-result-heading { display: flex; align-items: baseline; gap: 9px 16px; flex-wrap: wrap; margin-bottom: 15px; }
+.codecat-result-heading .codecat-native {
+  display:inline-flex;align-items:center;gap:4px;min-height:44px;
+  padding:4px 9px;border:1px solid #b67d37;border-radius:8px;
+  background:#ffdf9a;color:#18344d;font-weight:720;
+}
+.codecat-result-heading .codecat-native .icon {width:15px;height:15px;margin:0;}
+.codecat-result-heading .codecat-native:hover {background:#ffc96e;}
 .codecat-result-heading h2 { scroll-margin-block-start: 92px; }
 .codecat-result-heading [data-codecat-count] {
   margin: 0;

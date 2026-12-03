@@ -1,7 +1,8 @@
 const pythonHeader = /^(?:async\s+(?:def|for|with)|def|class|if|elif|else|while|for|try|except|finally|with|match|case)\b.*:$/u;
+const nativeBraces = new Set(['java','c','cpp']);
 const lineStartAt = (value, offset) => offset > 0 ? value.lastIndexOf('\n', offset - 1) + 1 : 0;
 const indentationOf = line => /^[\t ]*/u.exec(line)[0];
-const indentUnit = (language, indent) => indent.startsWith('\t') ? '\t' : ' '.repeat(language === 'python' ? 4 : 2);
+const indentUnit = (language, indent) => indent.startsWith('\t') ? '\t' : ' '.repeat(language === 'python' || nativeBraces.has(language) ? 4 : 2);
 
 function quoteEnd(value, start, quote) {
   const multiline = quote.length === 3 || quote === '`';
@@ -42,7 +43,7 @@ function endsWithOpener(prefix, language) {
   const code = maskCommentsAndStrings(prefix, language);
   if (code === null) return false;
   const line = code.slice(code.lastIndexOf('\n') + 1).trim();
-  if (language === 'javascript') return /[({\[]$/u.test(line);
+  if (language === 'javascript' || nativeBraces.has(language)) return /[({\[]$/u.test(line);
   if (language !== 'python' || !pythonHeader.test(line)) return false;
   let depth = 0;
   for (const char of code) {

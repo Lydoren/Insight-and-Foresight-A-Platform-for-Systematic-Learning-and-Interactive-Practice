@@ -129,6 +129,7 @@ export function codingCataloguePage(state,{practiceSource}={}) {
     + '<h2 id="codecat-result-title" tabindex="-1">'+topicById.get(state.topic).label+'</h2>'
     + '<p data-codecat-count role="status" aria-live="polite">'+entries.length+' 道题</p>'
     + '<button type="button" class="codecat-reset" data-codecat-reset'+(state.topic==='all'&&state.stage==='all'&&!state.query?' hidden':'')+'>清除筛选</button>'
+    + '<a class="codecat-native" data-codecat-native href="'+codingCatalogueHref({query:'本机编译'})+'">Java、C、C++ 练习 '+icon('arrow')+'</a>'
     + '<a data-codecat-practice href="'+practiceHref+'">章节练习 '+icon('arrow')+'</a></header>'
     + '<div class="codecat-cards" data-codecat-results>'+renderCards(entries,state.from)+'</div></section></div></section>';
 }

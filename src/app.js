@@ -13,6 +13,7 @@ import { computerGoalPage, mountComputerGoal } from './pages/computer-goal.js';
 import { siteName } from './core/brand.js';
 import { courseCataloguePage,mountCourseCatalogue } from './pages/course-catalogue.js';
 import { computerVisualPage,mountComputerVisual } from './pages/computer-visual.js';
+import { mountVisualExperimentSeries, revealVisualSeriesStep, visualExperimentSeriesPage } from './pages/visual-experiment-series.js';
 import { computerVisualCatalogueHref, readComputerVisualCatalogue } from './tools/computer-visual-route.js';
 import { spatialComputingPage, mountSpatialComputing } from './pages/spatial-computing.js';
 import { computerStudioPage,mountComputerStudio } from './pages/computer-studio.js';
@@ -262,7 +263,7 @@ const experiments = () => {
 const previousSeries={math:'calculus',physics:'hardware',data:'data'};
 const pages={home:computerHome,courses:()=>computerRoadmapPage(a),series:()=>computerRoadmapPage(previousSeries[a]),learn:()=>lesson(a,b,{recordVisit,goalReturn:goalLearningOrigin(location.hash)}),map:()=>a?graph():computerGraphPage(),experiments,practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>computerStudioPage('project'),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
 pages.computer=()=>a==='path'?computerGoalPage(b):a==='catalogue'?courseCataloguePage(state):computerRoadmapPage(a);
-pages['computer-visual']=()=>computerVisualPage(catalogueOptions);
+pages['computer-visual']=()=>a==='series'?visualExperimentSeriesPage(b):computerVisualPage(catalogueOptions);
 pages['spatial-computing']=()=>spatialComputingPage(a==='replay'?(b||''):undefined);
 pages['computer-studio']=()=>computerStudioPage(a,b,c);
 pages.code=()=>{
@@ -286,6 +287,7 @@ const workbench=main.querySelector('[data-trace-mode]');
 const studio=main.querySelector('[data-computer-studio]');
 const path=main.querySelector('.cs-roadmap,.cs-graph');
 const goal=main.querySelector('[data-goal-path]');
+const visualSeries=main.querySelector('[data-experiment-series]');
 const disposers=[];
 if(workbench)disposers.push(mountAlgorithmWorkbench(workbench));
 if(studio)disposers.push(mountComputerStudio(studio));
@@ -305,6 +307,7 @@ const spatial=main.querySelector('[data-spatial-computing]');
 if(spatial)disposers.push(mountSpatialComputing(spatial));
 if(path)disposers.push(mountComputerPath(path));
 if(goal)disposers.push(mountComputerGoal(goal));
+if(visualSeries)disposers.push(mountVisualExperimentSeries(visualSeries));
 const catalogue=main.querySelector('[data-course-catalogue]');
 if(catalogue)disposers.push(mountCourseCatalogue(catalogue,state));
 disposers.push(mountShiji(main,route==='projects'?'computer-studio':route,route==='projects'?'project':a));
@@ -346,6 +349,7 @@ if(route==='learn' && c?.startsWith('topic-') && (scroll || sync)) {
 if(route==='computer-visual' && a==='traversal' && (scroll || sync)) {
   main.querySelector('[data-cv-jump]')?.click();
 }
+if(visualSeries && c && (scroll || sync)) revealVisualSeriesStep(visualSeries,c);
 }
 function refreshInput(id){const el=document.getElementById(id),start=el?.selectionStart;render();const next=document.getElementById(id);next?.focus({preventScroll:true});try{next?.setSelectionRange(start,start);}catch{}}
 

@@ -9,8 +9,8 @@ test('the first lab navigation links directly to four thematic workspaces', asyn
   assert.ok(nav);
   assert.ok(markup.indexOf('cv-launches')<markup.indexOf('cv-directory-layout'));
   for(const [id,title,href] of [
-    ['algorithms','算法可视化','#/algorithm-workbench'],
-    ['spatial','二维／三维空间','#/spatial-computing'],
+    ['algorithms','算法可视化','#/computer-visual/series/algorithms'],
+    ['spatial','二维／三维空间','#/computer-visual/series/spatial'],
     ['systems','系统与硬件','#/computer-visual/catalogue/systems'],
     ['rules','规则推理','#/experiments/ruleInference'],
   ]) {

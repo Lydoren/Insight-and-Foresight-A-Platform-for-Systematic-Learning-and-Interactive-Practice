@@ -1,5 +1,6 @@
 import { subjectList, icon, esc, link, view, button, learnHref, nodeBy, search } from '../core/context.js';
 import { disciplineArt } from '../components/discipline-art.js';
+import { visualSeriesReturnLink } from '../components/visual-series-return.js';
 import { labDefinitions } from '../labs/index.js';
 import { labLessons, orderedLabStages } from '../labs/course-labs.js';
 import { advancedDefinitions } from '../labs/advanced-config.js';
@@ -61,6 +62,7 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false} =
     view.lab = [...computerLabIds].find(id => Object.hasOwn(labDefinitions, id));
   }
   const selected = labDefinitions[view.lab];
+  const seriesBack = visualSeriesReturnLink('#/experiments/' + view.lab);
   const origin = originId ? nodeBy(originId) : null;
   const originTitle = origin && (['scheduler','compilerTrace','transactionReplay','sqlWorkbench','priorityQueue','hashIndex','searchBenchmark','thresholdEvaluation','gitMerge','dnsCache','replicaRead','depthBuffer','diffuseLighting','studyMinutes'].includes(view.lab)
     ? '<span>返回课程<span class="sc-wide-return cp-wide-return tx-wide-return sw-wide-return pq-wide-return hi-wide-return sb-wide-return te-wide-return gm-wide-return dns-wide-return rr-wide-return zb-wide-return"> · ' + esc(origin.label) + '</span></span>'
@@ -81,8 +83,8 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false} =
   if (view.lab==='gitMerge') return gitMergePage(back,relatedChapters(view.lab));
   if (view.lab==='dnsCache') return dnsCachePage(back,relatedChapters(view.lab));
   if (view.lab==='replicaRead') return replicaReadPage(back,relatedChapters(view.lab));
-  if (view.lab==='depthBuffer') return depthBufferPage(back,relatedChapters(view.lab));
-  if (view.lab==='diffuseLighting') return diffuseLightingPage(back,relatedChapters(view.lab));
+  if (view.lab==='depthBuffer') return depthBufferPage(back + seriesBack,relatedChapters(view.lab));
+  if (view.lab==='diffuseLighting') return diffuseLightingPage(back + seriesBack,relatedChapters(view.lab));
   if (view.lab==='studyMinutes') return studyMinutesPage(back,relatedChapters(view.lab));
   if (view.lab==='kmeans' && !legacyKmeans) return kmeansPage(back,relatedChapters(view.lab));
   if (view.lab==='cableEcho') return cableEchoPage(back,relatedChapters(view.lab));
@@ -117,7 +119,7 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false} =
     + '<div class="exp-layout">' + directory + '<div class="exp-main">'
     + '<div class="exp-heading-tools">' + catalogLink + '<nav class="exp-heading-links" aria-label="实验工具">'
     + link('#/algorithm-workbench','算法工作台','text-link') + link('#/experiment-design/cs','实验设计','text-link') + link('#/reproduce','实验复现','text-link') + link('#/me/experiments','实验记录','text-link') + '</nav></div>'
-    + back + '<header class="exp-page-heading"><div><p class="exp-heading-subject">' + esc(labLabel)
+    + seriesBack + back + '<header class="exp-page-heading"><div><p class="exp-heading-subject">' + esc(labLabel)
     + '</p><h1>' + esc(selected.label) + '</h1>' + (intro ? '<p>' + esc(intro) + '</p>' : '') + '</div>'
     + (instrument ? '' : '<div class="curriculum-apparatus">' + disciplineArt(selected.subject, 'experiment') + '</div>') + '</header>'
     + '<section class="exp-station" aria-label="' + esc(selected.label) + '工作台"><div id="simulation-host"></div></section>'

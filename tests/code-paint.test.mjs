@@ -33,3 +33,25 @@ test('unfinished text stays visible and the layer escapes all source as text',()
   assert.match(highlightedCode('/* 未结束\n文字','javascript'),/cw-syntax-comment">\/\* 未结束\n文字<\/span>$/);
 });
 
+test('Java, C and C++ highlight their starter syntax and keep source escaped', () => {
+  const java = highlightedCode('public final class Learner {\n  static long solve(long[] values, long bound) {\n    // return & < >\n    return 0L;\n  }\n}', 'java');
+  assert.match(java, /cw-syntax-keyword">class<\/span> Learner/u);
+  assert.match(java, /cw-syntax-function">solve<\/span>/u);
+  assert.match(java, /cw-syntax-comment">\/\/ return &amp; &lt; &gt;<\/span>/u);
+  assert.match(java, /cw-syntax-literal">0L<\/span>/u);
+  const textBlock = highlightedCode('String item = """\n// not code\n""";', 'java');
+  assert.match(textBlock, /cw-syntax-string">&quot;&quot;&quot;\n\/\/ not code\n&quot;&quot;&quot;<\/span>/u);
+
+  const c = highlightedCode('#include <stdint.h>\nint64_t solve(const int64_t *values, int length, int64_t bound) {\n  return -1;\n}', 'c');
+  assert.match(c, /cw-syntax-keyword">#include<\/span>/u);
+  assert.match(c, /cw-syntax-builtin">int64_t<\/span>/u);
+  assert.match(c, /cw-syntax-keyword">const<\/span>/u);
+  assert.doesNotMatch(c, /<stdint.h>/u);
+
+  const cpp = highlightedCode('std::vector<std::int64_t> items = {1\'000, 0xFFu};\nreturn nullptr;', 'cpp');
+  assert.match(cpp, /cw-syntax-builtin">vector<\/span>/u);
+  assert.match(cpp, /cw-syntax-literal">1&#39;000<\/span>/u);
+  assert.match(cpp, /cw-syntax-literal">0xFFu<\/span>/u);
+  assert.match(cpp, /cw-syntax-literal">nullptr<\/span>/u);
+});
+

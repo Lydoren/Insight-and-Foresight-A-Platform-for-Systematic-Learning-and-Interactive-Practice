@@ -2,6 +2,7 @@ import { esc, icon, link, learnHref, missing } from '../core/context.js';
 import { algorithmTraces, readTraceInput, readTraceLink, traceLink, traceModes, traceNodes } from '../tools/algorithm-workbench.js';
 import { knapsackCodingHref, pathCodingHref, stableSortCodingHref, storeSearchCodingCase } from '../tools/coding-lab-bridge.js';
 import { bindPlayback } from '../labs/playback.js';
+import { visualSeriesReturnLink } from '../components/visual-series-return.js';
 
 const memories=new Map();
 const checkpoints=[
@@ -108,7 +109,8 @@ export function algorithmWorkbenchPage(mode='search',token) {
   const shortNames=panelLabels[mode]??spec.names;
   return '<div class="page trace-page" data-trace-mode="'+mode+'" data-trace-side="'+selectedSide+'"'
     +(token?' data-trace-token="'+esc(token)+'"':'')+'>'
-    +'<header class="trace-hero"><div><h1>算法工作台</h1><p>同一组输入，逐步对照两种算法。</p></div><img src="assets/algorithm-workbench-apparatus.webp" alt="" width="943" height="241"></header>'
+    +'<header class="trace-hero"><div><h1>算法工作台</h1><p>同一组输入，逐步对照两种算法。</p>'
+    +visualSeriesReturnLink('#/algorithm-workbench/'+mode)+'</div><img src="assets/algorithm-workbench-apparatus.webp" alt="" width="943" height="241"></header>'
     +'<nav class="trace-modes" aria-label="选择算法案例">'+Object.entries(traceModes).map(([id,m])=>'<a href="#/algorithm-workbench/'+id+'"'+(id===mode?' aria-current="page"':'')+'>'+m.title+'</a>').join('')+'</nav>'
     +'<form class="trace-inputs"><label>'+spec.label+'<input name="trace-input" value="'+esc(input.input)+'" maxlength="170"'+(mode==='search'?'':' required')+'></label>'
     +(spec.extraLabel?'<label>'+spec.extraLabel+'<input name="trace-extra" type="text"'+(mode==='search'?'':' inputmode="numeric"')+' value="'+esc(input.extra)+'" maxlength="3" required></label>':'')

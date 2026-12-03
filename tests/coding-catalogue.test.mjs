@@ -94,6 +94,9 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
   assert.deepEqual(ids(findCodingCatalogueEntries({query:'ＵＴＦ－８'})),ids(findCodingCatalogueEntries({query:'UTF8'})));
   assert.deepEqual(ids(findCodingCatalogueEntries({topic:'graphics',stage:'research',query:'覆盖'})),['raster-coverage-audit']);
   assert.deepEqual(findCodingCatalogueEntries({topic:'foundation',query:'深度缓冲'}),[]);
+  for (const query of ['Java','C','C++','本机编译']) {
+    assert.deepEqual(ids(findCodingCatalogueEntries({query})),['study-minutes','filtered-study-minutes','first-sensor-reading'],query);
+  }
 });
 
 test('目录地址能够还原主题、阶段和混合查询，来源题目不干扰筛选',()=>{

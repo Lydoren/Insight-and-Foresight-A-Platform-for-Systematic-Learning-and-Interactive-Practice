@@ -11,6 +11,7 @@ import { specialties } from '../content/specialties.js';
 import { lessonExtensions } from '../content/lesson-extensions.js';
 import { computerExperimentAliases, spatialExperiment } from '../content/computer-visual-data.js';
 import { codingExercises } from '../content/coding-exercises.js';
+import { codingLanguages } from '../tools/coding-workspace.js';
 import { illustratedIcon } from '../components/illustrated-icon.js';
 import { computerModules, computerCurriculumCourseIds, computerChapterIds, computerKnowledgeIds, computerProjectIds, computerLabIds } from '../content/computer-roadmap.js';
 import { computerLearningPaths } from '../content/computer-learning-paths.js';
@@ -61,7 +62,7 @@ function computerSearchIndex() {
   })));
   const exercises = codingExercises.map(exercise => ({
     type: 'coding', id: exercise.id, title: exercise.title,
-    text: [exercise.summary, exercise.task, 'JavaScript Python 编程练习'].join(' '),
+    text: [exercise.summary, exercise.task, ...Object.keys(exercise.starters).map(id=>codingLanguages[id]), '编程练习'].join(' '),
     href: '#/code/' + exercise.id, subject: 'cs',
   }));
   const labs = Object.fromEntries(Object.entries(labDefinitions).filter(([id]) => computerLabIds.has(id)).map(([id, lab]) => [

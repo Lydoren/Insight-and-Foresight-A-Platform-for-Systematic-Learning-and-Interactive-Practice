@@ -1,3 +1,5 @@
+import { nativeCodingStarters } from './native-coding-exercises.js';
+
 const links = (course, chapter, concept, related = {}) => ({
   lesson: '#/learn/' + course + '/' + chapter,
   graph: '#/map/node/' + concept,
@@ -105,7 +107,10 @@ export const codingExercises = [
       '没有记录时循环不会执行，检查初值是否就是此时的答案。',
     ],
     links: links('cs-programming', 'programming-control', 'k-programming-control', { lab: '#/experiments/studyMinutes' }),
-    starters: starters('const { minutes } = input;', 'minutes = input["minutes"]'),
+    starters: {
+      ...starters('const { minutes } = input;', 'minutes = input["minutes"]'),
+      ...nativeCodingStarters['study-minutes'],
+    },
     cases: [
       example('三段学习记录', { minutes: [15, 0, 25] }, 40),
       example('今天还没有记录', { minutes: [] }, 0),
@@ -133,8 +138,11 @@ export const codingExercises = [
       '在循环外初始化与返回。将空列表、相同用时和刚好达到门槛的记录各运行一次来验证。',
     ],
     links: links('cs-programming', 'programming-control', 'k-programming-control', { lab: '#/experiments/studyMinutes' }),
-    starters: starters('const { minutes, minMinutes } = input;',
-      'minutes, min_minutes = input["minutes"], input["minMinutes"]'),
+    starters: {
+      ...starters('const { minutes, minMinutes } = input;',
+        'minutes, min_minutes = input["minutes"], input["minMinutes"]'),
+      ...nativeCodingStarters['filtered-study-minutes'],
+    },
     cases: [
       example('最后一段刚好达到门槛', {minutes:[15,0,25],minMinutes:25}, 25),
       example('两个相同用时都达到门槛', {minutes:[3,7,8,7],minMinutes:7}, 22),
@@ -222,7 +230,10 @@ export const codingExercises = [
       '右边界最初是数组长度。边界最后可能停在数组以外，读值前先判断。',
     ],
     links: links('cs-algorithms', 'binary-search', 'k-binary-search', { lab: '#/experiments/binary' }),
-    starters: starters('const { readings, target } = input;', 'readings, target = input["readings"], input["target"]'),
+    starters: {
+      ...starters('const { readings, target } = input;', 'readings, target = input["readings"], input["target"]'),
+      ...nativeCodingStarters['first-sensor-reading'],
+    },
     cases: [
       example('重复目标读数', { readings: [1, 3, 3, 3, 8], target: 3 }, 1),
       example('目标夹在两条记录之间', { readings: [1, 4, 8], target: 5 }, -1),

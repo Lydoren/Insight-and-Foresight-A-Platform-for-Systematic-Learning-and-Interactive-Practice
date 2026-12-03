@@ -2,6 +2,7 @@ import { esc, icon, link } from './ui.js';
 import { defaultTraversalWeight, traversalNodes, traversalScenarios, weightedTraversalId, weightedTraversalScenario } from '../labs/traversal-comparison.js';
 import { bindPlayback, playbackMarkup } from '../labs/playback.js';
 import { traceLink } from '../tools/algorithm-workbench.js';
+import { visualSeriesReturnLink } from './visual-series-return.js';
 
 const positions = { A:[48,91], B:[142,34], C:[142,149], D:[247,34], E:[247,149], F:[342,91] };
 const costPositions = { A:[46,91], B:[191,34], C:[140,149], D:[254,149], E:[344,91] };
@@ -116,6 +117,9 @@ const workbenchHref = () => selected.weights
   : '#/algorithm-workbench/path';
 
 export function traversalComparison(experiments) {
+  const route = globalThis.location?.hash;
+  const seriesBack = route?.startsWith('#/computer-visual/traversal/')
+    ? visualSeriesReturnLink(route) : '';
   const links = ['bfs','dfs','routingDijkstra'].map(id =>
     ' data-traversal-link-'+id.toLowerCase()+'="'+esc(experiments.find(item => item.id === id)?.observation ?? '')+'"').join('');
   const options = scenarios.map(scenario => '<label><input type="radio" name="traversal-scenario" value="'
@@ -124,6 +128,7 @@ export function traversalComparison(experiments) {
   return '<section class="cv-traversal" data-traversal aria-labelledby="cv-traversal-title"'+links+'>'
     +'<header><h2 id="cv-traversal-title" tabindex="-1">图搜索对照台</h2>'
     +'<fieldset class="cv-traversal-scenes"><legend>选择情境</legend><div>'+options+'</div></fieldset></header>'
+    +seriesBack
     +'<div class="cv-traversal-weight" data-traversal-weight-controls'+(selected.weights ? '' : ' hidden')+'>'
     +'<label for="cv-traversal-weight">A—B 边耗时 <strong data-traversal-weight-value>'+cost+'</strong> 分钟</label>'
     +'<input id="cv-traversal-weight" data-traversal-weight type="range" min="0" max="9" step="1" value="'+cost+'" aria-valuetext="'+cost+' 分钟"></div>'

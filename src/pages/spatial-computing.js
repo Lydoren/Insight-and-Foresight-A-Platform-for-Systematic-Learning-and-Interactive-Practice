@@ -1,5 +1,6 @@
 import { icon, link } from '../components/ui.js';
 import { exerciseSticker } from '../components/exercise-sticker.js';
+import { visualSeriesReturnLink } from '../components/visual-series-return.js';
 import { normalizedScreenPoint, screenDiagram, screenGridThousandths, worldDiagram } from '../components/spatial-diagrams.js';
 import { decodeProjection, defaultProjection, encodeProjection, spatialProjection } from '../labs/spatial-projection.js';
 import { projectionCodingHref } from '../tools/coding-lab-bridge.js';
@@ -92,6 +93,7 @@ export function spatialComputingPage(replay) {
     + link('#/computer-visual', icon('arrow', 'sp-back-arrow') + '返回可视化实验')
     + link('#/learn/cs-graphics/cs-graphics-coordinate-spaces', icon('expand') + '学习图形坐标空间')
     + link('#/experiments/depthBuffer', icon('layers') + '继续实验：三维遮挡', 'sp-next-lab')
+    + visualSeriesReturnLink('#/spatial-computing')
     + '</nav></div><div class="sp-hero-visual" aria-hidden="true">'
     + '<img class="sp-hero-art" src="assets/shiji-spatial-observer.webp" alt="" width="540" height="280" fetchpriority="high">'
     + exerciseSticker('celebrate', 'sp-mascot') + '</div></header>'

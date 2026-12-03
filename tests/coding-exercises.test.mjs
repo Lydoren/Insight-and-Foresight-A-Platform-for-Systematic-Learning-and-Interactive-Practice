@@ -29,7 +29,10 @@ import { decodePriorityQueue, encodePriorityQueue } from '../src/tools/priority-
 import { decodeSearchEvidence, encodeSearchEvidence } from '../src/tools/search-benchmark.js';
 import { decodeThresholdReplay, encodeThresholdReplay, summarizeThreshold } from '../src/tools/threshold-evaluation.js';
 import { codingWorkspacePage } from '../src/pages/coding-workspace.js';
-import { customInputLimit, readCustomCodeInput } from '../src/tools/coding-workspace.js';
+import {
+  codingLanguages, customInputLimit, readCodeDraft, readCodingLanguage, readCustomCodeInput,
+  writeCodeDraft, writeCodingLanguage,
+} from '../src/tools/coding-workspace.js';
 
 test('并行练习用同一个样本地址恢复输入、工人数与真实实验读数', () => {
   const exercise = codingExercises.find(item => item.id === reductionExerciseId);
@@ -380,6 +383,61 @@ test('编程练习从基础走向算法、系统与科研，每道题有可运�
       assert.deepEqual(JSON.parse(JSON.stringify(entry.input)), entry.input, item.id + '/' + entry.label);
       assert.deepEqual(JSON.parse(JSON.stringify(entry.expected)), entry.expected, item.id + '/' + entry.label);
     }
+  }
+});
+
+test('三道入门题共享原用例，并明确支持 Java、C 和 C++ 的实作签名', () => {
+  const parameters = new Map([
+    ['study-minutes', ['minutes', 'bound']],
+    ['filtered-study-minutes', ['minutes', 'minMinutes']],
+    ['first-sensor-reading', ['readings', 'target']],
+  ]);
+  for (const exercise of codingExercises) {
+    const argumentsForTask = parameters.get(exercise.id);
+    assert.deepEqual(Object.keys(exercise.starters), argumentsForTask
+      ? Object.keys(codingLanguages)
+      : ['javascript', 'python']);
+    if (!argumentsForTask) continue;
+    const [values,bound] = argumentsForTask;
+    const signature = source => source.replace(/\s+/gu, '');
+    assert.ok(signature(exercise.starters.java).includes(signature('public static long solve(long[] ' + values + ', long ' + bound + ')')));
+    assert.ok(signature(exercise.starters.c).includes(signature('int64_t solve(const int64_t *' + values + ', int length, int64_t ' + bound + ')')));
+    assert.ok(signature(exercise.starters.cpp).includes(signature('std::int64_t solve(const std::vector<std::int64_t>& ' + values + ', std::int64_t ' + bound + ')')));
+    for (const entry of exercise.cases) {
+      assert.ok(entry.input[values].every(Number.isSafeInteger), exercise.id);
+      if (bound !== 'bound') assert.ok(Number.isSafeInteger(entry.input[bound]), exercise.id);
+      assert.ok(Number.isSafeInteger(entry.expected), exercise.id);
+    }
+  }
+});
+
+test('语言只在支持它的题目上恢复，另有各自的代码草稿', () => {
+  const supported = codingExercises.find(exercise => exercise.id === 'study-minutes');
+  const ordinary = codingExercises.find(exercise => exercise.id === 'valid-study-records');
+  const existing = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const values = new Map();
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key,value) => values.set(key,value),
+  } });
+  try {
+    assert.equal(readCodingLanguage(supported), 'javascript');
+    for (const language of ['java', 'c', 'cpp']) {
+      writeCodingLanguage(language);
+      assert.equal(readCodingLanguage(supported), language);
+      assert.equal(readCodingLanguage(ordinary), 'javascript');
+      assert.equal(readCodingLanguage(supported), language);
+      assert.equal(readCodingLanguage(), language);
+      assert.equal(writeCodeDraft('native-unique-test', language, 'draft for ' + language), true);
+    }
+    for (const language of ['java', 'c', 'cpp']) {
+      assert.equal(readCodeDraft('native-unique-test',language), 'draft for ' + language);
+    }
+    writeCodingLanguage('python');
+    assert.equal(readCodingLanguage(ordinary), 'python');
+  } finally {
+    if (existing) Object.defineProperty(globalThis, 'localStorage', existing);
+    else delete globalThis.localStorage;
   }
 });
 

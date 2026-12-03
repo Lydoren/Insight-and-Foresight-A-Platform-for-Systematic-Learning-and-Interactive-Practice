@@ -22,6 +22,7 @@
 | scheduling-observatory.webp / scheduling-observatory-mobile.webp | 21,660 / 21,828 | 进程调度推演台的时间条与计时器，来自 ImageGen 图版 |
 | compiler-observatory.webp / compiler-observatory-mobile.webp | 16,488 / 26,492 | 表达式编译推演台的玻璃语法树，来自 ImageGen 图版 |
 | compiler-project-shiji.webp / compiler-project-shiji-mobile.webp | 54,206 / 52,256 | 拾迹用乘号连接语法树与指令栈，取自「拾迹编译器实作」的桌面和手机原稿 |
+| series-*.webp | 新增 14 张，共 351,210 | 算法与二维／三维空间系列的桌面和手机横幅与十张实验示意图。取自「拾迹首页实验系列」准备目录的桌面、手机及进阶图稿 |
 | transaction-observatory.webp / transaction-observatory-mobile.webp | 38,318 / 51,006 | 事务并发推演台的双账册，来自 ImageGen 图版 |
 | sql-observatory.webp / sql-observatory-mobile.webp | 28,708 / 36,848 | SQL 查询实作台的表与连接光路，来自 ImageGen 图版 |
 | sqlite-runtime/sqlite3.mjs / sqlite-runtime/sqlite3.wasm | 438,757 / 879,430 | 官方 SQLite 3.54.1 浏览器运行库。见[上游版本与许可](../assets/sqlite-runtime/NOTICE.md) |
@@ -55,6 +56,10 @@
 | course-rule-observatory.webp | 7,112 | 知识表示与规则推理课程的条件光路，来自 ImageGen 图版 |
 | course-switch-observatory.webp / course-switch-observatory-mobile.webp | 13,114 / 16,784 | 局域网与以太网课程的交换机装置，来自 ImageGen 图版 |
 | code-runner/ | 运行文件共 541,607 | MicroPython WebAssembly 及加载器，另附上游许可与来源说明 |
+| native-coding-shiji.webp / native-coding-shiji-mobile.webp | 53,030 / 40,468 | 拾迹探看黄铜代码终端。来自「拾迹五语言代码工作台」的桌面与手机整页图稿 |
+| native-coding/ | 本机判题源码 | 随学习者的 Java、C 或 C++ 源码与用例打包，只保留所选语言的适配器 |
+| java-browser/ | 约 8 MB | javac 与 TeaVM 浏览器编译资源，按需加载。[来源与许可](../assets/java-browser/NOTICE.md) |
+| clang-browser/ | 约 27.4 MB，C++ 头文件独立加载 | Clang、LLD、WASI 资源和宿主，常用文件预压缩。[来源与许可](../assets/clang-browser/NOTICE.md) |
 | bench-textBytes.jpg / bench-cacheAddress.jpg | 51,132 / 50,070 | 文本编码和缓存寻址实验的背景装置，来自 ImageGen 图版 |
 | shiji-observatory.webp / shiji-observatory-mobile.webp | 36,710 / 30,070 | 首页的桌面与手机投影观测站，角色使用独立贴纸，来自 ImageGen 图版 |
 | home-compare-observatory.webp | 21,984 | 首页算法对比入口的双玻璃图网络，来自 ImageGen 图版 |

@@ -1,4 +1,10 @@
-export const codingLanguages = Object.freeze({javascript:'JavaScript',python:'Python'});
+export const codingLanguages = Object.freeze({
+  javascript: 'JavaScript',
+  python: 'Python',
+  java: 'Java',
+  c: 'C',
+  cpp: 'C++',
+});
 export const sourceLimit = 16000;
 export const customInputLimit = 12000;
 
@@ -45,10 +51,11 @@ export function writeCodeDraft(id,language,source) {
   }
 }
 
-export function readCodingLanguage() {
+export function readCodingLanguage(exercise) {
   try {
     const language = globalThis.localStorage.getItem('zhiwei:code:v1:language');
-    if (Object.hasOwn(codingLanguages,language)) return language;
+    if (Object.hasOwn(codingLanguages,language) &&
+        (!exercise || Object.hasOwn(exercise.starters,language))) return language;
   } catch {}
   return 'javascript';
 }
@@ -74,10 +81,12 @@ export function markCodingComplete(id,language) {
 export function readCodingDashboardCounts(exercises) {
   const counts = Object.fromEntries(Object.keys(codingLanguages).map(language => [language, { completed: 0, drafts: 0 }]));
   for (const exercise of exercises) {
-    for (const language of readCodingCompletion(exercise.id)) counts[language].completed += 1;
-    for (const language of Object.keys(codingLanguages)) {
+    const completedLanguages = readCodingCompletion(exercise.id);
+    for (const language of Object.keys(exercise.starters)) {
+      if (!Object.hasOwn(counts,language)) continue;
+      if (completedLanguages.includes(language)) counts[language].completed += 1;
       const draft = readCodeDraft(exercise.id, language)?.trim();
-      if (draft && draft !== exercise.starters[language]?.trim()) counts[language].drafts += 1;
+      if (draft && draft !== exercise.starters[language].trim()) counts[language].drafts += 1;
     }
   }
   return counts;

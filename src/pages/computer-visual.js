@@ -1,6 +1,7 @@
 import { esc, icon, link } from '../components/ui.js';
 import { exerciseSticker } from '../components/exercise-sticker.js';
 import { availableComputerExperiments, computerVisualTopics, filterComputerExperiments } from '../content/computer-visual-data.js';
+import { visualSeriesHref } from '../content/visual-experiment-series.js';
 import { cacheAddress, textBytes, toHex } from '../labs/computer-observation-models.js';
 import { bindPlayback } from '../labs/playback.js';
 import { taylor } from '../labs/inquiry-models.js';
@@ -162,8 +163,8 @@ const countText=(total,page)=>{
 };
 
 const launches = [
-  { id:'algorithms', title:'算法可视化', subtitle:'对照查找、排序与图搜索', href:'#/algorithm-workbench' },
-  { id:'spatial', title:'二维／三维空间', subtitle:'旋转模型，比较投影', href:'#/spatial-computing' },
+  { id:'algorithms', title:'算法可视化', subtitle:'从查找、排序做到图上选路', href:visualSeriesHref('algorithms') },
+  { id:'spatial', title:'二维／三维空间', subtitle:'从坐标变换做到遮挡与光照', href:visualSeriesHref('spatial') },
   { id:'systems', title:'系统与硬件', subtitle:'观察缓存、调度与电路', href:'#/computer-visual/catalogue/systems' },
   { id:'rules', title:'规则推理', subtitle:'沿已知事实推到结论', href:'#/experiments/ruleInference' },
 ];

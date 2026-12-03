@@ -7,6 +7,7 @@ import { computerGroups,bridgeFeedback } from '../tools/computer-path.js';
 import { mountComputerGraph } from './computer-graph.js';
 import { computerDirectionPage, mountComputerDirection } from './computer-direction.js';
 import { chapterActionLinks } from '../tools/chapter-actions.js';
+import { visualSeriesHref } from '../content/visual-experiment-series.js';
 export { computerGraphPage } from './computer-graph.js';
 
 const experiments='#/computer-visual';
@@ -14,9 +15,9 @@ const studio='#/computer-studio/';
 const route=id=>id?'#/computer/'+id:'#/computer';
 
 const homeExperiences = [
-  ['code','敲代码解决真实问题','JavaScript 与 Python','#/code/catalogue'],
-  ['algorithm','算法可视化','逐步比较两种算法','#/algorithm-workbench'],
-  ['spatial','二维／三维空间实验','从立体坐标到屏幕','#/spatial-computing'],
+  ['code','敲代码解决真实问题','浏览器运行与本机编译','#/code/catalogue'],
+  ['algorithm','算法可视化','从查找到图上选路',visualSeriesHref('algorithms')],
+  ['spatial','二维／三维空间实验','从坐标变换到遮挡与光照',visualSeriesHref('spatial')],
 ];
 
 function homeIcon(name) {
@@ -32,7 +33,7 @@ export function computerHome() {
   const tiles=[
     ['键盘练习','从键位到代码输入','keyboard',studio+'typing'],
     ['课程总览','按方向找课程与章节','course',route('catalogue')],
-    ['实验目录','按主题选择可视化实验','lab',experiments],
+    ['实验目录','按主题选择可视化实验','lab',experiments+'/catalogue'],
     ['独立项目','从需求做到可交付作品','project',studio+'project'],
   ];
   return '<div class="page cs-main cs-home"><div class="cs-home-observatory"><header class="cs-home-hero">'
@@ -54,8 +55,8 @@ export function computerHome() {
     + '<nav class="cs-home-entries" aria-label="计算机学习入口">'
     + tiles.map(([title,description,name,href]) => '<a href="'+href+'">'
       + (name==='keyboard' ? homeIcon(name) : illustratedIcon(name))+'<span><strong>'+title+'</strong><span>'+description+'</span></span></a>').join('')
-    + '</nav><section class="cs-home-feature"><div><h2>同一组输入，两种算法怎么走？</h2>'
-    + link('#/algorithm-workbench','查看对比实验 '+icon('arrow'),'button cs-primary')
+    + '</nav><section class="cs-home-feature"><div><h2>顺序查找和二分查找，谁先找到？</h2>'
+    + link('#/algorithm-workbench/search','对照两种查找 '+icon('arrow'),'button cs-primary')
     + '</div><img src="assets/home-compare-observatory.webp" alt="" width="840" height="202" loading="lazy"></section></div>';
 }
 

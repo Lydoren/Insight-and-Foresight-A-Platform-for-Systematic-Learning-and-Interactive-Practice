@@ -1,0 +1,96 @@
+export const visualSeriesHref = id => '#/computer-visual/series/' + id;
+
+export const visualExperimentSeries = {
+  algorithms: {
+    title: '算法可视化系列',
+    description: '从有序查找到图上选路和动态规划。',
+    catalogue: '#/computer-visual/catalogue/algorithm',
+    steps: [
+      {
+        id: 'search',
+        title: '查找位置',
+        description: '在有重复值的有序数组里找第一次出现的位置。',
+        experiment: '#/algorithm-workbench/search',
+        lesson: '#/learn/cs-algorithms/binary-search',
+        code: '#/code/first-sensor-reading',
+      },
+      {
+        id: 'sort',
+        title: '比较排序',
+        description: '对照插入与归并，核对相等项是否保持原顺序。',
+        experiment: '#/algorithm-workbench/sort',
+        lesson: '#/learn/cs-algorithms/algorithms-sort',
+        code: '#/code/stable-work-order',
+      },
+      {
+        id: 'traversal',
+        title: '遍历图',
+        description: '用同一张图对照广度优先与深度优先的访问顺序。',
+        experiment: '#/computer-visual/traversal/shorter',
+        lesson: '#/learn/cs-algorithms/algorithms-graph',
+      },
+      {
+        id: 'weighted',
+        title: '按代价选路',
+        description: '改一段路的耗时，比较边数最少和耗时最短的路线。',
+        experiment: '#/computer-visual/traversal/weighted',
+        lesson: '#/learn/cs-graphs/cs-graphs-5',
+        code: '#/code/campus-route-costs',
+      },
+      {
+        id: 'knapsack',
+        title: '用表格做取舍',
+        description: '逐件尝试选与不选，核对容量内的最高总价值。',
+        experiment: '#/experiments/knapsack/from/n-cs-algorithm-design-knapsack-table',
+        lesson: '#/learn/cs-algorithm-design/cs-algorithm-design-knapsack-table',
+        code: '#/code/knapsack-capacity-limit',
+      },
+    ],
+  },
+  spatial: {
+    title: '二维／三维空间实验',
+    description: '从坐标变换到遮挡与光照，看懂屏幕成像。',
+    catalogue: '#/computer-visual/catalogue/spatial',
+    steps: [
+      {
+        id: 'transform',
+        title: '变换坐标',
+        description: '修改矩阵，观察单位正方形的四个顶点怎样移动。',
+        experiment: '#/experiments/matrix/from/n-cs-graphics-homogeneous-transforms',
+        lesson: '#/learn/cs-graphics/cs-graphics-homogeneous-transforms',
+      },
+      {
+        id: 'projection',
+        title: '投影到屏幕',
+        description: '切换正交和透视投影，对照同一模型的屏幕落点。',
+        experiment: '#/spatial-computing',
+        lesson: '#/learn/cs-graphics/cs-graphics-projection',
+        code: '#/code/camera-grid-projection',
+      },
+      {
+        id: 'raster',
+        title: '把三角形画成像素',
+        description: '沿像素中心扫描，检查共享边会不会漏画或重复覆盖。',
+        experiment: '#/experiments/triangleRaster/from/n-cs-graphics-triangle-rasterization',
+        lesson: '#/learn/cs-graphics/cs-graphics-triangle-rasterization',
+        code: '#/code/raster-coverage-audit',
+      },
+      {
+        id: 'depth',
+        title: '判断谁挡住谁',
+        description: '交换两个面的绘制顺序，核对同一像素的深度比较。',
+        experiment: '#/experiments/depthBuffer/from/n-cs-graphics-depth-and-color',
+        lesson: '#/learn/cs-graphics/cs-graphics-depth-and-color',
+        code: '#/code/depth-buffer-replay',
+      },
+      {
+        id: 'lighting',
+        title: '给表面打光',
+        description: '转动光源，观察入射角怎样改变表面的线性亮度。',
+        experiment: '#/experiments/diffuseLighting/from/n-cs-graphics-diffuse-lighting',
+        lesson: '#/learn/cs-graphics/cs-graphics-diffuse-lighting',
+        code: '#/code/diffuse-lighting',
+      },
+    ],
+  },
+};

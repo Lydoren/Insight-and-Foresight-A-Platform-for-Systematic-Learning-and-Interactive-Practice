@@ -138,6 +138,7 @@ export const codingCatalogueEntries = codingExercises.map(exercise=>{
     course.id,course.title,chapter.id,chapter.title,module?.title,moduleTerms[module?.id],
     topicById.get(topic).label,topicById.get(topic).aliases,stageById.get(exercise.level).label,
     lab?.title,project?.title,...searchVariants(lab),...languages.map(({label})=>label),
+    languages.some(({id})=>id==='java'||id==='c'||id==='cpp')?'本机编译 离线练习':'',
   ]);
   return {
     id:exercise.id,
@@ -172,8 +173,12 @@ function filters(raw) {
 export function findCodingCatalogueEntries(raw = {}) {
   const { topic,stage,query } = filters(raw);
   const terms = words(query);
+  const languageQuery = query.toLowerCase();
+  const exactLanguage = ['java','c','c++'].includes(languageQuery);
   return codingCatalogueEntries.filter(entry => (topic==='all' || entry.topic===topic) &&
-    (stage==='all' || entry.stage===stage) && terms.every(term=>entry.search.includes(term)));
+    (stage==='all' || entry.stage===stage) && (exactLanguage
+      ? entry.languages.some(({label})=>label.toLowerCase()===languageQuery)
+      : terms.every(term=>entry.search.includes(term))));
 }
 
 export function codingCatalogueHref(raw = {}) {

@@ -65,6 +65,7 @@ function queueFeedback(parameters = {}, frame = 0) {
     if (round > roundIndex) break;
     history.push({
       round, queue: action.remaining, queued: action.remaining.length, attempted: action.rate,
+      admitted: action.admitted, sent: action.sent,
       attemptedTotal: previous.attemptedTotal + action.incoming.length,
       sentTotal: previous.sentTotal + action.sent.length,
       lostTotal: previous.lostTotal + action.dropped.length,

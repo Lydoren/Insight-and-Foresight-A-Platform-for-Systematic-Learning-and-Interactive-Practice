@@ -21,7 +21,7 @@ import { chapterActionLinks } from '../tools/chapter-actions.js';
 import { computerChapterIds, computerKnowledgeIds, computerLabIds } from '../content/computer-roadmap.js';
 import { computerLessonNavigation } from '../tools/computer-path.js';
 
-const graphSearchChapters = new Set(['algorithms-graph','cs-algorithms-transfer','cs-graphs-3']);
+const graphSearchChapters = new Set(['algorithms-graph','cs-algorithms-transfer','cs-graphs-2','cs-graphs-3']);
 const spatialChapters = new Set(['cs-graphics-coordinate-spaces', 'cs-graphics-projection']);
 const graphicsNav = {
   'cs-graphics-coordinate-spaces': ['坐标空间', 'cube'],
@@ -144,7 +144,7 @@ export function lesson(courseId, chapterId, { recordVisit = false, goalReturn = 
   const isProjection = chapter.id === 'cs-graphics-projection';
   const isSwitchLesson = chapter.id === 'cs-local-networks-switch-learning' && chapter.simulation === 'switchLearning';
   const graphSearchLink = graphSearchChapters.has(chapter.id)
-    ? link('#/computer-visual/traversal', '并排比较 BFS 与 DFS ' + icon('arrow'), 'text-link') : '';
+    ? link('#/computer-visual/traversal/shorter', '并排比较 BFS 与 DFS ' + icon('arrow'), 'text-link') : '';
   const weightedSearchLink = chapter.id === 'cs-graphs-5'
     ? link('#/computer-visual/traversal/weighted', '比较按边数与按代价选路 ' + icon('arrow'), 'text-link') : '';
   const spatialLink = spatialChapters.has(chapter.id)

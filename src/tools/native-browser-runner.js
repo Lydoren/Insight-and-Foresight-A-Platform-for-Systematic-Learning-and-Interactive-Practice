@@ -1,4 +1,4 @@
-import { encodeNativeCaseInput, nativeLanguageFiles } from '../../assets/native-coding/native-case.mjs';
+import { encodeNativeCaseInput, nativeCaseFormat, nativeFilesFor, validNativeJson } from '../../assets/native-coding/native-case.mjs';
 import { sourceLimit } from './coding-workspace.js';
 import { nativeBrowserFrame } from './native-browser-realm.js';
 
@@ -26,7 +26,7 @@ const assetRoot = new URL('../../assets/', import.meta.url);
 const assetCache = new Map();
 
 export function hasBrowserCompiler(language) {
-  return Object.hasOwn(compilers, language);
+  return typeof language === 'string' && Object.hasOwn(compilers, language);
 }
 
 async function readAsset(path, asText, signal) {
@@ -39,12 +39,13 @@ async function readAsset(path, asText, signal) {
   return value;
 }
 
-async function prepareCompiler(language, signal, onStage) {
+async function prepareCompiler(language, { adapterAsset, header }, signal, onStage) {
   const { directory, assets: files } = compilers[language];
   const packageFiles = [
     ...files.map(name => ({name, path:directory+'/'+name, text:false})),
     {name:'workerSource', path:directory+'/worker.js', text:true},
-    {name:'adapter', path:'native-coding/'+nativeLanguageFiles[language].adapter, text:true},
+    {name:'adapter', path:'native-coding/'+adapterAsset, text:true},
+    ...(header ? [{name:header, path:'native-coding/'+header, text:false}] : []),
   ];
   const pending = new AbortController();
   const timed = AbortSignal.timeout(fetchDeadline);
@@ -65,10 +66,14 @@ async function prepareCompiler(language, signal, onStage) {
   }
 }
 
-function normalized(data) {
+function normalized(data, format) {
   const log = Array.isArray(data?.log)
     ? data.log.filter(text => typeof text === 'string').slice(0,50).map(text => text.slice(0,4800)) : [];
-  if (data?.ok === true && Number.isSafeInteger(data.value)) return { ok:true, value:data.value, log };
+  if (data?.ok === true) {
+    const value = data.value;
+    if (format === 'json' ? validNativeJson(value) : Number.isSafeInteger(value)) return { ok:true, value, log };
+    if (format === 'json') return { ok:false, kind:'runtime', error:'程序返回的 JSON 超出可判分范围。', log };
+  }
   if (data?.ok === false && failureKinds.has(data.kind)) {
     return { ok:false, kind:data.kind, error:typeof data.error === 'string' ? data.error.slice(0,4000) : '', log };
   }
@@ -115,11 +120,11 @@ function runFrame(workerSource, payload, { signal, onStage, onCase }) {
       if (data?.type === 'case-start' && data.index === responses.length) {
         onStage?.({ phase:'run', index:data.index, total });
       } else if (data?.type === 'case-result' && data.index === responses.length && data.index < total) {
-        const response = normalized(data.response);
+        const response = normalized(data.response,payload.format);
         responses.push(response);
         onCase?.(response,data.index);
       } else if (data?.type === 'failed') {
-        finish(normalized(data.response));
+        finish(normalized(data.response,payload.format));
       } else if (data?.type === 'done') {
         finish(responses.length === total ? undefined : unavailable());
       }
@@ -145,16 +150,22 @@ export async function runNativeBrowserSuite(request, { signal, onStage, onCase }
     || !Array.isArray(inputs) || !inputs.length || inputs.length > 64) {
     return [failure('input','请检查语言、源码和用例。')];
   }
+  const format = nativeCaseFormat(exercise);
+  const languageFiles = nativeFilesFor(exercise,language);
+  if (!format || !languageFiles) return [failure('input','这道题暂未提供所选语言的浏览器编译。')];
   const stdin = inputs.map(input => encodeNativeCaseInput(exercise,input));
   if (stdin.includes(null)) {
-    return [failure('input','输入不符合题目格式。请检查整数范围、字段和数组顺序。')];
+    return [failure('input',format === 'json' ? '输入不符合题目的 JSON 格式或范围。'
+      : '输入不符合题目格式。请检查整数范围、字段和数组顺序。')];
   }
   if (!globalThis.document?.body || typeof MessageChannel !== 'function' || typeof WebAssembly !== 'object') {
     return [failure('unavailable','当前浏览器无法启动编译器。可用练习包在本机运行。')];
   }
   try {
-    const { workerSource, assets, adapter } = await prepareCompiler(language, signal, onStage);
-    return await runFrame(workerSource,{assets,language,source,adapter,stdin},{signal,onStage,onCase});
+    const { workerSource, assets, adapter } = await prepareCompiler(language,languageFiles,signal,onStage);
+    const payload = {assets,language,source,adapter,stdin};
+    if (format === 'json') payload.format = format;
+    return await runFrame(workerSource,payload,{signal,onStage,onCase});
   } catch (error) {
     return signal?.aborted
       ? [failure('cancelled','本次运行已停止。')]

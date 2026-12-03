@@ -17,7 +17,7 @@ export const computerVisualTopics = [
 ];
 
 const curatedTopics = {
-  spatial:['spatial-computing','vector','matrix','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'],
+  spatial:['affine2D','spatial-computing','vector','matrix','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'],
   research:['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','trainingImputer','bootstrap','confidence','priorShift'],
 };
 const topicSearchTerms = {
@@ -35,12 +35,14 @@ const startLabs = new Set(['textBytes','studyMinutes','sliding']);
 const systemLabs = new Set(['cacheAddress','gates','instruction','paging','pipelineCycle','scheduler','virtualMemoryTrace','lru','retry','switchLearning','dnsCache',
   'deadlockBench','embeddedSampling','prefixForwarding','queueFeedback','lostUpdate','parallelReduction',
   'distributedQuorum','replicaRead','journalingRecovery','floatRounding']);
-const buildLabs = new Set(['pointingTargets','queryPlan','externalMerge','stateWorkflow','imageConvolution','triangleRaster','depthBuffer','diffuseLighting','hash','eventDeduplication','compilerTrace','transactionReplay','sqlWorkbench','gitMerge']);
+const buildLabs = new Set(['pointingTargets','queryPlan','externalMerge','stateWorkflow','imageConvolution','affine2D','triangleRaster','depthBuffer','diffuseLighting','hash','eventDeduplication','compilerTrace','transactionReplay','sqlWorkbench','gitMerge']);
 const starterOrder = ['textBytes','studyMinutes','binary','gates','cacheAddress','matrix','ruleInference','stateWorkflow','switchLearning','dnsCache','instruction','scheduler','virtualMemoryTrace','sqlWorkbench','transactionReplay','gitMerge','compilerTrace','sort','searchBenchmark','priorityQueue','hash','hashIndex','kmeans','thresholdEvaluation','circuit','queryPlan','taylor'];
 const labRoute = href => href?.split('/').slice(0,3).join('/');
 
 function linkedCodingExercise(observation) {
   const route = labRoute(observation);
+  if (route === '#/experiments/bfs') return codingExercises.find(({id}) => id === 'graph-route-bfs');
+  if (route === '#/experiments/dfs') return codingExercises.find(({id}) => id === 'graph-route-traversal');
   // The sort animation and the algorithm workbench teach the same sorting exercise.
   const linkedRoute = route === '#/experiments/sort' ? '#/algorithm-workbench/sort' : route;
   const linked = codingExercises.filter(({links})=>labRoute(links.lab)===linkedRoute);
@@ -97,7 +99,8 @@ const aliases = {
   paging:'virtual memory 页表 虚拟内存',
   scheduler:'CPU scheduling 进程调度 事件回放 时间片 轮转 RR FCFS 先来先服务 甘特图 就绪队列 就绪等待 I/O IO 阻塞 唤醒 首次响应 周转 操作系统',
   gates:'logic gates 数字电路 逻辑运算', queryPlan:'SQL explain 索引 执行计划',
-  matrix:'linear algebra 线性代数 图形变换', triangleRaster:'rasterization 栅格化 光栅化 图形渲染 三角形 像素覆盖',
+  matrix:'linear algebra 线性代数 图形变换', affine2D:'affine 仿射 齐次坐标 旋转 缩放 平移 矩阵 顺序',
+  triangleRaster:'rasterization 栅格化 光栅化 图形渲染 三角形 像素覆盖',
   depthBuffer:'depth buffer Z-buffer 深度缓冲 深度测试 三维遮挡 绘制顺序 片元 等深 光栅化 可见性 正交相机',
   diffuseLighting:'Lambert diffuse lighting Lambertian 漫反射 朗伯 光源 法线 点积 余弦 线性光量 sRGB 三维光照',
   taylor:'Taylor 泰勒级数 多项式近似 高等数学',

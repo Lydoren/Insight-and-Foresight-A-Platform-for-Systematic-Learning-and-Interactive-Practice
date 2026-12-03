@@ -2,7 +2,9 @@ import { spawnSync } from 'node:child_process';
 import { copyFile, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { copyNativeCase, encodeNativeCaseInput, nativeExerciseIds, nativeLanguageFiles } from './native-case.mjs';
+import {
+  copyNativeCase, encodeNativeCaseInput, nativeCaseFormat, nativeFilesFor, sameNativeJson, validNativeJson,
+} from './native-case.mjs';
 
 const windows = process.platform === 'win32';
 const executable = windows ? 'submission.exe' : 'submission';
@@ -10,6 +12,7 @@ const project = new URL('./', import.meta.url);
 const timeLimit = 2000;
 const compileLimit = 45000;
 const runnerLimit = 262144;
+const jsonResultLimit = 65536;
 
 function decode(bytes) {
   if (!bytes) return '';
@@ -39,10 +42,10 @@ function succeeded(result) {
 
 function readManifest(text) {
   const entry = JSON.parse(text.replace(/^\uFEFF/u, ''));
+  const files = typeof entry?.exercise === 'string' && typeof entry?.language === 'string'
+    ? nativeFilesFor(entry.exercise, entry.language) : null;
   if (!entry || entry.version !== 1 || typeof entry.title !== 'string'
-    || !nativeExerciseIds.includes(entry.exercise) || typeof entry.language !== 'string'
-    || !Object.hasOwn(nativeLanguageFiles, entry.language)
-    || entry.source !== nativeLanguageFiles[entry.language].source
+    || !files || entry.source !== files.source
     || !Array.isArray(entry.cases) || !entry.cases.length) {
     throw new Error('exercise.json 的题目、语言、源码或用例格式无效。');
   }
@@ -67,7 +70,8 @@ function windowsDeveloperScript(cwd) {
   return null;
 }
 
-function chooseTools(language, cwd) {
+function chooseTools(language, files, cwd) {
+  const { source, adapter } = files;
   if (language === 'java') {
     const compiler = launch('javac', ['-version'], { cwd, timeout: 5000 });
     const runtime = launch('java', ['-version'], { cwd, timeout: 5000 });
@@ -77,14 +81,13 @@ function chooseTools(language, cwd) {
     if (major && Number(major) < 17) throw new Error('当前 javac 版本低于 17。请让 PATH 指向 JDK 17 或更新版本。');
     return {
       compiler: 'javac',
-      compile: ['-encoding', 'UTF-8', '--release', '17', 'Learner.java', 'Judge.java'],
+      compile: ['-encoding', 'UTF-8', '--release', '17', source, adapter],
       command: 'java',
       run: ['-classpath', '.', 'Judge'],
       version,
     };
   }
   const c = language === 'c';
-  const { source, adapter } = nativeLanguageFiles[language];
   const msvc = windows && launch('cl.exe', [], { cwd, timeout: 5000 });
   const msvcReady = windows && msvc.error === null && process.env.INCLUDE && process.env.LIB;
   const vcvars = windows && !msvcReady ? windowsDeveloperScript(cwd) : null;
@@ -103,7 +106,11 @@ function chooseTools(language, cwd) {
     if (succeeded(version)) {
       return {
         compiler, command: join(cwd, executable), run: [],
-        compile: [c ? '-std=c17' : '-std=c++17', source, adapter, '-o', executable],
+        compile: [
+          c ? '-std=c17' : '-std=c++17',
+          ...(!c && adapter.endsWith('.c') ? ['-x', 'c++'] : []),
+          source, adapter, ...(c && files.header ? ['-lm'] : []), '-o', executable,
+        ],
         version: version.stdout.split(/\r?\n/u)[0],
       };
     }
@@ -136,6 +143,22 @@ function checkCase({ exercise }, item, tools, cwd) {
   if (run.error === 'ETIMEDOUT') return { ...info, status: 'timeout' };
   if (!succeeded(run)) return { ...info, status: 'runtime-error' };
   const text = run.stdout.trim();
+  if (nativeCaseFormat(exercise) === 'json') {
+    if (Buffer.byteLength(text) > jsonResultLimit) {
+      return { ...info, status: 'invalid-output', message: 'JSON 结果超过 64 KiB。' };
+    }
+    let actual;
+    try {
+      actual = JSON.parse(text);
+    } catch {
+      return { ...info, status: 'invalid-output', message: '输出应为一个有效的 JSON 值。' };
+    }
+    if (!validNativeJson(actual)) {
+      return { ...info, status: 'invalid-output', message: '输出超出可判分的 JSON 格式或数值范围。' };
+    }
+    const status = !Object.hasOwn(item, 'expected') ? 'ungraded' : sameNativeJson(actual, item.expected) ? 'passed' : 'wrong-answer';
+    return { ...info, status, actual };
+  }
   if (!/^-?(?:0|[1-9]\d*)$/u.test(text)) {
     return { ...info, status: 'invalid-output', message: '输出应为一个完整的十进制整数。' };
   }
@@ -150,13 +173,15 @@ async function judge(input) {
   const cwd = await mkdtemp(join(parent, 'shiji-native-'));
   try {
     const { exercise, language, source } = input;
-    const { adapter } = nativeLanguageFiles[language];
+    const files = nativeFilesFor(exercise, language);
+    const { adapter, header } = files;
     await copyFile(new URL(source, project), join(cwd, source));
     await copyFile(new URL(adapter, project), join(cwd, adapter));
+    if (header) await copyFile(new URL(header, project), join(cwd, header));
     const identity = { exercise, language, source };
     let tools;
     try {
-      tools = chooseTools(language, cwd);
+      tools = chooseTools(language, files, cwd);
     } catch (error) {
       return { ...identity, status: 'toolchain-error', message: error.message, cases: [] };
     }

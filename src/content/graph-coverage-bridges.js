@@ -5,6 +5,9 @@ export const graphChapterTransitions = [
   ["x-numerical-error","x-bisection-method","前置","把希望达到的坐标误差换成区间半宽，按误差尺度设定二分求根的停止条件。"],
   ["x-numerical-error","x-fixed-iteration","前置","区分更新步长和误差尺度，检查迭代是否真的逼近目标，再决定何时停下。"],
   ["k-algorithms-cost","x-cs-algorithms-application","应用","按已扫描字符计算检查器的工作量，并用仍未配对的括号数估计栈空间。"],
+  ["n-cs-sequences-6","n-cs-graphs-2","应用","按先进先出的规则扩展候选站点。首次入队时就标记，让同一个站点只排队一次。"],
+  ["n-cs-sequences-5","n-cs-graphs-3","应用","递归栈保留当前分支和回退位置。遇到走不通的分支时，从最近的调用开始回退。"],
+  ["n-cs-graphs-2","n-cs-graphs-5","应用","沿用邻接关系和前驱记录。道路耗时不同后，改按累计代价选择暂定距离最小的候选。"],
   ["a-digital-binary","a-digital-logic","前置","先认识二进制比特的两种取值，再用每组输入列出逻辑门的输出。"],
   ["a-network-layers","a-network-packets","前置","先区分应用数据与链路传送的单位，再根据包长和链路速率算串行传输时间。"],
   ["a-network-layers","a-network-dns","应用","把名称查询放回分层路径，区分名称解析、建立连接和随后发出的应用请求。"],
@@ -32,6 +35,7 @@ export const graphChapterTransitions = [
 ];
 
 export const graphCoverageBridges = [
+  ['k-linear-transform', 'n-cs-graphics-homogeneous-transforms', '把线性矩阵作用到方向，再用齐次分量区分点和方向受到的平移。'],
   ['a-trig-circle', 'k-calculus-limit', '先用单位圆解释正弦值怎样随角度改变，再讨论角度逼近零时的极限。'],
   ['k-linear-system', 'a-math-numerical-transfer', '先核对方程组是否有唯一解，再分开判断解对数据扰动的敏感性与计算舍入误差。'],
   ['n-math-real-analysis-riemann-bounds', 'x-numerical-integral', '先用上下和建立积分极限，再比较梯形公式在不同网格上的误差。'],

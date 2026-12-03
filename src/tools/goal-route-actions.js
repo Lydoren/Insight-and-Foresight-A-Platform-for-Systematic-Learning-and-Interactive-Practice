@@ -28,7 +28,7 @@ export function goalStepAction(step, module) {
 function resourceKind(href) {
   const [route, section] = href?.startsWith('#/') ? href.slice(2).split('/') : [];
   if (route === 'learn') return 'course';
-  if (labRoutes.has(route)) return 'lab';
+  if (labRoutes.has(route) || (route === 'computer-visual' && ['traversal','series'].includes(section))) return 'lab';
   if (route === 'code') return 'code';
   if (route === 'project' || (route === 'computer-studio' && section === 'project')) return 'project';
   return 'reference';

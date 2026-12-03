@@ -8,6 +8,8 @@ import { labsForChapter } from '../src/labs/course-labs.js';
 import { computerKnowledgeAreas, computerLearningPaths } from '../src/content/computer-learning-paths.js';
 import { codingExercises } from '../src/content/coding-exercises.js';
 import { traceModes } from '../src/tools/algorithm-workbench.js';
+import { traversalScenarios } from '../src/labs/traversal-comparison.js';
+import { visualExperimentSeries } from '../src/content/visual-experiment-series.js';
 import { computerGroups } from '../src/tools/computer-path.js';
 import { computerStudioPage } from '../src/pages/computer-studio.js';
 import {
@@ -38,6 +40,13 @@ function assertAction(pathId, [label, href]) {
   }
   else if (route === 'project') available = computerProjectIds.has(courseOrId);
   else if (route === 'algorithm-workbench') available = Object.hasOwn(traceModes, courseOrId);
+  else if (route === 'spatial-computing') available = !courseOrId;
+  else if (route === 'computer-visual' && courseOrId === 'traversal') {
+    available = traversalScenarios.some(scenario => scenario.id === chapterId);
+  }
+  else if (route === 'computer-visual' && courseOrId === 'series') {
+    available = Object.hasOwn(visualExperimentSeries,chapterId);
+  }
   else if (route === 'computer-studio') {
     const html = computerStudioPage(courseOrId, chapterId);
     available = html.includes('data-computer-studio="' + courseOrId + '"') &&
@@ -291,7 +300,7 @@ test('五个科研方向各有专项内容、能打开的实验与可复算的�
   }
 });
 
-test('算法路线依次接通选路实作与背包实作，算法研究保留同图证据', () => {
+test('算法路线从队列练习接到图遍历、加权选路和背包，算法研究保留同图证据', () => {
   const path = computerLearningPaths.find(item => item.id === 'algorithms');
   const checkpoint = path.steps.find(step => step.id === 'algorithms');
   const actionHrefs = checkpoint.resources.map(([, href]) => href);
@@ -300,6 +309,13 @@ test('算法路线依次接通选路实作与背包实作，算法研究保留�
     '#/experiments/heap/from/n-cs-trees-4',
     '#/experiments/priorityQueue/from/n-cs-trees-5',
     '#/code/stable-dispatch-queue',
+    '#/code/service-queue',
+    '#/learn/cs-graphs/cs-graphs-2',
+    '#/code/graph-route-bfs',
+    '#/learn/cs-graphs/cs-graphs-3',
+    '#/computer-visual/traversal/shorter',
+    '#/code/graph-route-traversal',
+    '#/learn/cs-graphs/cs-graphs-5',
     '#/algorithm-workbench/path',
     '#/experiments/huffmanBuild/from/n-cs-information-coding-huffman-merge',
   ];

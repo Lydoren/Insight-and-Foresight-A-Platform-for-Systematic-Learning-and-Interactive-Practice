@@ -21,6 +21,7 @@ import { textBytes, textSamples } from '../labs/computer-observation-models.js';
 import { decodeProjection, encodeProjection, spatialProjection } from '../labs/spatial-projection.js';
 import { normalizedScreenPoint, screenGridThousandths } from '../components/spatial-diagrams.js';
 import { csExpansionModels } from '../labs/expansion-cs.js';
+import { sequenceCsDefinitions, sequenceCsModels } from '../labs/sequence-cs.js';
 
 export const utf8ExerciseId = 'utf8-byte-budget';
 export const projectionExerciseId = 'camera-grid-projection';
@@ -28,6 +29,7 @@ export const stableSortExerciseId = 'stable-work-order';
 export const pathExerciseId = 'campus-route-costs';
 export const knapsackExerciseId = 'knapsack-capacity-limit';
 export const priorityQueueExerciseId = 'stable-dispatch-queue';
+export const serviceQueueExerciseId = 'service-queue';
 export const hashIndexExerciseId = 'parcel-hash-index';
 export const searchBenchmarkExerciseId = 'paired-timing';
 export const thresholdExerciseId = 'ticket-threshold-audit';
@@ -390,6 +392,50 @@ export function priorityQueueCodingCase(token) {
       href: '#/experiments/priorityQueue/replay/' + token,
       label: '回优先队列实验核对同组结果',
     },
+  };
+}
+
+const queueFeedbackRoute = '#/experiments/queueFeedback/replay/';
+const queueFieldRanges = sequenceCsDefinitions.queueFeedback.fields;
+const packetId = number => 'P' + number;
+
+export function queueFeedbackReplayParameters(token) {
+  const match = typeof token === 'string' && /^(feedback|fixed)-(\d{1,2})-(\d{1,2})-(\d{1,2})$/u.exec(token);
+  if (!match || match[0] !== token) return null;
+  const [, mode, ...fields] = match;
+  const values = fields.map(Number);
+  if (values.join('-') !== fields.join('-') ||
+    queueFieldRanges.some(([, , min, max], index) => values[index] < min || values[index] > max)) return null;
+  return { mode, ...Object.fromEntries(queueFieldRanges.map(([name], index) => [name, values[index]])) };
+}
+
+export function serviceQueueCodingHref({ mode, initialRate, service, capacity }, frame) {
+  const token = [mode, initialRate, service, capacity].join('-');
+  const href = '#/code/' + serviceQueueExerciseId;
+  return queueFeedbackReplayParameters(token) && Number.isSafeInteger(frame) && frame >= 0
+    ? href + '/trace/' + token + '-' + frame
+    : href;
+}
+
+export function serviceQueueCodingCase(token) {
+  if (typeof token !== 'string') return null;
+  const lastDash = token.lastIndexOf('-');
+  const scenario = token.slice(0, lastDash);
+  const parameters = queueFeedbackReplayParameters(scenario);
+  const frame = Number(token.slice(lastDash + 1));
+  if (!parameters || !Number.isSafeInteger(frame) || String(frame) !== token.slice(lastDash + 1) || frame < 0) return null;
+  const result = sequenceCsModels.queueFeedback(parameters, frame);
+  if (result.step !== frame) return null;
+  const completed = result.history.slice(1);
+  const commands = completed.flatMap(({ admitted, sent }) => [
+    ...admitted.map(number => ['join', packetId(number)]),
+    ...sent.map(() => ['serve']),
+  ]);
+  return {
+    input: { commands },
+    expected: { served: completed.flatMap(({ sent }) => sent.map(packetId)), waiting: result.queue.map(packetId) },
+    replay: { href: queueFeedbackRoute + scenario + '/' + frame, label: '回排队实验核对已完成轮次' },
+    note: '代码题使用已经入队和送出的包。实验中的丢弃与未完成轮次不计入这组输入。',
   };
 }
 

@@ -11,6 +11,8 @@ const starters = (js, python) => ({
   python: ['def solve(input):', '    ' + python, '    # 在这里实现处理逻辑。', '    return None', ''].join('\n'),
 });
 
+const withNativeStarters = (id, js, python) => ({ ...starters(js, python), ...nativeCodingStarters[id] });
+
 const example = (label, input, expected) => ({ label, input, expected, example: true });
 const check = (label, input, expected) => ({ label, input, expected, example: false });
 const clusterInput = (seedIds, ...coordinates) => ({
@@ -30,6 +32,22 @@ const record = (topic, minutes) => ({ topic, minutes });
 const run = (version, seed, result) => ({ version, seed, result });
 const timedEvent = (at, action) => ({ at, action });
 const campusGraph = (...roads) => ({ edges: roads.map(([a, b, weight]) => ({ a, b, weight })) });
+const patrolGraph = (roads, start = 'A', target = 'F') => ({
+  edges: roads.map(([a, b]) => [a, b]), start, target,
+});
+const patrolResult = (visited, path = '') => ({ visited: [...visited], path: [...path] });
+const patrolComparison = (breadthVisited, breadthPath, depthVisited, depthPath) => ({
+  bfs: patrolResult(breadthVisited, breadthPath),
+  dfs: patrolResult(depthVisited, depthPath),
+});
+const patrolRoads = {
+  shorter: ['AB', 'AC', 'BD', 'CE', 'CF', 'DE', 'EF'],
+  tie: ['AB', 'AC', 'BD', 'CE', 'DF', 'EF'],
+  disconnected: ['AB', 'AC', 'BD', 'CE', 'DE'],
+  cycle: ['AB', 'AC', 'BC', 'BD', 'CE', 'DF', 'EF'],
+  reverse: ['FE', 'FD', 'EC', 'DB', 'CA', 'BA'],
+  complete: ['AB', 'AC', 'AD', 'AE', 'AF', 'BC', 'BD', 'BE', 'BF', 'CD', 'CE', 'CF', 'DE', 'DF', 'EF'],
+};
 const dispatchInput = (...operations) => ({ operations });
 const dispatchArrival = (id, priority) => ({ type: 'push', id, priority });
 const dispatchTake = { type: 'pop' };
@@ -267,7 +285,7 @@ export const codingExercises = [
     ],
     links: links('cs-algorithm-design', 'cs-algorithm-design-divide-and-merge', 'n-cs-algorithm-design-divide-and-merge',
       { lab: '#/algorithm-workbench/sort' }),
-    starters: starters('const { orders } = input;', 'orders = input["orders"]'),
+    starters: withNativeStarters('stable-work-order', 'const { orders } = input;', 'orders = input["orders"]'),
     cases: [
       example('同优先级按到达顺序', { orders: [{ id: 'Z9', priority: 4 }, { id: 'K3', priority: 1 },
         { id: 'A2', priority: 4 }, { id: 'B1', priority: 1 }] }, ['K3', 'B1', 'Z9', 'A2']),
@@ -307,7 +325,7 @@ export const codingExercises = [
       '顶点只有五个，求最低成本可以每轮扫描这五个顶点。用显式的缺失值表示不可达，因为成本为 0 的路线也可能存在。',
     ],
     links: links('cs-graphs', 'cs-graphs-5', 'n-cs-graphs-5', { lab: '#/algorithm-workbench/path' }),
-    starters: starters('const { edges } = input;', 'edges = input["edges"]'),
+    starters: withNativeStarters('campus-route-costs', 'const { edges } = input;', 'edges = input["edges"]'),
     cases: [
       example('少走道路的路线成本更高', campusGraph(['A', 'B', 9], ['B', 'E', 6], ['A', 'C', 2], ['C', 'D', 2], ['D', 'E', 3]),
         { fewestHops: 2, leastCost: 7 }),
@@ -341,13 +359,87 @@ export const codingExercises = [
       '检查调用空队列时的返回。正确处理空领取后，下一个到达事件仍要正常入队。',
     ],
     links: links('cs-sequences', 'cs-sequences-6', 'n-cs-sequences-6', { lab: '#/experiments/queueFeedback' }),
-    starters: starters('const { commands } = input;', 'commands = input["commands"]'),
+    starters: withNativeStarters('service-queue', 'const { commands } = input;', 'commands = input["commands"]'),
     cases: [
       example('两项到达后领取一项', { commands: [['join', 'A'], ['join', 'B'], ['serve']] }, { served: ['A'], waiting: ['B'] }),
       example('在空队列尝试领取', { commands: [['serve'], ['join', '图表'], ['serve'], ['serve']] }, { served: [null, '图表', null], waiting: [] }),
       check('入队和服务交错', { commands: [['join', 'A'], ['join', 'B'], ['serve'], ['join', 'C'], ['serve'], ['join', 'D']] }, { served: ['A', 'B'], waiting: ['C', 'D'] }),
       check('只有等待任务', { commands: [['join', 'R13'], ['join', 'R1']] }, { served: [], waiting: ['R13', 'R1'] }),
       check('没有事件', { commands: [] }, { served: [], waiting: [] }),
+    ],
+  },
+  {
+    id: 'graph-route-bfs',
+    title: '为巡检小车找最少经过路段的路线',
+    level: 'algorithms',
+    summary: '用队列逐层搜索，分别记录检查顺序和小车要走的路线。',
+    task: '巡检小车要从一个站点去另一个站点，每条通道按一段计算。用广度优先搜索找出经过路段最少的一条路线，并留下检查顺序，便于和实验回放核对。',
+    input: '对象包含 edges、start 和 target。站点固定为 A 至 F。edges 的每项是两个不同站点，例如 ["A", "C"]，代表一条双向通道。',
+    output: '返回 {visited, path}。visited 记录从队首取出站点的顺序，包含起点和已到达的目标。path 从起点到目标，包含两端，无法到达时为 []。',
+    constraints: [
+      'edges 可有 0 至 15 条通道，每对站点至多一条。输入边的顺序和每项两个端点的先后可以任意排列。',
+      '按站点字母顺序查看邻居，首次入队时就标记并保留前驱。取出目标时立即停止。',
+      '起点等于目标时，visited 和 path 各包含这个站点。',
+    ],
+    pseudocode: [
+      '为 A 至 F 建立邻接表，把每条边加入两个方向，并对每个站点的邻居按字母顺序排列。',
+      '把起点标记为已发现并放进队列。每次取出队首，把它追加到 visited。',
+      '如果取出的是目标，沿前驱回到起点并反转这条路线。否则为每个尚未发现的邻居记录前驱并入队。',
+      '如果队列用尽仍没有取出目标，保留已检查顺序并返回空路线。',
+    ],
+    hints: [
+      '在两条分支汇合时，已入队的站点可能还没有被取出。保留它第一次入队的前驱。',
+      '先用实验回放核对默认场景，再把输入通道的顺序全部反过来。两次结果应相同。',
+    ],
+    links: links('cs-graphs', 'cs-graphs-2', 'n-cs-graphs-2', { lab: '#/computer-visual/traversal/shorter' }),
+    starters: withNativeStarters('graph-route-bfs', 'const { edges, start, target } = input;',
+      'edges, start, target = input["edges"], input["start"], input["target"]'),
+    cases: [
+      example('两条走法中选更短的一条', patrolGraph(patrolRoads.shorter), patrolResult('ABCDEF', 'ACF')),
+      example('同层站点按字母顺序先后入队', patrolGraph(patrolRoads.tie), patrolResult('ABCDEF', 'ABDF')),
+      check('目标断开，队列用尽后停止', patrolGraph(patrolRoads.disconnected), patrolResult('ABCDE')),
+      check('有环时保留首次入队的前驱', patrolGraph(patrolRoads.cycle), patrolResult('ABCDEF', 'ABDF')),
+      check('边顺序与端点顺序颠倒，路线仍一致', patrolGraph(patrolRoads.reverse), patrolResult('ABCDEF', 'ABDF')),
+      check('起点就是目标时不继续扩展', patrolGraph(['DA', 'BF'], 'D', 'D'), patrolResult('D', 'D')),
+      check('空通道清单仍能检查起点', patrolGraph([], 'B', 'F'), patrolResult('B')),
+      check('全连通时取出目标即停', patrolGraph(patrolRoads.complete, 'F', 'A'), patrolResult('FA', 'FA')),
+    ],
+  },
+  {
+    id: 'graph-route-traversal',
+    title: '比较两种图搜索的检查顺序和路线',
+    level: 'algorithms',
+    summary: '给 BFS 和 DFS 使用同一张巡检图，对照队列、递归分支和两条返回路线。',
+    task: '巡检控制台要并排显示两种寻找目标的方法。对同一张图分别实现逐层扩展的 BFS 和沿分支深入的 DFS，返回各自实际检查的站点与找到的路线。',
+    input: '对象包含 edges、start 和 target。站点固定为 A 至 F。edges 的每项有两个不同站点，代表一条双向通道。',
+    output: '返回 {bfs, dfs}。两项都包含 visited 和 path 数组。visited 记录 BFS 出队或 DFS 进入站点的顺序。path 包含起点和目标，无法到达时为 []。',
+    constraints: [
+      'edges 有 0 至 15 条边，每对站点至多一条。输入边和每条边的端点顺序可以任意排列。两种搜索都按字母顺序查看邻居。',
+      'BFS 首次入队时标记，取出时记录 visited。DFS 进入站点时标记并记录 visited，沿当前分支深入，回溯后才进入下一分支。',
+      '选中目标就停止当前搜索。起点等于目标时，两种搜索都只访问起点，路线也只有这一个站点。',
+    ],
+    pseudocode: [
+      '保存同一份有序邻接表，分别为两次搜索创建访问记录。不要共用已发现或已访问的状态。',
+      'BFS 用队列扩展站点，记录首次入队的前驱。取出目标后回溯前驱得到路线。',
+      'DFS 进入一个未访问站点就标记，按邻居顺序继续深入。保存当前分支；到达目标时返回分支路径，并停止其余搜索。',
+      '任一搜索耗尽候选后仍未到达目标，就给它保留 visited 并返回空 path。',
+    ],
+    hints: [
+      '对照有环图。BFS 可能已经发现了一个候选，而 DFS 仍会从当前分支率先进入这个站点。',
+      'DFS 回退时从当前路线移出站点，但保留它在 visited 中的记录。提前停止时，尚未访问的候选也不写入 visited。',
+    ],
+    links: links('cs-graphs', 'cs-graphs-3', 'n-cs-graphs-3', { lab: '#/computer-visual/traversal/shorter' }),
+    starters: withNativeStarters('graph-route-traversal', 'const { edges, start, target } = input;',
+      'edges, start, target = input["edges"], input["start"], input["target"]'),
+    cases: [
+      example('逐层搜索与沿分支深入得到不同路线', patrolGraph(patrolRoads.shorter), patrolComparison('ABCDEF', 'ACF', 'ABDECF', 'ABDECF')),
+      example('有环时两种搜索都只访问每个站点一次', patrolGraph(patrolRoads.cycle), patrolComparison('ABCDEF', 'ABDF', 'ABCEF', 'ABCEF')),
+      check('路线可以相同，检查顺序仍然不同', patrolGraph(patrolRoads.tie), patrolComparison('ABCDEF', 'ABDF', 'ABDF', 'ABDF')),
+      check('无法到达时仍保留各自的检查顺序', patrolGraph(patrolRoads.disconnected), patrolComparison('ABCDE', '', 'ABDEC', '')),
+      check('输入顺序颠倒后仍按字母顺序探索', patrolGraph(patrolRoads.reverse), patrolComparison('ABCDEF', 'ABDF', 'ABDF', 'ABDF')),
+      check('起点是目标，两边直接完成', patrolGraph(['DA', 'BF'], 'D', 'D'), patrolComparison('D', 'D', 'D', 'D')),
+      check('空通道清单无法到达其他站点', patrolGraph([], 'B', 'F'), patrolComparison('B', '', 'B', '')),
+      check('选中目标后两边都不再访问候选', patrolGraph(patrolRoads.complete, 'F', 'A'), patrolComparison('FA', 'FA', 'FA', 'FA')),
     ],
   },
   {
@@ -372,7 +464,7 @@ export const codingExercises = [
       '用编号查找任务与按到达顺序选择是两件事。编号重新入队时，记录的是本次到达顺序。',
     ],
     links: links('cs-trees', 'cs-trees-5', 'n-cs-trees-5', { lab: '#/experiments/priorityQueue' }),
-    starters: starters('const { operations } = input;', 'operations = input["operations"]'),
+    starters: withNativeStarters('stable-dispatch-queue', 'const { operations } = input;', 'operations = input["operations"]'),
     cases: [
       example('后来的紧急任务先领取，同级仍按到达顺序', dispatchInput(
         dispatchArrival('Z3', 2), dispatchArrival('A4', 2), dispatchArrival('U1', -2),
@@ -420,7 +512,8 @@ export const codingExercises = [
       '删除标记会被后续探查经过。若后面还有相同取件码，写入应更新它，否则会留下两份记录。',
     ],
     links: links('cs-trees', 'cs-trees-hash-tombstones', 'n-cs-trees-hash-tombstones', { lab: '#/experiments/hashIndex' }),
-    starters: starters('const { capacity, operations } = input;', 'capacity, operations = input["capacity"], input["operations"]'),
+    starters: withNativeStarters('parcel-hash-index',
+      'const { capacity, operations } = input;', 'capacity, operations = input["capacity"], input["operations"]'),
     cases: [
       example('负数键从表尾绕回槽 0', parcelInput(5,
         parcelPut(-1, 'A12'), parcelPut(4, 'B14'), parcelGet(4), parcelGet(-1), parcelDelete(4), parcelGet(4)
@@ -1155,18 +1248,98 @@ export const codingExercises = [
     ],
   },
   {
+    id: 'affine-transform-replay',
+    title: '重放点与方向的二维变换',
+    level: 'algorithms',
+    summary: '按照指定顺序缩放、旋转和平移，对照点与方向在每一步的坐标。',
+    task: '展览编辑器要通过三个动作移动展签的顶点和它的方向。编写一个函数记录两个坐标在每一步的变化，帮助编辑器找出动作顺序导致差异的位置。',
+    input: '对象包含二维点 point、二维方向 direction、两轴缩放 scale、转角 turn、平移 translation 和执行顺序 order。每组坐标与缩放都用两项数组表示。',
+    output: '返回 {steps}。steps 是四项数组，每项为 {point: [x, y], direction: [x, y]}。第 0 项记录输入，之后逐项记录 order 中每次操作的结果。',
+    constraints: [
+      'point、direction 与 translation 的每个分量是 −6 到 6 的整数，scale 的每个分量是 −3 到 3 的整数，允许负数和零。输出保留计算所得整数，即使超出输入范围。',
+      'turn 的取值 −1、0、1、2 分别是顺时针 90°、不旋转、逆时针 90° 和转半圈。坐标系中 x 向右、y 向上，旋转中心是原点。',
+      'order 以执行顺序各列出一次 scale、rotate、translate，六种排列都合法。',
+      '缩放和旋转作用于点与方向。平移仅给点加 translation。两个坐标即使在某个操作后没有变化，也要保留该步骤。',
+    ],
+    pseudocode: [
+      '先保存一份初始坐标，再按 order 逐项读取操作。',
+      '缩放时各分量乘以自己的系数。旋转时依据 turn 用旧的两项同时计算新的两项。平移时为点的两个分量分别加上平移量。',
+      '每一步都保存独立的点与方向坐标，返回初始状态和后续三个状态。',
+    ],
+    hints: [
+      '点的齐次分量 w = 1，方向的 w = 0。平移量乘以 w，于是方向保持原样。',
+      '逆时针 90° 得到 (−y, x)，顺时针 90° 得到 (y, −x)。用临时变量保留旧坐标。',
+      '不要把中间步骤指向同一个会继续修改的数组。先核对平移前后的方向，再用零缩放检查合并的坐标。',
+    ],
+    links: links('cs-graphics', 'cs-graphics-homogeneous-transforms', 'n-cs-graphics-homogeneous-transforms', {
+      lab: '#/experiments/affine2D/from/n-cs-graphics-homogeneous-transforms',
+    }),
+    starters: withNativeStarters('affine-transform-replay', 'const { point, direction, scale, turn, translation, order } = input;',
+      'point, direction = input["point"], input["direction"]\n    scale, turn = input["scale"], input["turn"]\n    translation, order = input["translation"], input["order"]'),
+    cases: [
+      example('先缩放，再旋转，最后平移', {
+        point: [1, 2], direction: [1, 2], scale: [2, 2], turn: 1, translation: [3, 1], order: ['scale', 'rotate', 'translate'],
+      }, { steps: [
+        { point: [1, 2], direction: [1, 2] }, { point: [2, 4], direction: [2, 4] },
+        { point: [-4, 2], direction: [-4, 2] }, { point: [-1, 3], direction: [-4, 2] },
+      ] }),
+      example('同组输入改为先平移', {
+        point: [1, 2], direction: [1, 2], scale: [2, 2], turn: 1, translation: [3, 1], order: ['translate', 'scale', 'rotate'],
+      }, { steps: [
+        { point: [1, 2], direction: [1, 2] }, { point: [4, 3], direction: [1, 2] },
+        { point: [8, 6], direction: [2, 4] }, { point: [-6, 8], direction: [-4, 2] },
+      ] }),
+      check('横向压扁后顺时针旋转', {
+        point: [-2, 3], direction: [3, -2], scale: [0, 2], turn: -1, translation: [-1, 4], order: ['scale', 'rotate', 'translate'],
+      }, { steps: [
+        { point: [-2, 3], direction: [3, -2] }, { point: [0, 6], direction: [0, -4] },
+        { point: [6, 0], direction: [-4, 0] }, { point: [5, 4], direction: [-4, 0] },
+      ] }),
+      check('镜像后平移，再转半圈', {
+        point: [2, -3], direction: [-1, 2], scale: [-1, 1], turn: 2, translation: [0, -2], order: ['scale', 'translate', 'rotate'],
+      }, { steps: [
+        { point: [2, -3], direction: [-1, 2] }, { point: [-2, -3], direction: [1, 2] },
+        { point: [-2, -5], direction: [1, 2] }, { point: [2, 5], direction: [-1, -2] },
+      ] }),
+      check('先旋转再按不同系数缩放', {
+        point: [-4, 1], direction: [0, 2], scale: [3, -2], turn: 1, translation: [-6, 0], order: ['rotate', 'scale', 'translate'],
+      }, { steps: [
+        { point: [-4, 1], direction: [0, 2] }, { point: [-1, -4], direction: [-2, 0] },
+        { point: [-3, 8], direction: [-6, 0] }, { point: [-9, 8], direction: [-6, 0] },
+      ] }),
+      check('初始零方向和三次恒等变换', {
+        point: [-6, 6], direction: [0, 0], scale: [1, 1], turn: 0, translation: [0, 0], order: ['rotate', 'translate', 'scale'],
+      }, { steps: [
+        { point: [-6, 6], direction: [0, 0] }, { point: [-6, 6], direction: [0, 0] },
+        { point: [-6, 6], direction: [0, 0] }, { point: [-6, 6], direction: [0, 0] },
+      ] }),
+      check('两轴最后都缩放为零', {
+        point: [6, -5], direction: [-6, 6], scale: [0, 0], turn: 2, translation: [-6, 6], order: ['translate', 'rotate', 'scale'],
+      }, { steps: [
+        { point: [6, -5], direction: [-6, 6] }, { point: [0, 1], direction: [-6, 6] },
+        { point: [0, -1], direction: [6, -6] }, { point: [0, 0], direction: [0, 0] },
+      ] }),
+      check('保留超出输入范围的中间与末帧坐标', {
+        point: [0, -6], direction: [1, 0], scale: [3, -3], turn: -1, translation: [-6, -6], order: ['rotate', 'translate', 'scale'],
+      }, { steps: [
+        { point: [0, -6], direction: [1, 0] }, { point: [-6, 0], direction: [0, -1] },
+        { point: [-12, -6], direction: [0, -1] }, { point: [-36, 18], direction: [0, 3] },
+      ] }),
+    ],
+  },
+  {
     id: 'camera-grid-projection',
     title: '用代码算出三维模型在屏幕上的落点',
     level: 'algorithms',
     summary: '把相机坐标投到二维网格。比较透视深度、正交比例和屏外落点。',
     task: '为拾迹的空间计算实验写一个投影核对函数。给定相机坐标与视口条件，依次算出每个顶点的二维网格落点。把同组数据带回实验查看图形与读数。',
-    input: '对象包含 view 和 vertices。view 提供 mode、width、height、focalLength 和 distance。vertices 按原顺序给出顶点，每项含 id 和三项数组 camera = [x, y, d]。',
+    input: '对象包含 view 和 vertices。view 提供 mode、width、height、focalLength 和 distance。vertices 按原顺序给出顶点，每项有字符串 id 和三项数组 camera = [x, y, d]。',
     output: '返回同顺序的对象数组，每项为 {id, grid}。grid 是 [横坐标千分格, 纵坐标千分格] 两个整数。被近处裁剪的顶点返回 grid: null。',
     constraints: [
       '顶点共有 0 到 8 个。相机坐标有限，视口宽高、焦距和相机距离为正数。',
       '深度 d 小于或等于 0.1 时，两种投影都裁剪该点。',
       '视口四边的网格坐标范围是 0 至 3。允许顶点移出可见区，保留屏外落点。',
-      '仅在最后把网格坐标换算成整数。用 floor(网格值 × 1000 + 0.5)，可使两种语言采用相同的舍入规则。',
+      '仅在最后用 floor(网格值 × 1000 + 0.5) 换算成整数，让各语言采用相同的舍入规则。',
     ],
     pseudocode: [
       '按原顺序处理各顶点。先判断深度是否被裁剪，被裁剪的点保留 id 并记录 null。',
@@ -1177,10 +1350,11 @@ export const codingExercises = [
     hints: [
       '像素坐标的纵轴向下，实验网格的纵轴向上。逐步检查这两次换算。',
       '先核对深度为 3 与 6 的两个点。两点的 x、y 相同，正交读数相同，透视读数不同。',
-      'JavaScript 可用 Math.floor，Python 可用 math.floor。最终整数除以一千，与实验的网格读数核对。',
+      '最终整数除以一千可核对实验读数。C 用 <math.h> 的 floor，C++ 用 <cmath> 的 std::floor。直接转整数会截断负数。',
     ],
     links: links('cs-graphics', 'cs-graphics-projection', 'n-cs-graphics-projection', { lab: '#/spatial-computing' }),
-    starters: starters('const { view, vertices } = input;', 'view, vertices = input["view"], input["vertices"]'),
+    starters: withNativeStarters('camera-grid-projection', 'const { view, vertices } = input;',
+      'view, vertices = input["view"], input["vertices"]'),
     cases: [
       example('透视下相同横纵位置随深度变化', cameraGridInput('perspective', [
         { id:'A', camera:[1, 0.5, 3] }, { id:'B', camera:[1, 0.5, 6] },
@@ -1206,7 +1380,7 @@ export const codingExercises = [
     level: 'algorithms',
     summary: '重放软件渲染器的片元序列，对照最终颜色、深度和每次写入的结果。',
     task: '场景里的两块不透明表面覆盖了相同的像素。为软件渲染器写一个深度缓冲复算函数，按绘制顺序判断哪个片元能改变画面。',
-    input: 'width 和 height 是画布宽高。fragments 按绘制顺序给出片元。每项有整数坐标 x、y，物体编号 id，以及分数深度 depth = [n, d]。rule 可为 less、lequal 或 off。',
+    input: 'width 和 height 是画布宽高。fragments 按绘制顺序给出片元。每项有整数坐标 x、y、字符串物体编号 id 和分数深度 depth = [n, d]。rule 可为 less、lequal 或 off。',
     output: '返回 {pixels, passed, rejected}。pixels 从左到右、从上到下铺平。空格为 null，已绘制格为 {id, depth}。通过和拒绝按片元次数统计。',
     constraints: [
       '画布宽高为 1 到 16。x 与 y 从 0 开始，片元均在范围内。序列可以为空，最多 512 项。',
@@ -1221,11 +1395,12 @@ export const codingExercises = [
     ],
     hints: [
       '分数 1/2 和 2/4 的写法不同，但交叉乘积相等。写入后用分子与分母的最大公因数约分。',
+      '交叉乘积可达一万亿。Java 用 long，C 或 C++ 用 int64_t，避免在 32 位整数中完成乘法。',
       '像素输出有三个情况。未覆盖是 null；通过测试后有物体和深度；关闭测试时有物体而深度为 null。',
       '将远近两个物体换序。没有同深的像素仍显示同一个物体，实际写入次数可以不同。',
     ],
     links: links('cs-graphics', 'cs-graphics-depth-and-color', 'n-cs-graphics-depth-and-color', { lab: '#/experiments/depthBuffer' }),
-    starters: starters('const { width, height, rule, fragments } = input;',
+    starters: withNativeStarters('depth-buffer-replay', 'const { width, height, rule, fragments } = input;',
       'width, height = input["width"], input["height"]\n    rule, fragments = input["rule"], input["fragments"]'),
     cases: [
       example('两个表面交叉，左右两格分别显示不同物体', depthInput(2, 1, 'less',
@@ -1285,10 +1460,11 @@ export const codingExercises = [
     hints: [
       'light 指向光源。背光时原点积为负，应把漫反射系数限制为零。',
       '用 3-4-5 三角形核对斜照。把输入向量整体乘一个正数，照明结果应保持相同。',
+      'C 的 <math.h> 和 C++ 的 <cmath> 提供平方根和乘幂函数。用浮点除法计算 1/2.4，并用 floor 实现题设的舍入。',
       'sRGB 编码使用完整的线性分量。先把线性值舍入到千分刻度，再编码，会改变接近黑色的字节。',
     ],
     links: links('cs-graphics', 'cs-graphics-diffuse-lighting', 'n-cs-graphics-diffuse-lighting', { lab: '#/experiments/diffuseLighting' }),
-    starters: starters('const { normal, light, material, strength } = input;',
+    starters: withNativeStarters('diffuse-lighting', 'const { normal, light, material, strength } = input;',
       'normal, light = input["normal"], input["light"]\n    material, strength = input["material"], input["strength"]'),
     cases: [
       example('正面全强度照射', diffuseInput([0,0,1], [0,0,1], slateAlbedo),
@@ -1377,7 +1553,8 @@ export const codingExercises = [
     links: links('cs-graphics-evaluation', 'cs-graphics-evaluation-coverage-audit', 'n-cs-graphics-evaluation-coverage-audit', {
       lab: '#/experiments/triangleRaster/from/n-cs-graphics-evaluation-coverage-audit',
     }),
-    starters: starters('const { reference, hits } = input;', 'reference, hits = input["reference"], input["hits"]'),
+    starters: withNativeStarters('raster-coverage-audit', 'const { reference, hits } = input;',
+      'reference, hits = input["reference"], input["hits"]'),
     cases: [
       example('共享边双重归属', { reference: [1, 1, 1, 1], hits: [1, 2, 2, 1] }, { shared: 4, missing: 0, extra: 0, repeated: 2, union: 4 }),
       example('共享边落空', { reference: [1, 1, 1, 1], hits: [1, 0, 0, 1] }, { shared: 2, missing: 2, extra: 0, repeated: 0, union: 4 }),
@@ -1519,7 +1696,8 @@ export const codingExercises = [
     links: links('cs-algorithm-design', 'cs-algorithm-design-rolling-capacity', 'n-cs-algorithm-design-rolling-capacity', {
       lab: '#/experiments/knapsack/from/n-cs-algorithm-design-rolling-capacity',
     }),
-    starters: starters('const { capacity, items } = input;', 'capacity, items = input["capacity"], input["items"]'),
+    starters: withNativeStarters('knapsack-capacity-limit',
+      'const { capacity, items } = input;', 'capacity, items = input["capacity"], input["items"]'),
     cases: [
       example('两件合装优于最高单件价值', { capacity: 5, items: [{ weight: 4, value: 7 }, { weight: 3, value: 6 }, { weight: 2, value: 4 }] }, 10),
       example('一件工具只能选一次', { capacity: 4, items: [{ weight: 2, value: 5 }] }, 5),

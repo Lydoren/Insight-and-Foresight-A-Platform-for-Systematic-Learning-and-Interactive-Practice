@@ -7,6 +7,10 @@ import { runLearnerCode } from '../tools/code-runner.js';
 import { bindCodingEditorTyping } from '../tools/coding-editor-typing.js';
 import { downloadNativeCodingExercise } from '../tools/native-coding-download.js';
 import { hasBrowserCompiler, runNativeBrowserSuite } from '../tools/native-browser-runner.js';
+import { nativeCaseFormat } from '../../assets/native-coding/native-case.mjs';
+import { graphBfsExerciseId, graphCodingCase, graphTraversalExerciseId } from '../tools/graph-coding-bridge.js';
+import { rasterCodingCase, rasterCoverageExerciseId } from '../tools/raster-coding-bridge.js';
+import { affineCodingCase, affineExerciseId } from '../tools/affine-transform.js';
 import {
   cableEchoCodingCase, cableEchoExerciseId,
   compilerCodingCase, compilerExerciseId,
@@ -24,13 +28,14 @@ import {
   replicaReadCodingCase, replicaReadExerciseId,
   searchBenchmarkCodingCase, searchBenchmarkExerciseId,
   sensorLogCodingCase, sensorLogExerciseId,
+  serviceQueueCodingCase, serviceQueueExerciseId,
   stableSortCodingCase, stableSortExerciseId,
   filteredStudyMinutesExerciseId, studyMinutesCodingCase, studyMinutesExerciseId, studyMinutesReferenceHref,
   thresholdCodingCase, thresholdExerciseId,
   utf8CodingCase, utf8CodingReplay, utf8ExerciseId,
 } from '../tools/coding-lab-bridge.js';
 import {
-  codingLanguages, customInputLimit, markCodingComplete, readCodeDraft, readCodingCompletion,
+  codingLanguages, customInputLimitFor, markCodingComplete, readCodeDraft, readCodingCompletion,
   readCodingLanguage, readCustomCodeInput, sameResult, sourceLimit, writeCodeDraft, writeCodingLanguage,
 } from '../tools/coding-workspace.js';
 
@@ -45,10 +50,15 @@ const labInputLabels = {
   'first-sensor-reading':'当前查找数据',
   [utf8ExerciseId]:'当前文字',
   [projectionExerciseId]:'本次实验顶点',
+  [rasterCoverageExerciseId]:'本次像素网格',
+  [affineExerciseId]:'本次仿射变换',
   [stableSortExerciseId]:'本次排序工单',
   [pathExerciseId]:'本次校园路线',
+  [graphBfsExerciseId]:'本次无权图',
+  [graphTraversalExerciseId]:'本次无权图',
   [knapsackExerciseId]:'本次限重清单',
   [priorityQueueExerciseId]:'本次任务序列',
+  [serviceQueueExerciseId]:'本次排队事件',
   [hashIndexExerciseId]:'本次索引操作',
   [reductionExerciseId]:'当前归约设置',
   [searchBenchmarkExerciseId]:'本次实测配对',
@@ -79,10 +89,15 @@ const linkLabCases = {
   [compilerExerciseId]: compilerCodingCase,
   [utf8ExerciseId]: utf8CodingCase,
   [projectionExerciseId]: projectionCodingCase,
+  [rasterCoverageExerciseId]: rasterCodingCase,
+  [affineExerciseId]: affineCodingCase,
   [stableSortExerciseId]: stableSortCodingCase,
   [pathExerciseId]: pathCodingCase,
+  [graphBfsExerciseId]: token => graphCodingCase(graphBfsExerciseId, token),
+  [graphTraversalExerciseId]: token => graphCodingCase(graphTraversalExerciseId, token),
   [knapsackExerciseId]: knapsackCodingCase,
   [priorityQueueExerciseId]: priorityQueueCodingCase,
+  [serviceQueueExerciseId]: serviceQueueCodingCase,
   [hashIndexExerciseId]: hashIndexCodingCase,
   [reductionExerciseId]: reductionCodingCase,
   [searchBenchmarkExerciseId]: searchBenchmarkCodingCase,
@@ -142,16 +157,39 @@ function labCaseFor(exercise, sampleId) {
   return record && {...record,label:labInputLabels[exercise.id],lab:true};
 }
 
+function graphPracticeLink(id, sampleId) {
+  if (![graphBfsExerciseId,graphTraversalExerciseId].includes(id)) return '';
+  const first = id===graphBfsExerciseId;
+  const next = first?graphTraversalExerciseId:graphBfsExerciseId;
+  const href = '#/code/'+next+(graphCodingCase(id,sampleId)?'/trace/'+sampleId:'');
+  return link(esc(href),(first?'接着对照深度优先':'先练广度优先')+' '+icon('arrow'));
+}
+
 function brief(exercise,tab) {
   if (tab==='examples') return exercise.cases.filter(item=>item.example).map(item=>
     '<section><h3>'+esc(item.label)+'</h3><h4>示例输入</h4><pre>'+esc(pretty(item.input))+'</pre><h4>预期输出</h4><pre>'
     +esc(pretty(item.expected))+'</pre></section>').join('');
   if (tab==='hints') return '<h3>解题提示</h3><ol>'+exercise.hints.map(hint=>'<li>'+esc(hint)+'</li>').join('')
-    +'</ol><h3>伪代码思路</h3><ol>'+exercise.pseudocode.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol>';
+    +'</ol><h3>伪代码思路</h3><ol>'+exercise.pseudocode.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol>'
+    +(nativeCaseFormat(exercise.id)==='json'?jsonReference:'');
   return '<p>'+esc(exercise.task)+'</p><dl><dt>输入格式</dt><dd>'+esc(exercise.input)
     +'</dd><dt>输出格式</dt><dd>'+esc(exercise.output)+'</dd></dl>'
     +'<h3>数据范围</h3><ul>'+exercise.constraints.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>';
 }
+
+const jsonReference = '<h3>Java、C 与 C++ 的 JSON 接口</h3>'
+  +'<p>起始代码已经读取题目字段。按题目要求返回数组、对象或数值，平台会逐项核对。</p>'
+  +'<details><summary>Java 接口</summary><pre>'+esc([
+    'list.at(i), list.size()', 'value.asLong(), value.asDouble(), value.asString()',
+    'Json.array().add(Json.text("A"))', 'Json.object().put("count", Json.number(1))',
+    'Json.bool(true), Json.nil()',
+  ].join('\n'))+'</pre></details>'
+  +'<details><summary>C 和 C++ 接口</summary><pre>'+esc([
+    'json_at(list, i), json_size(list)', 'json_integer(value), json_real(value)', 'json_string(value)',
+    'Json *list = json_array();', 'json_add(list, json_text("A"));',
+    'Json *result = json_object();', 'json_set(result, "count", json_number(1));',
+    'json_boolean(1), json_null()',
+  ].join('\n'))+'</pre><p>读取的值由接口管理。成功加入数组或对象的值由容器管理，返回新建的结果即可。</p></details>';
 
 function resultFields(item,result,replay) {
   const inputLabel = item.custom ? '自定义输入' : item.lab ? '实验输入' : item.example ? '示例输入' : '测试输入';
@@ -212,7 +250,8 @@ export function codingWorkspacePage(id, showTrace = false, sampleId, { catalogue
     +tabs.map(([key,title])=>'<button type="button" data-code-tab="'+key+'" aria-pressed="'+(key==='prompt')+'">'+title+'</button>').join('')
     +'</div><div class="cw-brief" data-code-brief>'+brief(exercise,'prompt')+'</div>'
     +'<nav class="cw-course-links" aria-label="相关学习">'+destinations.map(([key,title])=>exercise.links[key]
-      ?link(esc(exercise.links[key]),title+' '+icon('arrow')):'').join('')+'</nav></div></details></section>'
+      ?link(esc(exercise.links[key]),title+' '+icon('arrow')):'').join('')
+    +graphPracticeLink(exercise.id,sampleId)+'</nav></div></details></section>'
     +'<section class="cw-editor" aria-labelledby="cw-editor-title"><header><h2 id="cw-editor-title">'+icon('code')+'代码编辑器</h2>'
     +'<div class="cw-languages" role="group" aria-label="编程语言">'+languages.map(([key,title])=>
       '<button type="button" data-code-language="'+key+'" aria-pressed="'+(key===language)+'">'+title+'</button>').join('')
@@ -241,7 +280,7 @@ export function codingWorkspacePage(id, showTrace = false, sampleId, { catalogue
     +'<div class="cw-result-body" data-code-result>'+resultFields(labCase ?? sample, undefined, labCase?.replay)+'</div>'
     +'<details class="cw-custom-panel"><summary>试一组自定义输入</summary>'
     +'<label for="cw-custom-input">输入 JSON</label><textarea id="cw-custom-input" data-code-custom-input aria-describedby="cw-custom-error"'
-    +' maxlength="'+customInputLimit+'" spellcheck="false" autocapitalize="off" autocomplete="off" rows="5">'+esc(pretty((labCase??sample).input))+'</textarea>'
+    +' maxlength="'+customInputLimitFor(exercise.id)+'" spellcheck="false" autocapitalize="off" autocomplete="off" rows="5">'+esc(pretty((labCase??sample).input))+'</textarea>'
     +'<p id="cw-custom-error" role="alert" data-code-custom-error hidden></p>'
     +'<div class="cw-custom-actions"><button type="button" data-code-run="custom">运行自定义输入</button>'
     +'<button type="button" data-code-stop-custom disabled>停止运行</button>'
@@ -399,7 +438,7 @@ export function mountCodingWorkspace(root) {
       return;
     }
     const custom = mode === 'custom';
-    const parsed = custom ? readCustomCodeInput(customInput.value) : null;
+    const parsed = custom ? readCustomCodeInput(customInput.value,exercise.id) : null;
     clearCustomError();
     if (parsed?.error) {
       showCustomError(parsed.error);
@@ -503,7 +542,7 @@ export function mountCodingWorkspace(root) {
       if (!pending && !downloading)report('请先编写题目要求的函数。','think','idle','请先写代码');
       return;
     }
-    const parsed=custom ? readCustomCodeInput(customInput.value) : null;
+    const parsed=custom ? readCustomCodeInput(customInput.value,exercise.id) : null;
     if(parsed?.error) {
       resetResults('custom',customCase(parsed));
       showCustomError(parsed.error);
@@ -599,7 +638,7 @@ export function mountCodingWorkspace(root) {
     if (downloading) report('输入已改，可下载新版练习包。','think','stale');
     if(displayedMode!=='custom')return;
     stop();
-    resetResults('custom',customCase(readCustomCodeInput(customInput.value)));
+    resetResults('custom',customCase(readCustomCodeInput(customInput.value,exercise.id)));
     report('自定义输入已修改，可以重新运行。','read-code','stale','输入已改，请重新运行');
   }
 

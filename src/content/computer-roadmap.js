@@ -222,7 +222,7 @@ export const computerModules = [
   {
     id:'graphics', title:'计算机图形学', category:'进阶方向', goal:'从点和矩阵走进投影与像素，把几何运算接到可见画面。',
     prerequisites:['linear-algebra','development'], advancedPrerequisites:['systems-advanced'], courseIds:['cs-graphics','cs-image-processing','cs-graphics-evaluation'],
-    start:start('cs-graphics','cs-graphics-coordinate-spaces'), labId:'triangleRaster', projectId:'image-tool',
+    start:start('cs-graphics','cs-graphics-coordinate-spaces'), labId:'affine2D', projectId:'image-tool',
     bridges:[bridge('sampling-and-drawing','分清数据时间与绘制帧','采样时间与画面更新',
       '采样设备提供带时刻的读数。浏览器绘制帧数取决于页面刷新和负载，不能把每次重绘当成收到一条数据。逐帧演示可以按读数的时刻推进，并在再次绘制时显示同一读数。',
       '传感器每秒产生 20 条读数，浏览器每秒重绘 60 帧。一秒内新增了多少条测量记录？',

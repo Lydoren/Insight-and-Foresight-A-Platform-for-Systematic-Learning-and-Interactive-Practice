@@ -27,7 +27,8 @@ export const visualExperimentSeries = {
         title: '遍历图',
         description: '用同一张图对照广度优先与深度优先的访问顺序。',
         experiment: '#/computer-visual/traversal/shorter',
-        lesson: '#/learn/cs-algorithms/algorithms-graph',
+        lesson: '#/learn/cs-graphs/cs-graphs-2',
+        code: '#/code/graph-route-traversal',
       },
       {
         id: 'weighted',
@@ -55,9 +56,10 @@ export const visualExperimentSeries = {
       {
         id: 'transform',
         title: '变换坐标',
-        description: '修改矩阵，观察单位正方形的四个顶点怎样移动。',
-        experiment: '#/experiments/matrix/from/n-cs-graphics-homogeneous-transforms',
+        description: '调换缩放、旋转和平移，逐步对照点与方向的坐标。',
+        experiment: '#/experiments/affine2D/from/n-cs-graphics-homogeneous-transforms',
         lesson: '#/learn/cs-graphics/cs-graphics-homogeneous-transforms',
+        code: '#/code/affine-transform-replay',
       },
       {
         id: 'projection',

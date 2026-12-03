@@ -5,7 +5,7 @@ import {
   availableComputerExperiments, computerVisualTopics, filterComputerExperiments,
 } from '../src/content/computer-visual-data.js';
 
-const spatial = ['spatial-computing','vector','matrix','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'];
+const spatial = ['affine2D','spatial-computing','vector','matrix','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'];
 const research = ['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','trainingImputer','bootstrap','confidence','priorShift'];
 const ids = entries => entries.map(({id})=>id);
 
@@ -38,8 +38,9 @@ test('实验代码链接指向实际题目，筛选与专题、搜索可共同�
   const entries = availableComputerExperiments();
   const routeKey = href=>href.split('/').slice(0,3).join('/');
   const exercises = new Map(codingExercises.map(exercise=>['#/code/'+exercise.id,exercise]));
+  const sharedLab = { sort:'#/algorithm-workbench/sort', bfs:'#/computer-visual/traversal', dfs:'#/computer-visual/traversal' };
   for (const entry of filterComputerExperiments(entries,'all','',true)) {
-    const relatedLab = entry.id==='sort' ? '#/algorithm-workbench/sort' : routeKey(entry.observation);
+    const relatedLab = sharedLab[entry.id] ?? routeKey(entry.observation);
     const exercise = exercises.get(entry.code);
     assert.ok(exercise,entry.id);
     assert.equal(routeKey(exercise.links.lab),relatedLab,entry.id);
@@ -47,6 +48,7 @@ test('实验代码链接指向实际题目，筛选与专题、搜索可共同�
   }
   const matching = (topic,query) => filterComputerExperiments(entries,topic,query,true).map(item=>[item.id,item.code]);
   assert.deepEqual(matching('spatial',''),[
+    ['affine2D','#/code/affine-transform-replay'],
     ['spatial-computing','#/code/camera-grid-projection'],['triangleRaster','#/code/raster-coverage-audit'],
     ['depthBuffer','#/code/depth-buffer-replay'],['diffuseLighting','#/code/diffuse-lighting'],
   ]);

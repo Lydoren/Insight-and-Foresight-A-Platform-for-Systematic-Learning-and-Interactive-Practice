@@ -2,6 +2,8 @@
 
 // The native search fixture can contain 10,000 signed safe integers plus its header.
 const limits = { source: 16000, input: 180024, output: 4800, error: 1600 };
+const jsonResultLimit = 65536;
+const encoder = new TextEncoder();
 const assetNames = [
   'compiler.wasm-runtime.js',
   'compiler.wasm',
@@ -58,15 +60,32 @@ function compile(compiler, source, adapter) {
   return { program };
 }
 
-async function execute(load, program, input) {
-  const stdin = new TextEncoder().encode(input);
+function parseResult(text, format) {
+  if (format === 'json') {
+    try {
+      return JSON.parse(text, (_key, value) => {
+        if (typeof value === 'number' && !Number.isFinite(value)) throw new RangeError('Non-finite result');
+        return value;
+      });
+    } catch {
+      return undefined;
+    }
+  }
+  const value = Number(text);
+  return /^-?(?:0|[1-9]\d*)$/u.test(text) && Number.isSafeInteger(value) ? value : undefined;
+}
+
+async function execute(load, program, input, format) {
+  const structured = format === 'json';
+  const stdoutLimit = structured ? jsonResultLimit + limits.output + 2 : limits.output;
+  const stdin = encoder.encode(input);
   let position = 0;
   let stdout = '';
   let stderr = '';
   let printed = 0;
   let tooLong = false;
   function readCharacter(text, character, limit) {
-    if (printed < limits.output && text.length < limit) {
+    if ((structured || printed < limits.output) && text.length < limit) {
       printed += 1;
       return text + String.fromCharCode(character & 0xffff);
     }
@@ -78,7 +97,7 @@ async function execute(load, program, input) {
       noAutoImports: true,
       installImports(imports) {
         imports.teavmConsole.readStdin = () => position < stdin.length ? stdin[position++] : -1;
-        imports.teavmConsole.putcharStdout = (character) => { stdout = readCharacter(stdout, character, limits.output); };
+        imports.teavmConsole.putcharStdout = (character) => { stdout = readCharacter(stdout, character, stdoutLimit); };
         imports.teavmConsole.putcharStderr = (character) => { stderr = readCharacter(stderr, character, limits.error); };
       },
     });
@@ -89,16 +108,21 @@ async function execute(load, program, input) {
       await new Promise(resolve => setTimeout(resolve, 0));
     }
   } catch (error) {
-    const messages = stdout.trimEnd().split(/\r?\n/u).filter(Boolean);
+    const messages = stdout.slice(0, limits.output).trimEnd().split(/\r?\n/u).filter(Boolean);
     return failure('runtime', shortError(error) || 'Java 程序运行出错。', messages);
   }
 
+  if (tooLong) return failure('runtime', limitsMessage, stdout.slice(0, limits.output).trimEnd().split(/\r?\n/u).filter(Boolean));
   const log = stdout.trimEnd().split(/\r?\n/u);
-  if (tooLong) return failure('runtime', limitsMessage, log.filter(Boolean));
   const result = log.pop().trim();
-  const value = Number(result);
-  if (!/^-?(?:0|[1-9]\d*)$/u.test(result) || !Number.isSafeInteger(value)) {
-    return failure('runtime', stderr.trim() || '程序未返回可核对的整数，请检查返回值。', log.filter(Boolean));
+  if (structured) {
+    if (encoder.encode(result).byteLength > jsonResultLimit) return failure('runtime', 'JSON 结果超过 64 KiB。');
+    if (log.join('\n').length + stderr.length > limits.output) return failure('runtime', limitsMessage);
+  }
+  const value = parseResult(result, format);
+  if (value === undefined) {
+    const message = format === 'json' ? '程序未返回有效的 JSON 结果。' : '程序未返回可核对的整数，请检查返回值。';
+    return failure('runtime', stderr.trim() || message, log.filter(Boolean));
   }
   if (stderr.trim()) log.push(stderr.trimEnd());
   return { ok: true, value, log: log.filter(Boolean) };
@@ -108,9 +132,10 @@ self.onmessage = async ({ data, ports: [reply] }) => {
   if (!reply) return;
   self.onmessage = null;
   const fail = response => reply.postMessage({ type: 'failed', response });
-  const { assets, language, source, adapter, stdin } = data ?? {};
+  const { assets, language, source, adapter, stdin, format = 'integer' } = data ?? {};
   if (language !== 'java' || typeof source !== 'string' || !source.trim() || source.length > limits.source ||
       typeof adapter !== 'string' || !adapter.trim() || adapter.length > limits.source ||
+      (format !== 'integer' && format !== 'json') ||
       !Array.isArray(stdin) || !stdin.length || stdin.some(input => typeof input !== 'string' || input.length > limits.input)) {
     fail(failure('input', '请检查 Java 代码与测试输入的格式。'));
     return;
@@ -148,7 +173,7 @@ self.onmessage = async ({ data, ports: [reply] }) => {
 
   for (const [index, input] of stdin.entries()) {
     reply.postMessage({ type: 'case-start', index });
-    const response = await execute(load, program, input);
+    const response = await execute(load, program, input, format);
     reply.postMessage({ type: 'case-result', index, response });
   }
   reply.postMessage({ type: 'done' });

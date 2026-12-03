@@ -146,6 +146,9 @@ test('the paired graph activity uses one map and offers both traversal and weigh
   for(const scenario of traversalScenarios) assert.ok(markup.includes('value="'+scenario.id+'"'));
   assert.match(markup,/value="weighted"/);
   assert.match(markup,/data-traversal-weight type="range" min="0" max="9"/);
+  assert.ok(markup.indexOf('用这张图写代码') < markup.indexOf('data-traversal-graph'));
+  assert.match(markup,/#\/code\/graph-route-bfs\/trace\/shorter-0/);
+  assert.match(markup,/#\/code\/graph-route-traversal\/trace\/shorter-0/);
 });
 
 test('an adjustable edge separates fewest edges from minimum cost, including ties and zero weight',()=>{

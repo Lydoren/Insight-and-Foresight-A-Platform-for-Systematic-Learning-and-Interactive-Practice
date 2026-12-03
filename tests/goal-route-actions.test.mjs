@@ -9,6 +9,8 @@ import { labsForChapter } from '../src/labs/course-labs.js';
 import { labDefinitions } from '../src/labs/index.js';
 import { computerStudioPage } from '../src/pages/computer-studio.js';
 import { traceModes } from '../src/tools/algorithm-workbench.js';
+import { traversalScenarios } from '../src/labs/traversal-comparison.js';
+import { visualExperimentSeries } from '../src/content/visual-experiment-series.js';
 import { goalStepAction, groupGoalStepResources } from '../src/tools/goal-route-actions.js';
 
 const coursesById = new Map(computerGraphCourses.map(course => [course.id, course]));
@@ -67,6 +69,7 @@ test('算法、空间和实验设计入口都是实验，工作室打字属于�
     ['算法工作台', '#/algorithm-workbench'],
     ['用代码汇总', '#/code/study-minutes'],
     ['空间投影', '#/spatial-computing'],
+    ['图搜索对照', '#/computer-visual/traversal/shorter'],
     ['设计对照', '#/experiment-design/cs'],
     ['练习打字', '#/computer-studio/typing'],
   ];
@@ -77,7 +80,7 @@ test('算法、空间和实验设计入口都是实验，工作室打字属于�
     ['project', '#/computer-studio/project'],
   ]);
   assert.deepEqual(groups.map(({ kind, entries }) => [kind, entries.map(({ href }) => href)]), [
-    ['lab', ['#/spatial-computing', '#/experiment-design/cs']],
+    ['lab', ['#/spatial-computing', '#/computer-visual/traversal/shorter', '#/experiment-design/cs']],
   ]);
   const projectPrimary = groupGoalStepResources('#/project/dashboard', links);
   assert.deepEqual(projectPrimary.groups.find(group => group.kind === 'project'), {
@@ -92,6 +95,9 @@ function isRealGoalDestination(href) {
   if (route === 'code') return exercisesById.has(id);
   if (route === 'project') return computerProjectIds.has(id);
   if (route === 'algorithm-workbench') return !id || Object.hasOwn(traceModes, id);
+  if (route === 'spatial-computing') return !id;
+  if (route === 'computer-visual' && id === 'traversal') return traversalScenarios.some(scene => scene.id === suffix);
+  if (route === 'computer-visual' && id === 'series') return Object.hasOwn(visualExperimentSeries,suffix);
   if (route === 'experiments') {
     if (!computerLabIds.has(id) || !Object.hasOwn(labDefinitions, id)) return false;
     if (!suffix) return true;

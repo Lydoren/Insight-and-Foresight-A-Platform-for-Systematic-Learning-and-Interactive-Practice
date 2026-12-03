@@ -240,7 +240,7 @@ export function computerVisualPage({ catalogue=false, topic, query, codeOnly }={
     +directory(entries,landingState)+'</div></div></div>';
 }
 
-export function mountComputerVisual(host,{ scenarioId, catalogue=false, topic, query, codeOnly, onCatalogueChange }={}) {
+export function mountComputerVisual(host,{ scenarioId, scenarioStep, catalogue=false, topic, query, codeOnly, onCatalogueChange }={}) {
   const root=host.matches?.('[data-computer-visual]') ? host : host.querySelector?.('[data-computer-visual]');
   if(!root)return ()=>{};
   const catalogueState=catalogue?initialState(topic,query,codeOnly):landingState;
@@ -255,7 +255,7 @@ export function mountComputerVisual(host,{ scenarioId, catalogue=false, topic, q
   const featured=root.querySelector('[data-cv-featured]');
   const traversal=root.querySelector('[data-traversal]');
   const traversalController=traversal?mountTraversalComparison(traversal):null;
-  if(scenarioId)traversalController?.selectScenario(scenarioId);
+  if(scenarioId)traversalController?.selectScenario(scenarioId,scenarioStep);
   const pager=root.querySelector('.cv-pages');
   const [previous,next]=pager.querySelectorAll('[data-cv-page]');
   const pageLabel=pager.querySelector('[data-cv-page-label]');

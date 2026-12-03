@@ -8,7 +8,7 @@ function experimentRoute(href) {
   if (page === 'algorithm-workbench') return '#/algorithm-workbench/' + (experiment || 'search');
   if (page === 'spatial-computing') return '#/spatial-computing';
   if (page === 'computer-visual' && experiment === 'traversal' && scenario) {
-    return '#/computer-visual/traversal/' + scenario;
+    return '#/computer-visual/traversal/' + (scenario === 'weighted' ? 'weighted' : 'shorter');
   }
   return null;
 }

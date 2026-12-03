@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { codingExercises } from '../src/content/coding-exercises.js';
 import { createNativeCodingArchive } from '../src/tools/native-coding-download.js';
-import { encodeNativeCaseInput, nativeExerciseIds, nativeLanguageFiles } from '../assets/native-coding/native-case.mjs';
+import {
+  encodeNativeCaseInput, nativeCaseFormat, nativeExerciseIds, nativeFilesFor, nativeLanguageFiles,
+} from '../assets/native-coding/native-case.mjs';
 
 const fileFetch = async url => new Response(await readFile(url));
 
@@ -25,11 +27,15 @@ async function entriesOf(archive) {
   return entries;
 }
 
-test('three exercises in each native language carry the exact original cases and selected source', async () => {
+test('each native exercise carries its original cases, selected source and exact compiler assets', async () => {
   const source = '// 注释和换行保留\r\n';
+  assert.equal(nativeExerciseIds.filter(id => nativeCaseFormat(id) === 'integer').length, 3);
+  assert.equal(nativeExerciseIds.filter(id => nativeCaseFormat(id) === 'json').length, 13);
   for (const id of nativeExerciseIds) {
     const exercise = codingExercises.find(item => item.id === id);
-    for (const [language, file] of Object.entries(nativeLanguageFiles)) {
+    for (const language of Object.keys(nativeLanguageFiles)) {
+      const file = nativeFilesFor(id, language);
+      const structured = nativeCaseFormat(id) === 'json';
       const calls = [];
       const fetch = url => {
         calls.push(url.pathname.split('/').at(-1));
@@ -37,8 +43,14 @@ test('three exercises in each native language carry the exact original cases and
       };
       const zip = await createNativeCodingArchive({ exercise, language, source }, { fetch });
       const entries = await entriesOf(zip);
-      assert.deepEqual(calls, ['README.md', 'judge.mjs', 'native-case.mjs', file.adapter]);
-      assert.deepEqual([...entries.keys()], [...calls, file.source, 'exercise.json']);
+      const fixed = ['README.md', 'judge.mjs', 'native-case.mjs'];
+      const header = structured && language !== 'java' ? ['shiji-json.h'] : [];
+      const adapterAsset = !structured ? nativeLanguageFiles[language].adapter
+        : language === 'java' ? 'JsonJudge.java' : 'json-runner.c';
+      const adapterEntry = structured && language !== 'java' ? 'json-runner.c' : nativeLanguageFiles[language].adapter;
+      assert.deepEqual(calls, [...fixed, adapterAsset, ...header]);
+      assert.deepEqual([...entries.keys()], [...fixed, adapterEntry, ...header, file.source, 'exercise.json']);
+      assert.deepEqual(entries.get(adapterEntry), await readFile(new URL('../assets/native-coding/' + adapterAsset, import.meta.url)));
       assert.equal(entries.get(file.source).toString(), source);
       assert.deepEqual(JSON.parse(entries.get('exercise.json')), {
         version: 1, exercise: id, title: exercise.title, language, source: file.source, cases: exercise.cases,
@@ -57,6 +69,21 @@ test('trace input preserves its expected answer and custom input stays ungraded'
   }
 });
 
+test('structured trace and custom snapshots keep Unicode, nested results and JSON nulls', async () => {
+  const input = { commands: [['join', '图表🧪'], ['serve'], ['serve'], ['join', '带引号 " 与换行\n']] };
+  const expected = { waiting: ['带引号 " 与换行\n'], served: ['图表🧪', null] };
+  const sample = { exercise: 'service-queue', language: 'java', source: 'source' };
+  for (const snapshot of [
+    { label: '实验同组', input, expected },
+    { label: '自定义', input },
+  ]) {
+    const zip = await createNativeCodingArchive({ ...sample, extraCase: snapshot }, { fetch: fileFetch });
+    const entry = JSON.parse((await entriesOf(zip)).get('exercise.json')).cases.at(-1);
+    assert.deepEqual(entry, { ...snapshot, extra: true });
+    assert.deepEqual(JSON.parse(encodeNativeCaseInput(sample.exercise, entry.input)), input);
+  }
+});
+
 test('invalid input fails before fetching and a missing package component is reported', async () => {
   const valid = { exercise: 'first-sensor-reading', language: 'c', source: '' };
   const rejectFetch = () => assert.fail('An invalid request must not fetch');
@@ -72,6 +99,13 @@ test('invalid input fails before fetching and a missing package component is rep
   await assert.rejects(createNativeCodingArchive(valid, {
     fetch: url => url.pathname.endsWith('judge.mjs') ? new Response('', { status: 404 }) : fileFetch(url),
   }), /无法读取本机练习包文件 judge\.mjs/u);
+  const structured = { exercise: 'service-queue', language: 'cpp', source: '' };
+  await assert.rejects(createNativeCodingArchive({
+    ...structured, extraCase: { label: '答案无效', input: { commands: [] }, expected: { nested: [NaN] } },
+  }, { fetch: rejectFetch }));
+  await assert.rejects(createNativeCodingArchive(structured, {
+    fetch: url => url.pathname.endsWith('shiji-json.h') ? new Response('', { status: 404 }) : fileFetch(url),
+  }), /无法读取本机练习包文件 shiji-json\.h/u);
 });
 
 test('stdin keeps exact integers, inclusive threshold and empty list', () => {

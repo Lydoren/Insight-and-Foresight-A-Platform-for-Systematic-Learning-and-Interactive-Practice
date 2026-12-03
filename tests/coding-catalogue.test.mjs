@@ -38,10 +38,10 @@ test('目录从真实任务读取名称、章、语言、原始编辑地址与�
 });
 
 test('图形、数据、硬件和软件任务按真实主题归类，学习阶段独立',()=>{
-  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[34,4,7,4,10,5,4]);
-  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[34,4,11,12,7]);
+  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[37,4,9,5,10,5,4]);
+  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[37,4,14,12,7]);
   assert.deepEqual(ids(findCodingCatalogueEntries({topic:'graphics'})),
-    ['camera-grid-projection','depth-buffer-replay','diffuse-lighting','raster-coverage-audit']);
+    ['affine-transform-replay','camera-grid-projection','depth-buffer-replay','diffuse-lighting','raster-coverage-audit']);
   assert.equal(entryById('sensor-log-audit').topic,'systems');
   assert.equal(entryById('sensor-log-audit').module.id,'embedded');
   assert.equal(entryById('cable-echo-check').topic,'systems');
@@ -82,7 +82,6 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
     ['光照sRGB','diffuse-lighting'],
     ['软件工程 Git 合并','three-way-config-merge'],
     ['图上选路 Dijkstra','campus-route-costs'],
-    ['图搜索','campus-route-costs'],
     ['域名 DNS','dns-cache-replay'],
     ['电缆 TDR','cable-echo-check'],
     ['事务 SQL','snapshot-visible-value'],
@@ -90,12 +89,19 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
     ['Ｋ－ＭＥＡＮＳ','kmeans-iteration'],
     ['KMeans','kmeans-iteration'],
   ]) assert.deepEqual(ids(findCodingCatalogueEntries({query})),[expected],query);
+  assert.deepEqual(ids(findCodingCatalogueEntries({query:'图搜索'})),[
+    'graph-route-bfs','graph-route-traversal','campus-route-costs',
+  ]);
   assert.deepEqual(ids(findCodingCatalogueEntries({query:'传感器 ADC'})),['sensor-log-audit','cable-echo-check']);
   assert.deepEqual(ids(findCodingCatalogueEntries({query:'ＵＴＦ－８'})),ids(findCodingCatalogueEntries({query:'UTF8'})));
   assert.deepEqual(ids(findCodingCatalogueEntries({topic:'graphics',stage:'research',query:'覆盖'})),['raster-coverage-audit']);
   assert.deepEqual(findCodingCatalogueEntries({topic:'foundation',query:'深度缓冲'}),[]);
   for (const query of ['Java','C','C++','本机编译']) {
-    assert.deepEqual(ids(findCodingCatalogueEntries({query})),['study-minutes','filtered-study-minutes','first-sensor-reading'],query);
+    assert.deepEqual(ids(findCodingCatalogueEntries({query})),[
+      'study-minutes','filtered-study-minutes','first-sensor-reading','service-queue','stable-dispatch-queue',
+      'parcel-hash-index','graph-route-bfs','graph-route-traversal','campus-route-costs','stable-work-order','knapsack-capacity-limit',
+      'affine-transform-replay','camera-grid-projection','depth-buffer-replay','diffuse-lighting','raster-coverage-audit',
+    ],query);
   }
 });
 

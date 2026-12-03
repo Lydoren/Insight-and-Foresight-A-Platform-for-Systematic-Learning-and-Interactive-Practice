@@ -33,7 +33,10 @@ import { searchPage, analysisPage, handleToolsAction, handleToolsChange, handleT
 import { codingWorkspacePage, mountCodingWorkspace } from './pages/coding-workspace.js';
 import { codingCataloguePage, focusCodingCatalogueCard, mountCodingCatalogue, rememberCodingExercise } from './pages/coding-catalogue.js';
 import { codingCatalogueHref, readCodingCatalogue } from './tools/coding-catalogue.js';
-import { reductionReplayParameters, utf8ReplaySample } from './tools/coding-lab-bridge.js';
+import { queueFeedbackReplayParameters, reductionReplayParameters, utf8ReplaySample } from './tools/coding-lab-bridge.js';
+import { readGraphTraversalReplay } from './tools/graph-coding-bridge.js';
+import { readRasterReplay } from './tools/raster-coding-bridge.js';
+import { decodeAffineConfig } from './tools/affine-transform.js';
 import { decodePriorityQueue } from './tools/priority-queue.js';
 import { decodeHashIndex } from './tools/hash-index.js';
 import { decodeSearchEvidence } from './tools/search-benchmark.js';
@@ -166,6 +169,9 @@ const replayParameterReaders={
   studyMinutes:decodeStudyMinutesConfig,
   kmeans:decodeKmeansConfig,
   cableEcho:decodeCableEchoConfig,
+  queueFeedback:queueFeedbackReplayParameters,
+  triangleRaster:readRasterReplay,
+  affine2D:decodeAffineConfig,
   compilerTrace(token) {
     const project = decodeCompilerProjectState(token);
     return project ? { ...project, phase:'execute', caseId:'custom' } : null;
@@ -202,6 +208,8 @@ const continuity = !scroll && !sync ? capturePage() : null;
 const segments=current();
 const [route='home',a,b,c,row,column,...tail]=segments;
 const hasCatalogue=route==='computer-visual'&&a==='catalogue';
+const graphReplay=route==='computer-visual'&&a==='traversal'&&!row
+  ? readGraphTraversalReplay(b,c):null;
 const catalogueOptions=hasCatalogue?{catalogue:true,...readComputerVisualCatalogue(segments.slice(2))}:{catalogue:false};
 const codingCatalogue=route==='code'&&(!a||a==='catalogue');
 const codeCatalogueState=codingCatalogue?readCodingCatalogue(segments.slice(2)):null;
@@ -214,7 +222,12 @@ const schedulesAtKey=savedScheduleRoute&&c&&!row?state.experiments.filter(record
 const savedSchedule=schedulesAtKey.length===1?schedulesAtKey[0]:null;
 const isLinkedReplay=route==='experiments'&&b==='replay'&&Boolean(c)&&Object.hasOwn(replayParameterReaders,a);
 const replayFrameFormat=a==='cableEcho'?/^(0|[1-9]\d{0,3})$/u:/^(0|[1-9]\d{0,2})$/u;
-const linkedReplay=isLinkedReplay&&!column&&(!row||replayFrameFormat.test(row))?replayParameterReaders[a](c):null;
+const hasReplayFrame=a==='triangleRaster'?row===undefined
+  :a==='affine2D'?row===undefined||/^[0-3]$/u.test(row)
+  :!row||replayFrameFormat.test(row);
+const linkedReplayRecord=isLinkedReplay&&!column&&hasReplayFrame?replayParameterReaders[a](c):null;
+const linkedReplay=a==='triangleRaster'?linkedReplayRecord?.parameters:linkedReplayRecord;
+const linkedReplayStep=a==='triangleRaster'?linkedReplayRecord?.step:undefined;
 const legacyKmeans=route==='experiments'&&a==='kmeans'&&(b==='classic'||(b==='replay'&&!c));
 const expectedType=route==='learn'?displayedChapter?.simulation:route==='experiments'?(isLab(a)?a:view.lab):null;
 const nextKey=expectedType?[route,a,b,c,row,column,expectedType].join('/') : null;
@@ -300,6 +313,7 @@ const codeCatalogueRoot=main.querySelector('[data-coding-catalogue]');
 if(codeCatalogueRoot)disposers.push(mountCodingCatalogue(codeCatalogueRoot,codeCatalogueState,replaceCodingCatalogue));
 if(route==='computer-visual'||(route==='experiments'&&!a))disposers.push(mountComputerVisual(main,{
   scenarioId:route==='computer-visual'&&a==='traversal'?b:undefined,
+  scenarioStep:graphReplay?.step,
   ...catalogueOptions,
   onCatalogueChange:hasCatalogue?replaceComputerVisualCatalogue:undefined,
 }));
@@ -335,7 +349,7 @@ const host=document.querySelector('#simulation-host');if(host&&preserved){host.r
   chapterId,
   legacyKmeans,
   session: savedScheduleRoute?{parameters:savedSchedule.parameters,step:savedSchedule.result?.step,observation:savedSchedule.result?.observation}
-    :linkedReplay?{parameters:linkedReplay,step:row===undefined?Number.MAX_SAFE_INTEGER:Number(row)}
+    :linkedReplay?{parameters:linkedReplay,step:linkedReplayStep ?? (row===undefined?Number.MAX_SAFE_INTEGER:Number(row))}
     :recipe||replaySession,
   onSuspend: snapshot => {if(!isDesignRun&&!savedScheduleRoute) rememberExperiment(sessionKey,snapshot);},
   onSave:record=>{state.experiments.push({...record,at:new Date().toISOString()});const ok=saveState(state);notify(ok?'实验参数与结果已保存':'当前浏览器无法保存，请导出记录备份');return ok;}});simulationKey=nextKey;}

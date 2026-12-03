@@ -1,3 +1,5 @@
+export { sameNativeJson as sameResult } from '../../assets/native-coding/native-case.mjs';
+
 export const codingLanguages = Object.freeze({
   javascript: 'JavaScript',
   python: 'Python',
@@ -7,9 +9,10 @@ export const codingLanguages = Object.freeze({
 });
 export const sourceLimit = 16000;
 export const customInputLimit = 12000;
+export const customInputLimitFor = exercise => exercise === 'depth-buffer-replay' ? 160000 : customInputLimit;
 
-export function readCustomCodeInput(text) {
-  if(typeof text!=='string'||text.length>customInputLimit) return {error:'输入超过允许的长度。'};
+export function readCustomCodeInput(text, exercise) {
+  if(typeof text!=='string'||text.length>customInputLimitFor(exercise)) return {error:'输入超过允许的长度。'};
   if(!text.trim()) return {error:'请输入一组 JSON 数据。'};
   try {
     const input=JSON.parse(text,(_,value)=>{
@@ -90,13 +93,4 @@ export function readCodingDashboardCounts(exercises) {
     }
   }
   return counts;
-}
-
-export function sameResult(result,expected) {
-  if (result === expected) return true;
-  if (result === null || expected === null || typeof result !== 'object' || typeof expected !== 'object') return false;
-  if (Array.isArray(result) !== Array.isArray(expected)) return false;
-  const keys = Object.keys(expected);
-  return Object.keys(result).length === keys.length && keys.every(key =>
-    Object.hasOwn(result,key) && sameResult(result[key],expected[key]));
 }

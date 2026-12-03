@@ -185,40 +185,11 @@
 .computer-visual .cv-traversal {
   margin:0;
   padding:clamp(12px,2vw,28px);
-  border:1px solid #224968;
+  border:1px solid #c7ccd1;
   border-radius:16px;
-  --traversal-ink:#fff6e6;
-  --traversal-muted:#dcecf7;
-  --traversal-outline:#547b9c;
-  --traversal-paper:#163a57;
-  --traversal-copper:#ffd281;
-  background:radial-gradient(ellipse at top right,#164265,var(--cv-night) 70%);
+  background:linear-gradient(140deg,#fffdf8,#f7f2ea);
   color:var(--traversal-ink);
 }
-.computer-visual .cv-traversal > header h2::after {display:none;}
-.computer-visual .cv-traversal header h2 {color:#fff4e0;font-family:NotoSC,sans-serif;font-weight:750;}
-.computer-visual .cv-traversal-scenes label span,.computer-visual .cv-traversal-choices button {background:#102e48;}
-.computer-visual .cv-traversal-scenes input:checked + span,.computer-visual .cv-traversal-choices button[aria-pressed=true] {color:#132842;background:var(--cv-gold);border-color:var(--cv-gold);}
-.computer-visual .cv-traversal .cv-traversal-weight {background:#16334e;border-color:#557794;}
-.computer-visual .cv-traversal a {color:#a8e4f8;}
-.computer-visual .cv-traversal .cv-traversal-graph-panel {background:radial-gradient(ellipse at center,#12405d,#062138 74%);}
-.computer-visual .cv-traversal .cv-traversal-panel {background:linear-gradient(155deg,#173d5c,#102b45);--traversal-method:#9bdaef;--traversal-method-wash:#0b2439;}
-.computer-visual .cv-traversal .cv-traversal-depth,
-.computer-visual .cv-traversal .cv-traversal-weighted {--traversal-method:#ffd28a;}
-.computer-visual .cv-traversal .cv-traversal-status,
-.computer-visual .cv-traversal .cv-traversal-empty {background:#0c2942;color:#dcecf7;}
-#main .computer-visual .cv-traversal .cv-traversal-status p,
-#main .computer-visual .cv-traversal .cv-traversal-timeline p,
-#main .computer-visual .cv-traversal .cv-traversal-prediction p {color:#dcecf7;}
-.computer-visual .cv-traversal .cv-traversal-result[data-traversal-done=true] {color:var(--traversal-method);}
-.computer-visual .cv-traversal .cv-traversal-frontier li {background:#132b44;}
-.computer-visual .cv-traversal .cv-traversal-frontier li:first-child {background:var(--traversal-method);color:#113149;}
-.computer-visual .cv-traversal .cv-traversal-timeline strong,
-.computer-visual .cv-traversal h3 .icon {color:#ffca75;}
-.computer-visual .cv-traversal .lab-timeline button {background:#0e2b44;}
-.computer-visual .cv-traversal .lab-timeline [data-playback=play] {background:#6be1ee;color:#0b2337;border-color:#6be1ee;}
-.computer-visual .cv-traversal :is(button,a,input,select):focus-visible {outline-color:#ffd284;}
-.computer-visual .cv-traversal-scenes input:focus-visible + span {outline-color:#ffd284;}
 
 .cv-directory-layout {margin-top:clamp(16px,3vw,37px);}
 .cv-standalone .cv-directory-layout {grid-template-columns:clamp(206px,22vw,272px) minmax(0,1fr);margin-top:clamp(14px,1.4vw,23px);}

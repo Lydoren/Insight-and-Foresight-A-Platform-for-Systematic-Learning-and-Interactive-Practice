@@ -92,6 +92,7 @@ function workbench(href) {
   if (route==='algorithm-workbench' && Object.hasOwn(traceModes,id)) {
     return { id, title:traceModes[id].title, href };
   }
+  if (href==='#/computer-visual/traversal/shorter') return { id:'traversal', title:'图搜索对照台', href };
   if (href===spatialExperiment.observation) return { id:spatialExperiment.id, title:spatialExperiment.label, href };
   if (href==='#/reproduce') return { id:'reproduce', title:'实验复现', href };
   return null;

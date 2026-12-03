@@ -1,4 +1,4 @@
-import { nativeExerciseIds, nativeLanguageFiles, copyNativeCase } from '../../assets/native-coding/native-case.mjs';
+import { copyNativeCase, nativeExerciseIds, nativeFilesFor } from '../../assets/native-coding/native-case.mjs';
 import { codingExercises } from '../content/coding-exercises.js';
 import { sourceLimit } from './coding-workspace.js';
 import { downloadBlob, storedZip } from './stored-zip.js';
@@ -12,7 +12,8 @@ const exercises = new Map(codingExercises.filter(exercise => nativeExerciseIds.i
 function projectManifest({ exercise, language, source, extraCase }) {
   const exerciseId = typeof exercise === 'string' ? exercise : exercise?.id;
   const registered = exercises.get(exerciseId);
-  if (!registered || typeof language !== 'string' || !Object.hasOwn(nativeLanguageFiles, language)) {
+  const file = typeof language === 'string' ? nativeFilesFor(exerciseId, language) : null;
+  if (!registered || !file) {
     throw new Error('这道题暂未提供所选语言的本机练习包。');
   }
   if (typeof source !== 'string' || source.length > sourceLimit) throw new Error('本机源码的内容或长度不符合要求。');
@@ -25,17 +26,17 @@ function projectManifest({ exercise, language, source, extraCase }) {
   }
   return {
     version: 1, exercise: registered.id, title: registered.title, language,
-    source: nativeLanguageFiles[language].source, cases,
+    source: file.source, cases,
   };
 }
 
-async function readAsset(filename, fetchFile, signal) {
+async function readAsset(filename, fetchFile, signal, archiveName = filename) {
   try {
     const response = await fetchFile(new URL(filename, assets), { redirect: 'error', signal });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const data = new Uint8Array(await response.arrayBuffer());
     if (!data.length) throw new Error('文件为空');
-    return [filename, data];
+    return [archiveName, data];
   } catch (error) {
     signal?.throwIfAborted();
     throw new Error('无法读取本机练习包文件 ' + filename + '。', { cause: error });
@@ -45,10 +46,13 @@ async function readAsset(filename, fetchFile, signal) {
 export async function createNativeCodingArchive(request, { fetch: fetchFile = globalThis.fetch, signal } = {}) {
   signal?.throwIfAborted();
   const manifest = projectManifest(request ?? {});
-  const file = nativeLanguageFiles[manifest.language];
+  const file = nativeFilesFor(manifest.exercise, manifest.language);
   const source = encoder.encode(request.source);
   const manifestBytes = encoder.encode(JSON.stringify(manifest, null, 2) + '\n');
-  const entries = await Promise.all([...common, file.adapter].map(name => readAsset(name, fetchFile, signal)));
+  const packageFiles = common.map(name => readAsset(name, fetchFile, signal));
+  packageFiles.push(readAsset(file.adapterAsset, fetchFile, signal, file.adapter));
+  if (file.header) packageFiles.push(readAsset(file.header, fetchFile, signal));
+  const entries = await Promise.all(packageFiles);
   signal?.throwIfAborted();
   entries.push([file.source, source], ['exercise.json', manifestBytes]);
   return storedZip(entries);

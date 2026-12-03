@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { copyNativeCase, encodeNativeCaseInput, nativeCaseFormat } from '../assets/native-coding/native-case.mjs';
 import { codingExercises } from '../src/content/coding-exercises.js';
 import {
   computerChapterIds, computerKnowledgeIds, computerLabIds, computerProjectIds,
@@ -19,6 +20,7 @@ import {
   searchBenchmarkCodingCase, searchBenchmarkCodingHref, searchBenchmarkExerciseId,
   searchCodingReplay, storeSearchCodingCase, utf8CodingCase, utf8CodingHref, utf8CodingReplay, utf8ExerciseId,
   sensorLogExerciseId,
+  serviceQueueCodingCase, serviceQueueCodingHref,
   stableSortCodingCase, stableSortCodingHref, stableSortExerciseId,
   thresholdCodingCase, thresholdCodingHref, thresholdExerciseId,
 } from '../src/tools/coding-lab-bridge.js';
@@ -386,17 +388,34 @@ test('编程练习从基础走向算法、系统与科研，每道题有可运�
   }
 });
 
-test('三道入门题共享原用例，并明确支持 Java、C 和 C++ 的实作签名', () => {
+test('入门题保留整数签名，算法和空间练习共享结构化用例与五种语言', () => {
   const parameters = new Map([
     ['study-minutes', ['minutes', 'bound']],
     ['filtered-study-minutes', ['minutes', 'minMinutes']],
     ['first-sensor-reading', ['readings', 'target']],
   ]);
+  const structuredIds = new Set(['stable-work-order', 'campus-route-costs', 'service-queue',
+    'graph-route-bfs', 'graph-route-traversal', 'stable-dispatch-queue', 'parcel-hash-index', 'knapsack-capacity-limit',
+    'affine-transform-replay', 'camera-grid-projection', 'raster-coverage-audit', 'depth-buffer-replay', 'diffuse-lighting']);
   for (const exercise of codingExercises) {
     const argumentsForTask = parameters.get(exercise.id);
-    assert.deepEqual(Object.keys(exercise.starters), argumentsForTask
+    const structured = structuredIds.has(exercise.id);
+    assert.deepEqual(Object.keys(exercise.starters), argumentsForTask || structured
       ? Object.keys(codingLanguages)
       : ['javascript', 'python']);
+    if (structured) {
+      assert.equal(nativeCaseFormat(exercise.id), 'json');
+      assert.match(exercise.starters.java, /public static Json solve\(Json input\)/u);
+      for (const language of ['c', 'cpp']) {
+        assert.match(exercise.starters[language], /#include "shiji-json\.h"[\s\S]*Json \*solve\(const Json \*input\)/u);
+      }
+      for (const entry of exercise.cases) {
+        assert.deepEqual(copyNativeCase(exercise.id, entry), entry);
+        const encoded = encodeNativeCaseInput(exercise.id, entry.input);
+        assert.equal(encoded.split('\n').length, 2, exercise.id);
+        assert.deepEqual(JSON.parse(encoded), entry.input);
+      }
+    }
     if (!argumentsForTask) continue;
     const [values,bound] = argumentsForTask;
     const signature = source => source.replace(/\s+/gu, '');
@@ -409,6 +428,55 @@ test('三道入门题共享原用例，并明确支持 Java、C 和 C++ 的实�
       assert.ok(Number.isSafeInteger(entry.expected), exercise.id);
     }
   }
+});
+
+test('FIFO 实验用已接收和发出的包生成练习，保留丢弃后的缺号和当前步骤', () => {
+  const parameters = { mode: 'fixed', initialRate: 8, service: 2, capacity: 6 };
+  const href = serviceQueueCodingHref(parameters, 25);
+  const token = href.split('/').at(-1);
+  assert.equal(href, '#/code/service-queue/trace/fixed-8-2-6-25');
+  const item = serviceQueueCodingCase(token);
+  assert.deepEqual(item.input.commands, [
+    ...['P1','P2','P3','P4','P5','P6'].map(id => ['join',id]), ['serve'], ['serve'],
+    ['join','P9'], ['join','P10'], ['serve'], ['serve'],
+  ]);
+  assert.deepEqual(item.expected, { served: ['P1','P2','P3','P4'], waiting: ['P5','P6','P9','P10'] });
+  assert.equal(item.replay.href, '#/experiments/queueFeedback/replay/fixed-8-2-6/25');
+  assert.deepEqual(serviceQueueCodingCase('fixed-8-2-6-11').expected, { served: [], waiting: [] });
+  for (const invalid of ['fixed-8-2-6-217', 'fixed-8-2-06-24', 'fixed-0-2-6-24', 'fixed-8-2-6-024']) {
+    assert.equal(serviceQueueCodingCase(invalid), null);
+  }
+});
+
+test('算法判题接收 Unicode 和空值，拒绝题意之外的值与不安全整数', () => {
+  const input = { commands: [['join', '图表 🧪'], ['serve'], ['serve']] };
+  assert.deepEqual(copyNativeCase('service-queue', {
+    label: '空队列与中文', input, expected: { served: ['图表 🧪', null], waiting: [] },
+  }).input, input);
+  assert.equal(encodeNativeCaseInput('service-queue', { commands: [['join']] }), null);
+  assert.equal(encodeNativeCaseInput('knapsack-capacity-limit', { capacity: 161, items: [] }), null);
+  assert.equal(encodeNativeCaseInput('stable-work-order', { orders: [{ id: 'A', priority: 2 ** 53 }] }), null);
+  assert.equal(encodeNativeCaseInput('campus-route-costs', {
+    edges: [{a:'A',b:'B',weight:0}, {a:'B',b:'A',weight:2}],
+  }), null);
+});
+
+test('空间判题保留真实小数和极端尺度，允许完整 16×16 遮挡用例', () => {
+  const lighting = {normal:[0,0,1e-200], light:[0,3e200,4e200], material:[1,.5,.25], strength:.5};
+  assert.deepEqual(JSON.parse(encodeNativeCaseInput('diffuse-lighting',lighting)),lighting);
+  assert.equal(encodeNativeCaseInput('diffuse-lighting',{...lighting,normal:[0,0,0]}),null);
+  assert.equal(encodeNativeCaseInput('diffuse-lighting',{...lighting,material:[1,.5,1.1]}),null);
+  const fragments = Array.from({length:512}, (_, index) => ({
+    x:index%16, y:Math.floor(index/16)%16, id:'观测面 🧪', depth:[998999,999999],
+  }));
+  const input = {width:16,height:16,rule:'less',fragments};
+  const source = JSON.stringify(input);
+  assert.ok(source.length>12000);
+  assert.deepEqual(readCustomCodeInput(source,'depth-buffer-replay').input,input);
+  assert.equal(typeof readCustomCodeInput(source).error,'string');
+  assert.deepEqual(JSON.parse(encodeNativeCaseInput('depth-buffer-replay',input)),input);
+  assert.equal(encodeNativeCaseInput('depth-buffer-replay',{...input,width:0}),null);
+  assert.equal(encodeNativeCaseInput('raster-coverage-audit',{reference:[1],hits:[1,2]}),null);
 });
 
 test('语言只在支持它的题目上恢复，另有各自的代码草稿', () => {
@@ -462,6 +530,9 @@ test('编程练习回到实际可读的计算机课程、关联知识点和支�
     } else if (item.links.lab === '#/algorithm-workbench/path') {
       assert.equal(item.id, pathExerciseId);
       assert.equal(chapter.id, traceModes.path.chapter);
+    } else if (item.links.lab === '#/computer-visual/traversal/shorter') {
+      assert.deepEqual([item.id,chapter.id], chapter.id==='cs-graphs-2'
+        ? ['graph-route-bfs','cs-graphs-2'] : ['graph-route-traversal','cs-graphs-3']);
     } else if (item.links.lab === '#/computer-studio/project/sensor') {
       assert.equal(item.id, sensorLogExerciseId);
       assert.equal(chapter.id, 'cs-embedded-greenhouse-logger-case');

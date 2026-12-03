@@ -101,7 +101,11 @@ export function comparePacket(packet) {
   if (!dataObject(packet) || packet.format !== packetFormat) throw new Error('请选择从实验中心导出的实验文件。');
   if (packet.version !== formatVersion) throw new Error('此文件的格式版本当前无法读取。');
   const config = labDefinition(packet.lab);
-  const parameters = validatedConditions(config, packet.conditions);
+  const legacyReduction = packet.lab === 'parallelReduction' && dataObject(packet.conditions)
+    && !Object.hasOwn(packet.conditions, 'sizeMode');
+  const conditions = legacyReduction ? { ...packet.conditions, sizeMode: 'power' } : packet.conditions;
+  const metrics = legacyReduction ? config.metrics.filter(([key]) => key !== 'idleSlots') : config.metrics;
+  const parameters = validatedConditions(config, conditions);
   const model = advancedModels[packet.lab];
   const { totalSteps } = model(parameters, 0);
   if (!Array.isArray(packet.samples) || packet.samples.length !== 2) throw new Error('实验文件应包含两个观察点。');
@@ -113,13 +117,13 @@ export function comparePacket(packet) {
         || sample.step <= previous || sample.step > totalSteps || sample.step < 0) {
       throw new Error('观察步骤重复、倒序或超出了当前实验。');
     }
-    if (!dataObject(sample.values) || Object.keys(sample.values).length !== config.metrics.length) {
+    if (!dataObject(sample.values) || Object.keys(sample.values).length !== metrics.length) {
       throw new Error('观察点的读数项目不完整。');
     }
     previous = sample.step;
     const result = model(parameters, sample.step);
     if (result.step !== sample.step) throw new Error('无法重算文件指定的步骤。');
-    const rows = config.metrics.map(([key, title, unit = '']) => {
+    const rows = metrics.map(([key, title, unit = '']) => {
       if (!Object.hasOwn(sample.values, key)) throw new Error('缺少读数“' + title + '”。');
       const expected = sample.values[key];
       if (expected !== null && !Number.isFinite(expected)) throw new Error('读数“' + title + '”必须是有限数或空值。');

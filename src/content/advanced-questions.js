@@ -109,6 +109,9 @@ network-reliability|确认丢失|接收端已收到数据但ACK丢失，发送�
 network-reliability|超时过短|重传超时远小于正常往返时延，可能导致什么？|大量不必要的重传~带宽自动无限增加~数据不再需要序号~永远不会重复|正常确认尚未返回就被误判丢失，造成额外流量和重复处理压力。
 network-dns|缓存到期|DNS缓存TTL到期后，再需要该记录时一般应怎样？|重新解析或刷新记录~永远使用旧地址~把域名当密码发送~删掉所有网页文件|TTL限定缓存有效期；过期需获取有效映射。
 network-dns|名称与地址|域名解析的核心任务是？|把名称查询为相应地址等记录~加密网页全部内容~证明网页内容真实~替用户运行JavaScript|DNS提供名称相关记录，通常包括地址映射；不保证内容可信。
+network-dns-cutover|恰在到期时重新查询|解析器 A 在 t=0 缓存 192.0.2.10，TTL 为 300 秒。权威服务器于 t=180 发布 198.51.100.20。A 在 t=300 查询会怎样？|缓存刚到期，重新取得 198.51.100.20~继续命中 192.0.2.10 直到 t=301~直接命中 198.51.100.20，无需重新查询~命中 192.0.2.10，并将有效期续到 t=600|A 的原到期点是 0+300=300。在等于到期点的时刻需要重新取得答复，因此返回已发布的新地址。
+network-dns-cutover|比较两个独立解析器|解析器 B 在 t=120 取得旧地址，TTL 为 300 秒。权威服务器在 t=180 改为新地址和 60 秒 TTL。t=300 查询 B 的结果是什么？|命中旧地址，剩余 120 秒~重新取得新地址，剩余 60 秒~命中旧地址，重新获得 300 秒~缓存已到期，且权威服务器无记录|B 的原到期时刻为 120+300=420，因此在 t=300 命中，剩余 420−300=120 秒。权威调整了自己的记录，B 已取得的到期时刻保持原值。
+network-dns-cutover|计算提前调整的收益|权威在 t=60 先把旧地址的 TTL 从 300 改为 60 秒。解析器 A 已在 t=0 缓存，B 在 t=120 缓存。两条旧记录中最晚什么时候到期？|t=300~t=180~t=420~t=60|A 沿用 300 秒 TTL，到 t=300。B 得到 60 秒 TTL，到 t=180。两条记录中最晚的到期点是 t=300。
 network-http|404含义|请求一个不存在的资源返回HTTP404，最贴近含义是？|服务器未找到目标资源~请求一定成功~服务器永久拒绝所有用户~客户端密码一定错误|404描述资源未找到，不能直接推断密码、网络断开或全站故障。
 network-http|成功码不等于业务成功|接口返回HTTP200但业务字段显示库存不足，前端应如何处理？|还要按接口约定检查业务结果~一律显示购买成功~忽略响应体~不停自动购买直到成功|HTTP层成功与具体业务操作结果是不同层面，应共同解释。
 network-idempotency|重试风险|付款请求超时，直接生成新业务编号再重试有什么风险？|可能重复扣款~必然不会扣款~自动抵消第一次请求~只能造成字体变化|第一次可能已执行但响应丢失，新编号可能被视为第二次独立操作。
@@ -223,7 +226,7 @@ causal-adjustment|共同人群加权|组内差异在两个层分别为2和6，�
 causal-case|随机分配边界|随机分配培训后仍有大量且不均衡的失访，应该怎样看待结果？|随机分配不自动解决失访偏差~随机分配保证所有缺失可忽略~只保留效果最好的参与者~把失访者成绩全记零|失访可能重新破坏可比性，应报告机制并做适当敏感性分析。
 `;
 
-const courseHints = {
+const questionHints = {
   "math-basics": [
     "先把固定费用与随用量变化的部分分开。",
     "求出代数解后，还要检查它是否落在允许范围内。"
@@ -303,6 +306,14 @@ const courseHints = {
   "cs-protocols": [
     "区分数据已执行、响应已收到和客户端等待超时。",
     "从分层职责、时间单位、序号与重复业务副作用逐项判断。"
+  ],
+  "network-dns": [
+    "把取得时刻和当次应答的 TTL 相加，得到该缓存的到期点。",
+    "分开考虑域名解析结果和随后的 HTTP 响应。"
+  ],
+  "network-dns-cutover": [
+    "分别用两个解析器的取得时刻加当次 TTL，算出各自的到期点。",
+    "将查询时刻与该解析器的到期点比较，再判断是否重新读取权威记录。"
   ],
   "physics-motion": [
     "选定正方向，画出合力或冲量，再写基本运动关系。",
@@ -399,7 +410,8 @@ export function buildAdvancedQuestions(courses, existingQuestions = []) {
     const original=optionText.split('~');
     if(original.length!==4||new Set(original).size!==4)throw new Error('Invalid choices: '+chapterId);
     const shift=[...chapterId].reduce((n,c)=>n+c.charCodeAt(0),occurrence)%4;
-    return {id:'qa-'+chapterId+'-'+occurrence,subject:found.course.subject,courseId:found.course.id,chapterId,concept:found.chapter.concepts[0],title,prompt,choices:original.slice(shift).concat(original.slice(0,shift)),answer:(4-shift)%4,explanation,reasoning:explanation.split('。').filter(Boolean),hints:courseHints[found.course.id] || ['写出已知条件与适用规则。','逐步检验自己的选项。'],source:'平台原创教学练习'};
+    const hints=questionHints[chapterId] || questionHints[found.course.id] || ['写出已知条件与适用规则。','逐步检验自己的选项。'];
+    return {id:'qa-'+chapterId+'-'+occurrence,subject:found.course.subject,courseId:found.course.id,chapterId,concept:found.chapter.concepts[0],title,prompt,choices:original.slice(shift).concat(original.slice(0,shift)),answer:(4-shift)%4,explanation,reasoning:explanation.split('。').filter(Boolean),hints,source:'平台原创教学练习'};
   });
   const ids=new Set(existingQuestions.map(q=>q.id));
   for(const q of output){if(ids.has(q.id))throw new Error('Duplicate question: '+q.id);ids.add(q.id);}

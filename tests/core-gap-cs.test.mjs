@@ -6,9 +6,9 @@ import { courses, questions, knowledge } from '../src/content/index.js';
 const firstUnit=id=>units.find(unit=>unit.chapterId===id);
 const selected=(id,index)=>{const question=firstUnit(id).questions[index];return question.choices[question.answer];};
 
-test('十六个补充单元关联计算机章节，具有正文、推演、反例和 48 道原创完整题目',()=>{
+test('二十三个补充单元关联计算机章节，具有正文、推演、反例和 69 道原创完整题目',()=>{
   const valid=new Set(courses.filter(course=>course.subject==='cs').flatMap(course=>course.chapters.map(ch=>ch.id)));
-  assert.equal(units.length,16);assert.equal(new Set(units.map(unit=>unit.chapterId)).size,12);
+  assert.equal(units.length,23);assert.equal(new Set(units.map(unit=>unit.chapterId)).size,19);
   const prompts=new Set();
   for(const unit of units){
     assert(valid.has(unit.chapterId),unit.chapterId);
@@ -23,7 +23,7 @@ test('十六个补充单元关联计算机章节，具有正文、推演、反�
       assert(q.explanation.length>=30);
     }
   }
-  assert.equal(prompts.size,48);
+  assert.equal(prompts.size,69);
 });
 
 function mergeSortTrace(records,takeLeftOnEqual=true){

@@ -7,12 +7,12 @@ const q=(chapter,n=1)=>{const found=questions.find(q=>q.id===`qa-${chapter}-${n}
 const answer=(chapter,n=1)=>{const item=q(chapter,n);return item.choices[item.answer];};
 const number=(chapter,n=1)=>Number.parseFloat(answer(chapter,n).replace('−','-'));
 
-test('240章每章至少2题，新增题ID和题干唯一、节点与课程有效',()=>{
+test('每章至少2题，进阶题ID和题干唯一、节点与课程有效',()=>{
   assert.ok(questions.length>=480);
   assert.equal(new Set(questions.map(q=>q.id)).size,questions.length);
   for(const c of courses)for(const ch of c.chapters){const items=questions.filter(q=>q.chapterId===ch.id);assert.ok(items.length>=2,ch.id);for(const item of items){assert.equal(item.courseId,c.id);assert.equal(item.subject,c.subject);assert.ok(knowledge.some(n=>n.id===item.concept&&n.chapterId===ch.id));}}
   const advanced=questions.filter(q=>q.id.startsWith('qa-'));
-  assert.equal(advanced.length,217);assert.equal(new Set(advanced.map(q=>q.prompt)).size,advanced.length);
+  assert.equal(advanced.length,220);assert.equal(new Set(advanced.map(q=>q.prompt)).size,advanced.length);
   for(const item of advanced){assert.equal(item.choices.length,4);assert.equal(new Set(item.choices).size,4);assert.ok(Number.isInteger(item.answer)&&item.answer>=0&&item.answer<4);assert.ok(item.explanation.length>10,item.id);}
 });
 

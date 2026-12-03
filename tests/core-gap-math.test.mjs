@@ -33,7 +33,7 @@ function rk4(a, b, forcing, y0, v0, end, count = 2000) {
 }
 
 test('所有数学深入单元绑定真实数学章节，保留旧单元次序且都有三例三题', () => {
-  assert.equal(units.length, 19);
+  assert.equal(units.length, 25);
   assert.deepEqual(units.slice(0, 3).map(unit => unit.chapterId), [
     'calculus-integral', 'math-random-variables-continuous-cdf', 'ode-case'
   ]);
@@ -300,7 +300,7 @@ test('数学深入单元均经公共入口导出，图谱搜索和学习链接�
         [q.prompt, q.choices, q.answer, q.explanation]);
     });
   }
-  assert.equal(new Set(topicIds).size, 19);
+  assert.equal(new Set(topicIds).size, 25);
   assert.deepEqual(topicIds.slice(0, 3), [
     'topic-calculus-integral-1', 'topic-math-random-variables-continuous-cdf-1', 'topic-ode-case-1'
   ]);
@@ -309,7 +309,10 @@ test('数学深入单元均经公共入口导出，图谱搜索和学习链接�
     'topic-linear-system-1', 'topic-linear-transform-1', 'topic-math-real-analysis-cauchy-series-1',
     'topic-math-real-analysis-uniform-convergence-1', 'topic-ode-equilibrium-1', 'topic-ode-euler-1',
     'topic-math-numerical-linear-temperature-model-verification-1', 'topic-numerical-case-1',
-    'topic-math-fourier-harmonic-acceptance-case-1', 'topic-math-numerical-linear-conditioning-and-perturbation-1', 'topic-numerical-integral-1'
+    'topic-math-fourier-harmonic-acceptance-case-1', 'topic-math-numerical-linear-conditioning-and-perturbation-1', 'topic-numerical-integral-1',
+    'topic-math-numerical-linear-sequential-and-sparse-updates-1', 'topic-math-markov-first-passage-time-1',
+    'topic-math-measure-convergence-theorems-1', 'topic-math-numerical-transfer-1',
+    'topic-math-complex-analysis-laurent-and-residues-1', 'topic-math-combinatorics-recurrence-states-1'
   ]);
 });
 
@@ -536,7 +539,10 @@ test('重复更新状态向量可复算步长边界、固定时刻的误差和�
 
 
 test('新单元使用实际先修及题库，频域采样、最小二乘和外推可独立复算', () => {
-  const [fourier, qr, quadrature] = units.slice(-3);
+  const find = chapter => units.find(unit => unit.chapterId === chapter);
+  const fourier = find('math-fourier-harmonic-acceptance-case');
+  const qr = find('math-numerical-linear-conditioning-and-perturbation');
+  const quadrature = find('numerical-integral');
   const expected = unit => unit.questions.map(q => q.choices[q.answer]);
   for (const unit of [fourier, qr, quadrature]) {
     const chapter = courses.flatMap(c => c.chapters).find(h => h.id === unit.chapterId);
@@ -568,4 +574,41 @@ test('新单元使用实际先修及题库，频域采样、最小二乘和外�
   near((4*.515625-.5625)/3, +expected(quadrature)[0]);
   near((2.040-2.010)/3, +expected(quadrature)[1]);
   assert.equal(expected(quadrature)[2], '在折点处分开求积再相加');
+});
+
+
+test('龙格例题按对称插值复算，并核对不在原点的切比雪夫节点', () => {
+  const unit=units.find(u=>u.chapterId==='math-numerical-transfer'&&u.title.includes('龙格'));
+  const answers=unit.questions.map(({choices,answer})=>choices[answer]);
+  const x=.5;
+  // Lagrange basis at -1, 0, 1, independent of the even polynomial in the lesson.
+  const value=x*(x-1)/52+(1-x*x)+x*(x+1)/52;
+  near(value,79/104);
+  near(1/(1+25*x*x),4/29);
+  near(Math.cos(Math.PI/4),Math.sqrt(2)/2);
+  assert.deepEqual(answers,['79/104','±√2/2','在同一组未用于拟合的位置比较误差']);
+});
+
+test('沿不同半径积分独立核对洛朗系数', () => {
+  const unit=units.find(u=>u.chapterId==='math-complex-analysis-laurent-and-residues');
+  const circular=(r)=>integrate(theta=>{
+    const a=r*Math.cos(theta)-2,b=r*Math.sin(theta);
+    return a/(a*a+b*b);
+  },0,2*Math.PI);
+  near(circular(1),-Math.PI);
+  near(circular(3),0);
+  const scaled=(r)=>(1/(r*(r-2))-r**-2)*r**3;
+  near(scaled(100000),2,5e-5);
+  assert.deepEqual(unit.questions.map(({choices,answer})=>choices[answer]),['−1/2','2','0']);
+});
+
+test('对二进制串及按钮路径逐项枚举，复核状态计数和末位筛选', () => {
+  const unit=units.find(u=>u.chapterId==='math-combinatorics-recurrence-states');
+  const valid=n=>Array.from({length:2**n},(_,i)=>i.toString(2).padStart(n,'0')).filter(s=>!s.includes('11'));
+  assert.equal(valid(4).length,8);
+  assert.equal(valid(5).filter(s=>s.endsWith('1')).length,5);
+  const choicesFrom={A:['A','A','B'],B:['A']};
+  const afterTwo=choicesFrom.A.flatMap(next=>choicesFrom[next]);
+  assert.equal(afterTwo.filter(state=>state==='A').length,5);
+  assert.deepEqual(unit.questions.map(({choices,answer})=>choices[answer]),['8','5','5']);
 });

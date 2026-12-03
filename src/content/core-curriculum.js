@@ -52,6 +52,13 @@ import { continuityCsCourses } from './continuity-cs.js';
 import { continuityPhysicsCourses } from './continuity-physics.js';
 import { continuityDataCourses } from './continuity-data.js';
 import { transitionFoundationCourses } from './transition-foundations.js';
+import { computerPracticeCourses } from './computer-practice-courses.js';
+import { studyCliCourse } from './study-cli-course.js';
+import { knowledgeReasoningCourse } from './knowledge-reasoning-course.js';
+import { localNetworksCourse } from './local-networks-course.js';
+import { graphicsEvaluationCourse } from './graphics-evaluation-course.js';
+import { algorithmDesignCourse } from './algorithm-design-course.js';
+import { machineNumbersCourse } from './machine-numbers-course.js';
 
 export const coreCourses = [
   ...mathCore, ...csCore, ...physicsCore, ...pipelineCore, ...statisticsCore, ...trainingCore,
@@ -67,7 +74,8 @@ export const coreCourses = [
   ...applicationMathCourses, ...applicationCsCourses, ...applicationPhysicsCourses, ...applicationDataCourses,
   ...dynamicMathCourses, ...dynamicCsCourses, ...dynamicPhysicsCourses, ...dynamicDataCourses,
   ...continuityMathCourses, ...continuityCsCourses, ...continuityPhysicsCourses, ...continuityDataCourses,
-  ...transitionFoundationCourses,
+  ...transitionFoundationCourses, ...computerPracticeCourses, studyCliCourse, knowledgeReasoningCourse, localNetworksCourse,
+  graphicsEvaluationCourse, algorithmDesignCourse, machineNumbersCourse,
 ];
 export const coreCourseById = new Map(coreCourses.map(course => [course.id, course]));
 
@@ -80,9 +88,10 @@ export const coreCourseCases = Object.fromEntries(coreCourses.map(course => {
 }));
 
 export function appendCoreCurriculum(state, dependencies) {
-  const added = coreCourses.map(({ id, title, subject, summary, outcome, chapters, level = '进阶' }) => ({
+  const added = coreCourses.map(({ id, title, subject, summary, outcome, materials, chapters, level = '进阶' }) => ({
     id, title, subject, summary, outcome,
     level,
+    ...(materials ? { materials } : {}),
     prerequisiteCourseIds: dependencies[id],
     concepts: chapters.map(chapter => conceptId(id, chapter)),
     chapters: chapters.map((chapter, index) => ({
@@ -91,6 +100,8 @@ export function appendCoreCurriculum(state, dependencies) {
       body: chapter.body,
       formula: chapter.formula,
       example: chapter.scenario,
+      ...(chapter.code ? { code: chapter.code } : {}),
+      ...(chapter.materials ? { materials: chapter.materials } : {}),
       ...(chapter.simulation ? { simulation: chapter.simulation } : {}),
       concepts: [conceptId(id, chapter)],
       prerequisiteChapters: index ? [chapterId(id, chapters[index - 1])] : [],
@@ -110,8 +121,9 @@ export function appendCoreCurriculum(state, dependencies) {
     formula: chapter.formula,
     example: chapter.example,
     ...(chapter.simulation ? { experiment: chapter.simulation } : {}),
-    prerequisites: index ? course.chapters[index - 1].concepts
-      : [...new Set(course.prerequisiteCourseIds.flatMap(id => byId.get(id).chapters.at(-1).concepts))],
+    prerequisites: coreCourseById.get(course.id).chapters[index].prerequisites
+      ?? (index ? course.chapters[index - 1].concepts
+        : [...new Set(course.prerequisiteCourseIds.flatMap(id => byId.get(id).chapters.at(-1).concepts))]),
   })));
   const edges = nodes.flatMap(node => node.prerequisites.map(from => ({
     from, to: node.id, type: '前置', explanation: '先掌握前置章节的定义与适用条件，再进入「' + node.label + '」。',

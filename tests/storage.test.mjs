@@ -38,10 +38,11 @@ test('module imports without window and defaults do not share mutable collection
   a.analysisRecords.push({ id: 'independent-array' });
   a.settings.largeText = true;
   a.notes['math/derivative'] = 'note';
+  a.goalRouteProgress['first-project'] = ['foundations'];
   assert.deepEqual(b, {
     version: 1, completed: [], notes: {}, bookmarks: [], answers: {},
-    experiments: [], analysisRecords: [], projects: {}, transfers: {}, comparisons: {}, diagnostics: {}, validations: {}, practicum: {}, specialty: {}, studies: {}, reviews: {}, worksheets: {}, openAssignmentRecords: {}, repairRecords: {}, modelChecks: {}, plan: [], lastLesson: null,
-    settings: { largeText: false, reducedMotion: false },
+    experiments: [], analysisRecords: [], projects: {}, transfers: {}, comparisons: {}, diagnostics: {}, validations: {}, practicum: {}, specialty: {}, studies: {}, reviews: {}, worksheets: {}, openAssignmentRecords: {}, repairRecords: {}, modelChecks: {}, experimentDesigns: {}, plan: [], lastLesson: null, lessonVisits: [],
+    goalPath: null, goalRouteProgress: {}, settings: { largeText: false, reducedMotion: false },
   });
 });
 
@@ -73,6 +74,9 @@ test('valid learner data survives a save/load round trip under the fixed key', (
     { id: 'search', text: '完成查找实验', done: true },
   ];
   state.lastLesson = { courseId: 'math', chapterId: 'derivative' };
+  state.lessonVisits = [{ key: 'math/derivative', at: '2026-10-30T00:00:00.000Z' }];
+  state.goalPath = 'first-project';
+  state.goalRouteProgress = { 'first-project': ['foundations', 'programming'] };
   state.settings.largeText = true;
   assert.equal(saveState(state), true);
   assert.deepEqual(loadState(), state);
@@ -391,6 +395,8 @@ test('export creates a JSON download without saving, resetting, or mutating the 
     });
     const state = createDefaultState();
     state.notes['math/one'] = '学习记录';
+    state.goalPath = 'first-project';
+    state.goalRouteProgress = { 'first-project': ['foundations'] };
     state.plan = [{ id: 'math', text: '导数复习', done: false, dueDate: '2026-10-31', courseId: 'math', minutes: 25 }];
     state.analysisRecords = [analysisRecord({ rawData: 'must not be exported', parameters: { method: 'linear', rawRows: [['must not be exported']] } })];
     const before = structuredClone(state);

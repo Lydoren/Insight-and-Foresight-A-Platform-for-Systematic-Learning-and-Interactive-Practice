@@ -68,7 +68,7 @@ export const studies = [
   },
   {
     id:'structure-cost',subject:'cs',title:'数据结构如何影响程序性能',summary:'从操作次数，理解结构的选择',
-    courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-graphs','cs-graph-algorithms','cs-complexity','cs-ai-foundations','cs-data','cs-database','cs-db-internals','cs-file-systems','cs-distributed','cs-software-design','cs-engineering'],
+    courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-graphs','cs-graph-algorithms','cs-algorithm-design','cs-complexity','cs-ai-foundations','cs-knowledge-reasoning','cs-data','cs-database','cs-db-internals','cs-file-systems','cs-distributed','cs-software-design','cs-engineering','cs-professional-practice','cs-research-methods','cs-graphics-evaluation'],
     goal:'说明操作、规模和结构的关系，并用边界用例检验实现。',
     steps:[
       step('sequence','数组与链表','cs-sequences','cs-sequences-3','linkedList',
@@ -98,8 +98,8 @@ export const studies = [
     ],
   },
   {
-    id:'program-machine',subject:'cs',title:'一条指令如何执行',summary:'连通源码、处理器、内存与系统',
-    courseIds:['cs-programming','cs-program-design','cs-compilers','cs-language-types','cs-computability','cs-digital','cs-information-coding','cs-architecture','cs-floating-point','cs-memory','cs-systems','cs-protocols','cs-address-routing','cs-network-performance','cs-os','cs-embedded','cs-concurrent','cs-parallel','cs-web','cs-hci','cs-graphics','cs-image-processing','cs-security'],
+    id:'program-machine',subject:'cs',title:'一条指令如何执行',summary:'从编写、运行命令行程序到处理器、内存与系统',
+    courseIds:['cs-computer-use','cs-programming','cs-cli-project','cs-program-design','cs-compilers','cs-language-types','cs-computability','cs-digital','cs-machine-numbers','cs-information-coding','cs-architecture','cs-floating-point','cs-memory','cs-systems','cs-protocols','cs-local-networks','cs-address-routing','cs-network-performance','cs-os','cs-embedded','cs-concurrent','cs-parallel','cs-web','cs-hci','cs-graphics','cs-image-processing','cs-security','cs-api-delivery'],
     goal:'沿着执行和访存过程追踪状态，区分语义、地址与性能。',
     steps:[
       step('instruction','从表达式到状态变化','cs-architecture','cs-architecture-2','instruction',
@@ -109,7 +109,7 @@ export const studies = [
         '这里是教学用指令约定；真实机器的寻址、字长、流水线和异常处理不同。页面实验也按自己的指令约定运行。',
         '按同一约定执行 LOAD 6、ADD 7，第二条写回后的 ACC 是多少？',13,'',
         '区分“正在计算的结果”和“已写回的寄存器状态”。',
-        '如果字长只有 4 位且按无符号模 16 运算，6+13 的结果是什么？另说明溢出与数学整数结果的区别。'),
+        '如果字长只有 4 位且按无符号模 16 运算，6+13 的结果是什么？再从学习记录统计器的一次累加中找出输入、读取、求和和写回。'),
       step('address','地址不是直接的存储位置','cs-memory','cs-memory-2','paging',
         '页大小为 256 字节，虚拟地址为 700，页表把虚拟页 2 映射到物理帧 5。',
         '虚拟页=floor(地址/页大小)；偏移=地址 mod 页大小',

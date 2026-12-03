@@ -16,6 +16,16 @@ import { spectrumDefinition, windowSpectrum, spectrumVisual } from './bench-spec
 import { quarterWaveDefinition, quarterWaveMatch, quarterWaveVisual } from './bench-quarter-wave.js';
 import { externalMergeDefinition, externalMerge, externalMergeVisual } from './bench-external-merge.js';
 import { priorShiftDefinition, priorShift, priorShiftVisual } from './bench-prior-shift.js';
+import { conjugateGradientDefinition, conjugateGradient, conjugateGradientVisual } from './bench-conjugate-gradient.js';
+import { filmInterferenceDefinition, filmInterference, filmInterferenceVisual } from './bench-film-interference.js';
+import { triangleRasterDefinition, triangleRaster, triangleRasterVisual } from './bench-triangle-raster.js';
+import { sequentialLooksDefinition, sequentialLooks, sequentialLooksVisual } from './bench-sequential-looks.js';
+import { nodeInterpolationDefinition, nodeInterpolation, nodeInterpolationVisual } from './bench-node-interpolation.js';
+import { pistonProcessesDefinition, pistonProcesses, pistonProcessesVisual } from './bench-piston-processes.js';
+import { kruskalForestDefinition, kruskalForest, kruskalForestVisual } from './bench-kruskal-forest.js';
+import { onlineVarianceDefinition, onlineVariance, onlineVarianceVisual } from './bench-online-variance.js';
+import { textBytesDefinition,textBytes,textBytesVisual } from './bench-text-bytes.js';
+import { cacheAddressDefinition,cacheAddress,cacheAddressVisual } from './bench-cache-address.js';
 import { didDefinition, trendDifference, didVisual } from './bench-did.js';
 import * as regressionBench from './bench-regression.js';
 import { teachingMathCsDefinitions, teachingMathCsModels, teachingMathCsVisuals } from './teaching-math-cs.js';
@@ -67,6 +77,16 @@ export const expansionDefinitions = {
   quarterWaveMatch:quarterWaveDefinition,
   externalMerge:externalMergeDefinition,
   priorShift:priorShiftDefinition,
+  conjugateGradient:conjugateGradientDefinition,
+  filmInterference:filmInterferenceDefinition,
+  triangleRaster:triangleRasterDefinition,
+  sequentialLooks:sequentialLooksDefinition,
+  nodeInterpolation:nodeInterpolationDefinition,
+  pistonProcesses:pistonProcessesDefinition,
+  kruskalForest:kruskalForestDefinition,
+  onlineVariance:onlineVarianceDefinition,
+  textBytes:textBytesDefinition,
+  cacheAddress:cacheAddressDefinition,
   trendDifference:didDefinition,
   ...mathPhysicsBench.definitions, ...avlBench.definitions, ...regressionBench.definitions,
   ...teachingMathCsDefinitions, ...teachingPhysicsDataDefinitions,
@@ -115,6 +135,16 @@ export const expansionModels = {
   quarterWaveMatch,
   externalMerge,
   priorShift,
+  conjugateGradient,
+  filmInterference,
+  triangleRaster,
+  sequentialLooks,
+  nodeInterpolation,
+  pistonProcesses,
+  kruskalForest,
+  onlineVariance,
+  textBytes,
+  cacheAddress,
   trendDifference,
   ...mathPhysicsBench.models, ...avlBench.models, ...regressionBench.models,
   ...teachingMathCsModels, ...teachingPhysicsDataModels,
@@ -163,6 +193,16 @@ export const expansionVisuals = {
   quarterWaveMatch:quarterWaveVisual,
   externalMerge:externalMergeVisual,
   priorShift:priorShiftVisual,
+  conjugateGradient:conjugateGradientVisual,
+  filmInterference:filmInterferenceVisual,
+  triangleRaster:triangleRasterVisual,
+  sequentialLooks:sequentialLooksVisual,
+  nodeInterpolation:nodeInterpolationVisual,
+  pistonProcesses:pistonProcessesVisual,
+  kruskalForest:kruskalForestVisual,
+  onlineVariance:onlineVarianceVisual,
+  textBytes:textBytesVisual,
+  cacheAddress:cacheAddressVisual,
   trendDifference:didVisual,
   ...mathPhysicsBench.visuals, ...avlBench.visuals, ...regressionBench.visuals,
   ...teachingMathCsVisuals, ...teachingPhysicsDataVisuals,

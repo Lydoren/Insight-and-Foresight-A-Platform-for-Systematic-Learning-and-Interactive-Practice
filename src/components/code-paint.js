@@ -1,0 +1,121 @@
+import { esc } from './ui.js';
+
+const javascriptTokens = /(?<line>\/\/)|(?<block>\/\*)|(?<quote>["'\x60])|(?<number>0[xX][\da-fA-F_]+n?|0[bB][01_]+n?|0[oO][0-7_]+n?|(?:\d[\d_]*(?:\.[\d_]*)?|\.\d[\d_]*)(?:[eE][+-]?\d[\d_]*)?n?)|(?<name>[$_\p{ID_Start}][$\p{ID_Continue}\u200c\u200d]*)|(?<operator>[+\-*/%=&|<>!~^?:])/gu;
+const pythonTokens = /(?<line>#)|(?<quote>["'])|(?<number>0[xX][\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|(?:\d[\d_]*(?:\.[\d_]*)?|\.\d[\d_]*)(?:[eE][+-]?\d[\d_]*)?[jJ]?)|(?<name>[_\p{ID_Start}][\p{ID_Continue}]*)|(?<operator>[+\-*/%=&|<>!~^@])/gu;
+const tokenPatterns={javascript:javascriptTokens,python:pythonTokens};
+const keywords={
+  javascript:new Set('async await break case catch class const continue debugger default delete do else export extends finally for from function get if import in instanceof let new of return set static super switch throw try typeof var void while with yield'.split(' ')),
+  python:new Set('and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' ')),
+};
+const constants={
+  javascript:new Set(['false','true','null','undefined','NaN','Infinity']),
+  python:new Set(['False','True','None']),
+};
+const builtins={
+  javascript:new Set('Array Boolean Date Error JSON Map Math Number Object Promise RegExp Set String Uint8Array console'.split(' ')),
+  python:new Set('abs all any bool dict enumerate float int len list max min print range reversed round set sorted str sum tuple zip'.split(' ')),
+};
+const call=/\s*\(/y;
+
+function quotedEnd(source,start,marker,language) {
+  const triple=marker.repeat(3);
+  const quote=language==='python'&&source.startsWith(triple,start)?triple:marker;
+  const multiline=quote.length===3||marker.charCodeAt(0)===96;
+  for(let i=start+quote.length;i<source.length;i++){
+    if(source[i]==='\\'){
+      i+=source[i+1]==='\r'&&source[i+2]==='\n'?2:1;
+      continue;
+    }
+    if(source.startsWith(quote,i))return i+quote.length;
+    if(!multiline&&(source[i]==='\n'||source[i]==='\r'))return i;
+  }
+  return source.length;
+}
+
+function tokenStyle(source,match,language) {
+  const groups=match.groups;
+  if(groups.name){
+    if(constants[language].has(match[0]))return 'literal';
+    if(keywords[language].has(match[0]))return 'keyword';
+    if(builtins[language].has(match[0]))return 'builtin';
+    call.lastIndex=match.index+match[0].length;
+    return call.test(source)?'function':'';
+  }
+  if(groups.number)return 'literal';
+  return 'operator';
+}
+
+export function highlightedCode(source,language) {
+  const pattern=Object.hasOwn(tokenPatterns,language)?tokenPatterns[language]:null;
+  if(!pattern)return esc(source);
+  const parts=[];
+  let cursor=0;
+  pattern.lastIndex=0;
+  for(let match;(match=pattern.exec(source));){
+    const start=match.index;
+    let end=pattern.lastIndex;
+    let style;
+    if(match.groups.quote){
+      end=quotedEnd(source,start,match[0],language);
+      style='string';
+    }else if(match.groups.line||match.groups.block){
+      const terminator=match.groups.block?'*/':'\n';
+      const closing=source.indexOf(terminator,end);
+      end=closing<0?source.length:closing+(match.groups.block?terminator.length:0);
+      style='comment';
+    }else{
+      style=tokenStyle(source,match,language);
+    }
+    if(start>cursor)parts.push(esc(source.slice(cursor,start)));
+    const token=esc(source.slice(start,end));
+    parts.push(style?'<span class="cw-syntax-'+style+'">'+token+'</span>':token);
+    cursor=end;
+    pattern.lastIndex=end;
+  }
+  parts.push(esc(source.slice(cursor)));
+  return parts.join('');
+}
+
+export function bindCodePaint({source,gutter,paint,print,signal}) {
+  const surface=source.parentElement;
+  const viewport=source.ownerDocument.defaultView;
+  const options={signal};
+  let activeLanguage='';
+  let composing=false;
+
+  function syncScroll() {
+    gutter.scrollTop=source.scrollTop;
+    print.style.transform='translate('+(-source.scrollLeft)+'px,'+(-source.scrollTop)+'px)';
+  }
+
+  function fitViewport() {
+    paint.style.width=source.clientWidth+'px';
+    paint.style.height=source.clientHeight+'px';
+    syncScroll();
+  }
+
+  function draw(language) {
+    activeLanguage=language;
+    const value=source.value;
+    gutter.textContent=value.split('\n').map((_,index)=>index+1).join('\n');
+    if(!composing)print.innerHTML=highlightedCode(value,language);
+    fitViewport();
+  }
+
+  const observer=viewport?.ResizeObserver?new viewport.ResizeObserver(fitViewport):null;
+  observer?.observe(source);
+  signal.addEventListener('abort',()=>observer?.disconnect(),{once:true});
+  source.addEventListener('scroll',syncScroll,options);
+  source.addEventListener('compositionstart',()=>{
+    composing=true;
+    surface.dataset.codeComposing='';
+  },options);
+  source.addEventListener('compositionend',()=>{
+    composing=false;
+    delete surface.dataset.codeComposing;
+    draw(activeLanguage);
+  },options);
+  surface.dataset.codePainted='';
+  return draw;
+}
+

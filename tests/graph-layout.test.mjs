@@ -100,25 +100,28 @@ test('graph UI preserves search, detail destinations, complete subject views and
   try {
     const {view}=await import('../src/core/context.js');
     const {graph}=await import('../src/pages/knowledge.js');
+    const {computerGraphCourses:scopedCourses,computerGraphNodes:scopedNodes,computerGraphSubjects:scopedSubjects}=await import('../src/content/computer-roadmap.js');
     resetView(view);
+    view.graphNode='k-derivative';
     const overview=graph();
-    assert.equal((overview.match(/class="graph-node kg-node/g)||[]).length,courses.length * 2);
-    assert.equal((overview.match(/class="kg-course-group"/g)||[]).length,courses.length);
-    for (const subject of subjects) {
-      const count = courses.filter(course => course.subject === subject.id).length;
-      assert.ok(overview.includes(`${count * 2} 个知识点 / ${count} 门课程`));
+    assert.equal((overview.match(/class="graph-node kg-node/g)||[]).length,scopedCourses.reduce((sum,course)=>sum+Math.min(2,course.chapters.length),0));
+    assert.equal((overview.match(/class="kg-course-group"/g)||[]).length,scopedCourses.length);
+    for (const subject of scopedSubjects) {
+      const group = scopedCourses.filter(course => course.subject === subject.id);
+      const count = group.reduce((sum,course)=>sum+Math.min(2,course.chapters.length),0);
+      assert.ok(overview.includes(`${count} 个知识点 / ${group.length} 门课程`));
     }
     assert.match(overview,/href="#\/learn\/math-calculus\/derivative"/);
-    assert.match(overview,/href="#\/experiments\/derivative"/);
+    assert.ok(overview.includes('href="#/experiments/derivative/from/k-derivative"'));
     assert.match(overview,/href="#\/practice\//);
     assert.match(overview,/tabindex="0" aria-label="导数：某一点的变化/);
     view.graphAll=true;
-    assert.equal((graph().match(/class="graph-node kg-node/g)||[]).length,knowledge.length);
-    for (const [i,subject] of subjects.entries()) {
+    assert.equal((graph().match(/class="graph-node kg-node/g)||[]).length,scopedNodes.length);
+    for (const subject of scopedSubjects) {
       resetView(view); view.graphSubject=subject.id;
       const html=graph();
-      assert.equal((html.match(/class="graph-node kg-node/g)||[]).length,knowledge.filter(node => node.subject === subject.id).length);
-      assert.match(html,/本学科全部知识点已展开/);
+      assert.equal((html.match(/class="graph-node kg-node/g)||[]).length,scopedNodes.filter(node => node.subject === subject.id).length);
+      assert.match(html,/本类课程知识点已展开/);
     }
     resetView(view);view.graphSearch='微积分';
     assert.ok((graph().match(/class="graph-node kg-node/g)||[]).length >= courses.find(course => course.id === 'math-calculus').chapters.length);

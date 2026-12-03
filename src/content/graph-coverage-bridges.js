@@ -9,6 +9,13 @@ export const graphChapterTransitions = [
   ["a-network-layers","a-network-packets","前置","先区分应用数据与链路传送的单位，再根据包长和链路速率算串行传输时间。"],
   ["a-network-layers","a-network-dns","应用","把名称查询放回分层路径，区分名称解析、建立连接和随后发出的应用请求。"],
   ["a-network-dns","a-network-http","应用","访问域名时先取得可连接的地址。DNS 缓存与 HTTP 响应缓存各有独立的有效期。"],
+  ["a-network-dns-cutover","n-cs-api-delivery-release","应用","站点换址时，按解析器保留变更前后的记录，再单独核对应用版本与响应，形成发布和回退证据。"],
+  ["n-cs-distributed-read-guarantees","n-cs-distributed-failure-replay","应用","在落后和离线的日志回放中保存会话读下限，检查切换副本或恢复可用后返回的版本。"],
+  ["n-cs-graphics-exhibit-visibility-case","n-cs-graphics-evaluation-reference-scenes","应用","用重叠图元构造独立参照，逐格记录覆盖位置与可见面。交叉深度能让相同覆盖的像素选中不同图元。"],
+  ["k-vector-dot","n-cs-graphics-diffuse-lighting","前置","把向量归一化后，用对应分量的点积求出法线与光向量的夹角余弦。"],
+  ["n-cs-graphics-diffuse-lighting","n-cs-image-processing-pixel-and-intensity","应用","漫反射先给出线性 RGB。在线性分量上加权可计算相对亮度，最后才按显示格式编码。"],
+  ["n-physics-measurement-calibration","n-cs-embedded-greenhouse-logger-case","应用","用两个电压参考把记录的原始 ADC 码换算为估计电压。保留原始码，标记超出标定区间的结果。"],
+  ["n-physics-transmission-lines-sensor-cable-check","n-cs-embedded-signals-and-gpio","应用","用电缆的远端峰值核对接收器门槛，并单独记录反射。判定 GPIO 是否收到有效信号还要核对脉冲持续时间。"],
   ["x-security-input","x-security-identity","关联","校验对象编号的格式之后，还要核对当前身份是否有权访问实际对象。"],
   ["x-security-identity","x-security-storage","应用","先确认哪些用户和操作应接触记录，再选择保存在本机的数据及允许导出的范围。"],
   ["x-optics-lens","x-optics-imaging","应用","比较调焦和物距对成像放大率的影响，再用独立标定的物方视场计算像素覆盖尺度。"],
@@ -18,6 +25,8 @@ export const graphChapterTransitions = [
   ["d-sampling-variation","d-random-experiment","关联","抽样波动描述换一批对象会怎样。随机分配描述同一批对象进入不同方案的规则。"],
   ["a-validation-baseline","a-validation-folds","应用","对基线和候选模型使用同一组验证折，才能把结果差异归因到可比较的评估设计。"],
   ["a-validation-baseline","a-validation-metrics","应用","保持基线和候选模型的对象、时间范围一致，再按应用代价比较两者的评价指标。"],
+  ["n-data-evaluation-5","a-validation-nested","关联","用验证集选好分类阈值并锁定代价后，再用留出的独立测试集估计错误与成本。"],
+  ["n-data-evaluation-5","a-validation-release","应用","发布记录保留阈值选择规则、冻结的代价和分组混淆计数，供同伴复算。"],
   ["d-chart-choice","d-uncertainty-expression","应用","图上的分组与刻度确定可直接比较的量，文字结论还需说明样本范围和不确定性。"],
   ["d-uncertainty-expression","d-reproducible-package","应用","将结论里的对象、时间窗和估计方法保存到分析记录，让复查者可以重算同一范围。"]
 ];

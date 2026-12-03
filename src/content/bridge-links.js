@@ -7,6 +7,11 @@ export function connectCurriculumBridges(state) {
 
   const links = [
     ...graphCoverageBridges,
+    ['n-cs-computer-use-browser-check', 'k-programming-variables', '先学习以纯文本和浏览器操作核对文件，再把用户操作和观察到的值写成程序变量。'],
+    ['n-cs-computer-use-terminal', 'n-cs-cli-project-run-module', '会从项目目录找到脚本和输入文件之后，再用终端运行程序。'],
+    ['n-cs-computer-use-editor', 'n-cs-cli-project-read-json', '先理解文本与字节的关系，再按 UTF-8 读取 JSON 文件。'],
+    ['n-cs-computer-use-editor', 'a-digital-binary', '先把字符与实际字节分开观察，再追踪不同位的权重怎样表示数值。'],
+    ['n-math-random-variables-expectation-variance', 'n-cs-research-methods-measurement', '从重复结果的离散程度过渡到计时波动，区分测量噪声和方法差异。'],
     ['k-calculus-integral', 'a-math-calculus-transfer', '先把积分解释为带符号累积，再用连续变化率与初始值核对累积函数和实际状态。'],
     ['k-algorithms-graph', 'n-cs-trees-1', '先区分节点、边与可达性，再把连通且无环的无向图识别为树，避免只凭边数判断。'],
     ['p-motion-forces', 'n-physics-statics-1', '把牛顿定律按同一对象与方向列式，再结合静摩擦范围判断所需摩擦是否能实现平衡。'],
@@ -101,6 +106,25 @@ export function connectCurriculumBridges(state) {
     edges.push({ from, to, type, explanation });
   }
   const applications = [
+    ['n-cs-machine-numbers-carry-and-overflow', 'n-cs-architecture-3', '用四位加法区分 C 与 V，再看算术逻辑单元如何写回指定字长的结果。'],
+    ['n-cs-machine-numbers-fixed-point', 'n-cs-floating-point-finite-representation', '对照定点的固定间隔和浮点随尺度变化的间隔，用相同的中点规则核对两种舍入。'],
+    ['n-cs-machine-numbers-sensor-record-case', 'n-cs-embedded-adc-and-sampling', '先确定采样记录的字长、单位和符号解释，再分别比较模拟输入量化与记录存储。'],
+    ['n-cs-algorithm-design-greedy-exchange', 'n-cs-graph-algorithms-minimum-spanning-tree', '先用预约选择体会交换为何保持可行和最优。再按生成树的边交换条件证明 Kruskal 的选择。'],
+    ['n-cs-algorithm-design-rolling-capacity', 'n-cs-complexity-polynomial-in-bits', '从 O(nW) 的容量表区分数值大小与二进制输入长度。'],
+    ['n-cs-algorithm-design-verify-and-report', 'n-cs-research-methods-baseline', '先用独立穷举给小样例建立预期，再比较候选实现的输出与操作次数。'],
+    ['k-logic-sets', 'n-cs-graphics-evaluation-coverage-audit', '把覆盖位置看作集合。用交集和并集汇总掩码一致度，另记同一格有多个归属的次数。'],
+    ['n-cs-research-methods-measurement', 'n-cs-graphics-evaluation-paired-cost', '将配对运行方案迁移到图形算子，分别核对计时边界、运行次序和覆盖输出。'],
+    ['n-cs-research-methods-reproduction', 'n-cs-graphics-evaluation-reproducible-report', '用可重跑的实验包保存几何、采样规则、原始覆盖与计时记录。'],
+    ['k-database-query','n-cs-db-internals-index-selectivity','先用固定查询核对结果行，再观察添加索引前后 SQLite 执行计划的访问路径。'],
+    ['k-database-query','k-data-grouping','把连接后的行和业务实体分开计数，用分组汇总核对每个对象的匹配数。'],
+    ['k-database-query','n-data-pipeline-reproducible-release','保存查询文件、输入版本和明确的排序条件，让同伴复跑并逐行复核报表。'],
+    ['n-cs-db-internals-read-snapshots','n-data-pipeline-reproducible-release','为复算记录明确读到的提交版本，避免同一次管道运行中前后读取到不同批次。'],
+    ['n-cs-db-internals-write-skew','x-cs-engineering-application','把两笔事务各自通过、合并状态违反跨行约束的事件顺序写成回归用例。'],
+    ['n-cs-local-networks-local-delivery-case','n-cs-address-routing-forwarding-hop','先在局域网核对帧去往的接口，再将这个地址理解用于复核路由选出的下一跳。'],
+    ['n-cs-local-networks-medium-access','n-cs-network-performance-fifo-capacity','用共享出口的有限服务能力解释全双工交换网络里仍会出现队列。'],
+    ['n-cs-sequences-1', 'k-binary-search', '二分查找需要按下标定位中间项。元素连续等宽时，可用基址、下标和宽度算出它的位置。'],
+    ['n-cs-cli-project-read-json', 'k-data-structures', '从 JSON 数组的字段约定出发，比较对象记录与按列保存的数据表。'],
+    ['n-cs-cli-project-regression', 'k-testing-cases', '把命令行工具的阈值边界转成独立测试，之后迁移到同样有输入条件的网页功能。'],
     [concept('math-real-analysis', 5), concept('math-fourier', 2), '用逐点与一致收敛的区别复核方波重构：跳点附近的超调不能由平均误差下降直接排除。'],
     [concept('physics-statistical', 4), concept('physics-continuum', 0), '比较微观能量涨落与宏观平均的观察尺度；当前连续方程采用已知材料参数，不要求先由配分函数推导它们。'],
     [concept('cs-hci', 2), concept('cs-graphics', 5), '把选中可见表面的结果表达为明确反馈，并分别核验几何命中和键盘操作能否完成同一选择任务。'],

@@ -1,5 +1,5 @@
 export const workflowStages=[
- {id:'requirements',title:'明确需求',fields:[['goal','要解决的问题'],['constraints','范围与约束']]},
+ {id:'requirements',title:'明确需求',fields:[['goal','任务目标'],['constraints','输入、输出与约束']]},
  {id:'design',title:'设计方案',fields:[['method','方案与推导'],['baseline','对照方案']]},
  {id:'execution',title:'执行与记录',fields:[['procedure','关键操作'],['evidence','结果或作品位置']]},
  {id:'verification',title:'检查结果',fields:[]},
@@ -19,19 +19,66 @@ export const projectBriefs={
 };
 export const noteKey=field=>'wf-'+field;
 export function workflowValue(record,field){return typeof record?.notes?.[noteKey(field)]==='string'?record.notes[noteKey(field)]:'';}
-export function verificationRows(record){return [0,1,2].map(index=>Object.fromEntries(['case','expected','actual','verdict'].map(key=>[key,workflowValue(record,'test-'+index+'-'+key)])));}
+export const verificationFields = [
+  ['case', '输入与条件', '记录具体输入和边界条件'],
+  ['expected', '预期结果', '在执行前写出期望'],
+  ['actual', '实际结果', '记录实际观察或计算，附复核依据'],
+];
+export const verdictLabels = { pending: '待检查', pass: '符合预期', fail: '需要修正' };
+const checkIndexes = [0, 1, 2];
+const checkKey = (index, field) => 'test-' + index + '-' + field;
+
+export function verificationRows(record) {
+  return checkIndexes.map(index => {
+    const fields = Object.fromEntries(verificationFields.map(([key]) => [key, workflowValue(record, checkKey(index, key))]));
+    const verdict = workflowValue(record, checkKey(index, 'verdict'));
+    const active = Boolean(verdict.trim()) || Object.values(fields).some(value => value.trim());
+    const missing = verificationFields.filter(([key]) => !fields[key].trim()).map(([, label]) => label);
+    const status = !active ? 'empty' : missing.length ? 'incomplete' : Object.hasOwn(verdictLabels, verdict) ? verdict : 'pending';
+    return { ...fields, verdict, active, status, missing, number: index + 1 };
+  });
+}
+
+export function updateProjectNotes(notes, entries) {
+  const changes = Object.fromEntries(entries);
+  for (const index of checkIndexes) {
+    const verdict = checkKey(index, 'verdict');
+    if (!['pass', 'fail'].includes(notes[noteKey(verdict)])) continue;
+    const evidenceChanged = verificationFields.some(([key]) => {
+      const field = checkKey(index, key);
+      return Object.hasOwn(changes, field) && changes[field] !== (notes[noteKey(field)] ?? '');
+    });
+    if (evidenceChanged) changes[verdict] = '';
+  }
+  return { ...notes, ...Object.fromEntries(Object.entries(changes).map(([field, value]) => [noteKey(field), value])) };
+}
+
 export function evaluateProject(record={}){
  const stages=workflowStages.map(stage=>({id:stage.id,title:stage.title,complete:stage.fields.length>0&&stage.fields.every(([key])=>workflowValue(record,key).trim())}));
- const rows=verificationRows(record),active=rows.filter(row=>Object.values(row).some(v=>v.trim()));
- const testsComplete=active.length>0&&active.every(row=>row.case.trim()&&row.expected.trim()&&row.actual.trim()&&row.verdict==='pass');
+ const rows=verificationRows(record),active=rows.filter(row=>row.active);
+ const testsComplete=active.length>0&&active.every(row=>row.status==='pass');
  stages[3].complete=testsComplete;
  const missing=stages.filter(stage=>!stage.complete).map(stage=>stage.title);
  return {stages,rows,active,testsComplete,complete:missing.length===0,missing,count:stages.filter(stage=>stage.complete).length};
 }
+const reportValue = value => value.trim() ? value : '尚未记录';
+
 export function projectRecordText(project,record={}){
  const result=evaluateProject(record);let text='# '+project.title+'\n\n项目实践工作簿\n\n';
  text+='记录状态：'+(record.complete&&result.complete?'流程已完成':'进行中')+'。完整记录不等于作品已经通过专业审查。\n\n';
- for(const stage of workflowStages){text+='## '+stage.title+'\n\n';for(const [key,label] of stage.fields)text+='### '+label+'\n\n'+(workflowValue(record,key)||'尚未记录')+'\n\n';if(stage.id==='verification')for(const [index,row]of result.active.entries())text+='### 检查 '+(index+1)+'\n\n输入/条件：'+row.case+'\n\n预期：'+row.expected+'\n\n实际：'+row.actual+'\n\n结论：'+({pass:'符合预期',fail:'需要修正',pending:'待检查'}[row.verdict]||'待检查')+'\n\n';}
+ text+='阶段进度 '+result.count+'/'+workflowStages.length+'\n\n'+result.stages.map(stage=>'- ['+(stage.complete?'x':' ')+'] '+stage.title).join('\n')+'\n\n';
+ for(const stage of workflowStages){
+  text+='## '+stage.title+'\n\n';
+  for(const [key,label] of stage.fields)text+='### '+label+'\n\n'+reportValue(workflowValue(record,key))+'\n\n';
+  if(stage.id==='requirements'&&workflowValue(record,'acceptance').trim())text+='### 自定验收标准\n\n'+workflowValue(record,'acceptance')+'\n\n';
+  if(stage.id!=='verification')continue;
+  if(!result.active.length)text+='尚未记录检查。\n\n';
+  for(const row of result.active){
+   const outcome=row.status==='incomplete'?'缺少'+row.missing.join('、'):verdictLabels[row.status];
+   text+='### 检查 '+row.number+'\n\n输入/条件：'+reportValue(row.case)+'\n\n预期：'+reportValue(row.expected)+'\n\n实际：'+reportValue(row.actual)+'\n\n自查状态：'+outcome+'\n\n';
+  }
+ }
+ if(workflowValue(record,'journal').trim())text+='## 项目笔记\n\n'+workflowValue(record,'journal')+'\n\n';
  const old=Object.entries(record.notes||{}).filter(([key,value])=>/^\d+$/.test(key)&&typeof value==='string'&&value.trim());
  if(old.length)text+='## 原阶段记录（保留）\n\n'+old.map(([key,value])=>'### '+(project.steps[Number(key)]||'阶段 '+key)+'\n\n'+value).join('\n\n')+'\n';
  return text;

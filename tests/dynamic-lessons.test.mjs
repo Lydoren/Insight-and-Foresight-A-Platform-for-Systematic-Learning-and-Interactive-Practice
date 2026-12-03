@@ -59,7 +59,9 @@ test('新课程贯通先修、动态工作台与真实练习', () => {
       const concept=chapter.concepts[0];
       assert.ok(edges.some(edge=>edge.to===concept && edge.type==='前置' && (!index || edge.from===course.chapters[index-1].concepts[0])));
       assert.ok(chapter.depth.steps.length>=3);
-      assert.equal(questions.filter(q=>q.chapterId===chapter.id).length,2);
+      const chapterQuestions=questions.filter(q=>q.chapterId===chapter.id);
+      assert.equal(chapterQuestions.filter(q=>q.id.startsWith('q-core-'+chapter.id+'-')).length,2);
+      assert.equal(chapterQuestions.length,2+3*(chapter.topics?.length||0));
     }
   }
   const newQuestions=questions.filter(q=>q.id.startsWith('q-revision-'));

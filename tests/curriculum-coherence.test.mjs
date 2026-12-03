@@ -6,6 +6,9 @@ import assert from 'node:assert/strict';
 import {courses,questions,knowledge,edges} from '../src/content/index.js';
 import {learningSystems,courseDependencies} from '../src/content/course-system.js';
 import {newCurriculumCourses,newCurriculumQuestions,curriculumTransferTasks} from '../src/content/curriculum-202611.js';
+import { computerGraphEdges } from '../src/content/computer-roadmap.js';
+import { auditSensorLog, parseSensorCsv, sensorDefaultConfig, sensorExampleCsv } from '../src/tools/sensor-log.js';
+import { studyMinutesPlan } from '../src/tools/study-minutes-trace.js';
 const ids=new Set(courses.map(c=>c.id));
 test('每门课程都有唯一路线位置，先修在前且没有环',()=>{
  const route=Object.values(learningSystems).flatMap(s=>s.stages.flatMap(t=>t.courseIds));
@@ -80,7 +83,7 @@ test('new course cases have one shared task and keep chapter examples separate',
  assert.match(curriculumTransferTasks[0].scenes[0].text,/同频同相/);assert.match(curriculumTransferTasks[0].scenes[1].text,/有效值相量/);
 });
 
-test('新增衔接课的先修、章节、图谱边和两道练习使用同一套课程记录', () => {
+test('衔接课和进阶课的先修、章节、图谱边与练习使用同一套课程记录', () => {
   const bridgeCourses = courses.filter(course => courseArt(course.id).includes('course-bridge-board.jpg'));
   const advanced = courses.filter(course => courseArt(course.id).includes('course-advanced-board.jpg'));
   assert.equal(bridgeCourses.length, 13);
@@ -88,15 +91,19 @@ test('新增衔接课的先修、章节、图谱边和两道练习使用同一�
   const added = [...bridgeCourses, ...advanced];
   assert.equal(new Set(added.map(course => course.id)).size, 25);
   const chapterTotal = added.reduce((count, course) => count + course.chapters.length, 0);
-  assert.equal(chapterTotal, 150);
+  assert.equal(chapterTotal, 151);
   const selectedQuestions = questions.filter(question => !/^(q-revision|q-topic)-/.test(question.id) && added.some(course => course.id === question.courseId));
-  assert.equal(selectedQuestions.length, 300);
+  assert.equal(selectedQuestions.length, 309);
+  const exerciseCounts = {
+    'cs-graphics-depth-and-color': 4, 'cs-graphics-diffuse-lighting': 3, 'cs-graphics-exhibit-visibility-case': 3,
+    'cs-embedded-greenhouse-logger-case': 5,
+  };
   const byId = new Map(knowledge.map(node => [node.id, node]));
   for (const course of added) {
     for (const [index, chapter] of course.chapters.entries()) {
       const node = byId.get(chapter.concepts[0]);
       const bound = selectedQuestions.filter(question => question.chapterId === chapter.id);
-      assert.equal(bound.length, 2, chapter.id);
+      assert.equal(bound.length, exerciseCounts[chapter.id] ?? 2, chapter.id);
       for (const question of bound) {
         assert.equal(question.concept, node.id);
         assert.equal(new Set(question.choices).size, 4);
@@ -121,4 +128,53 @@ test('新增衔接课的先修、章节、图谱边和两道练习使用同一�
   ]) {
     assert.ok(byId.get(to).prerequisites.includes(from), from + ' → ' + to);
   }
+});
+
+test('传感器综合课保留原有缓冲案例，实作读数与教学示例一致', () => {
+  const embedded = courses.find(course => course.id === 'cs-embedded');
+  const chapter = embedded.chapters.at(-1);
+  assert.equal(chapter.id, 'cs-embedded-greenhouse-logger-case');
+  assert.deepEqual(chapter.prerequisiteChapters, ['cs-embedded-buffer-and-time-budget']);
+  assert.match(chapter.depth.scenario, /12 位 ADC.*4\.096 V/u);
+  assert.match(chapter.depth.steps.join(' '), /100 × 6 = 600.*余量为 40 字节/u);
+  const fixtureText = chapter.body.find(paragraph => paragraph.startsWith('练习 CSV'));
+  const listedSamples = Array.from(fixtureText.matchAll(/\((\d+),(\d+)\)/gu), match => match.slice(1).map(Number));
+  const samples = parseSensorCsv(sensorExampleCsv);
+  assert.deepEqual(listedSamples, samples);
+
+  const { slots, rows } = auditSensorLog({ config: sensorDefaultConfig, samples });
+  assert.deepEqual(slots.map(({ timestampMs }) => timestampMs), [0, 19, 42, null, 80, null, 120]);
+  assert.deepEqual(rows.map(({ status }) => status), [
+    'kept', 'kept', 'duplicate', 'kept', 'kept', 'off-grid', 'out-of-range', 'kept', 'outside',
+  ]);
+  assert.deepEqual([slots[4].adc, slots[4].calibratedMv, slots[4].extrapolated], [950, 4750, true]);
+  const exact = auditSensorLog({ config: { ...sensorDefaultConfig, toleranceMs: 0 }, samples });
+  assert.deepEqual(exact.slots.filter(slot => slot.sampleIndex !== null).map(slot => slot.scheduledMs), [0, 80, 120]);
+
+  const authored = questions.filter(question => question.id.startsWith('q-core-' + chapter.id + '-'));
+  assert.deepEqual(authored.map(question => question.choices[question.answer]), [
+    '106 条', '第 5 次', '59 ms', '保留 1023 码，5115 mV，标记外推', '保留缺样空值，等待补充证据查明原因',
+  ]);
+  assert.ok(computerGraphEdges.some(edge => edge.from === 'n-physics-measurement-calibration'
+    && edge.to === chapter.concepts[0] && edge.type === '应用'));
+});
+
+test('编程基础的输入、条件和调试题与第一段程序的行为一致', () => {
+  const answerFor = id => {
+    const question = questions.find(item => item.id === 'q-programming-minutes-' + id);
+    return question.choices[question.answer];
+  };
+  const valid = JSON.parse(answerFor('zero'));
+  assert.equal(studyMinutesPlan({ minutes: valid }).result, 12);
+  assert.equal(studyMinutesPlan({ minutes: [0, '12'] }), null);
+
+  const filtered = studyMinutesPlan({ task: 'filtered', minimum: 6, minutes: [4, 6, 6, 8, 0] });
+  assert.equal(answerFor('threshold'), '20 分钟');
+  assert.equal(filtered.result, 20);
+  assert.deepEqual(filtered.frames.filter(frame => frame.line === 'add').map(frame => frame.after.item), [6, 6, 8]);
+
+  const broken = studyMinutesPlan({ minutes: [4, 0, 7], variant: 'reset' });
+  const firstChange = broken.frames.find(frame => frame.line === 'reset' && frame.before.total !== frame.after.total);
+  assert.equal(answerFor('reset'), '读取 ' + firstChange.before.item + ' 后归零时');
+  assert.deepEqual([firstChange.before.total, firstChange.after.total], [4, 0]);
 });

@@ -1,12 +1,15 @@
 import { courses, questions, icon, esc, link, state, view, courseBy, nodeBy,
-  learnHref, button, subjectList, getSubject, persist, notify } from '../core/context.js';
+  learnHref, button, getSubject, persist, notify } from '../core/context.js';
 import { learningSystems, coursePosition } from '../content/course-system.js';
 import { questionFigure } from '../components/question-figure.js';
 import { specialties } from '../content/specialties.js';
 import { assessmentLimit, assessmentResults, createAssessment, chooseAssessmentAnswer } from '../tools/practice-session.js';
 import { trackRepairWrong } from '../tools/repair.js';
+import { computerChapterIds, computerCurriculumCourseIds } from '../content/computer-roadmap.js';
+import { illustratedIcon } from '../components/illustrated-icon.js';
+import { exerciseHeroArt, exerciseSticker } from '../components/exercise-sticker.js';
 
-const modes = [['all', '章节练习'], ['test', '阶段检测'], ['wrong', '错题复习']];
+const modes = [['all', '题目练习'], ['test', '阶段检测'], ['wrong', '错题复练']];
 const statuses = [['all', '全部题目'], ['unanswered', '未作答'], ['correct', '已答对'], ['review', '待复习']];
 const questionsById = new Map(questions.map(question => [question.id, question]));
 const searchText = value => String(value || '').normalize('NFKC').toLocaleLowerCase();
@@ -20,6 +23,7 @@ function stageFor(subject, stageId) {
 
 function scopeQuestions() {
   const { practiceSubject, practiceConcept, practiceCourse, practiceChapter, practiceStage } = view;
+  const legacyCourse = practiceCourse && !computerCurriculumCourseIds.has(practiceCourse);
   const stage = stageFor(practiceSubject, practiceStage);
   const terms = searchText(view.practiceSearch).trim().split(/\s+/).filter(Boolean);
   const statuses = view.practiceStatus !== 'all' && view.practiceStatus
@@ -27,6 +31,7 @@ function scopeQuestions() {
   const wrong = view.practiceMode === 'wrong' ? new Set(view.reviewIds || []) : null;
   return questions.filter(question =>
     (practiceConcept ? question.concept === practiceConcept : question.subject === practiceSubject)
+    && (practiceConcept || practiceChapter || legacyCourse || computerChapterIds.has(question.chapterId))
     && (!practiceCourse || question.courseId === practiceCourse)
     && (!practiceChapter || question.chapterId === practiceChapter)
     && (!stage || stage.courseIds.includes(question.courseId))
@@ -62,11 +67,11 @@ export function syncPracticeRoute(a, b) {
   const concept = a === 'concept' ? nodeBy(b) : null;
   const question = a === 'question' ? questionsById.get(b) : null;
   const course = a === 'course' ? courseBy(b) : null;
-  view.practiceSubject = concept?.subject || question?.subject || course?.subject || getSubject(a)?.id || view.practiceSubject || 'math';
+  view.practiceSubject = concept?.subject || question?.subject || course?.subject || getSubject(a)?.id || 'cs';
   view.practiceMode = 'all';
   view.practiceConcept = concept?.id || null;
   view.practiceCourse = question?.courseId || course?.id || null;
-  view.practiceChapter = null;
+  view.practiceChapter = question && !computerChapterIds.has(question.chapterId) ? question.chapterId : null;
   view.practiceStage = null;
   view.reviewIds = null;
   view.practiceAttempts = {};
@@ -129,6 +134,15 @@ function repairLink(question, label, className) {
 
 export function handlePracticeAction(action, element, render) {
   const { value } = element.dataset;
+  if (action === 'practice-course-focus' || action === 'practice-search-focus') {
+    const target = action === 'practice-course-focus' ? document.getElementById('practice-course') : document.querySelector('.pw-content h2');
+    if (target) {
+      if (target.tagName === 'H2') target.tabIndex=-1;
+      target.scrollIntoView({block:'center'});
+      target.focus({preventScroll:true});
+    } else if (action === 'practice-course-focus') location.hash='#/practice/cs';
+    return true;
+  }
   if (action === 'practice-mode') {
     if (!modes.some(([id]) => id === value) || view.practiceMode === value) return true;
     if (view.practiceMode === 'test' && view.practiceTest) view.practiceTest.index = view.question;
@@ -267,18 +281,21 @@ export function handlePracticeChange(event, render) {
 }
 
 function top(subject) {
-
   const specialty = specialties[subject];
-  return '<header class="pw-hero"><div><h1>练习中心</h1></div>'
-    + '<img src="assets/practice-' + esc(subject) + '-tactile.webp" alt="" width="1536" height="1024"></header>'
-    + '<div class="pw-toolbar"><nav class="pw-subjects" aria-label="练习学科">'
-    + subjectList.map(item => '<a href="#/practice/' + item.id + '"'
-      + (item.id === subject ? ' aria-current="page"' : '') + '>' + esc(item.title) + '</a>').join('')
+  return '<header class="pw-hero"><div class="exercise-hero-copy"><h1>' + (subject === 'cs' ? '编程练习' : '课程练习') + '</h1>'
+    +'<p>写代码解决任务，按章节练习并复做错题。</p></div>'+exerciseHeroArt()+'</header>'
+    +'<div class="pw-path-choices" aria-label="选择练习入口"><section>'+illustratedIcon('code')
+    +'<div><h2>写代码解题</h2><p>在浏览器运行 JavaScript 或 Python。</p></div>'
+    +link('#/code/catalogue','打开题目目录 '+icon('arrow'),'button primary')+'</section><section>'+illustratedIcon('practice')
+    +'<div><h2>按章节练习</h2><p>选定课程，用短题检验理解。</p></div>'
+    +button('practice-course-focus','选一门课 '+icon('arrow'),'button primary')+'</section></div>'
+    + '<div class="pw-toolbar"><nav class="pw-subjects" aria-label="学习入口">'
+    + link('#/computer', '课程路线') + link('#/computer-studio/typing', '打字训练')
+    + (subject !== 'cs' ? link('#/practice/cs', '编程练习') : '')
     + '</nav><div class="pw-mode-row"><div class="pw-modes" role="group" aria-label="练习方式">'
     + modes.map(([id, label]) => button('practice-mode', id === 'test' && view.practiceMode !== 'test' && view.practiceTest && !view.practiceTest.submitted ? '继续检测' : label, 'pw-tab', 'data-value="' + id
       + '" aria-pressed="' + (view.practiceMode === id) + '"')).join('')
-    + '</div>' + (specialty ? link('#/specialty/' + subject,
-      (subject === 'cs' ? '算法练习' : esc(specialty.title) + '练习') + ' ' + icon('arrow'), 'pw-specialty') : '')
+    + '</div>' + (subject === 'cs' && specialty ? link('#/specialty/cs', '算法专题 ' + icon('arrow'), 'pw-specialty') : '')
     + '</div></div>';
 }
 
@@ -291,10 +308,12 @@ function select(id, label, options, value, disabled) {
 function chapterControls(question, course) {
   if (!course) return '';
   const selected = view.practiceChapter || question?.chapterId;
+  const legacyCourse = !computerCurriculumCourseIds.has(course.id);
   return '<details class="pw-chapter-picker" open><summary>课程章节</summary><div class="pw-chapters" role="group" aria-label="课程章节">'
     + button('practice-chapter', '全课程练习', 'pw-chapter',
       'data-course="' + course.id + '" data-value="" aria-pressed="' + !view.practiceChapter + '"')
-    + course.chapters.map((chapter, index) => button('practice-chapter',
+    + course.chapters.filter(chapter => legacyCourse || selected === chapter.id || computerChapterIds.has(chapter.id))
+      .map((chapter, index) => button('practice-chapter',
       '<span aria-hidden="true">' + String(index + 1).padStart(2, '0') + '</span>' + esc(chapter.title),
       'pw-chapter' + (selected === chapter.id ? ' is-current' : ''),
       'data-course="' + course.id + '" data-value="' + chapter.id + '" aria-pressed="' + (view.practiceChapter === chapter.id) + '"'
@@ -302,10 +321,23 @@ function chapterControls(question, course) {
     + '</div></details>';
 }
 
-function directory(subject, question) {
+function practiceScopeProgress(list) {
+  const completed = list.filter(question => Object.hasOwn(state.answers, question.id));
+  const correct = completed.filter(question => state.answers[question.id].correct).length;
+  const percent = list.length ? Math.round(completed.length / list.length * 100) : 0;
+  return '<section class="pw-study-progress"><h2>' + icon('chart') + '题目进度</h2>'
+    + '<div class="pw-progress-data"><span class="pw-progress-ring" role="img" aria-label="已完成 ' + percent
+    + '%" style="--answered:' + percent + '%">' + percent + '%</span>'
+    + '<dl><dt>已完成</dt><dd>' + completed.length + '</dd><dt>正确</dt><dd>' + correct
+    + '</dd><dt>待复习</dt><dd>' + (completed.length - correct) + '</dd><dt>总计</dt><dd>' + list.length + '</dd></dl></div></section>';
+}
+
+function directory(subject, question, list) {
   const assessment = view.practiceMode === 'test' ? view.practiceTest : null;
   const stage = stageFor(subject, view.practiceStage);
-  const subjectCourses = courses.filter(course => course.subject === subject && (!stage || stage.courseIds.includes(course.id)));
+  const subjectCourses = courses.filter(course => course.subject === subject
+    && (computerCurriculumCourseIds.has(course.id) || course.id === view.practiceCourse)
+    && (!stage || stage.courseIds.includes(course.id)));
   const chapterCourse = courseBy(view.practiceCourse || question?.courseId);
   const concept = nodeBy(view.practiceConcept);
   const scope = '<div class="pw-selectors">'
@@ -314,10 +346,38 @@ function directory(subject, question) {
     + select('practice-course', '课程', [['', '全部课程'], ...subjectCourses.map(item => [item.id, item.title])],
       view.practiceCourse || '', assessment) + '</div>';
   return '<aside class="pv-directory pw-directory" aria-label="练习范围">'
-    + (concept ? '<section class="pw-concept"><h2>' + esc(concept.label) + '</h2>'
-      + link('#/practice/' + subject, '查看本学科练习 ' + icon('arrow')) + '</section>' : scope)
+    + '<h2 class="pw-directory-title">' + illustratedIcon('course') + '选择章节</h2>'
+    + (concept ? '<section class="pw-concept"><h3>' + esc(concept.label) + '</h3>'
+      + link('#/practice/cs', '回到编程练习 ' + icon('arrow')) + '</section>' : scope)
     + (view.practiceMode === 'test' || concept ? '' : chapterControls(question, chapterCourse))
-    + (assessment ? assessmentNavigator(assessment) : '') + '</aside>';
+    + (assessment ? assessmentNavigator(assessment) : practiceScopeProgress(list)) + '</aside>';
+}
+
+function practicePose(question, assessment) {
+  if (assessment?.showResult) {
+    const { correct, total } = assessmentResults(assessment, questionsById);
+    return correct === total ? 'celebrate' : 'retest';
+  }
+  if (!question) return 'think';
+  const { choice, checked } = assessment
+    ? { choice: assessment.choices[question.id], checked: assessment.submitted }
+    : currentAttempt(question);
+  if (checked) return choice === question.answer ? 'match' : 'retry';
+  if (Number.isInteger(choice)) return 'try';
+  return !assessment && state.answers[question.id]?.correct === false ? 'retest' : 'think';
+}
+
+function practiceCoach(question, list, pose) {
+  const course = courseBy(question?.courseId);
+  const chapter = course?.chapters.find(item => item.id === question.chapterId);
+  const wrong = list.filter(item => state.answers[item.id]?.correct === false).length;
+  return '<aside class="pw-coach" id="pw-coach" aria-label="错题复练">'
+    + '<div class="pw-coach-actions"><h2>' + illustratedIcon('practice') + '错题复练</h2>'
+    + '<div class="pw-coach-visual" aria-hidden="true">' + exerciseSticker(pose, 'exercise-sticker-reactive') + '</div>'
+    + button('practice-mode', '查看错题 · ' + wrong + ' 题 ' + icon('arrow'), 'pw-coach-link',
+      'data-value="wrong"' + (view.practiceMode === 'wrong' ? ' aria-current="page"' : ''))
+    + (chapter ? link(learnHref(course.id, chapter.id), icon('book') + '<span>返回课程<strong>' + esc(chapter.title)
+      + '</strong></span>' + icon('arrow'), 'pw-coach-link') : '') + '</div></aside>';
 }
 
 function assessmentNavigator(assessment) {
@@ -333,11 +393,12 @@ function assessmentNavigator(assessment) {
 
 function scopeFilters(list) {
   return '<div class="pw-filters"><label class="pw-search" for="practice-search">' + icon('search')
-    + '<span class="sr-only">搜索题目</span><input id="practice-search" type="search" placeholder="搜索题目" value="'
-    + esc(view.practiceSearch || '') + '"></label><div role="group" aria-label="作答记录">'
+    + '<span class="sr-only">搜索题目</span><input id="practice-search" type="search" placeholder="搜索题目，例如排序、二叉树" value="'
+    + esc(view.practiceSearch || '') + '"></label>'+button('practice-search-focus','查看匹配题','button secondary')
+    +'<div role="group" aria-label="作答记录">'
     + statuses.map(([id, label]) => button('practice-status', label, 'pw-status',
       'data-value="' + id + '" aria-pressed="' + ((view.practiceStatus || 'all') === id) + '"')).join('')
-    + '</div>' + (list.length ? '<label class="pw-jump" for="practice-jump"><span class="sr-only">跳到题目</span>'
+    + '</div>' + (list.length && (list.length<=60 || view.practiceCourse || view.practiceChapter || view.practiceConcept) ? '<label class="pw-jump" for="practice-jump"><span class="sr-only">跳到题目</span>'
       + '<select id="practice-jump"><option value="" selected disabled hidden>跳到题目</option>'
       + list.map((question, index) => '<option value="' + index + '">' + (index + 1) + ' ' + esc(question.title) + '</option>').join('')
       + '</select></label>' : '') + '</div>';
@@ -363,7 +424,8 @@ function feedback(question, choice, usedHints) {
   const review = question.hints.slice(0, usedHints);
   const correct = choice === question.answer;
   return '<section class="pw-feedback' + (correct ? '' : ' needs-review') + '">'
-    + '<h3 id="pw-feedback-title" tabindex="-1">解析 · ' + (correct ? '回答正确' : '待复习') + '</h3>'
+    + '<h3 id="pw-feedback-title" tabindex="-1">解析 · ' + (correct ? '回答正确' : '待复习')
+    + exerciseSticker(correct ? 'match' : 'retry', 'pw-inline-sticker exercise-sticker-reactive') + '</h3>'
     + (steps.length > 1 ? '<ol>' + steps.map(step => '<li>' + esc(step) + '</li>').join('') + '</ol>'
       : '<p>' + esc(steps[0] || question.explanation) + '</p>')
     + (review.length ? '<details><summary>查看已用提示</summary><ol>'
@@ -406,11 +468,12 @@ function questionPaper(question, list, assessment) {
     + '</div></div>' + (checked ? feedback(question, choice, assessment ? 0 : attempt.hints) : '') + '</article>';
 }
 
-function resultPaper(assessment) {
+function resultPaper(assessment, pose) {
   const result = assessmentResults(assessment, questionsById);
   const wrong = result.items.map((item, index) => ({ ...item, index })).filter(item => !item.correct);
   return '<article class="pw-paper pw-result" aria-labelledby="pw-result-title">'
-    + headerPosition('阶段检测') + '<h2 id="pw-result-title" tabindex="-1">本次检测结果</h2>'
+    + headerPosition('阶段检测') + '<h2 id="pw-result-title" tabindex="-1">本次检测结果'
+    + exerciseSticker(pose, 'pw-inline-sticker exercise-sticker-reactive') + '</h2>'
     + '<div class="pw-score"><span><strong>' + result.correct + '</strong> / ' + result.total + ' 题答对</span>'
     + '<progress aria-label="正确题数" value="' + result.correct + '" max="' + result.total + '"></progress></div>'
     + (wrong.length ? '<h3>待复习题目</h3><ol class="pw-result-list">' + wrong.map(({ question, index }) =>
@@ -422,8 +485,9 @@ function resultPaper(assessment) {
 export function practice() {
   const list = questionList();
   const question = currentQuestion(list);
-  const subject = getSubject(view.practiceSubject) || getSubject('math');
+  const subject = getSubject(view.practiceSubject) || getSubject('cs');
   const assessment = view.practiceMode === 'test' ? view.practiceTest : null;
+  const pose = practicePose(question, assessment);
   const testIntro = view.practiceMode === 'test' && !assessment;
   let content;
   if (testIntro) {
@@ -433,7 +497,7 @@ export function practice() {
       + '<p>' + Math.min(list.length, assessmentLimit) + ' 道单选题 · 交卷后查看成绩和解析</p>'
       + button('practice-test-start', '开始检测', 'pw-button primary', !list.length ? 'disabled' : '') + '</article>';
   } else if (assessment?.showResult) {
-    content = resultPaper(assessment);
+    content = resultPaper(assessment, pose);
   } else if (question) {
     content = questionPaper(question, list, assessment);
   } else {
@@ -445,6 +509,8 @@ export function practice() {
   const { accent, soft } = subject.visual;
   return '<div class="page practice-v4 practice-workbench subject-' + subject.id + '" style="--practice-accent:' + accent
     + ';--practice-soft:' + soft + '">' + top(subject.id)
-    + '<div class="pw-layout">' + directory(subject.id, question) + '<div class="pw-content">'
-    + (!assessment && view.practiceMode !== 'test' ? scopeFilters(list) : '') + content + '</div></div></div>';
+    + (!assessment && view.practiceMode !== 'test' ? scopeFilters(list) : '')
+    + '<div class="pw-layout">' + directory(subject.id, question, list) + '<div class="pw-content">'
+    + content + '</div>'
+    + practiceCoach(question, list, pose) + '</div></div>';
 }

@@ -6,9 +6,12 @@ import { normalizeWorksheets } from '../tools/assignment-workbook.js';
 import { normalizeOpenAssignmentRecords } from '../tools/open-assignment.js';
 import { normalizeRepairRecords, repairQuestions, trackRepairWrong } from '../tools/repair.js';
 import { normalizeModelChecks } from '../tools/model-check.js';
+import { normalizeExperimentDesigns } from '../tools/experiment-design.js';
+import { normalizeGoalPath, normalizeGoalRouteProgress } from '../tools/goal-route-progress.js';
 
 const STORAGE_KEY = 'zhiwei-learning-v1';
 const UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+const LESSON_VISIT_LIMIT = 120;
 
 export function createDefaultState() {
   return {
@@ -30,10 +33,14 @@ export function createDefaultState() {
     openAssignmentRecords: {},
     repairRecords: {},
     modelChecks: {},
+    experimentDesigns: {},
     studies: {},
     reviews: {},
     plan: [],
     lastLesson: null,
+    lessonVisits: [],
+    goalPath: null,
+    goalRouteProgress: {},
     settings: { largeText: false, reducedMotion: false },
   };
 }
@@ -133,13 +140,32 @@ function isTimestamp(value) {
       && Number.isFinite(Date.parse(value)));
 }
 
-function isISOString(value) {
+export function isISOString(value) {
   if (typeof value !== 'string') return false;
   const match = value.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/u);
   if (!match || !Number.isFinite(Date.parse(value))) return false;
   const localTime = Date.parse(match[1] + 'Z');
   return Number.isFinite(localTime)
     && new Date(localTime).toISOString().startsWith(match[1] + '.');
+}
+
+function normalizeLessonVisits(value) {
+  if (!Array.isArray(value)) return [];
+  const visits = new Map();
+  for (const entry of value) {
+    if (!isRecord(entry) || !isLessonKey(entry.key) || !isISOString(entry.at)) continue;
+    const at = new Date(entry.at).toISOString();
+    const previous = visits.get(entry.key);
+    if (!previous || at > previous.at) visits.set(entry.key, { key: entry.key, at });
+  }
+  return [...visits.values()].sort((left, right) => Date.parse(right.at) - Date.parse(left.at))
+    .slice(0, LESSON_VISIT_LIMIT);
+}
+
+export function recordLessonVisit(state, key, at = new Date().toISOString()) {
+  if (!isRecord(state) || !isLessonKey(key) || !isISOString(at)) return false;
+  state.lessonVisits = normalizeLessonVisits([{ key, at }, ...(Array.isArray(state.lessonVisits) ? state.lessonVisits : [])]);
+  return true;
 }
 
 const ANALYSIS_DATA_KEYS = new Set([
@@ -337,7 +363,7 @@ function lastLesson(value) {
   return null;
 }
 
-function normalizeState(value) {
+export function normalizeState(value) {
   const state = createDefaultState();
   if (!isRecord(value) || (value.version !== undefined && value.version !== 1)) return state;
   state.completed = stringList(value.completed, isLessonKey);
@@ -374,6 +400,7 @@ function normalizeState(value) {
   state.openAssignmentRecords = normalizeOpenAssignmentRecords(value.openAssignmentRecords);
   state.repairRecords = normalizeRepairRecords(value.repairRecords);
   state.modelChecks = normalizeModelChecks(value.modelChecks);
+  state.experimentDesigns = normalizeExperimentDesigns(value.experimentDesigns);
   for (const [id,answer] of Object.entries(state.answers)) {
     const question = repairQuestions.get(id);
     if (question && answer.correct===false) {
@@ -383,6 +410,9 @@ function normalizeState(value) {
   state.studies = normalizeStudyRecords(value.studies);
   state.reviews = normalizeReviewRecords(value.reviews);
   state.lastLesson = lastLesson(value.lastLesson);
+  state.lessonVisits = normalizeLessonVisits(value.lessonVisits);
+  state.goalPath = normalizeGoalPath(value.goalPath);
+  state.goalRouteProgress = normalizeGoalRouteProgress(value.goalRouteProgress);
   if (isRecord(value.settings)) {
     for (const key of Object.keys(state.settings)) {
       if (typeof value.settings[key] === 'boolean') state.settings[key] = value.settings[key];

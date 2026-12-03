@@ -4,6 +4,25 @@ import { mountExtension, extensionMiniSVG } from './extension.js';
 import { mountAdvanced, advancedMiniSVG } from './advanced.js';
 import { advancedDefinitions } from './advanced-config.js';
 import { extensionDefinitions } from './extension-config.js';
+import { mountRuleInference, ruleInferenceDefinition, ruleInferenceThumbnail } from './rule-inference-ui.js';
+import { mountSwitchLearning, switchLearningDefinition, switchLearningThumbnail } from './switch-learning-ui.js';
+import { mountVirtualMemory, virtualMemoryDefinition, virtualMemoryThumbnail } from './virtual-memory-ui.js';
+import { mountCpuScheduling } from './cpu-scheduling-ui.js';
+import { compilerTraceDefinition, compilerTraceThumbnail, mountCompilerTrace } from './compiler-trace-ui.js';
+import { mountTransactionReplay, transactionReplayDefinition, transactionReplayThumbnail } from './transaction-replay-ui.js';
+import { mountSqlWorkbench, sqlWorkbenchDefinition, sqlWorkbenchThumbnail } from './sql-workbench-ui.js';
+import { mountPriorityQueue, priorityQueueDefinition, priorityQueueThumbnail } from './priority-queue-ui.js';
+import { hashIndexDefinition, hashIndexThumbnail, mountHashIndex } from './hash-index-ui.js';
+import { mountSearchBenchmark, searchBenchmarkDefinition, searchBenchmarkThumbnail } from './search-benchmark-ui.js';
+import { mountThresholdEvaluation, thresholdEvaluationDefinition, thresholdEvaluationThumbnail } from './threshold-evaluation-ui.js';
+import { gitMergeDefinition, gitMergeThumbnail, mountGitMerge } from './git-merge-ui.js';
+import { dnsCacheDefinition, dnsCacheThumbnail, mountDnsCache } from './dns-cache-ui.js';
+import { mountReplicaRead, replicaReadDefinition, replicaReadThumbnail } from './replica-read-ui.js';
+import { depthBufferDefinition, depthBufferThumbnail, mountDepthBuffer } from './depth-buffer-ui.js';
+import { diffuseLightingDefinition, diffuseLightingThumbnail, mountDiffuseLighting } from './diffuse-lighting-ui.js';
+import { studyMinutesDefinition, studyMinutesThumbnail, mountStudyMinutes } from './study-minutes-ui.js';
+import { kmeansDefinition, kmeansThumbnail, mountKmeans } from './kmeans-workbench-ui.js';
+import { cableEchoDefinition, cableEchoThumbnail, mountCableEcho } from './cable-echo-ui.js';
 
 export const labDefinitions = Object.freeze({
   derivative: { label: '割线与切线', subject: 'math' },
@@ -17,12 +36,49 @@ export const labDefinitions = Object.freeze({
   circuit: { label: '串并联电路', subject: 'physics' },
   regression: { label: '线性回归', subject: 'data' },
   sampling: { label: '样本统计', subject: 'data' },
+  ruleInference: ruleInferenceDefinition,
+  switchLearning: switchLearningDefinition,
+  virtualMemoryTrace: virtualMemoryDefinition,
+  compilerTrace: compilerTraceDefinition,
+  transactionReplay: transactionReplayDefinition,
+  sqlWorkbench: sqlWorkbenchDefinition,
+  priorityQueue: priorityQueueDefinition,
+  hashIndex: hashIndexDefinition,
+  searchBenchmark: searchBenchmarkDefinition,
+  thresholdEvaluation: thresholdEvaluationDefinition,
+  gitMerge: gitMergeDefinition,
+  dnsCache: dnsCacheDefinition,
+  replicaRead: replicaReadDefinition,
+  depthBuffer: depthBufferDefinition,
+  diffuseLighting: diffuseLightingDefinition,
+  studyMinutes: studyMinutesDefinition,
   ...Object.fromEntries(Object.entries(advancedDefinitions).map(([key,value])=>[key,{label:value.label,subject:value.subject}])),
   ...Object.fromEntries(Object.entries(extensionDefinitions).map(([key,value])=>[key,{label:value.label,subject:value.subject}])),
+  kmeans: kmeansDefinition,
+  cableEcho: cableEchoDefinition,
 });
 
 const scienceTypes = new Set(['motion', 'pendulum', 'circuit', 'regression', 'sampling']);
 export function mountSimulation(host, type, options = {}) {
+  if (type==='ruleInference') return mountRuleInference(host,options);
+  if (type==='switchLearning') return mountSwitchLearning(host,options);
+  if (type==='virtualMemoryTrace') return mountVirtualMemory(host,options);
+  if (type==='scheduler') return mountCpuScheduling(host,options);
+  if (type==='compilerTrace') return mountCompilerTrace(host,options);
+  if (type==='transactionReplay') return mountTransactionReplay(host,options);
+  if (type==='sqlWorkbench') return mountSqlWorkbench(host,options);
+  if (type==='priorityQueue') return mountPriorityQueue(host,options);
+  if (type==='hashIndex') return mountHashIndex(host,options);
+  if (type==='searchBenchmark') return mountSearchBenchmark(host,options);
+  if (type==='thresholdEvaluation') return mountThresholdEvaluation(host,options);
+  if (type==='gitMerge') return mountGitMerge(host,options);
+  if (type==='dnsCache') return mountDnsCache(host,options);
+  if (type==='replicaRead') return mountReplicaRead(host,options);
+  if (type==='depthBuffer') return mountDepthBuffer(host,options);
+  if (type==='diffuseLighting') return mountDiffuseLighting(host,options);
+  if (type==='studyMinutes') return mountStudyMinutes(host,options);
+  if (type==='kmeans' && !options.legacyKmeans) return mountKmeans(host,options);
+  if (type==='cableEcho') return mountCableEcho(host,options);
   if (Object.hasOwn(advancedDefinitions,type)) return mountAdvanced(host,type,options);
   if (Object.hasOwn(extensionDefinitions,type)) return mountExtension(host,type,options);
   const wrapped = { ...options, onSave: typeof options.onSave === 'function' ? record => options.onSave({ ...record, result: { ...record.result, observation: host.querySelector('[data-existing-observation]')?.value.trim() || '' } }) : undefined };
@@ -36,6 +92,24 @@ export function mountSimulation(host, type, options = {}) {
   return ()=>{cleanup?.();observation.remove();};
 }
 export function miniSVG(type) {
+  if (type==='ruleInference') return ruleInferenceThumbnail();
+  if (type==='switchLearning') return switchLearningThumbnail();
+  if (type==='virtualMemoryTrace') return virtualMemoryThumbnail();
+  if (type==='compilerTrace') return compilerTraceThumbnail();
+  if (type==='transactionReplay') return transactionReplayThumbnail();
+  if (type==='sqlWorkbench') return sqlWorkbenchThumbnail();
+  if (type==='priorityQueue') return priorityQueueThumbnail();
+  if (type==='hashIndex') return hashIndexThumbnail();
+  if (type==='searchBenchmark') return searchBenchmarkThumbnail();
+  if (type==='thresholdEvaluation') return thresholdEvaluationThumbnail();
+  if (type==='gitMerge') return gitMergeThumbnail();
+  if (type==='dnsCache') return dnsCacheThumbnail();
+  if (type==='replicaRead') return replicaReadThumbnail();
+  if (type==='depthBuffer') return depthBufferThumbnail();
+  if (type==='diffuseLighting') return diffuseLightingThumbnail();
+  if (type==='studyMinutes') return studyMinutesThumbnail();
+  if (type==='kmeans') return kmeansThumbnail();
+  if (type==='cableEcho') return cableEchoThumbnail();
   if (Object.hasOwn(advancedDefinitions,type)) return advancedMiniSVG(type);
   if (Object.hasOwn(extensionDefinitions,type)) return extensionMiniSVG(type);
   return scienceTypes.has(type) ? scienceMiniSVG(type) : classicMiniSVG(type);

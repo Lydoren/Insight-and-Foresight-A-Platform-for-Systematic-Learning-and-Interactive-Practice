@@ -1,0 +1,40 @@
+body {
+  isolation: isolate;
+}
+
+/* Keep the pointer light visible above opaque panels and below navigation. */
+.site-light {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  contain: strict;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.site-light::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 400px;
+  height: 400px;
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+  transform: translate3d(calc(var(--site-light-x, 0px) - 50%), calc(var(--site-light-y, 0px) - 50%), 0);
+  background:
+    radial-gradient(circle at center, #f0bb5566 0, #ffca7e46 17px, #ffdc9d24 58px, #ffdc9d00 116px),
+    radial-gradient(circle at center, #86b0cc38 0, #86b0cc28 68px, #86b0cc16 127px, #86b0cc00 198px);
+}
+
+.site-light[data-site-light-active]::before {
+  opacity: 1;
+  will-change: transform, opacity;
+}
+
+body.reduce-motion .site-light {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active), (any-hover: none), (any-pointer: none) {
+  .site-light { display: none; }
+}

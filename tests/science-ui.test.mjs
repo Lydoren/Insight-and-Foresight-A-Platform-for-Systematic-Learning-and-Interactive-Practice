@@ -128,10 +128,32 @@ test('a false save result reports failure and permits retry', async () => {
   } finally { globalThis.document = original; }
 });
 
-test('unified lab entry exposes one hundred definitions and dispatches existing experiments', () => {
-  assert.equal(Object.keys(labDefinitions).length, 145);
+test('unified lab entry dispatches registered experiments across subjects', () => {
+  assert.equal(Object.keys(labDefinitions).length, 172);
+  assert.equal(labDefinitions.cableEcho.subject, 'physics');
+  assert.match(miniSVG('cableEcho'), /cable-echo-shiji-mobile\.webp/);
+  assert.equal(labDefinitions.depthBuffer.subject, 'cs');
+  assert.match(miniSVG('depthBuffer'), /两张交叠的三角面/u);
+  assert.equal(labDefinitions.replicaRead.subject, 'cs');
+  assert.match(miniSVG('replicaRead'), /同一提交对应进度不同的两份副本/u);
+  assert.equal(labDefinitions.dnsCache.subject, 'cs');
+  assert.match(miniSVG('dnsCache'), /权威记录与两份独立缓存/u);
+  assert.equal(labDefinitions.gitMerge.subject, 'cs');
+  assert.match(miniSVG('gitMerge'), /共同祖先 A/u);
   assert.equal(labDefinitions.derivative.subject, 'math'); assert.equal(labDefinitions.sort.subject, 'cs');
   assert.equal(labDefinitions.motion.subject, 'physics'); assert.equal(labDefinitions.regression.subject, 'data');
+  assert.equal(labDefinitions.ruleInference.subject, 'cs');
+  assert.match(miniSVG('ruleInference'), /aria-label="两个事实汇入同一条推理规则"/);
+  assert.equal(labDefinitions.switchLearning.subject, 'cs');
+  assert.match(miniSVG('switchLearning'), /aria-label="一台交换机连接四个端口"/);
+  assert.equal(labDefinitions.virtualMemoryTrace.subject, 'cs');
+  assert.match(miniSVG('virtualMemoryTrace'), /virtual-memory-observatory\.webp/);
+  assert.equal(labDefinitions.compilerTrace.subject, 'cs');
+  assert.match(miniSVG('compilerTrace'), /compiler-observatory\.webp/);
+  assert.equal(labDefinitions.transactionReplay.subject, 'cs');
+  assert.match(miniSVG('transactionReplay'), /transaction-observatory\.webp/);
+  assert.equal(labDefinitions.sqlWorkbench.subject, 'cs');
+  assert.match(miniSVG('sqlWorkbench'), /sql-observatory\.webp/);
   const original = globalThis.document;
   try {
     for (const type of ['derivative', 'motion']) {

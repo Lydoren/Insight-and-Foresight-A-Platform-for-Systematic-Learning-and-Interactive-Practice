@@ -1,6 +1,5 @@
 /* Quiet workspaces: the live model and the learner's own records stay central. */
-.labs-page,
-.account-v2 {
+.labs-page {
   --workspace-paper: #fbfaf6;
   --workspace-rule: #dce2d8;
   --workspace-muted: #63716a;
@@ -70,142 +69,14 @@
 .labs-page .lab-analysis-callout > div > .icon { width: 36px; height: 36px; color: #4c7366; }
 .labs-page .lab-analysis-callout > .button { flex-shrink: 0; font-size: 15px; }
 
-/* Personal learning: a calm sidebar, a clear next action, real record summaries. */
-.account-v2 { max-width: 1560px; padding: 36px 40px 60px; }
-.account-v2 .av-layout { grid-template-columns: 188px minmax(0, 1fr); gap: 37px; }
-.account-v2 .av-nav { padding: 9px 0; gap: 9px; }
-.account-v2 .av-nav a { font-size: 16px; min-height: 52px; padding: 13px 15px; border-radius: 7px; gap: 14px; color: #53645a; }
-.account-v2 .av-nav a .icon { width: 22px; height: 22px; }
-.account-v2 .av-nav a.active { color: #2e5948; background: #e0e8dd; }
-.account-v2 .av-nav a:not(.active):hover { background: #e9ede3; }
-.account-v2 .av-nav a:nth-last-child(2) { margin-top: 23px; }
-.account-v2 .av-page-heading { padding: 4px 2px 0; margin: 0 0 29px; }
-.account-v2 .av-page-heading h1 { font-size: clamp(38px, 3.7vw, 51px); letter-spacing: -.045em; margin-bottom: 11px; }
-.account-v2 .av-page-heading p { font-size: 18px; color: #607066; line-height: 1.8; }
-.account-v2 .av-card { border: 0; border-radius: 12px; background: var(--workspace-paper); padding: 27px; }
-.account-v2 .av-card h2 { font-size: 23px; letter-spacing: -.025em; line-height: 1.5; }
-.account-v2 .av-card h3 { line-height: 1.6; }
-.account-v2 .av-card p { font-size: 16px; line-height: 1.85; }
-.account-v2 .av-card small,
-.account-v2 .av-small { font-size: 13px; }
-.account-v2 .av-card p.av-small { font-size: 13px; }
-.account-v2 .av-card .text-link { font-size: 14px; }
-.account-v2 .av-card-heading { margin-bottom: 19px; gap: 14px; }
-.account-v2 .av-card-heading .text-link { white-space: nowrap; font-weight: 400; }
-.account-v2 .av-card-heading .text-link .icon { width: 17px; height: 17px; }
-.account-v2 .av-overview-grid { grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
-.account-v2 .av-overview-grid h2 { display: flex; align-items: center; gap: 11px; }
-.account-v2 .av-overview-grid h2 .icon { width: 24px; height: 24px; color: #476d59; }
-.account-v2 .av-overview-continue { display: grid; grid-template-columns: minmax(0, 1fr) 155px; align-items: center; gap: 13px; background: #e3ebdf; min-height: 282px; padding: 28px; }
-.av-continue-copy { min-width: 0; }
-.account-v2 .av-overview-continue h2 { margin-bottom: 24px; }
-.account-v2 .av-overview-continue h3 { font-size: 27px; line-height: 1.6; margin: 0 0 10px; letter-spacing: -.025em; }
-.account-v2 .av-overview-continue p { font-size: 15px; line-height: 1.9; color: #5e725f; margin-bottom: 22px; }
-.account-v2 .av-overview-continue .button { font-size: 15px; min-height: 45px; padding: 10px 21px; }
-.av-continue-art { display: block; width: 100%; height: auto; align-self: center; }
-.account-v2 .av-overview-today > .av-card-heading { padding-bottom: 18px; border-bottom: 1px solid #e4e7dd; }
-.account-v2 .av-overview-today .av-empty { padding: 30px 12px 20px; text-align: left; }
-.account-v2 .av-overview-today .av-empty h3 { font-size: 19px; color: #54695b; }
-.account-v2 .av-overview-today .av-empty p { font-size: 15px; color: #7b877c; }
-.account-v2 .av-overview-grid .av-task { background: #f0f3e9; padding: 16px; }
-.account-v2 .av-overview-grid .av-task-copy h3 { font-size: 16px; }
-.account-v2 .av-overview-progress > h2,
-.account-v2 .av-overview-records > h2 { margin-bottom: 24px; }
-.account-v2 .av-progress-row { grid-template-columns: 145px minmax(0, 1fr) auto; gap: 17px; margin: 0; padding: 17px 0; font-size: 13px; border-top: 1px solid #e7e9e1; }
-.av-progress-subject { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.account-v2 .av-progress-subject > .icon { flex-shrink: 0; box-sizing: content-box; width: 23px; height: 23px; padding: 10px; border-radius: 8px; background: var(--progress-soft); color: var(--progress-accent); }
-.account-v2 .av-progress-subject strong { font-size: 14px; font-weight: 600; }
-.account-v2 .av-progress-row > span:last-child { color: #647467; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.account-v2 .av-progress-track { height: 9px; background: #e7eae1; }
-.account-v2 .av-overview-progress .av-small { margin: 12px 0 0; }
-.account-v2 .av-number-grid { gap: 0; margin: 8px 0 0; }
-.account-v2 .av-number-grid > div { padding: 22px 13px 25px 0; }
-.account-v2 .av-number-grid > div:nth-child(even) { padding-left: 22px; border-left: 1px solid #e5e8de; }
-.account-v2 .av-number-grid > div:nth-child(n+3) { border-top: 1px solid #e5e8de; }
-.account-v2 .av-number-grid strong { font-size: 35px; font-weight: 550; line-height: 1.4; font-variant-numeric: tabular-nums; color: #345c47; }
-.account-v2 .av-number-grid strong span { font-size: 20px; font-weight: 400; color: #819080; }
-.account-v2 .av-number-grid p { font-size: 14px; color: #798579; margin-top: 8px; }
-.account-v2 .av-overview-notes,
-.account-v2 .av-overview-review { min-height: 188px; }
-.account-v2 .av-overview-notes > p,
-.account-v2 .av-overview-review > p { margin: 0 0 20px; color: #6d7b6d; }
-.account-v2 .av-note-preview { padding: 15px 19px; background: #f0f3e9; border-radius: 7px; }
-
-/* Existing planning, notes, and export controls retain their behavior and hooks. */
-.account-v2 .av-plan-layout { grid-template-columns: minmax(0, 1fr) 286px; gap: 22px; }
-.account-v2 .av-plan-main,
-.account-v2 .av-plan-side { gap: 20px; }
-.account-v2 .av-plan-hero { min-height: 220px; padding: 12px 0 20px; margin-bottom: 20px; border-bottom: 1px solid var(--line); border-radius: 0; background: none; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; align-items: center; }
-.account-v2 .av-plan-hero > div:first-child { grid-column: 1; grid-row: 1; min-width: 0; }
-.account-v2 .av-plan-hero h1 { font-size: 43px; }
-.account-v2 .av-plan-hero p { font-size: 21px; }
-.account-v2 .av-plan-art { position: static; grid-column: 2; grid-row: 1; width: 100%; height: auto; opacity: 1; mask-image: none; }
-.account-v2 .av-plan-form label { font-size: 14px; font-weight: 500; gap: 9px; }
-.account-v2 .av-plan-form input,
-.account-v2 .av-plan-form select { height: 46px; font-size: 14px; background: #f8f9f3; border-color: #d8ded2; }
-.account-v2 .av-plan-form button[type=submit] { min-height: 46px; font-size: 14px; }
-.account-v2 .av-filter-row { gap: 15px; }
-.account-v2 .av-pill { font-size: 14px; padding: 9px 18px; }
-.account-v2 .av-sort-label,
-.account-v2 .av-sort-label select { font-size: 13px; }
-.account-v2 .av-week { margin: 19px 0 15px; }
-.account-v2 .av-week button,
-.account-v2 .av-week button > strong { font-size: 13px; }
-.account-v2 .av-week button { padding: 12px 3px; }
-.account-v2 .av-date-filters { padding-top: 15px; gap: 7px 14px; }
-.account-v2 .av-date-filters button,
-.account-v2 .av-date-filters > span { font-size: 12px; }
-.account-v2 .av-task { padding: 22px 18px; border-radius: 8px; }
-.account-v2 .av-task-copy h3 { font-size: 17px; line-height: 1.7; }
-.account-v2 .av-task-time { font-size: 12px; }
-.account-v2 .av-task-course { font-size: 13px; }
-.account-v2 .av-subject-tag { font-size: 12px; }
-.account-v2 .av-next-course { padding: 24px; }
-.account-v2 .av-next-course > p { font-size: 14px; }
-.account-v2 .av-next-course .av-next-art { margin: 18px 0; height: auto; background: none; }
-.account-v2 .av-next-course > h3 { padding-top: 8px; clear: both; }
-.account-v2 .av-next-course .av-subject-tag { float: none; }
-.account-v2 .av-ring > div { background: var(--workspace-paper); }
-.account-v2 .av-ring p { font-size: 13px; }
-.account-v2 .av-stat-list > div { border-color: #e1e5da; padding: 14px 0; }
-.account-v2 .av-text-button { font-size: 14px; }
-.account-v2 .av-note summary { font-size: 14px; }
-.account-v2 .av-note pre { font-size: 13px; line-height: 1.9; }
-.account-v2 .av-bookmark { border: 0; background: var(--workspace-paper); padding: 20px; }
-.account-v2 .av-bookmark strong { font-size: 16px; }
-.account-v2 .av-bookmark span { font-size: 13px; }
-.account-v2 .av-note-list,
-.account-v2 .av-works-grid { gap: 20px; }
-.account-v2 .av-work small { font-size: 13px; }
-.account-v2 .settings-list { gap: 23px; padding-top: 12px; }
-
 @media (max-width: 1250px) {
   .labs-page .lab-center-layout { grid-template-columns: 194px minmax(0, 1fr); gap: 20px; }
   .labs-page .lab-active-panel { padding: 23px; }
   .labs-page .simulation .simulation-layout { grid-template-columns: minmax(0, 1fr) 200px; gap: 20px; }
   .labs-page .simulation.science .science-workspace:not(.science-workspace--data) { grid-template-columns: minmax(0, 1fr); }
   .labs-page .simulation.science .science-workspace:not(.science-workspace--data) .science-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; }
-  .account-v2 { padding-inline: 28px; }
-  .account-v2 .av-layout { grid-template-columns: 170px minmax(0, 1fr); gap: 25px; }
-  .account-v2 .av-nav a { font-size: 15px; padding-inline: 12px; gap: 12px; }
-  .account-v2 .av-card { padding: 23px; }
-  .account-v2 .av-overview-continue { grid-template-columns: minmax(0, 1fr) 118px; gap: 8px; }
-  .account-v2 .av-overview-continue h3 { font-size: 24px; }
-  .account-v2 .av-progress-row { grid-template-columns: 124px minmax(0, 1fr) auto; gap: 10px; }
-  .account-v2 .av-progress-subject { gap: 8px; }
-  .account-v2 .av-progress-subject > .icon { width: 20px; height: 20px; padding: 8px; }
-  .account-v2 .av-progress-subject strong { font-size: 13px; }
-  .account-v2 .av-plan-layout { grid-template-columns: minmax(0, 1fr) 245px; gap: 17px; }
 
 
-}
-@media (max-width: 1100px) {
-  .account-v2 .av-overview-grid { grid-template-columns: minmax(0, 1fr); }
-  .account-v2 .av-overview-continue { grid-template-columns: minmax(0, 1fr) 185px; }
-  .account-v2 .av-overview-continue h3 { font-size: 28px; }
-  .account-v2 .av-overview-today .av-empty { padding: 19px 12px; }
-  .account-v2 .av-progress-row { grid-template-columns: 155px minmax(0, 1fr) auto; gap: 18px; }
-  .account-v2 .av-progress-subject strong { font-size: 15px; }
 }
 @media (max-width: 1000px) {
   .labs-page .page-heading { align-items: flex-start; }
@@ -216,18 +87,6 @@
   .labs-page .lab-subject-group h3 { margin-inline: 8px; font-size: 14px; gap: 7px; }
   .labs-page .lab-select { padding: 9px 10px; font-size: 14px; }
   .labs-page .simulation .simulation-layout { grid-template-columns: minmax(0, 1fr) 228px; gap: 26px; }
-  .account-v2 .av-layout { display: block; }
-  .account-v2 .av-nav { position: static; flex-direction: row; gap: 6px; overflow-x: auto; padding: 0 0 15px; margin-bottom: 23px; }
-  .account-v2 .av-nav a { min-height: 44px; font-size: 14px; padding: 10px 13px; flex-shrink: 0; }
-  .account-v2 .av-nav a:nth-last-child(2) { margin-top: 0; }
-  .account-v2 .av-page-heading { margin-bottom: 25px; }
-  .account-v2 .av-plan-layout { grid-template-columns: minmax(0, 1fr) 245px; }
-}
-@media (max-width: 850px) {
-  .account-v2 .av-plan-layout { display: flex; flex-direction: column; }
-  .account-v2 .av-plan-main,
-  .account-v2 .av-plan-side { width: 100%; }
-  .account-v2 .av-plan-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
 @media (max-width: 700px) {
   .labs-page { padding-top: 28px; }
@@ -255,41 +114,10 @@
   .labs-page .lab-analysis-callout { flex-direction: column; align-items: flex-start; padding: 23px; }
   .labs-page .lab-analysis-callout > div { gap: 15px; align-items: flex-start; }
   .labs-page .lab-analysis-callout h2 { font-size: 21px; }
-  .account-v2 { padding: 22px 18px 42px; }
-  .account-v2 .av-nav { margin-bottom: 16px; }
-  .account-v2 .av-page-heading h1 { font-size: 36px; }
-  .account-v2 .av-page-heading p { font-size: 16px; }
-  .account-v2 .av-card { padding: 22px; }
-  .account-v2 .av-card h2 { font-size: 22px; }
-  .account-v2 .av-overview-grid { gap: 17px; }
-  .account-v2 .av-overview-continue { min-height: 260px; grid-template-columns: minmax(0, 1fr) 125px; gap: 9px; }
-  .account-v2 .av-overview-continue h2 { margin-bottom: 20px; }
-  .account-v2 .av-overview-continue h3 { font-size: 25px; }
-  .account-v2 .av-overview-continue p { font-size: 14px; }
-  .account-v2 .av-progress-row { grid-template-columns: 126px minmax(0, 1fr) auto; gap: 10px; font-size: 12px; padding-block: 16px; }
-  .account-v2 .av-progress-subject strong { font-size: 13px; }
-  .account-v2 .av-number-grid strong { font-size: 31px; }
-  .account-v2 .av-plan-hero { padding: 12px 0; min-height: 0; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .account-v2 .av-plan-hero h1 { font-size: 36px; }
-  .account-v2 .av-plan-hero p { font-size: 18px; }
-  .account-v2 .av-plan-art { grid-column: 1; grid-row: 2; }
-  .account-v2 .av-task { padding: 18px 13px; }
-  .account-v2 .av-task-copy h3 { font-size: 16px; }
-  .account-v2 .av-week button,
-  .account-v2 .av-week button > strong { font-size: 12px; }
-  .account-v2 .av-date-filters { gap: 8px 12px; }
 }
 @media (max-width: 440px) {
   .labs-page .lab-active-heading .lab-record-link { width: 100%; justify-content: flex-start; }
   .labs-page .simulation .simulation-controls,
   .labs-page .simulation.science .science-workspace:not(.science-workspace--data) .science-controls { grid-template-columns: minmax(0, 1fr); }
   .labs-page .simulation .simulation-field { margin-bottom: 8px; }
-  .account-v2 .av-overview-continue { grid-template-columns: minmax(0, 1fr) 90px; gap: 0; }
-  .account-v2 .av-overview-continue h3 { font-size: 23px; }
-  .account-v2 .av-progress-row { grid-template-columns: 122px minmax(0, 1fr) auto; gap: 8px; font-size: 11px; }
-  .account-v2 .av-progress-subject > .icon { width: 18px; height: 18px; padding: 7px; }
-  .account-v2 .av-progress-subject strong { font-size: 12px; }
-  .account-v2 .av-card-heading { flex-wrap: wrap; }
-  .account-v2 .av-plan-side { display: flex; flex-direction: column; }
-  .account-v2 .av-plan-side > .av-card { width: 100%; }
 }

@@ -4,9 +4,10 @@ import {mountAdvanced} from '../src/labs/advanced.js';
 import {advancedDefinitions} from '../src/labs/advanced-config.js';
 function fixture(){
  const nodes=new Map(),listeners=new Map();
- const root={removed:false,querySelector(s){if(!nodes.has(s))nodes.set(s,{innerHTML:'',textContent:'',value:'',disabled:false,setAttribute(){}});return nodes.get(s);},addEventListener(n,f){if(!listeners.has(n))listeners.set(n,new Set());listeners.get(n).add(f);},removeEventListener(n,f){listeners.get(n)?.delete(f);if(!listeners.get(n)?.size)listeners.delete(n);},remove(){this.removed=true;}};
+ const root={removed:false,querySelector(s){if(!nodes.has(s))nodes.set(s,{innerHTML:'',textContent:'',value:'',disabled:false,children:[],append(child){this.children.push(child);},setAttribute(){}});return nodes.get(s);},addEventListener(n,f){if(!listeners.has(n))listeners.set(n,new Set());listeners.get(n).add(f);},removeEventListener(n,f){listeners.get(n)?.delete(f);if(!listeners.get(n)?.size)listeners.delete(n);},remove(){this.removed=true;}};
  const dispatch=(name,target)=>Promise.all([...(listeners.get(name)||[])].map(fn=>fn({target})));
- return{root,listeners,host:{innerHTML:'',firstElementChild:root},click(action){return dispatch('click',{closest:s=>s==='[data-advanced-action]'?{dataset:{advancedAction:action}}:null});},preset(index){return dispatch('click',{closest:s=>s==='[data-advanced-preset]'?{dataset:{advancedPreset:String(index)}}:null});},seek(n){return dispatch('input',{dataset:{},value:String(n),matches:s=>s==='[data-playback-range]'});},input(k,v){return dispatch('input',{dataset:{advancedParam:k},value:String(v),matches:()=>false});}};
+ const ownerDocument={createElement(tag){return {tagName:tag.toUpperCase(),dataset:{}};}};
+ return{root,listeners,host:{innerHTML:'',firstElementChild:root,ownerDocument},click(action){return dispatch('click',{closest:s=>s==='[data-advanced-action]'?{dataset:{advancedAction:action}}:null});},preset(index){return dispatch('click',{closest:s=>s==='[data-advanced-preset]'?{dataset:{advancedPreset:String(index)}}:null});},seek(n){return dispatch('input',{dataset:{},value:String(n),matches:s=>s==='[data-playback-range]'});},input(k,v){return dispatch('input',{dataset:{advancedParam:k},value:String(v),matches:()=>false});}};
 }
 test('所有过程实验挂载、时间轴、保存快照和卸载清理',async()=>{
  for(const [type,c] of Object.entries(advancedDefinitions)){
@@ -36,5 +37,18 @@ test('快速对照同步参数和下拉框，复位时间轴并保留对照读�
  assert.equal(records[0].parameters.step, 0);
  assert.equal(records[0].result.baseline.parameters.distribution, 'clustered');
  assert.equal(records[0].result.baseline.parameters.step, 5);
+ cleanup();
+});
+
+test('编码实验的原生代码链接跟随示例并随重置返回默认示例', async () => {
+ const dom = fixture();
+ const cleanup = mountAdvanced(dom.host, 'textBytes');
+ const [codeLink] = dom.root.querySelector('.lab-controls').children;
+ assert.equal(codeLink.tagName, 'A');
+ assert.equal(codeLink.href, '#/code/utf8-byte-budget/trace/mixed');
+ await dom.preset(1);
+ assert.equal(codeLink.href, '#/code/utf8-byte-budget/trace/accent');
+ await dom.click('reset');
+ assert.equal(codeLink.href, '#/code/utf8-byte-budget/trace/mixed');
  cleanup();
 });

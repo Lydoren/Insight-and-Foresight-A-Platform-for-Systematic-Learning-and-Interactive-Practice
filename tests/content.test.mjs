@@ -24,14 +24,14 @@ function realConceptIds(ids, context) {
 
 test('学科、课程与章节规模明确，所有实体ID唯一', () => {
   assert.equal(subjects.length, 4);
-  assert.equal(courses.length, 137);
-  assert.equal(chapters.length, 822);
+  assert.equal(courses.length, 147);
+  assert.equal(chapters.length, 891);
   assert.equal(knowledge.length, chapters.length);
   assert.ok(questions.length >= 240);
   assert.equal(projects.length, 10);
   for (const subject of subjects) {
     const subjectCourses = courses.filter((item) => item.subject === subject.id);
-    assert.equal(subjectCourses.length, ({ math: 34, cs: 37, physics: 33, data: 33 })[subject.id], `${subject.id}课程不足`);
+    assert.equal(subjectCourses.length, ({ math: 34, cs: 47, physics: 33, data: 33 })[subject.id], `${subject.id}课程不足`);
     assert.equal(knowledge.filter((item) => item.subject === subject.id).length, subjectCourses.flatMap(course => course.chapters).length);
     assert.ok(questions.filter((item) => item.subject === subject.id).length >= 40);
   }
@@ -44,8 +44,9 @@ test('每章有充分正文、分步推演、误区、迁移任务及正确概�
     for (const field of ['title', 'subtitle', 'description']) assert.ok(subject[field]?.trim());
     assert.ok(subject.stages.length > 0);
   }
+  const expandedCourseLengths = { 'cs-db-internals': 8, 'cs-parallel': 8, 'cs-trees': 7, 'cs-engineering': 8, 'cs-protocols': 7, 'cs-graphics': 7 };
   for (const course of courses) {
-    assert.equal(course.chapters.length, 6, course.id);
+    assert.equal(course.chapters.length, expandedCourseLengths[course.id] ?? 6, course.id);
     assert.ok(subjectIds.has(course.subject));
     assert.ok(['基础', '入门', '进阶'].includes(course.level));
     assert.ok(course.title.trim() && course.summary.trim());
@@ -65,6 +66,21 @@ test('每章有充分正文、分步推演、误区、迁移任务及正确概�
       if (item.formula !== undefined) assert.ok(typeof item.formula === 'string' && item.formula.trim());
       if (item.simulation !== undefined) assert.ok(simulationTypes.has(item.simulation));
     }
+  }
+});
+
+test('数据库执行原理从读取快照递进到写偏斜和日志恢复', () => {
+  const course = courseById.get('cs-db-internals');
+  const snapshots = 'cs-db-internals-read-snapshots';
+  const skew = 'cs-db-internals-write-skew';
+  assert.deepEqual(course.chapters.slice(4, 7).map(chapter => chapter.id), [
+    snapshots, skew, 'cs-db-internals-wal-and-recovery',
+  ]);
+  assert.ok(conceptById.get('n-' + snapshots).prerequisites.includes('k-database-transaction'));
+  assert.deepEqual(conceptById.get('n-' + skew).prerequisites, ['n-' + snapshots]);
+  for (const id of [snapshots, skew]) {
+    assert.equal(chapterById.get(id).simulation, 'transactionReplay');
+    assert.equal(questions.filter(question => question.chapterId === id).length, 2);
   }
 });
 
@@ -129,6 +145,8 @@ test('新增知识先修表达实际数学或跨学科基础，目录相邻不�
   assert.ok(!prerequisitesOf('x-optics-imaging').has('x-optics-lens'), '像素尺度换算不以薄透镜公式为必需前提');
   assert.ok(!prerequisitesOf('x-fluids-continuity').has('x-fluids-buoyancy'), '流量守恒不依赖前一节的浮力问题');
   assert.ok(!prerequisitesOf('x-security-identity').has('x-security-input'), '资源权限不由输入显示章节的先后顺序推导');
+  assert.deepEqual(prerequisitesOf('n-cs-sequences-1'),new Set(['k-programming-variables','k-algorithms-cost']));
+  assert.ok(edges.some(edge=>edge.from==='n-cs-sequences-1'&&edge.to==='k-binary-search'&&edge.type==='应用'));
   for (const [id, from] of [
     ['x-fixed-iteration', 'k-derivative'],
     ['x-physics-motion-application', 'k-vector-direction'],

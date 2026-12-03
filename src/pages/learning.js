@@ -1,18 +1,35 @@
 import {
   courses, questions, icon, esc, link, state, view, courseBy, nodeBy, lessonKey,
-  learnHref, button, title, pills, crumb, persist, missing, subjectList, getSubject, labNames,
+  learnHref, button, title, pills, crumb, persist, missing, subjectList, getSubject,
 } from '../core/context.js';
 import { chapterConsolidations, coursePaths, courseRouteEntry, stageCourseIds } from '../content/course-paths.js';
 import { courseArt } from '../components/course-art.js';
+import { exerciseSticker } from '../components/exercise-sticker.js';
 import { studiesForCourse } from '../content/studies.js';
 import { extensionForLesson } from '../content/lesson-extensions.js';
-import { labsForChapter } from '../labs/course-labs.js';
 import { workedSteps } from '../components/worked-steps.js';
 import { advancedDefinitions } from '../labs/advanced-config.js';
 import { coreTopicSection } from '../components/core-topic.js';
 import { courseAssignmentSection } from '../components/course-assignment.js';
 import { openAssignments } from '../content/open-assignments.js';
 import { modelCases } from '../content/model-cases.js';
+import { experimentDesigns } from '../tools/experiment-design.js';
+import { traceModes } from '../tools/algorithm-workbench.js';
+import { recordLessonVisit } from '../core/storage.js';
+import { projectionCheck, projectionFeedback, projectionLesson } from '../components/projection-lesson.js';
+import { chapterActionLinks } from '../tools/chapter-actions.js';
+import { computerChapterIds, computerKnowledgeIds, computerLabIds } from '../content/computer-roadmap.js';
+import { computerLessonNavigation } from '../tools/computer-path.js';
+
+const graphSearchChapters = new Set(['algorithms-graph','cs-algorithms-transfer','cs-graphs-3']);
+const spatialChapters = new Set(['cs-graphics-coordinate-spaces', 'cs-graphics-projection']);
+const graphicsNav = {
+  'cs-graphics-coordinate-spaces': ['坐标空间', 'cube'],
+  'cs-graphics-homogeneous-transforms': ['齐次变换', 'expand'],
+  'cs-graphics-projection': ['透视投影', 'target'],
+  'cs-graphics-triangle-rasterization': ['光栅化', 'table'],
+  'cs-graphics-depth-and-color': ['深度与颜色', 'layers'],
+};
 
 function lessonExtension(unit) {
   if (!unit) return '';
@@ -77,16 +94,23 @@ function caseStudySection(chapter, course) {
     + '<details class="lesson-understanding"><summary>检查理解</summary><p>' + esc(study.transfer) + '</p>' + link('#/practice/concept/'+chapter.concepts[0],'进入练习 '+icon('arrow'),'text-link') + '</details></section>';
 }
 
-export function lesson(courseId, chapterId) {
+export function lesson(courseId, chapterId, { recordVisit = false, goalReturn = null } = {}) {
   const course = courseBy(courseId);
   const chapter = course?.chapters.find((item) => item.id === chapterId) || course?.chapters[0];
   if (!course || !chapter) return missing();
   if (chapterId && chapter.id!==chapterId) return missing(learnHref(course.id),'查看课程目录');
   const key = lessonKey(course, chapter);
-  state.lastLesson = key; persist();
-  const additionalLabs = labsForChapter(chapter.id).filter(id => id !== chapter.simulation);
-  const concepts = (chapter.concepts || course.concepts).map(nodeBy).filter(Boolean);
-  const index = course.chapters.indexOf(chapter); const next = course.chapters[index + 1];
+  state.lastLesson = key;
+  if (recordVisit) recordLessonVisit(state, key);
+  persist();
+  const navigation = computerLessonNavigation(course.id, chapter.id);
+  const chapters = navigation?.chapters ?? course.chapters;
+  const index = navigation?.chapterIndex ?? chapters.indexOf(chapter);
+  const previous = chapters[index - 1];
+  const next = chapters[index + 1];
+  const inScope = node => node && (!navigation || computerKnowledgeIds.has(node.id));
+  const { labs: [primaryLab, ...additionalLabs], code } = chapterActionLinks(course, chapter);
+  const concepts = (chapter.concepts || course.concepts).map(nodeBy).filter(inScope);
   const stage = courseRouteEntry(course.id)?.stage;
   const sequence = coursePaths[course.subject]?.stages.flatMap(stageCourseIds) || [];
   const shared = chapterConsolidations[key];
@@ -98,41 +122,93 @@ export function lesson(courseId, chapterId) {
       + '<p><strong>本节应用</strong> ' + esc(shared.focus) + '</p></section>'
       + '<details class="lesson-shared-reference"><summary>查看本节原有说明</summary>' + body + '</details>'
     : body;
-  const nextCourse = courseBy(sequence[sequence.indexOf(course.id) + 1]);
+  const nextCourse = navigation ? navigation.nextCourse : courseBy(sequence[sequence.indexOf(course.id) + 1]);
+  const moduleHref = navigation?.module ? '#/computer/' + navigation.module.id : '#/computer/catalogue';
+  const routeHref = navigation ? moduleHref : '#/routes/' + course.subject + (stage ? '/' + stage.id : '');
   const prerequisites = concepts.flatMap((node) => node.prerequisites || [])
-    .filter((id, i, all) => all.indexOf(id) === i).map(nodeBy).filter(Boolean).slice(0, 5);
+    .filter((id, i, all) => all.indexOf(id) === i).map(nodeBy).filter(inScope).slice(0, 5);
   const chapterQuestion = questions.find((question) => question.courseId === course.id && question.chapterId === chapter.id);
   const practiceHref = chapterQuestion ? '#/practice/concept/' + chapterQuestion.concept : '#/practice/' + course.subject;
+  const codingLinks = code.map(({ href, label }) => link(href, icon('code') + esc(label) + ' ' + icon('arrow'))).join('');
   const hasInstrument = Boolean(advancedDefinitions[chapter.simulation]?.instrument);
-  const studies = studiesForCourse(course.id);
-  const labHref = id => '#/experiments/' + id + '/from/' + chapter.concepts[0];
+  const studies = studiesForCourse(course.id).filter(item => !navigation || (
+    item.steps.every(({ chapterId, lab }) => computerChapterIds.has(chapterId) && computerLabIds.has(lab))
+    && item.courseIds.every(id => computerChapterIds.has(courseBy(id)?.chapters[0]?.id))
+  ));
   const assignment = courseAssignmentSection(course.id, chapter.id, state.worksheets);
   const openAssignment = openAssignments.find(item=>item.courseId===course.id && item.chapterId===chapter.id);
   const modelCase = modelCases[course.subject];
+  const designCase = experimentDesigns[course.subject];
+  const traceMode = Object.keys(traceModes).find(id=>
+    traceModes[id].chapter === chapter.id || traceModes[id].companionChapters?.includes(chapter.id));
+  const isProjection = chapter.id === 'cs-graphics-projection';
+  const isSwitchLesson = chapter.id === 'cs-local-networks-switch-learning' && chapter.simulation === 'switchLearning';
+  const graphSearchLink = graphSearchChapters.has(chapter.id)
+    ? link('#/computer-visual/traversal', '并排比较 BFS 与 DFS ' + icon('arrow'), 'text-link') : '';
+  const weightedSearchLink = chapter.id === 'cs-graphs-5'
+    ? link('#/computer-visual/traversal/weighted', '比较按边数与按代价选路 ' + icon('arrow'), 'text-link') : '';
+  const spatialLink = spatialChapters.has(chapter.id)
+    ? link('#/spatial-computing', '对照 3D 空间与 2D 投影 ' + icon('arrow'), 'text-link') : '';
+  const chapterMaterials = (chapter.materials || []).filter(({ href, label }) =>
+    label && typeof href === 'string' && href.startsWith('#/'));
+  const [primaryMaterial] = chapterMaterials;
   const lessonJump = '<nav class="lesson-jumps" aria-label="本节导航">'
+    + (isProjection ? '<button type="button" data-lesson-jump="lesson-projection">透视推演</button>' : '')
     + '<button type="button" data-lesson-jump="lesson-reading">课程内容</button>'
-    + (chapter.simulation ? '<button type="button" data-lesson-jump="lesson-demonstration">课内推演</button>' : '')
+    + (chapter.simulation ? '<button type="button" data-lesson-jump="lesson-demonstration"'
+      + (isSwitchLesson ? ' aria-current="location"' : '') + '>课内推演</button>' : '')
+    + (!chapter.simulation && primaryLab ? link(primaryLab.href, '打开关联实验 ' + icon('arrow')) : '')
+    + (primaryMaterial ? link(primaryMaterial.href, esc(primaryMaterial.label) + ' ' + icon('arrow')) : '')
+    + (code.length ? link(code[0].href, '编写本节代码 ' + icon('arrow')) : '')
     + (chapter.topics?.length ? '<button type="button" data-lesson-jump="lesson-topics">深入推导</button>' : '')
     + (assignment ? '<button type="button" data-lesson-jump="lesson-assignment">跨课作业</button>' : '')
     + (modelCase?.chapterId === chapter.id ? link('#/model-check/'+course.subject, '检验本章模型 ' + icon('arrow')) : '')
+    + (designCase?.chapterId === chapter.id ? link('#/experiment-design/'+course.subject, '比较参数组合 ' + icon('arrow')) : '')
+    + (traceMode ? link('#/algorithm-workbench/'+traceMode, '逐步对照算法 ' + icon('arrow')) : '')
+    + (course.id === 'cs-api-delivery' ? link('#/computer-studio/project/service', '操作学习记录接口 ' + icon('arrow')) : '')
+    + graphSearchLink + weightedSearchLink + spatialLink
     + link(practiceHref, '本节练习 ' + icon('arrow')) + '</nav>';
   const demonstration = chapter.simulation ? '<section class="lesson-demonstration" aria-labelledby="lesson-demonstration">'
     + '<header><h2 id="lesson-demonstration" tabindex="-1">课内推演</h2>'
     + '<div class="lesson-demo-actions">'
     + (hasInstrument ? '<button type="button" data-lesson-plot aria-controls="simulation-host" aria-pressed="false">放大实验图</button>' : '')
-    + link(labHref(chapter.simulation), '打开实验中心 ' + icon('arrow'), 'text-link') + '</div></header>'
+    + graphSearchLink + weightedSearchLink
+    + (primaryLab ? link(primaryLab.href, '打开实验中心 ' + icon('arrow'), 'text-link') : '') + '</div></header>'
     + '<div id="simulation-host"></div></section>' : '';
   const formula = chapter.formula ? '<div class="formula">' + esc(chapter.formula) + '</div>' : '';
+  const materialLinks = (course.materials || []).flatMap(({file, label, url, title}) => {
+    if (file && label) return '<a class="button" href="' + esc(file) + '" download>' + icon('download') + esc(label) + '</a>';
+    if (title && typeof url === 'string' && /^https:\/\//u.test(url)) {
+      return '<a class="button" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + icon('book') + esc(title) + '</a>';
+    }
+    return [];
+  });
+  materialLinks.push(...chapterMaterials.map(({ href, label }) => link(href, icon('arrow') + esc(label), 'button')));
+  const materials = materialLinks.length
+    ? '<section class="lesson-materials" aria-labelledby="lesson-materials-title"><h2 id="lesson-materials-title">动手材料</h2>'
+      + (chapter.code ? '<pre tabindex="0" aria-label="本节代码或命令"><code>' + esc(chapter.code) + '</code></pre>' : '')
+      + '<div class="button-row">' + materialLinks.join('') + '</div></section>'
+    : '';
   const readingBlock = '<div class="lesson-reading" id="lesson-reading" tabindex="-1" aria-label="课程内容">'
-    + (hasInstrument ? formula : '') + reading + '</div>';
-  const outline = '<aside class="outline"><div class="lesson-series">'
-    + link('#/series/' + course.subject, icon(subjectIcon(course.subject)) + esc(subjectLabel(course.subject)))
-    + '<h2>' + esc(course.title) + '</h2><p>' + esc(stage?.title || '') + ' · 第 ' + (index + 1) + ' 节 / 共 ' + course.chapters.length + ' 节</p></div>'
+    + (isSwitchLesson ? '<h2>课程内容</h2>' : '')
+    + (isProjection ? '<h2>透视除法</h2><div class="projection-reading-layout"><div>' + reading + '</div>' + formula + '</div>'
+      : (hasInstrument ? formula : '') + reading) + materials + '</div>';
+  const closeOutline = isSwitchLesson && globalThis.matchMedia?.('(max-width: 820px)').matches;
+  const outline = '<aside class="outline"><details class="lesson-chapter-menu"' + (closeOutline ? '' : ' open') + '>'
+    + '<summary class="lesson-series"><span><span class="lesson-series-title">' + esc(course.title) + '</span>'
+    + (isSwitchLesson ? '<span class="lesson-switch-outline-label"> · 课程目录</span>' : '')
+    + '<span class="lesson-series-progress">第 ' + (index + 1) + ' 节 / 共 ' + chapters.length + ' 节</span></span>'
+    + icon('arrow', 'lesson-chapter-menu-icon') + '</summary>'
     + '<nav class="lesson-chapter-links" aria-label="课程目录">'
-    + course.chapters.map((item, i) => '<a href="' + esc(learnHref(course.id, item.id)) + '"' + (item.id === chapter.id ? ' class="active" aria-current="page"' : '') + '>' +
-      '<span class="step-dot">' + (state.completed.includes(lessonKey(course, item)) ? icon('check') : i + 1)
-      + '</span><span>' + esc(item.title) + '</span></a>').join('')
-    + '</nav></aside>';
+    + chapters.map((item, i) => {
+      const [label, diagram] = graphicsNav[item.id] || [item.title, null];
+      const complete = state.completed.includes(lessonKey(course, item));
+      return '<a href="' + esc(learnHref(course.id, item.id)) + '"' + (item.id === chapter.id ? ' class="active" aria-current="page"' : '') + '>'
+        + '<span class="step-dot">' + (complete ? icon('check') : diagram ? icon(diagram) : i + 1)
+        + '</span><span>' + esc(label) + (complete ? '<span class="sr-only">（已完成）</span>' : '')
+        + '</span>' + icon('arrow', 'lesson-outline-arrow') + '</a>';
+    }).join('')
+    + '</nav></details></aside>';
   const related = '<h3>' + icon('graph') + ' 相关知识</h3><div class="concept-chain">'
     + concepts.map((node) => link('#/map/node/' + node.id,
       icon(subjectIcon(node.subject)) + '<strong>' + esc(node.label) + '</strong>', 'concept-link')).join('') + '</div>'
@@ -140,33 +216,86 @@ export function lesson(courseId, chapterId) {
       link(learnHref(node.courseId, node.chapterId), icon(subjectIcon(node.subject)) + esc(node.label), 'concept-link')).join('') : '')
     + '<div class="lesson-aside-links">' + link('#/map', '查看完整知识图谱 ' + icon('arrow'), 'text-link') + '</div>'
     + '<section class="lesson-route-context"><h3>这门课在体系中</h3>'
-    + link('#/routes/'+course.subject+(stage ? '/' + stage.id : ''),'查看课程路线 '+icon('arrow'),'text-link')+'</section>';
+    + link(routeHref, navigation?.module ? '查看' + esc(navigation.module.title) + '路线 ' + icon('arrow')
+      : '查看课程路线 ' + icon('arrow'), 'text-link') + '</section>';
   const notes = '<label for="lesson-note">记录自己的理解</label><textarea class="note-field" id="lesson-note" '
     + 'placeholder="写下理解、疑问或一个新的例子…">' + esc(state.notes[key] || '') + '</textarea>'
     + button('save-note', icon('save') + '保存笔记', 'primary', 'data-key="' + esc(key) + '"');
-  return '<div class="page wide learning-v2 lesson-page' + (hasInstrument ? ' lesson-instrument' : '') + ' subject-' + esc(course.subject) + '" ' + subjectTheme(course.subject) + '>'
-    + crumb([[subjectLabel(course.subject), '#/series/' + course.subject], [course.title, learnHref(course.id)], [chapter.title]])
-    + '<div class="learning-layout">' + outline + '<article class="lesson-main">'
-    + '<h1>' + esc(chapter.title) + '</h1>' + lessonJump
-    + (hasInstrument ? '' : readingBlock)
-    + (hasInstrument ? '' : formula)
+  const hero = '<header class="lesson-observatory-hero' + (isProjection ? ' lesson-observatory-projection-hero' : '') + '">'
+    + '<div class="lesson-observatory-heading">'
+    + crumb([['课程路线', '#/computer'], [course.title, learnHref(course.id, chapters[0].id)]])
+    + '<h1>' + esc(chapter.title) + '</h1>'
+    + (isProjection ? '<p>同一个横向坐标，离相机越远，投影越靠近中心。</p>' : '')
+    + '</div>' + (isProjection ? '<div class="lesson-projection-visual" aria-hidden="true">'
+      + '<img src="assets/shiji-projection-observatory.webp" class="lesson-observatory-art" width="766" height="318" alt="">'
+      + exerciseSticker('think', 'lesson-projection-mascot') + '</div>'
+      : '<div class="lesson-observatory-course-art" aria-hidden="true">' + courseArt(course.id) + '</div>') + '</header>';
+  const switchBreadcrumb = isSwitchLesson ? crumb([['课程路线', '#/computer'], ['计算机网络', '#/computer/networks'],
+    [course.title, learnHref(course.id, chapters[0].id)]]) : '';
+  const switchHero = isSwitchLesson ? '<header class="lesson-switch-hero"><div><h1>' + esc(chapter.title)
+    + '</h1><p>源地址写入转发表，再按目的地址选择出口。</p></div>'
+    + '<picture><source media="(max-width: 660px)" srcset="assets/course-switch-observatory-mobile.webp">'
+    + '<img src="assets/course-switch-observatory.webp" width="652" height="153" alt="" fetchpriority="high"></picture></header>' : '';
+  const switchTable = isSwitchLesson ? '<section class="lesson-switch-table-panel" data-lesson-switch-table-panel>'
+    + '<h2 id="lesson-switch-table-title" tabindex="-1">转发表</h2><table><thead><tr><th scope="col">源地址</th>'
+    + '<th scope="col">端口</th></tr></thead><tbody data-lesson-switch-table></tbody></table></section>' : '';
+  const nextSteps = '<section class="lesson-next-steps"><h2>' + icon('route') + ' 学完去哪里</h2>'
+    + (spatialLink ? link('#/spatial-computing', icon('cube') + '打开空间计算实验室' + icon('arrow'), 'lesson-next-primary')
+    : primaryLab ? link(primaryLab.href, icon('flask')
+      + (isSwitchLesson ? '单独打开实验' : '打开关联实验') + icon('arrow'), 'lesson-next-primary') : '')
+    + codingLinks
+    + link(practiceHref, icon('code') + '做配套练习' + icon('arrow'))
+    + (concepts.length ? link('#/map/node/' + concepts[0].id, icon('graph') + '查看知识图谱' + icon('arrow')) : '')
+    + '</section>' + (isProjection ? projectionFeedback() : '');
+  return '<div class="page wide learning-v2 lesson-page lesson-observatory' + (isProjection ? ' lesson-projection' : '')
+    + (hasInstrument ? ' lesson-instrument' : '') + (isSwitchLesson ? ' lesson-switch-page' : '')
+    + ' subject-' + esc(course.subject) + '" ' + subjectTheme(course.subject) + '>'
+    + (isSwitchLesson ? switchBreadcrumb : hero)
+    + '<div class="learning-layout' + (isSwitchLesson ? ' lesson-switch-workspace' : '') + '">' + outline
+    + switchHero + '<article class="lesson-main"' + (isProjection ? ' data-projection-lesson' : '') + '>'
+    + (isProjection ? projectionLesson() : lessonJump)
+    + (isSwitchLesson ? '<p class="lesson-switch-statement">交换机先把帧的源地址和入口端口记入转发表，再查找目的地址，决定把帧从哪个端口送出。</p>' : '')
+    + (hasInstrument || isSwitchLesson ? '' : readingBlock)
+    + (hasInstrument || isProjection || isSwitchLesson ? '' : formula)
+    + (isProjection ? projectionCheck() + lessonJump : '')
     + (chapter.simulation === 'sliding' ? '<p class="lesson-simulation-context">切换窗口时，检查当前和是否始终等于窗口内数值的总和。</p>' : '')
     + (chapter.simulation === 'split' ? '<p class="lesson-simulation-context">此实验比较随机留出与按时间留出。完整交叉验证需要轮换并重新训练。</p>' : chapter.simulation === 'spring' ? '<p class="lesson-simulation-context">在无阻尼、无驱动的水平弹簧模型中观察周期和能量变化。</p>' : chapter.simulation === 'dfs' ? '<p class="lesson-simulation-context">此实验展示深度优先的访问与回退。比较它与本节的广度优先搜索。</p>' : '')
-    + demonstration + (hasInstrument ? readingBlock : '')
-    + additionalLabs.map(id => '<p class="lesson-simulation-entry">' + link(labHref(id), esc(labNames[id]) + ' ' + icon('arrow'), 'text-link') + '</p>').join('')
+    + demonstration + (hasInstrument || isSwitchLesson ? readingBlock : '') + (isSwitchLesson ? formula : '')
+    + additionalLabs.map(({ href, label }) => '<p class="lesson-simulation-entry">' + link(href, esc(label) + ' ' + icon('arrow'), 'text-link') + '</p>').join('')
     + (chapter.caseStudy ? (chapter.caseStudy.steps === chapter.depth?.steps ? '' : '<details class="lesson-foundation"><summary>回顾基础推演</summary>' + reasoningSection(chapter, course.subject) + '</details>') + caseStudySection(chapter,course) : reasoningSection(chapter, course.subject))
     + keyPointsSection(chapter) + lessonExtension(extensionForLesson(key))
     + coreTopicSection(chapter) + assignment
     + (openAssignment ? '<section class="lesson-study-links"><h3>独立作业</h3>'
       + link('#/open-assignments/'+openAssignment.id,esc(openAssignment.title)+' '+icon('arrow')) + '</section>' : '')
-    + (studies.length ? '<section class="lesson-study-links"><h3>专题研习</h3>' + studies.map(item=>link('#/study/'+item.id,esc(item.title)+' '+icon('arrow'))).join('') + '</section>' : '')
+    + (studies.length ? '<section class="lesson-study-links" aria-labelledby="lesson-studies-title">'
+      + '<h3 id="lesson-studies-title">专题研习</h3>'
+      + studies.map(item => link('#/study/' + item.id, esc(item.title) + ' ' + icon('arrow'))).join('') + '</section>' : '')
     + '<div class="lesson-actions">' + button('complete', state.completed.includes(key) ? icon('check') + ' 已完成本节' : '完成本节', 'primary', 'data-key="' + esc(key) + '"')
     + button('bookmark', icon('bookmark') + (state.bookmarks.includes(key) ? ' 已收藏' : ' 收藏本节'), 'secondary', 'data-key="' + esc(key) + '"')
     + link(practiceHref, '巩固练习 ' + icon('arrow'), 'button')
     + button('review-add','加入复习','secondary','data-key="'+esc(key)+'"') + link('#/review','复习工作台','text-link')
-    + (next ? link(learnHref(course.id, next.id), '下一节 ' + icon('arrow'), 'text-link') : (nextCourse ? link(learnHref(nextCourse.id),'建议下一课：'+esc(nextCourse.title)+' '+icon('arrow'),'text-link') : link('#/series/' + course.subject, '返回课程体系', 'text-link')))
-    + '</div></article><aside class="lesson-aside"><div class="tabs">'
+    + (previous ? link(learnHref(course.id, previous.id), '‹ 上一节', 'text-link') : '')
+    + (next ? link(learnHref(course.id, next.id), '下一节 ' + icon('arrow'), 'text-link')
+      : goalReturn ? link(goalReturn.hash, '回到目标路线 ' + icon('arrow'), 'text-link')
+        : nextCourse ? link(learnHref(nextCourse.id, nextCourse.chapters[0]?.id),'建议下一课：'+esc(nextCourse.title)+' '+icon('arrow'),'text-link')
+          : navigation ? link(moduleHref, navigation.module ? '返回' + esc(navigation.module.title) : '返回课程总览', 'text-link')
+            : link('#/series/' + course.subject, '返回课程体系', 'text-link'))
+    + '</div></article><aside class="lesson-aside">' + switchTable + nextSteps + '<div class="tabs">'
     + button('note-tab', '相关知识', !view.noteTab ? 'active' : '', 'data-value="false" aria-pressed="' + !view.noteTab + '"')
     + button('note-tab', icon('notes') + '我的笔记', view.noteTab ? 'active' : '', 'data-value="true" aria-pressed="' + !!view.noteTab + '"')
     + '</div>' + (view.noteTab ? notes : related) + '</aside></div></div>';
+}
+
+export function revealActiveLessonChapter(root) {
+  const outline = root.querySelector('.lesson-observatory .outline');
+  const links = outline?.querySelector('.lesson-chapter-menu[open] .lesson-chapter-links');
+  const active = links?.querySelector('[aria-current="page"]');
+  if (!active || getComputedStyle(outline).position !== 'sticky') return;
+
+  const scroller = links.scrollHeight > links.clientHeight ? links : outline;
+  const top = scroller.getBoundingClientRect().top + scroller.clientTop;
+  const bottom = top + scroller.clientHeight;
+  const current = active.getBoundingClientRect();
+  if (current.top < top) scroller.scrollTop += current.top - top;
+  else if (current.bottom > bottom) scroller.scrollTop += current.bottom - bottom;
 }

@@ -4,14 +4,17 @@ const pageHistory = new Map();
 let pendingAssignmentStep=null;
 let pendingTopicLink=null;
 let pendingTopicAlignment=null;
-const viewKeys = ['subject','level','search','globalSearch','searchType','graphSearch','graphSubject','graphZoom','graphNode','graphMode','graphAll','graphTreeOpen','matrixFrom','matrixTo','panoramaCourse','panoramaZoom','lab','experimentSearch','practiceSubject','practiceMode','practiceCourse','practiceStatus','practiceFilterIds','practiceSearch','practiceConcept','practiceStage','practiceChapter','practiceTest','practiceAttempts','question','choice','checked','hints','reviewIds','projectSubject','projectStatus','transferSubject','transferFilter','seriesStages','noteTab','accountPlanStatus','accountPlanWhen','accountPlanSort','accountNotesQuery','accountNotesCourse','reviewSubject','reviewScope','reviewKey','reviewRevealed'];
+const viewKeys = ['subject','level','search','globalSearch','searchType','searchPageNumber','searchPageQuery','graphSearch','computerGraphQuery','computerGraphPage','computerGraphModule','computerGraphSelection','computerGraphFacet','graphSubject','graphZoom','graphNode','graphMode','graphAll','graphTreeOpen','matrixFrom','matrixTo','panoramaCourse','panoramaZoom','lab','experimentSearch','practiceSubject','practiceMode','practiceCourse','practiceStatus','practiceFilterIds','practiceSearch','practiceConcept','practiceStage','practiceChapter','practiceTest','practiceAttempts','question','choice','checked','hints','reviewIds','projectSubject','projectStatus','transferSubject','transferFilter','seriesStages','noteTab','accountPlanStatus','accountPlanWhen','accountPlanSort','accountNotesQuery','accountNotesCourse','reviewSubject','reviewScope','reviewKey','reviewRevealed'];
 function focusSelector(el) {
   if (!el || el === document.body || el.id === 'main') return null;
   if (el.id) return '#' + CSS.escape(el.id);
   const href=el.matches?.('a[href^="#/"]') && el.getAttribute('href');
   if(href){
     const selector='a[href="'+CSS.escape(href)+'"]';
-    return el.closest('#main')?'#main '+selector:el.closest('.site-mobile-navigation')?'.site-mobile-navigation summary':'#header .main-nav '+selector;
+    if(el.closest('#main'))return '#main '+selector;
+    if(el.closest('.site-compact-nav'))return '#header .site-compact-nav '+selector;
+    if(el.closest('.main-nav'))return '#header .main-nav '+selector;
+    return el.closest('#header')?'#header .site-navigation > '+selector:null;
   }
   if (!el.dataset.action) return null;
   return ['action','value','key','id','subject','from','to'].filter(key=>el.dataset[key]!==undefined)

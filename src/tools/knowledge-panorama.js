@@ -5,7 +5,7 @@ export function buildPanorama(courses, systems, dependencies, {subject='all',que
   const byId=new Map(courses.map(c=>[c.id,c])), terms=knowledgeTerms(query);
   let y=0;
   const lanes=Object.entries(systems).filter(([id])=>subject==='all'||id===subject).map(([id,system])=>{
-    const height=Math.max(3,...system.stages.map(s=>s.courseIds.length))*48+66;
+    const height=Math.max(3,...system.stages.map(stage=>stage.courseIds.filter(key=>byId.has(key)).length))*48+66;
     const nodes=system.stages.flatMap((stage,column)=>stage.courseIds.filter(key=>byId.has(key)).map((key,row)=>{
       const course=byId.get(key);
       return {id:key,course,stage:stage.title,column,x:200+column*252,y:y+48+row*48,matches:matchesCourseName(course,terms)};

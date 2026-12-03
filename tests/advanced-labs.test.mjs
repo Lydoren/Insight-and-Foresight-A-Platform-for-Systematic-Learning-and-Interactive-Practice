@@ -9,10 +9,60 @@ import {courses, knowledge} from '../src/content/index.js';
 import {expansionDefinitions} from '../src/labs/expansion.js';
 import { experimentReadingsCSV } from '../src/labs/advanced.js';
 import { labLessons, labsForChapter } from '../src/labs/course-labs.js';
+import { comparePacket, makePacket } from '../src/labs/reproduction.js';
 const close=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);
-test('四科 145 个实验，全部过程模型边界可显示且没有NaN/Infinity',()=>{
- assert.equal(Object.keys(labDefinitions).length,145);
- for (const [subject,count] of Object.entries({math:36, cs:38, physics:35, data:36})) {
+test('并行归约只在末轮传递落单项，并累计空闲槽', () => {
+  const odd = { exponent: 3, workers: 2, sizeMode: 'odd' };
+  const first = models.parallelReduction(odd, 1);
+  assert.deepEqual(first.visibleCounts, [7, 2, 0, 0]);
+  assert.equal(first.activeRound.carryIndex, null);
+  const second = models.parallelReduction(odd, 2);
+  assert.deepEqual(second.visibleCounts, [7, 4, 0, 0]);
+  assert.equal(second.activeRound.carryIndex, 3);
+  assert.equal(second.computed, 3);
+  assert.equal(second.idleSlots, 1);
+  const stage = advancedVisual('parallelReduction', odd, second);
+  assert.match(stage, /stroke-dasharray="5 4"/u);
+  assert.match(stage, /空闲 1 个 · 传递 4/u);
+  for (const sizeMode of ['power', 'odd']) {
+    for (const exponent of [2, 3, 4]) {
+      for (const workers of [1, 2, 4, 8]) {
+        const result = models.parallelReduction({ sizeMode, exponent, workers }, 100);
+        const values = result.levels[0];
+        const expectedWork = values.length - 1;
+        const expectedRounds = result.levels.slice(0, -1).reduce((rounds, row) =>
+          rounds + Math.ceil(Math.floor(row.length / 2) / workers), 0);
+        assert.equal(values.length, 2 ** exponent - Number(sizeMode === 'odd'));
+        assert.equal(result.work, expectedWork);
+        assert.equal(result.computed, expectedWork);
+        assert.equal(result.totalSteps, expectedRounds);
+        assert.equal(result.idleSlots, expectedRounds * workers - expectedWork);
+        assert.equal(result.sum, values.reduce((sum, value) => sum + value, 0));
+      }
+    }
+  }
+});
+
+test('更新后的并行实验可复核已有八项复现文件和当前奇数项文件', () => {
+  const existing = {
+    format: 'zhiwei-experiment', version: 1, lab: 'parallelReduction',
+    conditions: { exponent: 3, workers: 2 },
+    samples: [
+      { step: 0, values: { work: 7, span: 3, computed: 0, totalSteps: 4 } },
+      { step: 4, values: { work: 7, span: 3, computed: 7, totalSteps: 4 } },
+    ],
+  };
+  assert.equal(comparePacket(existing).parameters.sizeMode, 'power');
+  assert.equal(comparePacket(existing).different, 0);
+  const current = makePacket('parallelReduction', { exponent: 3, workers: 4, sizeMode: 'odd' }, 3);
+  const comparison = comparePacket(current);
+  assert.equal(comparison.different, 0);
+  assert.equal(comparison.samples[1].rows.find(row => row.key === 'idleSlots').actual, 6);
+});
+
+test('四科实验按类别完整注册，过程模型可显示参数边界',()=>{
+ assert.equal(Object.keys(labDefinitions).length,172);
+ for (const [subject,count] of Object.entries({math:38, cs:57, physics:38, data:39})) {
    assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,count,subject);
  }
  for(const [type,c] of Object.entries(configs)){const p=defaultParameters(c),cases=[p,...c.fields.flatMap(([key,,min,max])=>[{...p,[key]:min},{...p,[key]:max}])];for(const candidate of cases){const n=models[type](candidate,0).totalSteps;for(const step of [0,Math.floor(n/2),n]){const r=models[type](candidate,step);assert.ok(n>0&&r.step<=n);assert.doesNotMatch(advancedVisual(type,candidate,r),/NaN|Infinity|undefined/);const check=x=>{if(typeof x==='number')assert.ok(Number.isFinite(x));else if(x&&typeof x==='object')Object.values(x).forEach(check);};check(r);}}}
@@ -47,7 +97,7 @@ test('新增实验的章节、知识点、读数和过程状态相互对应', ()
     assert.notEqual(advancedVisual(id, parameters, start), advancedVisual(id, parameters, end));
     for (const [metric] of config.metrics) assert.ok(Number.isFinite(end[metric]), id + '/' + metric);
   }
-  assert.equal(Object.keys(expansionDefinitions).length, 81);
+  assert.equal(Object.keys(expansionDefinitions).length, 91);
 });
 
 test('每个实验都双向关联到图谱章节，每门课都有适用实验', () => {

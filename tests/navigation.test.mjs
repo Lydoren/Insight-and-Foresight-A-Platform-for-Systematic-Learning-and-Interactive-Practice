@@ -47,6 +47,28 @@ test('换矩阵单元时恢复画布横纵滚动与窗口位置，恢复焦点�
   assert.deepEqual(replacement.focusOptions,{preventScroll:true});
 });
 
+test('导航返回时在原来的桌面、手机或页首栏目恢复链接焦点',()=>{
+  const href='#/computer-visual';
+  for(const [container, expected] of [
+    ['.main-nav','#header .main-nav a[href="#/computer-visual"]'],
+    ['.site-compact-nav','#header .site-compact-nav a[href="#/computer-visual"]'],
+    ['#header','#header .site-navigation > a[href="#/computer-visual"]'],
+  ]){
+    const previous=Object.assign(element(),{
+      matches:selector=>selector==='a[href^="#/"]',
+      getAttribute:()=>href,
+      closest:selector=>selector===container,
+    });
+    environment({active:previous});
+    const snapshot=capturePage();
+    assert.equal(snapshot.focus,expected);
+    const destination=element();
+    const restored=environment({bySelector:{[expected]:destination}});
+    restorePage(snapshot);
+    assert.equal(restored.document.activeElement,destination);
+  }
+});
+
 test('返回筛选目录恢复原筛选与当前题，但不改动最新的学习记录和草稿',()=>{
   const state={notes:{lesson:'已经补充的新笔记'},transfers:{task:{explanation:'最新草稿'}}};
   const view={practiceSubject:'physics',practiceCourse:'physics-motion',question:8,choice:2,checked:false,

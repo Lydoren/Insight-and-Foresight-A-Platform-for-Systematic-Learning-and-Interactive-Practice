@@ -1,19 +1,40 @@
 import {
   courses, subjects, questions, projects, icon, esc, link, state, view,
-  labNames, courseBy, lessonKey, learnHref, button, lastHref, notify, persist, downloadText,
+  labNames, courseBy, lessonKey, learnHref, button, notify, persist, downloadText, saveState, applySettings,
 } from '../core/context.js';
 import { disciplineArt } from '../components/discipline-art.js';
+import { illustratedIcon } from '../components/illustrated-icon.js';
+import { learningDashboard } from '../tools/learning-dashboard.js';
+import { backupSizeLimit, readLearningBackup } from '../tools/learning-backup.js';
+import { codingExercises } from '../content/coding-exercises.js';
+import { readCodingDashboardCounts } from '../tools/coding-workspace.js';
 import { getSubject } from '../core/subjects.js';
+import { siteName } from '../core/brand.js';
 import { advancedDefinitions } from '../labs/advanced-config.js';
 import { extensionDefinitions } from '../labs/extension-config.js';
+import { schedulingRecordKey } from '../labs/cpu-scheduling-ui.js';
+import { encodePriorityQueue, priorityQueueTrace } from '../tools/priority-queue.js';
+import { encodeHashIndex, hashIndexTrace } from '../tools/hash-index.js';
+import { encodeSearchEvidence } from '../tools/search-benchmark.js';
+import { encodeThresholdReplay } from '../tools/threshold-evaluation.js';
 import { localDate, isDateOnly, weekDates, selectPlans, planStatistics, setPlanDone, removePlan, validatePlanDraft } from '../tools/planning.js';
 
 export const myLinks = [
-  ['overview', '学习概览', 'home'], ['plan', '学习计划', 'calendar'],
-  ['notes', '笔记与收藏', 'notes'], ['wrong', '错题复习', 'file'],
-  ['works', '我的作品', 'cube'], ['experiments', '实验记录', 'flask'],
-  ['data', '数据管理', 'download'], ['settings', '阅读设置', 'settings'],
+  ['overview', '学习概览', 'course'], ['plan', '学习计划', 'calendar'],
+  ['notes', '笔记与收藏', 'journal'], ['wrong', '错题复盘', 'practice'],
+  ['experiments', '实验记录', 'lab'], ['works', '项目与作品', 'code'],
+  ['data', '数据备份', 'data'], ['settings', '阅读设置', 'settings'],
 ];
+const tabSubtitles = {
+  overview: '继续上次的课程，整理学过的内容。',
+  plan: '安排下一次学习，核对还要完成的任务。',
+  notes: '检索笔记和收藏，回到记录它的章节。',
+  wrong: '重做错题，回到需要巩固的章节。',
+  experiments: '对照实验条件、记录和结果。',
+  works: '打开保存的项目，导出分析摘要。',
+  data: '导出学习记录，或从之前的备份恢复。',
+  settings: '调整文字大小和界面动效。',
+};
 const actionButton = (action, text, value = '', className = '') => '<button type="button" class="' + className
   + '" data-action="' + action + '" data-value="' + esc(value) + '">' + text + '</button>';
 const empty = (title, description = '') => '<div class="av-empty"><h3>' + esc(title) + '</h3>'
@@ -112,11 +133,10 @@ function planSummary() {
 }
 function planPage() {
   const { course, recent } = planCourse();
-  return '<header class="av-plan-hero"><div><h1>学习计划</h1><p>把学习目标，安排到下一步。</p></div>'
-    + '<div class="av-plan-art validation-art">' + disciplineArt(course?.subject || 'math', 'validation') + '</div></header>'
-    + '<div class="av-plan-layout"><div class="av-plan-main">'
-    + '<section class="av-card av-form-card" aria-label="新增学习计划">' + plansForm() + '</section>'
-    + '<section class="av-card av-plan-list" aria-label="学习安排">' + planToolbar()
+  return '<div class="av-plan-layout"><div class="av-plan-main">'
+    + '<section class="av-card av-form-card" aria-labelledby="av-plan-form-title"><h2 id="av-plan-form-title">'
+    + illustratedIcon('calendar') + '新增学习计划</h2>' + plansForm() + '</section>'
+    + '<section class="av-card av-plan-list" aria-labelledby="av-plan-list-title"><h2 id="av-plan-list-title">学习安排</h2>' + planToolbar()
     + '<div class="av-tasks">' + planHTML() + '</div></section></div><aside class="av-plan-side">'
     + planSummary() + nextCourseHTML(course, recent) + '</aside></div>';
 }
@@ -132,7 +152,7 @@ function noteEntries(filtered = true) {
     && (!query || [entry.title, entry.course?.title || '', entry.text].join(' ').normalize('NFKC').toLocaleLowerCase().includes(query)));
 }
 function noteMarkdown(list) {
-  return '# 知微见远 · 学习笔记\n\n' + list.map((entry) => '## ' + entry.title + '\n\n课程：'
+  return '# ' + siteName + ' · 学习笔记\n\n' + list.map((entry) => '## ' + entry.title + '\n\n课程：'
     + (entry.course?.title || entry.courseId) + '\n\n章节：' + entry.key + '\n\n' + entry.text + '\n').join('\n---\n\n');
 }
 export function notesHTML() {
@@ -156,7 +176,8 @@ function notesPage() {
     + actionButton('account-notes-reset', '清除筛选', '', 'av-text-button')
     + actionButton('account-notes-export', icon('download') + '导出当前结果', 'filtered', 'secondary')
     + actionButton('account-notes-export', '导出全部笔记', 'all', 'secondary') + '</div></section>'
-    + '<div class="av-note-list">' + notesHTML() + '</div><section class="av-bookmarks"><h2>课程收藏</h2>'
+    + '<section class="av-notes-section"><h2>' + illustratedIcon('journal') + '我的笔记</h2><div class="av-note-list">'
+    + notesHTML() + '</div></section><section class="av-bookmarks"><h2>' + icon('bookmark') + '我的收藏</h2>'
     + (state.bookmarks.map((key) => {
       const [id, chapterId] = key.split('/'), course = courseBy(id), chapter = course?.chapters.find((item) => item.id === chapterId);
       return chapter ? '<div class="av-bookmark">' + icon('bookmark') + link('#/learn/' + key,
@@ -166,7 +187,10 @@ function notesPage() {
 export function wrongHTML() {
   const entries = Object.entries(state.answers).filter(([, answer]) => answer.correct === false)
     .map(([id]) => questions.find(question => question.id === id)).filter(Boolean);
-  return '<div class="av-wrong-hub">' + link('#/repair', '打开错题修复' + icon('arrow'), 'button primary') + '</div>'
+  return '<div class="av-wrong-hub">' + link('#/repair', icon('settings') + '<span><strong>修复错题</strong>'
+    + '<span>寻找第一处出错步骤，再做同类题</span></span>' + icon('arrow'), 'av-wrong-destination av-wrong-primary')
+    + link('#/review', icon('book') + '<span><strong>章节复习</strong><span>回顾章节并安排下次复习</span></span>'
+    + icon('arrow'), 'av-wrong-destination') + '</div><h2 class="av-subsection-title">我的错题 <span>' + entries.length + ' 道</span></h2>'
     + (entries.map(question => '<article class="av-card av-note av-wrong-item"><h3>' + esc(question.title) + '</h3><p>'
       + esc(question.prompt) + '</p><div class="av-wrong-actions">'
       + link('#/repair/' + question.id, '修复错题 <span class="sr-only">' + esc(question.title) + '</span>' + icon('arrow'), 'button primary')
@@ -177,11 +201,11 @@ export function worksHTML() {
   const workbooks = Object.entries(state.projects).map(([id, record]) => {
     const project = projects.find((item) => item.id === id);
     if (!project || !record) return '';
-    return '<a class="av-card av-work" href="#/project/' + esc(id) + '"><span class="av-work-type">项目记录</span><h3>'
+    return '<a class="av-card av-work av-project-record" href="#/project/' + esc(id) + '">'
+      + illustratedIcon('code') + '<div><h3>'
       + esc(project.title) + '</h3><p>' + (record.complete ? '已完成工作簿' : '进行中') + ' · 已保存 '
       + Object.values(record.notes || {}).filter((note) => typeof note === 'string' && note.trim()).length
-      + ' 个阶段</p><small>' + esc(timestamp(record.updated)) + '</small><span class="text-link">查看项目 '
-      + icon('arrow') + '</span></a>';
+      + ' 个阶段</p><small>' + esc(timestamp(record.updated)) + '</small></div>' + icon('arrow') + '</a>';
   }).join('');
   const analyses = analysisRecords().slice().reverse().map((record) => '<article class="av-card av-work av-analysis-work">'
     + '<span class="av-work-type">数据分析</span><h3>' + esc(record.title) + '</h3><p class="av-work-source">'
@@ -189,24 +213,68 @@ export function worksHTML() {
     + esc(record.summary.replace(/^#.*\n/, '').trim()) + '</p><small>' + esc(timestamp(record.at)) + '</small>'
     + '<button type="button" class="av-text-button" data-action="account-analysis-export" data-id="' + esc(record.id)
     + '">' + icon('download') + '导出分析摘要</button></article>').join('');
-  return '<div class="av-works-grid">' + (workbooks + analyses || empty('还没有保存的作品', '项目记录与保存的数据分析会汇总在这里。')) + '</div>';
+  return sectionDestination('作品记录', '#/computer-studio/project', '打开项目工作室')
+    + '<div class="av-works-grid">' + (workbooks + analyses || empty('还没有保存的作品', '项目记录与保存的数据分析会汇总在这里。')) + '</div>';
 }
-export function experimentsHTML() {
-  return state.experiments.slice().reverse().map((record) => '<article class="av-card av-note"><header><h3>'
-    + esc(labNames[record.type] || record.type || '实验记录') + '</h3><small>' + esc(timestamp(record.at)) + '</small></header>'
-    + experimentResult(record)
-    + '<details><summary>查看参数与完整结果</summary><pre>' + esc(JSON.stringify({ parameters: record.parameters || {}, result: record.result || {} }, null, 2)) + '</pre></details>'
-    + link('#/experiments/' + record.type, '再次实验 ' + icon('arrow'), 'text-link') + '</article>').join('')
-    || empty('还没有实验记录', '在实验中保存参数与结果，便于之后比较和复查。');
+function sectionDestination(title, href, action) {
+  return '<header class="av-record-header"><h2 class="av-subsection-title">' + title + '</h2>'
+    + link(href, action + ' ' + icon('arrow'), 'button av-record-destination') + '</header>';
 }
 
-function experimentResult(record) {
-  const definition = advancedDefinitions[record.type] || extensionDefinitions[record.type];
+const recordedReplayFormats = {
+  priorityQueue: { trace:priorityQueueTrace, encode:encodePriorityQueue, input:parameters=>parameters?.operations },
+  hashIndex: { trace:hashIndexTrace, encode:encodeHashIndex, input:parameters=>parameters },
+};
+const measurementReplayEncoders = { searchBenchmark:encodeSearchEvidence, thresholdEvaluation:encodeThresholdReplay };
+
+function recordedReplayHref(record) {
+  if (Object.hasOwn(measurementReplayEncoders,record.type)) {
+    try { return '#/experiments/'+record.type+'/replay/' + measurementReplayEncoders[record.type](record.parameters); }
+    catch { return ''; }
+  }
+  const step = record.result?.step;
+  if (!Object.hasOwn(recordedReplayFormats,record.type) || !Number.isSafeInteger(step) || step < 0) return '';
+  const { trace,encode,input } = recordedReplayFormats[record.type];
+  const fixture = input(record.parameters);
+  try {
+    if (step >= trace(fixture).length) return '';
+    return '#/experiments/' + record.type + '/replay/' + encode(fixture) + '/' + step;
+  } catch {
+    return '';
+  }
+}
+
+export function experimentsHTML() {
+  const scheduleTimes = new Map();
+  for (const record of state.experiments) {
+    const key = schedulingRecordKey(record);
+    if (key) scheduleTimes.set(key,(scheduleTimes.get(key) || 0) + 1);
+  }
+  const records = state.experiments.slice().reverse().map((record) => {
+    const type = typeof record.type === 'string' && Object.hasOwn(labNames, record.type) ? record.type : '';
+    const scheduleKey = schedulingRecordKey(record);
+    const replayHref = scheduleTimes.get(scheduleKey) === 1
+      ? '#/experiments/scheduler/saved/' + scheduleKey : recordedReplayHref(record);
+    const replayLink = replayHref
+      ? link(replayHref,'重放此记录 ' + icon('arrow'),'button primary')
+      : type ? link('#/experiments/' + type,'再次实验 ' + icon('arrow'),'button primary') : '';
+    return '<article class="av-card av-note av-saved-experiment">' + illustratedIcon('lab') + '<div><header><h3>'
+      + esc(type ? labNames[type] : '实验记录') + '</h3><small>' + esc(timestamp(record.at)) + '</small></header>'
+      + experimentResult(record, type)
+      + '<details><summary>查看参数与完整结果</summary><pre>' + esc(JSON.stringify({ parameters: record.parameters || {}, result: record.result || {} }, null, 2)) + '</pre></details>'
+      + replayLink + '</div></article>';
+  }).join('');
+  return sectionDestination('保存的实验', '#/computer-visual', '打开可视化实验')
+    + (records || empty('还没有实验记录', '在实验中保存参数与结果，便于之后比较和复查。'));
+}
+
+function experimentResult(record, type) {
+  const definition = advancedDefinitions[type] || extensionDefinitions[type];
   const savedResult = record.result || {};
   const result = record.type === 'vector' ? { x:savedResult.sum?.[0], y:savedResult.sum?.[1], length:savedResult.magnitude, ...savedResult } : savedResult;
   const valueText = (value, unit) => value === null || value === undefined ? '未定义'
     : typeof value === 'number' ? (unit === '%' ? value * 100 : value).toLocaleString('zh-CN', { maximumFractionDigits: 3 }) + (unit ? ' ' + unit : '')
-      : String(value);
+      : typeof value === 'object' ? JSON.stringify(value) : String(value);
 
   const metrics = definition?.metrics?.map(([key, label, unit]) => {
     const baselineValue = result.baseline?.metrics?.[key];
@@ -216,41 +284,67 @@ function experimentResult(record) {
   return (metrics ? '<dl class="av-experiment-results">' + metrics + '</dl>' : '')
     + (typeof result.observation === 'string' && result.observation.trim() ? '<div class="av-experiment-observation"><strong>我的观察</strong><p>' + esc(result.observation) + '</p></div>' : '');
 }
-export function progressHTML() {
-  return subjects.map((subject) => {
-    const list = courses.filter((course) => course.subject === subject.id), total = list.reduce((n, course) => n + course.chapters.length, 0);
-    const done = list.reduce((n, course) => n + course.chapters.filter((chapter) => state.completed.includes(lessonKey(course, chapter))).length, 0);
-    return '<div class="av-progress-row"><span class="av-progress-subject" style="--progress-accent:' + getSubject(subject.id).visual.accent
-      + ';--progress-soft:' + getSubject(subject.id).visual.soft + '">' + icon(getSubject(subject.id).visual.icon) + '<strong>' + esc(subject.title) + '</strong></span><div class="av-progress-track"><span style="width:'
-      + (total ? done / total * 100 : 0) + '%;background:' + getSubject(subject.id).visual.accent + '"></span></div><span>'
-      + done + ' / ' + total + ' 章节</span></div>';
-  }).join('');
+export function progressHTML(progress = learningDashboard(state).progress) {
+  return progress.map(({ id, label, done, total, href }) => '<div class="av-progress-row">'
+    + link(href, esc(label), 'av-progress-subject')
+    + '<progress value="' + done + '" max="' + (total || 1) + '" aria-label="' + esc(label) + '" id="av-progress-' + esc(id) + '"></progress>'
+    + '<span>' + done + ' / ' + total + ' 章</span></div>').join('');
+}
+function recentHTML(recent) {
+  return '<section class="av-card av-overview-recent"><h2>' + icon('book') + '最近学习记录</h2>'
+    + (recent.length ? '<ul>' + recent.map(({ at, title, href, activity }) => {
+      const date = at ? new Date(at) : null;
+      const dateLabel = date && Number.isFinite(date.getTime())
+        ? new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(date) : '';
+      const entryDate = dateLabel ? '<time datetime="' + esc(date.toISOString()) + '">' + esc(dateLabel) + '</time>'
+        : '<span>' + esc(activity || '上次阅读') + '</span>';
+      return '<li>' + link(href, entryDate + '<strong>' + esc(title) + '</strong>' + icon('arrow')) + '</li>';
+    }).join('') + '</ul>' : '<p>打开课程或完成一次练习后，记录会显示在这里。</p>') + '</section>';
 }
 function overviewHTML() {
-  const notes = noteEntries(false), stats = planStatistics(plans());
-  return '<div class="av-overview-grid"><section class="av-card av-overview-continue"><div class="av-continue-copy"><h2>' + icon('book') + '继续学习</h2><h3>'
-    + (state.lastLesson ? '回到上次学习的位置' : '从一个概念开始') + '</h3><p>阅读、动手，再用练习检查自己的理解。</p>'
-    + link(state.lastLesson ? lastHref() : '#/courses', (state.lastLesson ? '继续学习 ' : '选择课程 ') + icon('arrow'), 'button primary') + '</div>'
-    + '<svg class="av-continue-art" viewBox="0 0 210 230" aria-hidden="true" focusable="false">'
-    + '<circle cx="113" cy="105" r="82" fill="#f3f4e9"/><circle cx="156" cy="48" r="12" fill="#d9c398"/>'
-    + '<path d="M35 78 106 103 179 67V160L106 195 35 169Z" fill="#d0ded0"/>'
-    + '<path d="M43 65 106 91 172 56V151L106 184 43 160Z" fill="#eef2e6" stroke="#9bb29c"/>'
-    + '<path d="M106 91V184L172 151V56Z" fill="#b7cebd"/>'
-    + '<path d="M106 92V184M56 93 88 105M56 108 88 120M56 123 88 135M123 103 156 86M123 119 156 102M123 135 149 122" fill="none" stroke="#6d927c" stroke-width="1.5" stroke-linecap="round"/>'
-    + '<path d="m137 74 13-7v40l-7-3-6 9Z" fill="#638774"/>'
-    + '<path d="M26 194H184" stroke="#b5c8b7"/><circle cx="27" cy="47" r="4" fill="#91b09b"/></svg></section>'
-    + '<section class="av-card av-overview-today"><div class="av-card-heading"><h2>' + icon('calendar') + '今日安排</h2>' + link('#/me/plan', '查看计划 ' + icon('arrow'), 'text-link')
-    + '</div>' + planHTML(3, { when: localDate(), status: 'open', sort: 'date' }) + '</section>'
-    + '<section class="av-card av-overview-progress"><h2>' + icon('chart') + '学习进度</h2>' + progressHTML() + '<p class="av-small">按已完成的章节计算。</p></section>'
-    + '<section class="av-card av-overview-records"><h2>' + icon('notes') + '学习记录</h2><div class="av-number-grid"><div><strong>' + stats.done + '<span> / ' + stats.total
-    + '</span></strong><p>计划完成</p></div><div><strong>' + notes.length + '</strong><p>学习笔记</p></div><div><strong>'
-    + analysisRecords().length + '</strong><p>分析记录</p></div><div><strong>' + state.experiments.length + '</strong><p>实验记录</p></div></div></section>'
-    + '<section class="av-card av-overview-notes"><h2>' + icon('file') + '笔记摘录</h2>' + (notes.length ? '<p class="av-note-preview">'
-      + esc(notes.at(-1).text.slice(0, 240)) + '</p>' : '<p>用自己的语言记下理解、疑问和新的例子。</p>')
-    + link('#/me/notes', '整理笔记 ' + icon('arrow'), 'text-link') + '</section>'
-    + '<section class="av-card av-overview-review"><h2>' + icon('clock') + '需要巩固的内容</h2><p>' + Object.values(state.answers).filter((answer) => !answer.correct).length
-    + ' 道练习待复习</p>' + link('#/me/wrong', '查看错题 ' + icon('arrow'), 'text-link')
-    + link('#/repair', '错题修复 ' + icon('arrow'), 'text-link') + '</section></div>';
+  const { resume, recent, progress, review, plan, coding } = learningDashboard(state, {
+    coding: readCodingDashboardCounts(codingExercises),
+  });
+  const codingPassed = coding.languages.reduce((total, language) => total + language.completed, 0);
+  const todo = [
+    ['practice', '复盘错题', '#/me/wrong', review.wrong ? review.wrong + ' 道' : ''],
+    ['code', '继续写代码', coding.href, codingPassed ? codingPassed + ' 次通过' : ''],
+    ['calendar', '查看学习计划', '#/me/plan', plan.items.length ? '今日 ' + plan.items.length + ' 项' : ''],
+  ];
+  return '<div class="av-overview-grid"><section class="av-card av-overview-continue">'
+    + '<img class="av-continue-art" src="assets/learning-resume.webp" alt="" width="260" height="260">'
+    + '<div class="av-continue-copy"><h2>' + icon('play') + (resume.isFallback ? '开始学习' : '继续上次学习') + '</h2><h3>'
+    + esc(resume.title) + '</h3><p>' + esc(resume.courseTitle) + '</p>'
+    + link(resume.href, (resume.isFallback ? '进入课程 ' : '回到课程 ') + icon('arrow'), 'button primary') + '</div></section>'
+    + '<section class="av-card av-overview-today"><h2>' + illustratedIcon('practice') + '待办</h2><ul>'
+    + todo.map(([glyph, label, href, count]) => '<li>' + link(href, illustratedIcon(glyph) + '<strong>' + label + '</strong>'
+      + (count ? '<span>' + count + '</span>' : '') + icon('arrow')) + '</li>').join('') + '</ul></section>'
+    + '<section class="av-card av-overview-progress"><h2>' + icon('chart') + '课程进度</h2><div>'
+    + progressHTML(progress) + '</div></section>' + recentHTML(recent) + '</div>';
+}
+function backupPage() {
+  return '<div class="av-backup"><section class="av-card"><h2>' + icon('download') + '导出学习记录</h2>'
+    + '<p>保存课程进度、计划、笔记、错题、实验和作品记录。代码工作台的草稿仍保存在原浏览器中。</p>'
+    + button('export-data', icon('download') + '下载备份文件', 'primary') + '</section>'
+    + '<section class="av-card"><h2>' + icon('upload') + '从备份恢复</h2><form id="account-backup-form">'
+    + '<label for="account-backup-file">' + esc(siteName) + '备份文件</label>'
+    + '<input id="account-backup-file" type="file" accept=".json,application/json" required aria-describedby="account-backup-status">'
+    + '<p id="account-backup-status" role="status">选取文件后，这里会显示备份内的记录数量。</p>'
+    + '<fieldset hidden><legend>核对后应用备份</legend><label><input name="confirm" type="checkbox" required>'
+    + '用备份替换当前学习记录</label><button type="submit" class="primary">应用备份</button></fieldset>'
+    + '</form></section></div>';
+}
+function readingSettings() {
+  return '<section class="av-card av-reading-panel">' + illustratedIcon('settings') + '<div>'
+    + '<h2>按自己的习惯阅读</h2><div class="settings-list"><label><input type="checkbox" data-setting="largeText" '
+    + (state.settings.largeText ? 'checked' : '') + '>放大正文文字</label><label><input type="checkbox" data-setting="reducedMotion" '
+    + (state.settings.reducedMotion ? 'checked' : '') + '>减少界面动效</label></div></div></section>';
+}
+function learningIndex(tab) {
+  return '<details class="av-index" open><summary>学习工作台</summary><nav class="av-nav" aria-label="学习工作台">'
+    + myLinks.map(([id, label, glyph], index) => '<a href="#/me/' + id + '"'
+      + (tab === id ? ' aria-current="page"' : '') + (index === 3 || index === 6 ? ' class="av-nav-break"' : '')
+      + '>' + illustratedIcon(glyph) + '<span>' + esc(label) + '</span></a>').join('') + '</nav></details>';
 }
 export function myLearning(tab = 'overview') {
   if (!myLinks.some(([id]) => id === tab)) tab = 'overview';
@@ -262,22 +356,54 @@ export function myLearning(tab = 'overview') {
   if (tab === 'wrong') body = wrongHTML();
   if (tab === 'works') body = worksHTML();
   if (tab === 'experiments') body = experimentsHTML();
-  if (tab === 'data') body = '<section class="av-card"><h2>学习记录</h2><p>导出课程进度、计划、笔记、练习与作品，保留自己的学习过程。</p>'
-    + '<div class="av-number-grid"><div><strong>' + noteEntries(false).length + '</strong><p>学习笔记</p></div><div><strong>'
-    + plans().length + '</strong><p>学习计划</p></div><div><strong>' + Object.keys(state.projects).length + '</strong><p>项目记录</p></div><div><strong>'
-    + analysisRecords().length + '</strong><p>分析记录</p></div></div>' + button('export-data', icon('download') + '导出全部学习记录', 'primary') + '</section>';
-  if (tab === 'settings') body = '<section class="av-card"><h2>按自己的习惯阅读</h2><div class="settings-list"><label><input type="checkbox" data-setting="largeText" '
-    + (state.settings.largeText ? 'checked' : '') + '>放大正文文字</label><label><input type="checkbox" data-setting="reducedMotion" '
-    + (state.settings.reducedMotion ? 'checked' : '') + '>减少界面动效</label></div></section>';
-  return '<div class="page account-v2 account-tab-' + tab + '"><div class="av-layout"><nav class="av-nav" aria-label="我的学习">'
-    + myLinks.map(([id, label, glyph]) => link('#/me/' + id, icon(glyph) + '<span>' + label + '</span>', tab === id ? 'active' : '')).join('')
-    + link('#/review',icon('clock')+'<span>复习工作台</span>') + link('#/studies',icon('book')+'<span>专题研习</span>')
-    + '</nav><div class="av-main">' + (tab !== 'plan' ? '<header class="av-page-heading"><h1>' + (tab === 'overview' ? '我的学习' : title)
-      + '</h1><p>' + (tab === 'overview' ? '把每一次理解，积累成看得见的进步。' : '整理自己的学习过程，接着向前一步。') + '</p></header>' : '')
-    + body + '</div></div></div>';
+  if (tab === 'data') body = backupPage();
+  if (tab === 'settings') body = readingSettings();
+  return '<div class="page account-v2 account-tab-' + tab + '"><header class="av-hero" data-shiji="reflect">'
+    + '<picture><source media="(max-width: 660px)" srcset="assets/learning-archive-mobile.webp">'
+    + '<img src="assets/learning-archive.webp" width="1097" height="273" alt="" fetchpriority="high"></picture>'
+    + '<div class="av-hero-copy"><h1>' + (tab === 'overview' ? '我的学习' : esc(title)) + '</h1><p>'
+    + esc(tabSubtitles[tab]) + '</p></div></header><div class="av-layout">' + learningIndex(tab)
+    + '<div class="av-main">' + body + '</div></div></div>';
 }
 export function about() {
-  return '<div class="page"><h1>知微见远</h1><p>系统学习与交互实践平台</p>' + link('#/courses', '探索课程 ' + icon('arrow'), 'button primary') + '</div>';
+  return '<div class="page"><h1>' + esc(siteName) + '</h1><p>系统学习与交互实践平台</p>' + link('#/courses', '探索课程 ' + icon('arrow'), 'button primary') + '</div>';
+}
+
+const backupPreviews = new WeakMap();
+
+async function previewBackup(input) {
+  const form = input.form;
+  const status = form.querySelector('#account-backup-status');
+  const confirmation = form.querySelector('fieldset');
+  const file = input.files[0];
+  backupPreviews.delete(form);
+  confirmation.hidden = true;
+  form.elements.namedItem('confirm').checked = false;
+  if (!file) {
+    status.textContent = '选取文件后，这里会显示备份内的记录数量。';
+    return;
+  }
+  if (file.size > backupSizeLimit) {
+    status.textContent = '请选择 6 MB 以内的' + siteName + '备份文件。';
+    return;
+  }
+  status.textContent = '正在读取备份…';
+  let result;
+  try {
+    result = readLearningBackup(await file.text());
+  } catch {
+    result = { error: '无法读取所选文件，请重新选择。' };
+  }
+  if (!form.isConnected || input.files[0] !== file) return;
+  if (result.error) {
+    status.textContent = result.error;
+    return;
+  }
+  const { lessons, notes, plans, experiments } = result.counts;
+  status.textContent = '这份备份含有 ' + lessons + ' 个已完成章节、' + notes + ' 条笔记、'
+    + plans + ' 项计划和 ' + experiments + ' 份实验记录。';
+  backupPreviews.set(form, { file, state: result.state });
+  confirmation.hidden = false;
 }
 
 function field(form, name) { return String(form?.elements?.namedItem(name)?.value || ''); }
@@ -291,7 +417,7 @@ function captureNoteSearch(form = document.querySelector('#account-notes-search'
 }
 function exportNotes(list) {
   if (!list.length) { notify('没有可导出的笔记。'); return; }
-  notify(downloadText('知微见远-学习笔记.md', noteMarkdown(list), 'text/markdown')
+  notify(downloadText(siteName + '-学习笔记.md', noteMarkdown(list), 'text/markdown')
     ? '已导出 ' + list.length + ' 条笔记。' : '导出未完成，请重试。');
 }
 let planSequence = 0;
@@ -323,12 +449,16 @@ export function handleAccountAction(action, element, render = () => {}) {
     if (!record) { notify('这份分析记录已不存在。'); return true; }
     const text = '# ' + record.title + '\n\n来源：' + record.sourceName + '\n\n数据行数：' + record.rowCount
       + '\n\n记录时间：' + timestamp(record.at) + '\n\n## 分析摘要\n\n' + record.summary + '\n';
-    notify(downloadText('知微见远-分析摘要.md', text, 'text/markdown') ? '分析摘要已导出' : '导出未完成，请重试。'); return true;
+    notify(downloadText(siteName + '-分析摘要.md', text, 'text/markdown') ? '分析摘要已导出' : '导出未完成，请重试。'); return true;
   }
   return false;
 }
 export function handleAccountChange(event, render = () => {}) {
   const element = event.target;
+  if (element?.id === 'account-backup-file') {
+    void previewBackup(element);
+    return true;
+  }
   if (element?.dataset?.planId !== undefined) {
     capturePlanDraft();
     if (plans().some((plan) => plan.id === element.dataset.planId)) {
@@ -347,6 +477,21 @@ export function handleAccountChange(event, render = () => {}) {
 }
 export function handleAccountSubmit(event, render = () => {}) {
   const form = event.target;
+  if (form?.id === 'account-backup-form') {
+    event.preventDefault();
+    const backup = backupPreviews.get(form);
+    const file = form.querySelector('#account-backup-file').files[0];
+    if (!backup || backup.file !== file || !form.elements.namedItem('confirm').checked) return true;
+    if (!saveState(backup.state)) {
+      notify('无法写入备份，请检查浏览器的存储空间。');
+      return true;
+    }
+    Object.assign(state, backup.state);
+    applySettings();
+    render();
+    notify('已从备份恢复学习记录。');
+    return true;
+  }
   if (form?.id === 'plan-form') {
     event.preventDefault();
     const result = validatePlanDraft({ text: field(form, 'text'), date: field(form, 'date'), course: field(form, 'course'), minutes: field(form, 'minutes') }, courses.map((course) => course.id));

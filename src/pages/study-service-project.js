@@ -1,0 +1,98 @@
+import { icon, link } from '../components/ui.js';
+import { illustratedIcon } from '../components/illustrated-icon.js';
+import { createStudyServiceDemo, demoStatusLabels } from '../tools/study-service-demo.js';
+
+const projectAsset = 'assets/studio-study-service.zip';
+const routeSteps = [
+  ['request', '接口演示', 'data'],
+  ['local', '在本机运行', 'code'],
+  ['checks', '验收与扩展', 'project'],
+];
+
+function sectionIndex() {
+  return '<aside class="studio-service-index"><h2>实现步骤</h2><nav aria-label="学习记录服务实现步骤">'
+    + routeSteps.map(([id, title, art], index) => '<button type="button" data-studio-service-jump="' + id + '"'
+      + (index === 0 ? ' aria-current="location"' : '') + '>' + illustratedIcon(art)
+      + '<span>' + title + '</span>' + icon('arrow') + '</button>').join('')
+    + '</nav></aside>';
+}
+
+export function studyServiceProject() {
+  return '<div class="studio-service-grid">' + sectionIndex() + '<div class="studio-service-main">'
+    + '<section class="studio-service-card" data-studio-service-section="request" aria-labelledby="studio-service-request-title">'
+    + '<header class="studio-service-card-head"><h2 id="studio-service-request-title" tabindex="-1">HTTP 请求演示</h2>'
+    + '<p>请求与响应由本页模型演示。下载源码后可在本机运行真实服务。</p></header>'
+    + '<div class="studio-service-exchange"><div><h3>发出请求</h3><form class="studio-service-form" data-studio-service-form novalidate>'
+    + '<label>学习任务<input name="task" type="text" maxlength="120" value="复习二分查找"></label>'
+    + '<label>分钟<input name="minutes" type="number" min="1" max="1440" step="1" value="25"></label>'
+    + '<div class="studio-service-buttons"><button class="studio-primary" type="submit">提交新记录</button>'
+    + '<button class="studio-secondary" type="button" data-service-action="repeat" disabled>重发同一请求</button>'
+    + '<button class="studio-secondary" type="button" data-service-action="list">读取记录</button></div>'
+    + '<pre class="studio-code" tabindex="0" data-studio-service-request>POST /api/records</pre></form></div>'
+    + '<div><h3>响应与记录</h3><div class="studio-service-result" role="status" aria-live="polite">'
+    + '<strong data-studio-service-status>等待请求</strong><span data-studio-service-total>0 条记录 · 共 0 分钟</span></div>'
+    + '<pre class="studio-code" tabindex="0" data-studio-service-response>提交或读取后显示 JSON 响应。</pre>'
+    + '<button class="studio-service-text" type="button" data-service-action="conflict" disabled>用同一键改写分钟</button></div></div></section>'
+    + '<section class="studio-service-card studio-service-local" data-studio-service-section="local" aria-labelledby="studio-service-local-title">'
+    + '<div><h2 id="studio-service-local-title" tabindex="-1">在本机运行</h2>'
+    + '<p>解压 ZIP，进入 <code>studio-study-service</code>。使用 Node.js 20 或更新版本。</p></div>'
+    + '<a class="studio-primary studio-service-download" href="' + projectAsset + '" download="拾迹学习记录服务.zip">'
+    + icon('download') + '下载项目 ZIP</a>'
+    + '<pre class="studio-code" tabindex="0">npm test\nnpm start</pre>'
+    + '<p>启动后访问 ' + link('http://127.0.0.1:4190/', '127.0.0.1:4190')
+    + '，学习记录保存在 <code>data/study-records.json</code>。</p></section>'
+    + '<section class="studio-service-card" data-studio-service-section="checks" aria-labelledby="studio-service-check-title">'
+    + '<h2 id="studio-service-check-title" tabindex="-1">验收与扩展</h2><ol class="studio-service-checks">'
+    + '<li><strong>提交与重发</strong><span>第一次返回 201。重发返回 200，同一条记录的编号和总时长保持一致。</span></li>'
+    + '<li><strong>核对冲突</strong><span>用同一个请求键提交不同的分钟数，应返回 409。刷新列表后，原记录仍可读取。</span></li>'
+    + '<li><strong>重启后核对</strong><span>停止服务再运行 <code>npm start</code>，仍能在页面读到先前记录。</span></li>'
+    + '<li><strong>交付一项扩展</strong><span>增加按任务名称筛选，写一个用例核对没有命中的情况，把结果和启动方法写入 README。</span></li></ol>'
+    + '<div class="studio-service-links">' + link('#/learn/cs-api-delivery/cs-api-delivery-contract', '学后端接口与应用部署 ' + icon('arrow'), 'studio-secondary')
+    + link('#/computer/deployment', '查看交付课程路线 ' + icon('arrow'), 'studio-secondary') + '</div></section></div></div>';
+}
+
+export function mountStudyServiceProject(root, signal) {
+  const form = root.querySelector('[data-studio-service-form]');
+  const request = root.querySelector('[data-studio-service-request]');
+  const response = root.querySelector('[data-studio-service-response]');
+  const status = root.querySelector('[data-studio-service-status]');
+  const total = root.querySelector('[data-studio-service-total]');
+  const repeat = root.querySelector('[data-service-action="repeat"]');
+  const conflict = root.querySelector('[data-service-action="conflict"]');
+  const model = createStudyServiceDemo();
+
+  function display(result) {
+    const { method, request: posted, body, count, status: code, total: minutes } = result;
+    request.textContent = method + ' /api/records'
+      + (posted ? '\nIdempotency-Key: ' + posted.key + '\n\n' + JSON.stringify(posted.body, null, 2) : '');
+    response.textContent = JSON.stringify(body, null, 2);
+    status.textContent = demoStatusLabels.get(code);
+    status.dataset.status = String(code);
+    total.textContent = count + ' 条记录 · 共 ' + minutes + ' 分钟';
+    repeat.disabled = conflict.disabled = !model.canReplay;
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    display(model.add(String(data.get('task')), Number(data.get('minutes'))));
+  }, { signal });
+
+  root.addEventListener('click', event => {
+    const action = event.target.closest('[data-service-action]')?.dataset.serviceAction;
+    if (action === 'repeat' && model.canReplay) display(model.repeat());
+    if (action === 'conflict' && model.canReplay) display(model.changeWithSameKey());
+    if (action === 'list') display(model.list());
+
+    const jump = event.target.closest('[data-studio-service-jump]');
+    if (!jump) return;
+    const next = root.querySelector('[data-studio-service-section="' + jump.dataset.studioServiceJump + '"] h2');
+    if (!next) return;
+    for (const button of root.querySelectorAll('[data-studio-service-jump]')) {
+      if (button === jump) button.setAttribute('aria-current', 'location');
+      else button.removeAttribute('aria-current');
+    }
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: 'start' });
+  }, { signal });
+}

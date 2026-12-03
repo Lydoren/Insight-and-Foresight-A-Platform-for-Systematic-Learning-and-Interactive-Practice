@@ -72,9 +72,9 @@ test('用独立累计边界功及储热量核对同步推进与异步误差', ()
 });
 
 test('物理补实均挂到既有章节，每条都有三道可判答案与解析', () => {
-  assert.equal(units.length, 17);
+  assert.equal(units.length, 23);
   assert.equal(new Set(units.map(u => `${u.chapterId}/${u.title}`)).size, units.length);
-  assert.equal(new Set(units.map(u => u.chapterId)).size, 15);
+  assert.equal(new Set(units.map(u => u.chapterId)).size, 21);
   for (const u of units) {
     const course = courses.find(c => c.subject === 'physics' && c.chapters.some(h => h.id === u.chapterId));
     assert.ok(course, u.chapterId);
@@ -578,7 +578,10 @@ test('串联回路关源后的读数与功率积分、扫频带宽和过阻尼�
 
 
 test('新单元的匹配、霍尔和低阻读数能逐项独立复算', () => {
-  const [line, hall, kelvin] = units.slice(-3);
+  const find = chapter => units.find(unit => unit.chapterId === chapter);
+  const line = find('physics-transmission-lines-matching-and-power');
+  const hall = find('physics-electronic-materials-drift-diffusion');
+  const kelvin = find('circuit-measurement');
   const expected = unit => unit.questions.map(q => q.choices[q.answer]);
   const zMatch = Math.sqrt(200*50);
   assert.equal(expected(line)[0], zMatch+' Ω');
@@ -601,4 +604,53 @@ test('新单元的匹配、霍尔和低阻读数能逐项独立复算', () => {
   const positive = .010*twoWire + 20e-6;
   const negative = -.010*twoWire + 20e-6;
   assert.ok(Math.abs((positive-negative)/.020-twoWire)<1e-12);
+});
+
+
+test('可逆活塞依照独立压强积分和理想气体状态方程复算', () => {
+  const unit=units.find(u=>u.chapterId==='physics-thermodynamics-heat-capacity-adiabatic');
+  const V0=2, p0=100, gamma=1.4;
+  const numerical=(end, exponent)=>{
+    const h=(end-V0)/20000;
+    let work=0;
+    for (let i=0;i<20000;i++) work+=h*p0*(V0/(V0+(i+.5)*h))**exponent;
+    return work;
+  };
+  assert.ok(Math.abs(numerical(4,1)-138.6294)<.001);
+  assert.ok(Math.abs(numerical(4,gamma)-121.0709)<.001);
+  assert.ok(Math.abs(numerical(1,gamma)+159.754)<.001);
+  const endpointPressure=p0*(V0/4)**gamma;
+  assert.equal((300*(endpointPressure*4)/(p0*V0)).toFixed(1),'227.4');
+  assert.deepEqual(unit.questions.map(({choices,answer})=>choices[answer]),['约 138.6 J','227.4 K','W=0，ΔT=0']);
+});
+
+test('对两束正交入射光逐层投影并单独计算线偏振输入', () => {
+  const unit=units.find(u=>u.chapterId==='physics-wave-optics-polarization');
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+  const project=(a,d)=>d.map(component=>component*dot(a,d));
+  const intensity=(wave,angle)=>{
+    const axes=[[1,0],[Math.cos(angle),Math.sin(angle)],[0,1]];
+    const last=axes.reduce(project,wave);
+    return dot(last,last);
+  };
+  const unpolarized=(I,angle)=>intensity([Math.sqrt(I/2),0],angle)+intensity([0,Math.sqrt(I/2)],angle);
+  assert.ok(Math.abs(unpolarized(100,Math.PI/4)-12.5)<1e-10);
+  assert.ok(Math.abs(unpolarized(80,Math.PI/6)-unpolarized(80,Math.PI/3))<1e-10);
+  assert.ok(Math.abs(intensity([Math.sqrt(80),0],Math.PI/4)-20)<1e-10);
+  assert.deepEqual(unit.questions.map(({choices,answer})=>choices[answer]),['12.5 W/m²','不变','20 W/m²']);
+});
+
+test('用角动量冲量账和转速平方分别核算同轴接合', () => {
+  const unit=units.find(u=>u.chapterId==='physics-rotation-angular-momentum');
+  const finish=(i1,i2,w1,w2,impulse=0)=>{
+    const initial=i1*w1**2/2+i2*w2**2/2;
+    const velocity=(i1*w1+i2*w2+impulse)/(i1+i2);
+    return [velocity,initial-(i1+i2)*velocity**2/2];
+  };
+  assert.deepEqual(finish(.02,.02,10,-10),[0,2]);
+  const [w, loss]=finish(.04,.02,12,0);
+  assert.ok(Math.abs(w-8)<1e-10);
+  assert.ok(Math.abs(loss-.96)<1e-10);
+  assert.ok(Math.abs(finish(.04,.02,12,0,-.06)[0]-7)<1e-10);
+  assert.deepEqual(unit.questions.map(({choices,answer})=>choices[answer]),['8 rad/s','2 J','7 rad/s']);
 });

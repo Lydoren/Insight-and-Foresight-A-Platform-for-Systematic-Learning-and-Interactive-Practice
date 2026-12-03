@@ -211,7 +211,8 @@ export const newCourses = [
 
 const labBindings = {
   'calculus-integral': 'integral', 'fixed-iteration': 'descent', 'cs-algorithms-application': 'stack',
-  'algorithms-graph': 'bfs', 'database-keys': 'hash', 'systems-process': 'scheduler',
+  'algorithms-graph': 'bfs', 'database-keys': 'hash', 'database-query': 'sqlWorkbench',
+  'database-transaction': 'transactionReplay', 'systems-process': 'scheduler',
   'physics-motion-application': 'projectile', 'optics-lens': 'lens', 'physics-thermal-application': 'cooling',
   'data-quality-application': 'histogram', 'confidence-interval': 'confidence', 'residual-pattern': 'outlier', 'confusion-matrix': 'confusion',
 };

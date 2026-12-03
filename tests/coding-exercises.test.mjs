@@ -1,0 +1,692 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { codingExercises } from '../src/content/coding-exercises.js';
+import {
+  computerChapterIds, computerKnowledgeIds, computerLabIds, computerProjectIds,
+} from '../src/content/computer-roadmap.js';
+import { courses, knowledge, projects } from '../src/content/index.js';
+import { labDefinitions } from '../src/labs/index.js';
+import { labLessons } from '../src/labs/course-labs.js';
+import { triangleRaster } from '../src/labs/bench-triangle-raster.js';
+import {
+  hashIndexCodingCase, hashIndexCodingHref, hashIndexExerciseId,
+  knapsackCodingCase, knapsackCodingHref, knapsackExerciseId,
+  pathCodingCase, pathCodingHref, pathExerciseId,
+  priorityQueueCodingCase, priorityQueueCodingHref, priorityQueueExerciseId,
+  readLabCodingCase, readSchedulingCodingCase, storeCompilerCodingCase, storeSchedulingCodingCase, storeTransactionCodingCase,
+  projectionCodingCase, projectionCodingHref, projectionExerciseId,
+  reductionCodingCase, reductionCodingHref, reductionExerciseId, reductionReplayParameters,
+  searchBenchmarkCodingCase, searchBenchmarkCodingHref, searchBenchmarkExerciseId,
+  searchCodingReplay, storeSearchCodingCase, utf8CodingCase, utf8CodingHref, utf8CodingReplay, utf8ExerciseId,
+  sensorLogExerciseId,
+  stableSortCodingCase, stableSortCodingHref, stableSortExerciseId,
+  thresholdCodingCase, thresholdCodingHref, thresholdExerciseId,
+} from '../src/tools/coding-lab-bridge.js';
+import { algorithmTraces, readTraceInput, readTraceLink, traceModes } from '../src/tools/algorithm-workbench.js';
+import { analyzeExpression } from '../src/tools/expression-compiler.js';
+import { decodeHashIndex, encodeHashIndex } from '../src/tools/hash-index.js';
+import { decodePriorityQueue, encodePriorityQueue } from '../src/tools/priority-queue.js';
+import { decodeSearchEvidence, encodeSearchEvidence } from '../src/tools/search-benchmark.js';
+import { decodeThresholdReplay, encodeThresholdReplay, summarizeThreshold } from '../src/tools/threshold-evaluation.js';
+import { codingWorkspacePage } from '../src/pages/coding-workspace.js';
+import { customInputLimit, readCustomCodeInput } from '../src/tools/coding-workspace.js';
+
+test('并行练习用同一个样本地址恢复输入、工人数与真实实验读数', () => {
+  const exercise = codingExercises.find(item => item.id === reductionExerciseId);
+  for (const [sizeMode, index] of [['odd', 0], ['power', 1]]) {
+    const settings = { exponent: 3, workers: 2, sizeMode };
+    const href = reductionCodingHref(settings);
+    const token = href.split('/').at(-1);
+    const record = reductionCodingCase(token);
+    assert.equal(href, '#/code/' + reductionExerciseId + '/trace/3-2-' + sizeMode);
+    assert.deepEqual(record.input, exercise.cases[index].input);
+    assert.deepEqual(record.expected, exercise.cases[index].expected);
+    assert.deepEqual(reductionReplayParameters(record.replay.href.split('/').at(-1)), settings);
+    assert.match(codingWorkspacePage(reductionExerciseId, true, token), /运行当前归约设置/u);
+  }
+  assert.doesNotMatch(codingWorkspacePage(reductionExerciseId), /运行当前归约设置/u);
+  assert.equal(reductionCodingCase('3-9-odd'), null);
+  assert.equal(reductionCodingCase('3-2-odd\n'), null);
+});
+
+test('稳定排序保留同组工单及原位置，回放落在两种排序的终帧', () => {
+  const input = readTraceInput('sort', '4，-1，4, 0, -1');
+  const [, route, exerciseId, marker, token] = stableSortCodingHref(input).split('/');
+  assert.equal(route, 'code');
+  assert.equal(exerciseId, stableSortExerciseId);
+  assert.equal(marker, 'trace');
+  const record = stableSortCodingCase(token);
+  assert.deepEqual(record.input.orders, [
+    { id: 'T1', priority: 4 }, { id: 'T2', priority: -1 }, { id: 'T3', priority: 4 },
+    { id: 'T4', priority: 0 }, { id: 'T5', priority: -1 },
+  ]);
+  assert.deepEqual(record.expected, ['T2', 'T5', 'T4', 'T1', 'T3']);
+  const replay = readTraceLink('sort', record.replay.href.split('/').at(-1));
+  assert.deepEqual(replay.input, input);
+  const pair = algorithmTraces('sort', replay.input);
+  assert.equal(replay.step, Math.max(...pair.map(frames => frames.length)) - 1);
+  for (const frames of pair) {
+    assert.deepEqual(frames.at(-1).values.map(({ index }) => record.input.orders[index].id), record.expected);
+  }
+  assert.match(codingWorkspacePage(exerciseId, true, token), /运行本次排序工单/u);
+  assert.doesNotMatch(codingWorkspacePage(exerciseId), /运行本次排序工单/u);
+  assert.equal(stableSortCodingCase('%'), null);
+  assert.equal(stableSortCodingCase(encodeURIComponent(JSON.stringify([input.input, '', 1]))), null);
+});
+
+test('校园路线练习与独立枚举和双轨迹终帧一致', () => {
+  const exercise = codingExercises.find(item => item.id === pathExerciseId);
+  for (const item of exercise.cases) {
+    const routeLengths = [];
+    const routeCosts = [];
+    function visit(current, visited, accumulatedCost) {
+      if (current === 'E') {
+        routeLengths.push(visited.length - 1);
+        routeCosts.push(accumulatedCost);
+        return;
+      }
+      for (const { a, b, weight } of item.input.edges) {
+        const next = current === a ? b : current === b ? a : null;
+        if (next && !visited.includes(next)) visit(next, [...visited, next], accumulatedCost + weight);
+      }
+    }
+    visit('A', ['A'], 0);
+    assert.deepEqual(item.expected, {
+      fewestHops: routeLengths.length ? Math.min(...routeLengths) : null,
+      leastCost: routeCosts.length ? Math.min(...routeCosts) : null,
+    }, item.label);
+    const graph = readTraceInput('path', item.input.edges.map(({ a, b, weight }) => a + '-' + b + ':' + weight).join(', '));
+    const [hash, route, exerciseId, marker, token] = pathCodingHref(graph).split('/');
+    assert.deepEqual([hash, route, exerciseId, marker], ['#', 'code', pathExerciseId, 'trace']);
+    const record = pathCodingCase(token);
+    assert.deepEqual(record.input, { edges: graph.edges });
+    assert.deepEqual(record.expected, item.expected);
+    assert.ok(record.replay.href.startsWith('#/algorithm-workbench/path/'));
+    const replay = readTraceLink('path', record.replay.href.split('/').at(-1));
+    assert.deepEqual(replay.input, graph);
+    assert.equal(replay.step, Math.max(...algorithmTraces('path', graph).map(frames => frames.length)) - 1);
+    assert.match(codingWorkspacePage(pathExerciseId, true, token), /运行本次校园路线/u);
+  }
+  assert.equal(pathCodingCase('%'), null);
+  assert.equal(pathCodingCase(encodeURIComponent(JSON.stringify(['A-E:1', '', 1]))), null);
+  assert.equal(pathCodingCase(encodeURIComponent(JSON.stringify(['e-a:01', '', 0]))), null);
+  assert.equal(pathCodingCase(encodeURIComponent(JSON.stringify(['A-B:1, B-A:2', '', 0]))), null);
+  assert.doesNotMatch(codingWorkspacePage(pathExerciseId, true, '%'), /运行本次校园路线/u);
+  assert.doesNotMatch(codingWorkspacePage(pathExerciseId), /运行本次校园路线/u);
+});
+
+test('背包工作台交接同组清单和容量，保留重复物品与零容量', () => {
+  const samples = [
+    { text: ' 2:5，2:5  1:1 ', capacity: '04', expected: 10 },
+    { text: '2:5 2:5 1:1', capacity: '0', expected: 0 },
+    { text: '2:5', capacity: '4', expected: 5 },
+  ];
+  for (const sample of samples) {
+    const input = readTraceInput('knapsack', sample.text, sample.capacity);
+    const [hash, route, exerciseId, marker, token] = knapsackCodingHref(input).split('/');
+    assert.deepEqual([hash, route, exerciseId, marker], ['#', 'code', knapsackExerciseId, 'trace']);
+    const record = knapsackCodingCase(token);
+    assert.deepEqual(record.input, {
+      capacity: Number(sample.capacity),
+      items: input.items.map(({ weight, value }) => ({ weight, value })),
+    });
+    assert.equal(record.expected, sample.expected);
+    assert.ok(record.replay.href.startsWith('#/algorithm-workbench/knapsack/'));
+    const replay = readTraceLink('knapsack', record.replay.href.split('/').at(-1));
+    assert.deepEqual(replay.input, input);
+    const pair = algorithmTraces('knapsack', replay.input);
+    assert.equal(replay.step, Math.max(...pair.map(trace => trace.length)) - 1);
+    assert.deepEqual(pair.map(trace => trace.at(-1).best), [sample.expected, sample.expected]);
+    assert.match(codingWorkspacePage(exerciseId, true, token), /运行本次限重清单/u);
+  }
+  assert.equal(knapsackCodingCase(encodeURIComponent(JSON.stringify(['2:5', '04', 0]))), null);
+  assert.equal(knapsackCodingCase(encodeURIComponent(JSON.stringify(['2:5', '4', 2]))), null);
+  assert.equal(knapsackCodingCase(encodeURIComponent(JSON.stringify(['2:5', '-1', 0]))), null);
+  assert.doesNotMatch(codingWorkspacePage(knapsackExerciseId), /运行本次限重清单/u);
+});
+
+test('稳定任务队列保留同组操作、同级顺序和可复用的编号', () => {
+  const exercise = codingExercises.find(item => item.id === priorityQueueExerciseId);
+  for (const item of exercise.cases) {
+    const { operations } = item.input;
+    const waiting = [];
+    const popped = [];
+    for (const operation of operations) {
+      if (operation.type === 'push') {
+        waiting.push(operation);
+        continue;
+      }
+      if (!waiting.length) {
+        popped.push(null);
+        continue;
+      }
+      const index = waiting.reduce((best, task, i) => task.priority < waiting[best].priority ? i : best, 0);
+      popped.push(waiting.splice(index, 1)[0].id);
+    }
+    assert.deepEqual(item.expected, popped, item.label);
+    const [hash, route, exerciseId, marker, token] = priorityQueueCodingHref(operations).split('/');
+    assert.deepEqual([hash, route, exerciseId, marker], ['#', 'code', priorityQueueExerciseId, 'trace']);
+    assert.equal(token, encodePriorityQueue(operations));
+    const record = priorityQueueCodingCase(token);
+    assert.deepEqual(record.input, item.input);
+    assert.deepEqual(record.expected, item.expected);
+    assert.ok(record.replay.href.startsWith('#/experiments/priorityQueue/replay/'));
+    assert.deepEqual(decodePriorityQueue(record.replay.href.split('/').at(-1)), operations);
+    const page = codingWorkspacePage(exerciseId, true, token);
+    assert.ok(page.includes('data-coding-sample="' + token + '"'));
+    assert.match(page, /运行本次任务序列/u);
+  }
+  const token = encodePriorityQueue(exercise.cases[0].input.operations);
+  const lowerCaseId = encodeURIComponent(decodeURIComponent(token).replace('Z3', 'z3'));
+  assert.throws(() => priorityQueueCodingHref([]), RangeError);
+  assert.equal(priorityQueueCodingCase(lowerCaseId), null);
+  assert.equal(priorityQueueCodingCase('%'), null);
+  assert.equal(priorityQueueCodingCase(undefined), null);
+  assert.doesNotMatch(codingWorkspacePage(priorityQueueExerciseId, true, '%'), /运行本次任务序列/u);
+  assert.doesNotMatch(codingWorkspacePage(priorityQueueExerciseId), /运行本次任务序列/u);
+});
+
+test('快递柜索引练习和实验返回一致的探查数、槽号和查询结果', () => {
+  const exercise = codingExercises.find(item => item.id === hashIndexExerciseId);
+  for (const item of exercise.cases) {
+    const { capacity, operations } = item.input;
+    const live = new Map();
+    const used = new Set();
+    const report = operations.map(operation => {
+      const order = Array.from({ length:capacity }, (_, index) => (operation.key % capacity + capacity + index) % capacity);
+      const hit = order.findIndex(slot => live.get(slot)?.key === operation.key);
+      const empty = order.findIndex(slot => !used.has(slot));
+      const probes = hit >= 0 ? hit + 1 : empty >= 0 ? empty + 1 : capacity;
+      const match = hit >= 0 ? order[hit] : undefined;
+      if (operation.type === 'get') return { probes, result:live.get(match)?.value ?? null };
+      if (operation.type === 'delete') return { probes, result:live.delete(match) };
+      const target = match ?? order.slice(0, probes).find(slot => !live.has(slot));
+      if (target !== undefined) {
+        used.add(target);
+        live.set(target, operation);
+      }
+      return { probes, result:target ?? null };
+    });
+    assert.deepEqual(item.expected, report, item.label);
+    const [hash, route, exerciseId, marker, token] = hashIndexCodingHref(item.input).split('/');
+    assert.deepEqual([hash, route, exerciseId, marker], ['#', 'code', hashIndexExerciseId, 'trace']);
+    assert.equal(token, encodeHashIndex(item.input));
+    const record = hashIndexCodingCase(token);
+    assert.deepEqual(record.input, item.input);
+    assert.deepEqual(record.expected, item.expected);
+    assert.equal(record.replay.href, '#/experiments/hashIndex/replay/' + token);
+    assert.deepEqual(decodeHashIndex(record.replay.href.split('/').at(-1)), item.input);
+    const page = codingWorkspacePage(exerciseId, true, token);
+    assert.ok(page.includes('data-coding-sample="' + token + '"'));
+    assert.match(page, /运行本次索引操作/u);
+  }
+  const [capacity, commands] = JSON.parse(decodeURIComponent(encodeHashIndex(exercise.cases[0].input)));
+  assert.throws(() => hashIndexCodingHref({ capacity:2, operations:[] }), RangeError);
+  assert.equal(hashIndexCodingCase(encodeURIComponent(JSON.stringify([capacity, commands + '\n']))), null);
+  assert.equal(hashIndexCodingCase('%'), null);
+  assert.equal(hashIndexCodingCase(undefined), null);
+  assert.doesNotMatch(codingWorkspacePage(hashIndexExerciseId, true, '%'), /运行本次索引操作/u);
+  assert.doesNotMatch(codingWorkspacePage(hashIndexExerciseId), /运行本次索引操作/u);
+});
+
+test('实测配对保留轮次顺序，候选计入准备时间并原样回放证据', () => {
+  const config = { size:128, queries:16, seed:37, distribution:'duplicates', targets:'mixed', pairs:4 };
+  const rounds = [
+    { order:'AB', linear:9, build:3, binary:5 },
+    { order:'BA', linear:2, build:1, binary:1 },
+    { order:'AB', linear:1000000000, build:1000000000, binary:1000000000 },
+    { order:'BA', linear:21, build:4, binary:14 },
+  ];
+  const evidence = { config, rounds };
+  const [hash, route, id, marker, token] = searchBenchmarkCodingHref(evidence).split('/');
+  assert.deepEqual([hash, route, id, marker], ['#', 'code', searchBenchmarkExerciseId, 'trace']);
+  assert.equal(token, encodeSearchEvidence(evidence));
+  const record = searchBenchmarkCodingCase(token);
+  assert.deepEqual(record.input, { baseline:[9, 2, 1000000000, 21], candidate:[8, 2, 2000000000, 18], unit:'us' });
+  assert.deepEqual(record.expected, { medianDelta:-0.5, faster:2, equal:1, slower:1 });
+  assert.equal(record.replay.href, '#/experiments/searchBenchmark/replay/' + token);
+  assert.deepEqual(decodeSearchEvidence(record.replay.href.split('/').at(-1)), evidence);
+  const page = codingWorkspacePage(id, true, token);
+  assert.ok(page.includes('data-coding-sample="' + token + '"'));
+  assert.match(page, /运行本次实测配对/u);
+  assert.equal(searchBenchmarkCodingCase('%'), null);
+  assert.equal(searchBenchmarkCodingCase(encodeURIComponent(decodeURIComponent(token) + ' ')), null);
+  assert.equal(searchBenchmarkCodingCase(undefined), null);
+  assert.doesNotMatch(codingWorkspacePage(id, true, '%'), /运行本次实测配对/u);
+  assert.doesNotMatch(codingWorkspacePage(id), /运行本次实测配对/u);
+});
+
+function thresholdAuditReference({ rows, threshold, fpCost, fnCost }) {
+  function counts(subset) {
+    const predictedPositive = subset.filter(row => row.score >= threshold);
+    const predictedNegative = subset.filter(row => row.score < threshold);
+    const tp = predictedPositive.filter(row => row.actual === 1).length;
+    const fp = predictedPositive.length - tp;
+    const tn = predictedNegative.filter(row => row.actual === 0).length;
+    const fn = predictedNegative.length - tn;
+    return { tp, fp, tn, fn, cost:fp * fpCost + fn * fnCost };
+  }
+  return {
+    overall: counts(rows),
+    groups: ['web', 'mail'].map(group => ({ group, ...counts(rows.filter(row => row.group === group)) })),
+  };
+}
+
+test('阈值核算覆盖边界分数、空渠道、两类误判和加权总成本', () => {
+  const exercise = codingExercises.find(item => item.id === thresholdExerciseId);
+  assert.equal(exercise.level, 'research');
+  for (const item of exercise.cases) {
+    assert.deepEqual(item.expected, thresholdAuditReference(item.input), item.label);
+  }
+});
+
+test('校准和锁定测试的阈值、成本与原样本通过代码和回放链接往返', () => {
+  const base = { threshold:60, fpCost:1, fnCost:3 };
+  for (const [caseId, split, expectedOverall] of [
+    ['steady', 'validation', { tp:6, fp:1, tn:5, fn:0, cost:1 }],
+    ['shift', 'test', { tp:5, fp:2, tn:4, fn:1, cost:5 }],
+  ]) {
+    const config = { caseId, ...base, split };
+    const [hash, route, id, marker, token] = thresholdCodingHref(config).split('/');
+    assert.deepEqual([hash, route, id, marker], ['#', 'code', thresholdExerciseId, 'trace']);
+    assert.equal(token, encodeThresholdReplay(config));
+    const record = thresholdCodingCase(token);
+    assert.deepEqual(record.input, { rows:summarizeThreshold(config).rows, ...base });
+    assert.ok(record.input.rows.every(row => Object.keys(row).length === 4));
+    assert.deepEqual(record.expected, thresholdAuditReference(record.input));
+    assert.deepEqual(record.expected.overall, expectedOverall);
+    assert.equal(record.replay.href, '#/experiments/thresholdEvaluation/replay/' + token);
+    assert.deepEqual(decodeThresholdReplay(record.replay.href.split('/').at(-1)), config);
+    const page = codingWorkspacePage(id, true, token);
+    assert.ok(page.includes('data-coding-sample="' + token + '"'));
+    assert.match(page, /运行本次阈值样本/u);
+  }
+  assert.throws(() => thresholdCodingHref({ caseId:'steady', ...base, split:'validation', threshold:-1 }), RangeError);
+  assert.equal(thresholdCodingCase('%'), null);
+  assert.equal(thresholdCodingCase(undefined), null);
+  assert.doesNotMatch(codingWorkspacePage(thresholdExerciseId, true, '%'), /运行本次阈值样本/u);
+  assert.doesNotMatch(codingWorkspacePage(thresholdExerciseId), /运行本次阈值样本/u);
+});
+
+test('自定义输入保留真实 JSON 数据，并可纠正格式与数值错误',()=>{
+  assert.deepEqual(readCustomCodeInput('{"minutes":[12,8]}'),{input:{minutes:[12,8]}});
+  assert.deepEqual(readCustomCodeInput('null'),{input:null});
+  assert.deepEqual(readCustomCodeInput('[false,0,"字"]'),{input:[false,0,'字']});
+  assert.match(readCustomCodeInput(' ').error,/请输入/);
+  assert.match(readCustomCodeInput('{"minutes":[12,]}').error,/格式/);
+  assert.match(readCustomCodeInput('{"minutes":[1e999]}').error,/数值范围/);
+  assert.match(readCustomCodeInput(' '.repeat(customInputLimit+1)).error,/长度/);
+  const html=codingWorkspacePage('study-minutes');
+  assert.ok(html.indexOf('data-code-run="example"')<html.indexOf('data-code-source'));
+  assert.match(html,/data-code-custom-input/);
+});
+
+test('每道题顶部可回编程题目录，保留章节练习入口与实验快照', () => {
+  for (const exercise of codingExercises) {
+    const html = codingWorkspacePage(exercise.id);
+    const navigation = html.match(/<nav class="cw-hero-nav"[^>]*>([\s\S]*?)<\/nav>/u)?.[1];
+    assert.match(navigation, /data-coding-catalogue-return href="#\/code\/catalogue"/u, exercise.id);
+    assert.match(navigation, /href="#\/practice\/cs">章节练习/u, exercise.id);
+  }
+  const back = '#/code/catalogue/foundation?query=UTF-8';
+  const trace = codingWorkspacePage('utf8-byte-budget', true, 'accent', { catalogueHref: back });
+  assert.ok(trace.includes('data-coding-catalogue-return href="' + back + '"'));
+  assert.match(trace, /data-coding-sample="accent"/u);
+  assert.match(trace, /运行当前文字/u);
+  assert.match(codingWorkspacePage('unknown-code'), /href="#\/code\/catalogue">返回题目目录/u);
+  assert.match(codingWorkspacePage('study-minutes', false, undefined, { catalogueHref: '#/code/study-minutes' }),
+    /data-coding-catalogue-return href="#\/code\/catalogue"/u);
+});
+
+test('编程练习保留两种学习方式，代码卡片先打开题目目录', async () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { querySelector: () => null } });
+  try {
+    const { practice } = await import('../src/pages/practice.js');
+    const html = practice();
+    const paths = html.match(/<div class="pw-path-choices"[^>]*>([\s\S]*?)<\/section><\/div>/u)?.[1];
+    assert.match(paths, /<h2>写代码解题<\/h2>/u);
+    assert.match(paths, /href="#\/code\/catalogue">打开题目目录/u);
+    assert.match(paths, /<h2>按章节练习<\/h2>/u);
+    assert.match(paths, /data-action="practice-course-focus"\s*>选一门课/u);
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'document', previous);
+    else delete globalThis.document;
+  }
+});
+
+test('编程练习从基础走向算法、系统与科研，每道题有可运行的模板、样例和额外检查', () => {
+  assert.deepEqual([...new Set(codingExercises.map(item => item.level))], ['foundation', 'algorithms', 'systems', 'research']);
+  assert.equal(new Set(codingExercises.map(item => item.id)).size, codingExercises.length);
+
+  for (const item of codingExercises) {
+    assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/u);
+    for (const field of ['title', 'summary', 'task', 'input', 'output']) {
+      assert.ok(item[field].trim(), item.id + '/' + field);
+    }
+    for (const field of ['constraints', 'pseudocode', 'hints']) {
+      assert.ok(item[field].length >= 2, item.id + '/' + field);
+    }
+    assert.match(item.starters.javascript, /^function solve\(input\)/u);
+    assert.match(item.starters.python, /^def solve\(input\):/u);
+
+    const publicCases = item.cases.filter(entry => entry.example);
+    const extraCases = item.cases.filter(entry => !entry.example);
+    assert.ok(publicCases.length >= 2 && extraCases.length >= 3, item.id);
+    assert.equal(new Set(item.cases.map(entry => entry.label)).size, item.cases.length, item.id);
+    assert.equal(new Set(item.cases.map(entry => JSON.stringify(entry.input))).size, item.cases.length, item.id);
+    for (const entry of item.cases) {
+      assert.equal(typeof entry.example, 'boolean', item.id + '/' + entry.label);
+      assert.deepEqual(JSON.parse(JSON.stringify(entry.input)), entry.input, item.id + '/' + entry.label);
+      assert.deepEqual(JSON.parse(JSON.stringify(entry.expected)), entry.expected, item.id + '/' + entry.label);
+    }
+  }
+});
+
+test('编程练习回到实际可读的计算机课程、关联知识点和支持项目', () => {
+  const courseById = new Map(courses.map(course => [course.id, course]));
+  const knownIds = new Set(knowledge.map(node => node.id));
+  const projectIds = new Set(projects.map(project => project.id));
+  for (const item of codingExercises) {
+    const [, , courseId, chapterId] = item.links.lesson.split('/');
+    const nodeId = item.links.graph.split('/').at(-1);
+    const chapter = courseById.get(courseId)?.chapters.find(entry => entry.id === chapterId);
+    assert.ok(chapter && computerChapterIds.has(chapterId), item.id + '/lesson');
+    assert.ok(knownIds.has(nodeId) && computerKnowledgeIds.has(nodeId), item.id + '/graph');
+    assert.ok(chapter.concepts.includes(nodeId), item.id + '/lesson→graph');
+
+    if (item.links.lab === '#/spatial-computing') {
+      assert.equal(item.id, projectionExerciseId);
+      assert.equal(chapter.id, 'cs-graphics-projection');
+    } else if (item.links.lab === '#/algorithm-workbench/sort') {
+      assert.equal(item.id, stableSortExerciseId);
+      assert.ok(traceModes.sort.companionChapters.includes(chapter.id));
+    } else if (item.links.lab === '#/algorithm-workbench/path') {
+      assert.equal(item.id, pathExerciseId);
+      assert.equal(chapter.id, traceModes.path.chapter);
+    } else if (item.links.lab === '#/computer-studio/project/sensor') {
+      assert.equal(item.id, sensorLogExerciseId);
+      assert.equal(chapter.id, 'cs-embedded-greenhouse-logger-case');
+    } else if (item.links.lab && item.links.lab !== '#/reproduce') {
+      const [, route, labId, originMarker, origin] = item.links.lab.split('/');
+      assert.equal(route, 'experiments', item.id + '/lab route');
+      assert.ok(labDefinitions[labId] && computerLabIds.has(labId), item.id + '/lab');
+      if (originMarker) {
+        assert.equal(originMarker, 'from', item.id + '/lab origin marker');
+        assert.equal(origin, nodeId, item.id + '/lab origin');
+        assert.ok(labLessons(labId).some(entry => entry.chapter.id === chapterId), item.id + '/lab→lesson');
+      }
+    }
+    if (item.links.project) {
+      const projectId = item.links.project.split('/').at(-1);
+      assert.ok(projectIds.has(projectId) && computerProjectIds.has(projectId), item.id + '/project');
+    }
+  }
+  const inquiries = codingExercises.filter(item => item.links.lesson.startsWith('#/learn/cs-research-methods/'));
+  assert.deepEqual(inquiries.map(item => item.id), ['paired-timing', 'audit-repeatability']);
+  assert.ok(inquiries.every(item => item.level === 'research'));
+});
+
+test('UTF-8 练习核对逐标量的真实编码长度，覆盖三个临界点及空文本', () => {
+  const exercise = codingExercises.find(item => item.id === utf8ExerciseId);
+  const encoder = new TextEncoder();
+  assert.equal(exercise.level, 'foundation');
+  assert.equal(exercise.links.lesson, '#/learn/cs-computer-use/cs-computer-use-editor');
+  assert.deepEqual(exercise.cases.map(item => item.expected.perScalar), [
+    [1, 3, 4], [2, 1, 2], [], [1, 1, 1, 1, 1, 1, 1], [1, 2], [2, 3], [3, 4],
+  ]);
+  for (const { input, expected } of exercise.cases) {
+    assert.deepEqual(expected.perScalar, [...input.text].map(scalar => encoder.encode(scalar).length));
+    assert.equal(expected.totalBytes, encoder.encode(input.text).length);
+  }
+});
+
+test('UTF-8 代码与实验链接靠示例参数重建同一份文字', () => {
+  const accent = utf8CodingCase('accent');
+  assert.equal(accent.input.text, 'ée\u0301');
+  assert.deepEqual(accent.expected, { perScalar: [2, 1, 2], totalBytes: 5 });
+  assert.equal(utf8CodingReplay(accent.input), '#/experiments/textBytes/sample/accent');
+  assert.equal(utf8CodingHref('accent'), '#/code/utf8-byte-budget/trace/accent');
+  assert.equal(utf8CodingCase('toString'), null);
+  assert.equal(utf8CodingHref('missing'), '#/code/utf8-byte-budget');
+  assert.equal(utf8CodingReplay({ text: accent.input.text.normalize('NFC') }), null);
+  assert.match(codingWorkspacePage(utf8ExerciseId, true, 'accent'), /data-coding-sample="accent"/u);
+  assert.match(codingWorkspacePage(utf8ExerciseId, true, 'accent'), /运行当前文字/u);
+  assert.doesNotMatch(codingWorkspacePage(utf8ExerciseId, false, 'accent'), /运行当前文字/u);
+  assert.doesNotMatch(codingWorkspacePage(utf8ExerciseId, true, 'missing'), /运行当前文字/u);
+});
+
+test('空间投影代码链接以场景参数重建输入，刷新后仍可打开同组数据', () => {
+  const config = { object:'pyramid', mode:'orthographic', vertex:4, x:18, yaw:-13, pitch:32, focal:3.6, distance:8.2 };
+  const href = projectionCodingHref(config);
+  const [, , exerciseId, marker, encoded] = href.split('/');
+  assert.equal(exerciseId, projectionExerciseId);
+  assert.equal(marker, 'trace');
+  const data = projectionCodingCase(encoded);
+  assert.equal(data.input.vertices.length, 5);
+  assert.equal(data.input.view.mode, 'orthographic');
+  assert.equal(data.input.view.distance, 8.2);
+  assert.equal(data.expected.at(-1).id, 'A');
+  assert.ok(data.expected.every(({ grid }) => grid.every(Number.isInteger)));
+  assert.equal(data.replay.href, '#/spatial-computing/replay/' + encoded);
+  assert.match(codingWorkspacePage(exerciseId, true, encoded), /运行本次实验顶点/u);
+  assert.doesNotMatch(codingWorkspacePage(exerciseId, true, encoded + '&distance=3'), /运行本次实验顶点/u);
+  assert.equal(projectionCodingCase('object=__proto__'), null);
+});
+
+test('FIFO 缺页案例保留命中时的装入次序，并按真实淘汰逐项核对', () => {
+  const exercise = codingExercises.find(item => item.id === 'page-fault-counter');
+  assert.equal(exercise.level, 'systems');
+  assert.equal(exercise.links.lesson, '#/learn/cs-os/cs-os-working-set');
+  const [three, four, ...extra] = exercise.cases;
+  assert.ok(three.example && four.example);
+  assert.deepEqual(three.input.pages, four.input.pages);
+  assert.deepEqual([three.input.capacity, four.input.capacity], [3, 4]);
+  assert.deepEqual([three.expected.faults, four.expected.faults], [9, 10]);
+  assert.ok(extra.some(item => item.input.pages.length === 0));
+  for (const { input, expected } of exercise.cases) {
+    const loadedAt = new Map();
+    const evicted = [];
+    let faults = 0;
+    for (const [index, page] of input.pages.entries()) {
+      if (loadedAt.has(page)) continue;
+      faults++;
+      if (loadedAt.size === input.capacity) {
+        const oldest = [...loadedAt].reduce((oldestSoFar, entry) => entry[1] < oldestSoFar[1] ? entry : oldestSoFar);
+        evicted.push(oldest[0]);
+        loadedAt.delete(oldest[0]);
+      }
+      loadedAt.set(page, index);
+    }
+    assert.deepEqual({ faults, evicted }, expected, JSON.stringify(input));
+  }
+});
+
+test('像素核对题复用三角网格末帧，并分别计算覆盖差异与重复', () => {
+  const exercise = codingExercises.find(item => item.id === 'raster-coverage-audit');
+  const examples = exercise.cases.filter(entry => entry.example);
+  for (const [index, edgeRule] of ['inclusive', 'inside'].entries()) {
+    const raster = triangleRaster({ side: 2, edgeRule }, 8);
+    assert.deepEqual(examples[index].input.hits, raster.cells.map(cell => cell.owners.length));
+    assert.equal(examples[index].expected.repeated, raster.overlap);
+    assert.equal(examples[index].expected.missing, raster.missed);
+  }
+  for (const { input: { reference, hits }, expected, label } of exercise.cases) {
+    const coveredCells = new Set(hits.flatMap((count, index) => count > 0 ? [index] : []));
+    const referenceCells = new Set(reference.flatMap((covered, index) => covered ? [index] : []));
+    const shared = [...coveredCells].filter(index => referenceCells.has(index)).length;
+    assert.deepEqual({
+      shared,
+      missing: referenceCells.size - shared,
+      extra: coveredCells.size - shared,
+      repeated: hits.filter(count => count > 1).length,
+      union: new Set([...coveredCells, ...referenceCells]).size,
+    }, expected, label);
+  }
+});
+
+test('预约重放和轨迹偏离题锁定截止点、日志次序和最终状态掩盖的错误', () => {
+  const replay = codingExercises.find(item => item.id === 'replay-pickup-deadline');
+  const divergence = codingExercises.find(item => item.id === 'first-replay-divergence');
+  const actionState = { pickup: 'picked-up', cancel: 'cancelled' };
+  const replayPrefix = ({ expiresAt, events }, isExpired) => events.map((_, index) => {
+    const terminal = events.slice(0, index + 1).find(event => isExpired(event.at, expiresAt) || event.action !== 'inspect');
+    if (!terminal) return 'held';
+    return isExpired(terminal.at, expiresAt) ? 'expired' : actionState[terminal.action];
+  });
+  for (const { input, expected, label } of replay.cases) {
+    assert.deepEqual(replayPrefix(input, (time, deadline) => time >= deadline), expected, label);
+  }
+  for (const { input: { reference, candidate }, expected, label } of divergence.cases) {
+    const offsets = Array.from({ length: Math.max(reference.length, candidate.length) }, (_, index) => index);
+    const offset = offsets.find(index => reference[index] !== candidate[index]);
+    assert.deepEqual(offset === undefined ? null : {
+      index: offset, expected: reference[offset] ?? null, actual: candidate[offset] ?? null,
+    }, expected, label);
+  }
+  const deadlineCase = replay.cases[1];
+  assert.equal(replayPrefix(deadlineCase.input, (time, deadline) => time > deadline)[1], 'picked-up');
+  const inspectCase = { expiresAt: 10, events: [9, 10, 11].map(at => ({ at, action: 'inspect' })) };
+  assert.deepEqual({
+    reference: replayPrefix(inspectCase, (time, deadline) => time >= deadline),
+    candidate: replayPrefix(inspectCase, (time, deadline) => time > deadline),
+  }, divergence.cases[0].input);
+});
+
+test('调度日志从各自到达时刻核算响应、周转和实际 CPU 用时', () => {
+  const exercise = codingExercises.find(item => item.id === 'scheduler-log-metrics');
+  assert.equal(exercise.level, 'systems');
+  assert.equal(exercise.links.lab, '#/experiments/scheduler/from/n-cs-os-cpu-scheduling');
+  const [rotation, withIdle, ...extra] = exercise.cases;
+  assert.ok(rotation.example && withIdle.example);
+  assert.deepEqual(rotation.expected.map(item => [item.response,item.turnaround,item.cpu]),
+    [[0,6,3],[2,4,2],[4,5,1]]);
+  assert.deepEqual(withIdle.expected.map(item => [item.response,item.turnaround,item.cpu]),
+    [[0,1,1],[0,7,3]]);
+  assert.ok(extra.some(item => item.input.jobs.length === 0 && item.input.runs.length === 0));
+  for (const { input, expected } of exercise.cases) {
+    const result = input.jobs.map(({id,arrival}) => {
+      const runs = input.runs.filter(run => run.id === id);
+      return {
+        id,
+        response: Math.min(...runs.map(run => run.start)) - arrival,
+        turnaround: Math.max(...runs.map(run => run.end)) - arrival,
+        cpu: runs.reduce((time, run) => time + run.end - run.start, 0),
+      };
+    });
+    assert.deepEqual(result, expected);
+  }
+});
+
+test('表达式栈机的公开样例对应编译实验的实际指令和结果', () => {
+  const exercise = codingExercises.find(item => item.id === 'expression-stack-machine');
+  assert.equal(exercise.level, 'systems');
+  assert.equal(exercise.links.lesson, '#/learn/cs-compilers/cs-compilers-4');
+  const samples = exercise.cases.filter(item => item.example);
+  for (const [index, [source, bindingText]] of [['2 + 3 * 4', ''], ['-(x - 7) / 2', 'x=2']].entries()) {
+    const { bindings, diagnostic, variants } = analyzeExpression(source, bindingText);
+    assert.equal(diagnostic, null);
+    assert.deepEqual({
+      instructions: variants.raw.instructions.map(({ start, end, ...instruction }) => instruction),
+      bindings,
+    }, samples[index].input);
+    assert.deepEqual({ value: variants.raw.result }, samples[index].expected);
+    assert.equal(variants.folded.result, variants.raw.result);
+  }
+});
+
+test('快照练习按实际提交边界返回版本，保留读视图的原有顺序', () => {
+  const exercise = codingExercises.find(item => item.id === 'snapshot-visible-value');
+  assert.equal(exercise.links.lesson, '#/learn/cs-database/database-transaction');
+  assert.equal(exercise.links.lab, '#/experiments/transactionReplay/from/k-database-transaction');
+  assert.deepEqual(exercise.cases[0].expected.map(row => row.commit), [0,4,2,0]);
+  for (const { input, expected } of exercise.cases) {
+    const descending = [...input.versions].sort((a,b) => b.commit - a.commit);
+    const visible = input.snapshots.map(snapshot => descending.find(row => row.commit <= snapshot) ?? null);
+    assert.deepEqual(visible, expected);
+  }
+});
+
+test('调度、编译与事务交接保留各自快照，并限定在相应练习的轨迹入口', () => {
+  assert.equal(readSchedulingCodingCase(), null);
+  const experiment = { input: { jobs: [{ id: 'A', arrival: 0 }], runs: [{ id: 'A', start: 0, end: 2 }] },
+    expected: [{ id: 'A', response: 0, turnaround: 2, cpu: 2 }] };
+  storeSchedulingCodingCase(experiment);
+  experiment.input.runs[0].end = 9;
+  const retrieved = readSchedulingCodingCase();
+  assert.equal(retrieved.input.runs[0].end, 2);
+  assert.equal(retrieved.expected[0].cpu, 2);
+  retrieved.expected[0].cpu = 7;
+  assert.equal(readSchedulingCodingCase().expected[0].cpu, 2);
+  const traceControl = /data-code-run="lab"/u;
+  assert.doesNotMatch(codingWorkspacePage('scheduler-log-metrics'), traceControl);
+  assert.match(codingWorkspacePage('scheduler-log-metrics', true), traceControl);
+  assert.doesNotMatch(codingWorkspacePage('page-fault-counter', true), traceControl);
+  assert.doesNotMatch(codingWorkspacePage('expression-stack-machine', true), traceControl);
+
+  const compiler = { input: { instructions: [{ op: 'PUSH', arg: 7 }], bindings: {} }, expected: { value: 7 } };
+  storeCompilerCodingCase(compiler);
+  compiler.input.instructions[0].arg = 8;
+  assert.deepEqual(readLabCodingCase('expression-stack-machine'), {
+    input: { instructions: [{ op: 'PUSH', arg: 7 }], bindings: {} }, expected: { value: 7 },
+  });
+  assert.equal(readSchedulingCodingCase().expected[0].cpu, 2);
+  assert.match(codingWorkspacePage('scheduler-log-metrics', true), /运行本次调度记录/u);
+  assert.match(codingWorkspacePage('expression-stack-machine', true), /运行本次编译指令/u);
+  assert.doesNotMatch(codingWorkspacePage('expression-stack-machine'), traceControl);
+
+  assert.equal(readLabCodingCase('snapshot-visible-value'), null);
+  const transaction = {
+    input: { versions: [{ commit: 0, value: 200 }], snapshots: [0,0] },
+    expected: [{ commit: 0, value: 200 }, { commit: 0, value: 200 }],
+  };
+  storeTransactionCodingCase(transaction);
+  transaction.input.snapshots.push(2);
+  assert.deepEqual(readLabCodingCase('snapshot-visible-value').input.snapshots, [0,0]);
+  assert.deepEqual(readLabCodingCase('expression-stack-machine').expected, { value: 7 });
+  assert.equal(readSchedulingCodingCase().expected[0].cpu, 2);
+  assert.match(codingWorkspacePage('snapshot-visible-value', true), /运行本次事务快照/u);
+  assert.doesNotMatch(codingWorkspacePage('snapshot-visible-value'), traceControl);
+});
+
+test('课内下一步只链接当前章节配套的代码任务', async () => {
+  const documentDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  const storageDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { querySelector: () => ({}) } });
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => null, setItem() {} } });
+  try {
+    const { lesson } = await import('../src/pages/learning.js');
+    for (const exercise of codingExercises) {
+      const [, , courseId, chapterId] = exercise.links.lesson.split('/');
+      const html = lesson(courseId, chapterId);
+      const hrefs = [...html.matchAll(/href="#\/code\/([a-z0-9-]+)"/gu)].map(match => match[1]);
+      const expectedIds = codingExercises.filter(item => item.links.lesson === exercise.links.lesson).map(item => item.id);
+      assert.deepEqual([...new Set(hrefs)], expectedIds, chapterId);
+      const jumpNav = html.match(/<nav class="lesson-jumps"[^>]*>([\s\S]*?)<\/nav>/u)?.[1];
+      assert.ok(jumpNav?.includes('href="#/code/' + expectedIds[0] + '"'), chapterId);
+    }
+    assert.doesNotMatch(lesson('cs-research-methods', 'cs-research-methods-baseline'), /href="#\/code\//u);
+  } finally {
+    if (documentDescriptor) Object.defineProperty(globalThis, 'document', documentDescriptor); else delete globalThis.document;
+    if (storageDescriptor) Object.defineProperty(globalThis, 'localStorage', storageDescriptor); else delete globalThis.localStorage;
+  }
+});
+
+test('算法工作台与代码题共用当前查找输入与首个命中的约定', () => {
+  const values = [-5, -2, -2, 0, 7];
+  storeSearchCodingCase({ values, target: -2 });
+  values[1] = 8;
+  const caseRecord = readLabCodingCase('first-sensor-reading');
+  assert.deepEqual(caseRecord, { input: { readings: [-5, -2, -2, 0, 7], target: -2 }, expected: 1 });
+  assert.match(codingWorkspacePage('first-sensor-reading', true), /运行当前查找数据/u);
+  assert.doesNotMatch(codingWorkspacePage('first-sensor-reading'), /运行当前查找数据/u);
+
+  for (const input of [caseRecord.input, { readings: [], target: -5 }]) {
+    const href = searchCodingReplay(input);
+    assert.ok(href.startsWith('#/algorithm-workbench/search/'));
+    const trace = readTraceLink('search', href.split('/').at(-1));
+    assert.deepEqual(trace.input.values, input.readings);
+    assert.equal(trace.input.target, input.target);
+    assert.equal(trace.step, 0);
+  }
+});

@@ -1,0 +1,180 @@
+.practice-workbench {
+  --cs-work-ink: #17324c;
+  --cs-work-line: #cbd6df;
+  --cs-work-paper: #fffdfa;
+  --cs-work-gold: #925204;
+  --cs-work-gold-wash: #fff2d8;
+  color: var(--cs-work-ink);
+}
+
+.page.practice-workbench {
+  --practice-ink: var(--cs-work-ink);
+  --practice-line: var(--cs-work-line);
+  --practice-paper: var(--cs-work-paper);
+  --practice-active: #254766;
+  --practice-tab: #eaf0f5;
+}
+
+.practice-workbench .pw-hero {
+  display: block;
+  min-height: 0;
+  margin: 0;
+  padding: 12px 0 5px;
+  background: none;
+}
+
+.practice-workbench .pw-hero h1 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--cs-work-ink);
+  font-family: ZhiweiTitle, NotoSC, serif;
+}
+
+.practice-workbench .pw-hero h1 .icon {
+  width: 46px;
+  height: 46px;
+  padding: 8px;
+  color: var(--cs-work-gold);
+  background: var(--cs-work-gold-wash);
+  border-radius: 50%;
+}
+
+.practice-workbench .pw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 18px;
+  padding-top: 10px;
+}
+
+.practice-workbench .pw-mode-row { margin-top: 0; }
+.practice-workbench .pw-specialty { margin-inline-start: 8px; }
+.practice-workbench .pw-layout {
+  grid-template-columns: minmax(178px, .35fr) minmax(0, 1fr) minmax(192px, .37fr);
+  gap: clamp(14px, 2vw, 26px);
+  align-items: start;
+}
+
+.practice-workbench :is(.pw-directory-title, .pw-study-progress h2, .pw-coach h2) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: var(--cs-work-ink);
+  font-size: 1.13rem;
+}
+
+.practice-workbench :is(.pw-directory-title, .pw-study-progress h2, .pw-coach h2) .icon {
+  color: var(--cs-work-gold);
+}
+
+.practice-workbench .pw-paper {
+  padding: clamp(15px, 2.7vw, 34px);
+  background: var(--cs-work-paper);
+  border: 1px solid var(--cs-work-line);
+  border-radius: 14px;
+}
+
+.practice-workbench .pw-paper .pw-button.primary {
+  background: linear-gradient(180deg, #a7650c, #805002);
+  border-color: #805002;
+  color: white;
+}
+
+.pw-study-progress {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--cs-work-line);
+}
+
+.pw-progress-data {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pw-progress-ring {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-weight: 750;
+  background: radial-gradient(closest-side, var(--cs-work-paper) 78%, transparent 81%),
+    conic-gradient(#ba750e var(--answered), #e1e9f0 0);
+}
+
+.pw-progress-data dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 3px 12px;
+  margin: 0;
+}
+
+.pw-progress-data dd { margin: 0; text-align: right; font-weight: 700; }
+.pw-coach { min-width: 0; padding-top: 18px; }
+.pw-coach > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 342px;
+  object-fit: contain;
+}
+
+.pw-coach-actions {
+  padding: 16px;
+  background: color-mix(in srgb, var(--cs-work-paper) 78%, transparent);
+  border: 1px solid var(--cs-work-line);
+  border-radius: 12px;
+}
+
+.pw-coach .shiji-feedback:empty { display: none; }
+.pw-coach .shiji-feedback { margin: 0 0 10px; font-weight: 650; }
+.pw-coach-link {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 9px 0;
+  color: var(--cs-work-ink);
+  text-align: left;
+  border: 0;
+  border-top: 1px solid var(--cs-work-line);
+  background: transparent;
+}
+.pw-coach-link:hover { color: var(--cs-work-gold); }
+.pw-coach-link .icon { flex: 0 0 auto; color: var(--cs-work-gold); }
+.pw-coach-link .icon:last-child { margin-left: auto; }
+.pw-coach-link strong { display: block; }
+
+.experiments-v4 .exp-catalog-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+}
+.exp-catalog-return .icon { transform: rotate(180deg); }
+
+@media (max-width: 1120px) {
+  .practice-workbench .pw-layout { grid-template-columns: minmax(165px, .32fr) minmax(0, 1fr); }
+  .practice-workbench .pw-coach {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: minmax(95px, .3fr) minmax(0, 1fr);
+    align-items: center;
+    padding-top: 0;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 680px) {
+  .practice-workbench .pw-layout { grid-template-columns: 1fr; }
+  .practice-workbench .pw-directory { padding-inline: 0; border-right: 0; }
+  .practice-workbench .pw-coach { grid-column: 1; }
+  .practice-workbench .pw-hero h1 .icon { width: 36px; height: 36px; }
+}

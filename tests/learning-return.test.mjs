@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rememberLearningOrigin, learningOrigin, captureLearningLink } from '../src/core/learning-return.js';
-import { handleNavigationFocus } from '../src/components/site-navigation.js';
+import { rememberLearningOrigin, learningOrigin, goalLearningOrigin, captureLearningLink } from '../src/core/learning-return.js';
 
 test('课程进入练习保留准确章节来源，返回课程不生成循环入口',()=>{
   const lesson='#/learn/math-numerical/numerical-integral',practice='#/practice/concept/numerical-integral';
@@ -9,6 +8,23 @@ test('课程进入练习保留准确章节来源，返回课程不生成循环�
   assert.deepEqual(learningOrigin(practice),{hash:lesson,title:'数值积分'});
   assert.equal(rememberLearningOrigin(practice,lesson,'配套练习'),false);
   assert.equal(learningOrigin(lesson),null);
+});
+
+test('代码任务记住对应章节，回到章节时不生成循环入口',()=>{
+  const lesson='#/learn/cs-research-methods/cs-research-methods-measurement';
+  const exercise='#/code/paired-timing';
+  assert.equal(rememberLearningOrigin(lesson,exercise,'区分测量噪声与真实差异'),true);
+  assert.deepEqual(learningOrigin(exercise),{hash:lesson,title:'区分测量噪声与真实差异'});
+  assert.equal(rememberLearningOrigin(exercise,lesson,'代码工作台'),false);
+  assert.equal(learningOrigin(lesson),null);
+});
+
+test('从已筛选的代码目录进入题目，保持带标点的查询和方向',()=>{
+  const catalogue='#/code/catalogue/graphics/stage/algorithms/q/sRGB%202.0';
+  const code='#/code/diffuse-lighting';
+  assert.equal(rememberLearningOrigin(catalogue,code,'编程练习目录'),true);
+  assert.deepEqual(learningOrigin(code),{hash:catalogue,title:'编程练习目录'});
+  assert.equal(rememberLearningOrigin(code,catalogue+'/from/diffuse-lighting','代码工作台'),false);
 });
 
 test('章节内跳转、全站目录、外部地址不成为任务来源',()=>{
@@ -38,12 +54,23 @@ test('新窗口点击与全站导航不记录来源，返回入口不覆盖来�
   assert.equal(learningOrigin(anchor.getAttribute()).title,'课程标题');
 });
 
-test('Tab 移出移动菜单时收起，不抢焦点；菜单内移动保持展开',()=>{
-  const original=Object.getOwnPropertyDescriptor(globalThis,'document');
-  const inside={},outside={};const menu={open:true,contains:target=>target===inside};
-  Object.defineProperty(globalThis,'document',{configurable:true,value:{querySelector:()=>menu}});
-  try{
-    handleNavigationFocus({target:inside});assert.equal(menu.open,true);
-    handleNavigationFocus({target:outside});assert.equal(menu.open,false);
-  }finally{if(original)Object.defineProperty(globalThis,'document',original);else delete globalThis.document;}
+test('目标路线可以打开同属课程区的模块，选另一个目标时不加返回链', () => {
+  const goal = '#/computer/path/first-project';
+  const module = '#/computer/deployment';
+  assert.equal(rememberLearningOrigin(goal, module, '第一次独立交付'), true);
+  assert.deepEqual(goalLearningOrigin(module), { hash: goal, title: '第一次独立交付' });
+  assert.equal(rememberLearningOrigin(goal, '#/computer/path/web-release', '第一次独立交付'), false);
+});
+
+test('从目标进入一门课后，同课翻页继续保留原来的目标路线', () => {
+  const goal = '#/computer/path/web-release';
+  const first = '#/learn/route-test-course/start';
+  const next = '#/learn/route-test-course/end';
+  const other = '#/learn/other-test-course/start';
+  rememberLearningOrigin(goal, first, '全栈应用与持续维护');
+  assert.equal(rememberLearningOrigin(first, next, '第一节'), true);
+  assert.deepEqual(goalLearningOrigin(next), { hash: goal, title: '全栈应用与持续维护' });
+  assert.equal(rememberLearningOrigin(next, other, '最后一节'), false);
+  assert.equal(goalLearningOrigin(other), null);
+  assert.equal(rememberLearningOrigin(next, goal, '最后一节'), false);
 });

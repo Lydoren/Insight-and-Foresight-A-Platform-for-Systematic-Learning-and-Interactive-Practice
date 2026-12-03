@@ -14,12 +14,22 @@ for (const course of courses) {
 }
 
 const extraLabChapters = {
+  textBytes: ['cs-cli-project-read-json'],
+  studyMinutes: ['programming-variables', 'programming-functions', 'programming-errors'],
+  cableEcho: ['physics-transmission-lines-pulse-timing', 'physics-transmission-lines-matching-and-power'],
   phasePortrait: ['ode-euler','ode-case'],
   boundaryGrid: ['math-pde-laplace-equation', 'math-pde-cooling-grid-case'],
   externalMerge: ['algorithms-sort'],
+  knapsack: ['cs-algorithm-design-rolling-capacity'],
   windowSpectrum: ['math-fourier-period-and-orthogonality'],
   quarterWaveMatch: ['physics-transmission-lines-reflection-and-load'],
   priorShift: ['class-imbalance'],
+  conjugateGradient: ['math-numerical-linear-conditioning-and-perturbation'],
+  filmInterference: ['optics-refraction'],
+  triangleRaster: ['cs-graphics-projection','cs-graphics-depth-and-color'],
+  sequentialLooks: ['data-experiment-design-error-rates','multiple-comparisons'],
+  kruskalForest: ['cs-graphs-4','cs-graph-algorithms-route-network-audit'],
+  onlineVariance: ['data-grouping','cs-floating-point-cancellation'],
   trendDifference: ['causal-adjustment','data-causality-transfer'],
   outlier: ['residual-pattern'],
   deletedResidual: ['regression-fit', 'data-model-explanation-coefficients'],
@@ -36,17 +46,29 @@ const extraLabChapters = {
   confidence: ['uncertainty-expression'],
   curveCurvature: ['vector-direction', 'math-vector-calculus-space-curves'],
   huffmanBuild: ['cs-trees-5'],
+  priorityQueue: ['cs-trees-4'],
+  hash: ['cs-trees-6'],
+  hashIndex: ['cs-trees-6', 'cs-db-internals-index-selectivity'],
+  searchBenchmark: ['binary-search', 'cs-research-methods-reproduction', 'cs-research-methods-claims'],
+  thresholdEvaluation: ['validation-nested', 'validation-release'],
 
   intervalCoverage: ['validation-nested'],
   functionProjection: ['math-spectral-orthogonal-fit'],
   stateWorkflow: ['database-transaction', 'web-state', 'security-identity'],
+  transactionReplay: ['cs-database-transfer','cs-database-application','cs-software-design-state-invariants',
+    'cs-engineering-application','data-pipeline-reproducible-release'],
+  sqlWorkbench: ['database-keys','cs-data-transfer','data-grouping','cs-db-internals-index-selectivity',
+    'cs-db-internals-join-plans','cs-db-internals-inventory-plan-case','data-pipeline-reproducible-release'],
   lineReflection: ['physics-ac-circuits-series-impedance'],
   spatialInterpolation: ['validation-folds'],
   projection: ['geometry-projection'],
   trig: ['trig-wave'],
+  taylor: ['math-local-approximation-quadratic-correction'],
   bisection: ['numerical-case', 'cs-program-design-interval-case'],
-  scheduler: ['cs-os-cpu-scheduling'],
+  scheduler: ['cs-systems-application'],
+  virtualMemoryTrace: ['cs-os-working-set','cs-memory-6'],
   expressionTrace: ['cs-compilers-3'],
+  compilerTrace: ['cs-compilers-6','cs-language-types-syntax-and-trees'],
   resonance: ['waves-damping'],
   refraction: ['optics-refraction'],
   rc: ['physics-circuits-transfer'],
@@ -101,15 +123,12 @@ export function labsForChapter(chapterId) {
   return labsByChapter.get(chapterId) || [];
 }
 
-// The knapsack model is used by a math lesson and the CS algorithms specialty.
-const equivalentSeriesCourse = { knapsack: 'cs-algorithms' };
-
 function placement(id, subject) {
   const linked = labLessons(id).find(item => item.course.subject === subject);
   if (linked) {
     return { course: linked.course.id, chapter: linked.course.chapters.indexOf(linked.chapter) };
   }
-  return { course: equivalentSeriesCourse[id], chapter: Number.MAX_SAFE_INTEGER };
+  return { course: undefined, chapter: Number.MAX_SAFE_INTEGER };
 }
 
 export function orderedLabStages(subject) {

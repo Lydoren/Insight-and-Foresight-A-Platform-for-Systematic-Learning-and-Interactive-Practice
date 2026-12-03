@@ -1,4 +1,5 @@
 import { esc, icon } from './ui.js';
+import { handleProjectionLessonInteraction, pauseProjectionPlayback } from './projection-lesson.js';
 
 // Reading-session state only. This never marks a lesson or an exercise complete.
 const progress = new Map();
@@ -87,6 +88,11 @@ function showPlaybackState(sequence) {
 }
 
 export function pauseWorkedPlayback() {
+  pauseProjectionPlayback();
+  pauseExamplePlayback();
+}
+
+function pauseExamplePlayback() {
   if (!playback) return;
   const { sequence, timer, doc } = playback;
   playback = undefined;
@@ -133,6 +139,10 @@ function scheduleWorkedAdvance() {
 }
 
 export function handleLessonInteraction(event) {
+  if (handleProjectionLessonInteraction(event)) {
+    pauseExamplePlayback();
+    return true;
+  }
   const zoom = event.target.closest('[data-lesson-plot]');
   if (zoom) {
     const section = zoom.closest('.lesson-demonstration');

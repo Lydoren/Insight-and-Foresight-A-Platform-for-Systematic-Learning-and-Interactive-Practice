@@ -78,26 +78,39 @@ test('every registered course prerequisite is represented by a noncyclic concept
 });
 
 test('normalized multiword queries resolve all selectable neighborhood results and legacy lab actions', async () => {
-  const before = globalThis.document;
+  const before = globalThis.document, beforeLocation = globalThis.location;
+  globalThis.location = { hash: '#/map/neighborhood' };
   globalThis.document = { querySelector: () => null };
   try {
     const { view } = await import('../src/core/context.js');
     const { graph } = await import('../src/pages/knowledge.js');
     const { knowledgeTerms, matchKnowledgeNodes } = await import('../src/tools/knowledge-search.js');
+    const {computerGraphNodes,computerGraphCourses}=await import('../src/content/computer-roadmap.js');
     const snapshot = {...view};
     try {
       assert.deepEqual(knowledgeTerms('  ＲＬＣ   电流 '), ['rlc', '电流']);
       assert.ok(matchKnowledgeNodes(knowledge, courses, {query:'ＲＬＣ  电流',subject:'physics'})
         .some(node => node.id === 'n-physics-ac-circuits-series-resonance'));
-      const matching = matchKnowledgeNodes(knowledge, courses, {query:'微积分'});
+      const matching = matchKnowledgeNodes(computerGraphNodes, computerGraphCourses, {query:'微积分'});
       Object.assign(view, {graphMode:'neighborhood', graphSearch:'微积分', graphSubject:'all', graphNode:null});
       const list = graph();
       assert.match(list,/aria-label="匹配的知识点"/);
       assert.equal((list.match(/data-keep-graph-search="true"/gu)||[]).length,matching.length);
+      globalThis.location.hash='#/map/node/n-math-complex-1';
       Object.assign(view, {graphMode:'network', graphSearch:'', graphSubject:'math', graphNode:'n-math-complex-1'});
-      assert.match(graph(),/href="#\/experiments\/complex"/u);
-      Object.assign(view,{graphMode:'route',graphSearch:'',graphSubject:'all',graphNode:'n-physics-ac-circuits-series-resonance'});
+      assert.match(graph(),/href="#\/experiments\/complex\/from\/n-math-complex-1"/u);
+      globalThis.location.hash='#/map/route/physics';
+      Object.assign(view,{graphMode:'route',graphSearch:'',graphSubject:'physics',graphNode:'n-physics-ac-circuits-series-resonance'});
       assert.match(graph(),/建议先学：<a[^>]*href="#\/learn\/physics-circuits\//u);
+      globalThis.location.hash='#/map/node/n-physics-ac-circuits-sine-and-rms';
+      Object.assign(view, {graphMode:'neighborhood', graphSearch:'', graphSubject:'physics', graphNode:'n-physics-ac-circuits-sine-and-rms'});
+      const circuit = graph();
+      assert.match(circuit, /href="#\/map\/node\/p-circuit-current"/u);
+      assert.doesNotMatch(circuit, /href="#\/map\/node\/a-physics-waves-transfer"/u);
+      globalThis.location.hash='#/map/node/n-physics-electromagnetism-plane-wave-case';
+      const archived = graph();
+      assert.match(archived, /href="#\/learn\/physics-electromagnetism\/physics-electromagnetism-plane-wave-case"/u);
+      assert.match(archived, /href="#\/map\/node\/n-physics-electromagnetism-displacement-current"/u);
     } finally { Object.assign(view, snapshot); }
-  } finally { globalThis.document = before; }
+  } finally { globalThis.document = before; globalThis.location = beforeLocation; }
 });

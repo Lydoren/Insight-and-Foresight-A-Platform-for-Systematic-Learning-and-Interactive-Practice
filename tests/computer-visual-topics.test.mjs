@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { codingExercises } from '../src/content/coding-exercises.js';
+import {
+  availableComputerExperiments, computerVisualTopics, filterComputerExperiments,
+} from '../src/content/computer-visual-data.js';
+
+const spatial = ['spatial-computing','vector','matrix','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'];
+const research = ['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','trainingImputer','bootstrap','confidence','priorShift'];
+const ids = entries => entries.map(({id})=>id);
+
+test('空间与科研专题按学习动作组织，保留每个实验原有分类和锚点', () => {
+  const entries = availableComputerExperiments();
+  const byId = new Map(entries.map(item=>[item.id,item]));
+  const topics = new Map(computerVisualTopics.map(item=>[item.id,item.label]));
+  assert.equal(topics.get('spatial'),'二维／三维空间');
+  assert.equal(topics.get('research'),'科研复现');
+  for (const [topic, expected] of [['spatial',spatial],['research',research]]) {
+    assert.deepEqual(ids(filterComputerExperiments(entries,topic)),expected);
+    for (const id of expected) {
+      const item = byId.get(id);
+      assert.notEqual(item.topic,topic);
+      assert.ok(filterComputerExperiments(entries,item.topic).includes(item),id);
+      assert.ok(item.chapter.startsWith('#/learn/'),id);
+      assert.ok(item.practice.startsWith('#/practice/concept/'),id);
+    }
+  }
+  assert.equal(byId.get('spatial-computing').observation,'#/spatial-computing');
+  assert.equal(byId.get('triangleRaster').observation,'#/experiments/triangleRaster/from/n-cs-graphics-triangle-rasterization');
+  assert.equal(byId.get('searchBenchmark').observation,'#/experiments/searchBenchmark/from/n-cs-research-methods-measurement');
+  assert.equal(byId.get('thresholdEvaluation').observation,'#/experiments/thresholdEvaluation/from/n-data-evaluation-5');
+  assert.equal(byId.get('replicaRead').observation,'#/experiments/replicaRead/from/n-cs-distributed-read-guarantees');
+  assert.equal(byId.get('depthBuffer').observation,'#/experiments/depthBuffer/from/n-cs-graphics-depth-and-color');
+  assert.equal(byId.get('diffuseLighting').observation,'#/experiments/diffuseLighting/from/n-cs-graphics-diffuse-lighting');
+});
+
+test('实验代码链接指向实际题目，筛选与专题、搜索可共同使用', () => {
+  const entries = availableComputerExperiments();
+  const routeKey = href=>href.split('/').slice(0,3).join('/');
+  const exercises = new Map(codingExercises.map(exercise=>['#/code/'+exercise.id,exercise]));
+  for (const entry of filterComputerExperiments(entries,'all','',true)) {
+    const relatedLab = entry.id==='sort' ? '#/algorithm-workbench/sort' : routeKey(entry.observation);
+    const exercise = exercises.get(entry.code);
+    assert.ok(exercise,entry.id);
+    assert.equal(routeKey(exercise.links.lab),relatedLab,entry.id);
+    assert.ok(exercise.cases.length,entry.id);
+  }
+  const matching = (topic,query) => filterComputerExperiments(entries,topic,query,true).map(item=>[item.id,item.code]);
+  assert.deepEqual(matching('spatial',''),[
+    ['spatial-computing','#/code/camera-grid-projection'],['triangleRaster','#/code/raster-coverage-audit'],
+    ['depthBuffer','#/code/depth-buffer-replay'],['diffuseLighting','#/code/diffuse-lighting'],
+  ]);
+  assert.deepEqual(matching('research',''),[
+    ['searchBenchmark','#/code/paired-timing'],['thresholdEvaluation','#/code/ticket-threshold-audit'],
+    ['replicaRead','#/code/replica-read-replay'],
+    ['depthBuffer','#/code/depth-buffer-replay'],
+  ]);
+  assert.deepEqual(matching('spatial','Z-buffer'),[['depthBuffer','#/code/depth-buffer-replay']]);
+  assert.deepEqual(matching('spatial','漫反射'),[['diffuseLighting','#/code/diffuse-lighting']]);
+  assert.deepEqual(matching('research','单调读'),[['replicaRead','#/code/replica-read-replay']]);
+  assert.deepEqual(matching('algorithm','稳定性'),[['sort','#/code/stable-work-order']]);
+  assert.deepEqual(matching('algorithm','有序数组'),[['binary','#/code/first-sensor-reading']]);
+  assert.deepEqual(matching('start','UTF8'),[['textBytes','#/code/utf8-byte-budget']]);
+  assert.deepEqual(matching('research','自助抽样'),[]);
+});
+
+test('目录识别专题中文词、空间分隔符和 UTF8 拼写，约束结果范围', () => {
+  const entries = availableComputerExperiments();
+  for (const query of ['二维/三维','二维／三维','二维三维','二维 3D','2D/3D']) {
+    assert.deepEqual(ids(filterComputerExperiments(entries,'spatial',query)),spatial,query);
+  }
+  for (const query of ['科研','科研实验','科研向']) {
+    assert.deepEqual(new Set(ids(filterComputerExperiments(entries,'all',query))),new Set(research),query);
+  }
+  assert.deepEqual(ids(filterComputerExperiments(entries,'all','图形渲染')),['triangleRaster']);
+  assert.deepEqual(ids(filterComputerExperiments(entries,'all','算法可视化 二分')),['binary','searchBenchmark']);
+  assert.deepEqual(ids(filterComputerExperiments(entries,'systems','算法可视化')),[]);
+  for (const query of ['UTF8','UTF-8','ＵＴＦ８','ＵＴＦ−８']) {
+    assert.deepEqual(ids(filterComputerExperiments(entries,'all',query)),['textBytes'],query);
+  }
+});

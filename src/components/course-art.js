@@ -56,6 +56,10 @@ const advancedArtCourses = [
 ];
 
 const courseExperiment = Object.fromEntries(Object.entries(expansionDefinitions).map(([id, lab]) => [lab.courseId, id]));
+const observatoryArt = {
+  'cs-knowledge-reasoning': ['course-rule-observatory.webp', 632, 149],
+  'cs-local-networks': ['course-switch-observatory.webp', 652, 153],
+};
 
 let artworkInstance = 0;
 function boardArt(courseId, file, index, rows = 3) {
@@ -68,7 +72,12 @@ function boardArt(courseId, file, index, rows = 3) {
     + '<g clip-path="url(#' + clipId + ')"><image href="assets/' + file + '" width="1536" height="1024"/></g></svg>';
 }
 
-export function courseArt(courseId) {
+export function courseArt(courseId,{fallback}={}) {
+  if (Object.hasOwn(observatoryArt, courseId)) {
+    const [file, width, height] = observatoryArt[courseId];
+    return '<svg class="cv-course-illustration" viewBox="0 0 ' + width + ' ' + height + '" aria-hidden="true" focusable="false">'
+      + '<image href="assets/' + file + '" width="' + width + '" height="' + height + '"/></svg>';
+  }
   const advancedIndex = advancedArtCourses.indexOf(courseId);
   if (advancedIndex >= 0) return boardArt(courseId, 'course-advanced-board.jpg', advancedIndex);
   const bridgeIndex = bridgeArtCourses.indexOf(courseId);
@@ -79,7 +88,7 @@ export function courseArt(courseId) {
   if (novelIndex >= 0) return boardArt(courseId, 'course-nov-board.webp', novelIndex);
   if (Object.hasOwn(courseExperiment, courseId)) return advancedMiniSVG(courseExperiment[courseId]);
   const region = Object.hasOwn(courseArtRegions, courseId) ? courseArtRegions[courseId] : null;
-  if (!region) return courseDiagram(courseId) || '<span class="cv-course-art-fallback">' + icon('book') + '</span>';
+  if (!region) return courseDiagram(courseId) || fallback || '<span class="cv-course-art-fallback">' + icon('book') + '</span>';
   const [x, y, width, height] = region.box;
   const clipId = 'course-art-clip-' + courseId + '-' + (++artworkInstance);
   return '<svg class="cv-course-illustration" viewBox="' + region.box.join(' ')
@@ -87,6 +96,6 @@ export function courseArt(courseId) {
     + '<defs><clipPath id="' + clipId + '" clipPathUnits="userSpaceOnUse">'
     + '<rect x="' + x + '" y="' + y + '" width="' + width + '" height="' + height
     + '"/></clipPath></defs><g clip-path="url(#' + clipId + ')">'
-    + '<image href="assets/course-' + region.board + '-board.png" width="1536" height="1024"/>'
+    + '<image href="assets/course-' + region.board + '-board.webp" width="1536" height="1024"/>'
     + '</g></svg>';
 }

@@ -1,0 +1,165 @@
+import { labDefinitions } from '../labs/index.js';
+import { advancedDefinitions } from '../labs/advanced-config.js';
+import { extensionDefinitions } from '../labs/extension-config.js';
+import { labLessons } from '../labs/course-labs.js';
+import { codingExercises } from './coding-exercises.js';
+import { computerKnowledgeIds, computerLabIds } from './computer-roadmap.js';
+
+export const computerVisualTopics = [
+  {id:'all',label:'全部'},
+  {id:'start',label:'计算机入门'},
+  {id:'algorithm',label:'算法与数据结构'},
+  {id:'spatial',label:'二维／三维空间'},
+  {id:'systems',label:'系统与硬件'},
+  {id:'build',label:'开发与数据'},
+  {id:'math',label:'数学基础'},
+  {id:'research',label:'科研复现'},
+];
+
+const curatedTopics = {
+  spatial:['spatial-computing','vector','matrix','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'],
+  research:['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','trainingImputer','bootstrap','confidence','priorShift'],
+};
+const topicSearchTerms = {
+  algorithm:'算法可视化',
+  research:'科研实验 科研向',
+};
+
+const supportingExperiments = {
+  circuit:'systems', rc:'systems', twoPointCalibration:'systems', windowSpectrum:'systems', lineReflection:'systems', cableEcho:'systems',
+  countingProducts:'math', matrix:'math', derivative:'math', function:'math', projection:'math',
+  taylor:'math', descent:'math', leastSquares:'math', surfaceGradient:'math', nodeInterpolation:'math',
+  onlineVariance:'build', groupedValidation:'build',
+};
+const startLabs = new Set(['textBytes','studyMinutes','sliding']);
+const systemLabs = new Set(['cacheAddress','gates','instruction','paging','pipelineCycle','scheduler','virtualMemoryTrace','lru','retry','switchLearning','dnsCache',
+  'deadlockBench','embeddedSampling','prefixForwarding','queueFeedback','lostUpdate','parallelReduction',
+  'distributedQuorum','replicaRead','journalingRecovery','floatRounding']);
+const buildLabs = new Set(['pointingTargets','queryPlan','externalMerge','stateWorkflow','imageConvolution','triangleRaster','depthBuffer','diffuseLighting','hash','eventDeduplication','compilerTrace','transactionReplay','sqlWorkbench','gitMerge']);
+const starterOrder = ['textBytes','studyMinutes','binary','gates','cacheAddress','matrix','ruleInference','stateWorkflow','switchLearning','dnsCache','instruction','scheduler','virtualMemoryTrace','sqlWorkbench','transactionReplay','gitMerge','compilerTrace','sort','searchBenchmark','priorityQueue','hash','hashIndex','kmeans','thresholdEvaluation','circuit','queryPlan','taylor'];
+const labRoute = href => href?.split('/').slice(0,3).join('/');
+
+function linkedCodingExercise(observation) {
+  const route = labRoute(observation);
+  // The sort animation and the algorithm workbench teach the same sorting exercise.
+  const linkedRoute = route === '#/experiments/sort' ? '#/algorithm-workbench/sort' : route;
+  const linked = codingExercises.filter(({links})=>labRoute(links.lab)===linkedRoute);
+  return linked.find(({links})=>links.lab===observation)
+    ?? linked.find(({links})=>links.lab===linkedRoute) ?? linked[0];
+}
+
+function extraTopicsFor(id) {
+  const specialties = Object.keys(curatedTopics).filter(topic=>curatedTopics[topic].includes(id));
+  return id==='hash' ? ['algorithm',...specialties] : specialties;
+}
+
+const spatialCode = linkedCodingExercise('#/spatial-computing');
+export const spatialExperiment = Object.freeze({
+  id:'spatial-computing',
+  label:'空间计算实验室',
+  topic:'build',
+  extraTopics:Object.freeze(extraTopicsFor('spatial-computing')),
+  title:'沿坐标空间追踪一个顶点',
+  course:'计算机图形学基础',
+  intro:'转动摄像机，观察三维模型坐标如何经过透视或正交投影变成二维屏幕坐标。',
+  concept:'n-cs-graphics-coordinate-spaces',
+  description:'空间计算实验室 计算机图形学基础 沿坐标空间追踪一个顶点 二维／三维空间 空间三维 3D 2D 坐标 透视 正交 投影 矩阵 相机 '+(spatialCode?.title??''),
+  observation:'#/spatial-computing',
+  chapter:'#/learn/cs-graphics/cs-graphics-coordinate-spaces',
+  practice:'#/practice/concept/n-cs-graphics-coordinate-spaces',
+  code:spatialCode?'#/code/'+spatialCode.id:null,
+});
+const subjectTopics = { math:'math', physics:'systems', data:'build', cs:'algorithm' };
+const aliases = {
+  ruleInference:'知识表示 正向推理 前向链推理 正向链 正反证据 AI forward chaining 事实 规则',
+  switchLearning:'Ethernet MAC 转发表 交换表 局域网 以太网 交换机 端口 泛洪 单播 广播',
+  dnsCache:'DNS TTL 域名解析 DNS缓存 正向缓存 权威记录 递归解析 站点迁移 发布 切换地址 旧地址 A记录',
+  replicaRead:'分布式 副本读取 会话一致性 会话保证 读己之写 单调读 陈旧读 提交 应用进度 读取下限 离线 故障回放 read-your-writes monotonic reads replica',
+  compilerTrace:'compiler lexer tokenizer parser AST 编译器 词法分析 语法分析 抽象语法树 源码 记号 中间表示 IR 栈指令 操作数栈 常量折叠 语义保持',
+  expressionTrace:'静态类型 类型推导 类型检查 分支求值 类型错误 运行时错误 运行除零 type checker',
+  transactionReplay:'transaction database isolation MVCC snapshot read committed 数据库 事务 并发 隔离 读已提交 不可重复读 固定事务快照 行版本 库存 版本冲突 提交 回滚 写偏斜 写偏差',
+  sqlWorkbench:'SQL SQLite WASM 数据库 查询 筛选 排序 SELECT WHERE ORDER BY JOIN 内连接 左连接 LEFT JOIN 空值 NULL 重复匹配 COUNT 分组汇总 GROUP BY HAVING 执行计划 EXPLAIN QUERY PLAN SCAN SEARCH 索引 报表',
+  virtualMemoryTrace:'virtual memory TLB 快表 地址转换缓存 页表 缺页 page fault 驻留 页框 局部性 页面置换 页面替换 replacement FIFO LRU 权限',
+  textBytes:'Unicode UTF-8 UTF8 字符编码 文件大小',
+  studyMinutes:'第一段代码 零基础 入门 逐行执行 变量 循环 条件 分支 累计 求和 学习用时 伪代码 JavaScript Python',
+  cableEcho:'TDR 时域反射 传输线 电缆 同轴 线缆 回波 开路 短路 端接 匹配 反射系数 示波器 电压 时延 线速 GPIO 传感器验收',
+  kmeans:'K-means kmeans 无监督学习 聚类迭代 最近质心 簇内平方和 SSE 初始质心 分配 更新 空簇',
+  binary:'binary search 有序数组 查找首个位置', sort:'sorting 排序稳定性 比较次数',
+  priorityQueue:'priority queue binary heap min-heap 二叉堆 最小堆 任务排队 排程 堆顶 入队 出队 上浮 下沉 sift 同优先级 先到先服务',
+  hash:'hash table separate chaining 哈希表 散列 链地址法 拉链法 哈希桶 同余 冲突',
+  hashIndex:'hash table hash index open addressing linear probing tombstone 哈希表 散列 开放寻址 线性探测 线性探查 删除标记 墓碑 快递柜 取件码 索引',
+  searchBenchmark:'benchmark paired timing reproducibility binary search linear search performance 查找基准 查找性能 性能研究 配对计时 性能测量 线性查找 顺序查找 二分查找 首个原下标 随机种子 排序索引 构建成本 查询 原始读数 复现实验',
+  thresholdEvaluation:'classification threshold holdout confusion matrix precision recall 分类评估 阈值选择 分类阈值 代价敏感 独立测试 独立检验 留出验证 分组评估 混淆矩阵 误报 漏报 工单分流 网页 邮件',
+  gitMerge:'Git branch merge merge-base commit 分支 提交图 版本控制 版本管理 三方合并 快进 合并冲突 共同祖先 发布验收 回归测试',
+  bfs:'BFS 广搜 图搜索 无权最短路径 FIFO', dfs:'DFS 深搜 图搜索 回溯 LIFO',
+  dfsTimeline:'DFS 图搜索 回溯 时间戳', routingDijkstra:'Dijkstra 图搜索 最短路',
+  cacheAddress:'CPU cache 地址分解 缓存命中 缓存替换',
+  paging:'virtual memory 页表 虚拟内存',
+  scheduler:'CPU scheduling 进程调度 事件回放 时间片 轮转 RR FCFS 先来先服务 甘特图 就绪队列 就绪等待 I/O IO 阻塞 唤醒 首次响应 周转 操作系统',
+  gates:'logic gates 数字电路 逻辑运算', queryPlan:'SQL explain 索引 执行计划',
+  matrix:'linear algebra 线性代数 图形变换', triangleRaster:'rasterization 栅格化 光栅化 图形渲染 三角形 像素覆盖',
+  depthBuffer:'depth buffer Z-buffer 深度缓冲 深度测试 三维遮挡 绘制顺序 片元 等深 光栅化 可见性 正交相机',
+  diffuseLighting:'Lambert diffuse lighting Lambertian 漫反射 朗伯 光源 法线 点积 余弦 线性光量 sRGB 三维光照',
+  taylor:'Taylor 泰勒级数 多项式近似 高等数学',
+  stateWorkflow:'状态机 FSM 流程设计 事务', retry:'ACK 重传 可靠传输',
+};
+export const computerExperimentAliases = id => aliases[id] || '';
+const ordering = id => {
+  const index=starterOrder.indexOf(id);
+  return index < 0 ? starterOrder.length : index;
+};
+
+function topicOf(id, subject) {
+  if(Object.hasOwn(supportingExperiments,id)) return supportingExperiments[id];
+  if(id==='kmeans') return 'algorithm';
+  if(startLabs.has(id)) return 'start';
+  if(systemLabs.has(id)) return 'systems';
+  if(buildLabs.has(id)) return 'build';
+  return subjectTopics[subject];
+}
+
+export function availableComputerExperiments() {
+  const registered = Object.entries(labDefinitions).filter(([id])=>computerLabIds.has(id))
+    .map(([id,item])=>{
+      const lessons=labLessons(id);
+      const visible=lessons.filter(({chapter})=>chapter.concepts.some(id=>computerKnowledgeIds.has(id)));
+      const anchor=visible.find(({course})=>course.subject==='cs')??visible[0]??lessons[0];
+      const title=anchor?.chapter.title??'';
+      const course=anchor?.course.title??'';
+      const concept=anchor?.chapter.concepts.find(id=>computerKnowledgeIds.has(id))??anchor?.chapter.concepts[0]??null;
+      const intro=item.intro??advancedDefinitions[id]?.intro??extensionDefinitions[id]?.intro??'';
+      const topic=topicOf(id,item.subject);
+      const extraTopics=extraTopicsFor(id);
+      const topicLabels=[topic,...extraTopics].flatMap(id=>[
+        computerVisualTopics.find(item=>item.id===id).label, topicSearchTerms[id],
+      ]);
+      const lessonNames=lessons.map(({course,chapter})=>course.title+' '+chapter.title);
+      const observation=concept?'#/experiments/'+id+'/from/'+concept:'#/experiments/'+id;
+      const exercise=linkedCodingExercise(observation);
+      const description=[item.label,...topicLabels,intro,id,computerExperimentAliases(id),...lessonNames,exercise?.title].filter(Boolean).join(' ');
+      return {
+        id, label:item.label, topic, extraTopics, title, course, intro, concept, description, observation,
+        chapter:anchor?'#/learn/'+anchor.course.id+'/'+anchor.chapter.id:null,
+        practice:concept?'#/practice/concept/'+concept:null,
+        code:exercise?'#/code/'+exercise.id:null,
+      };
+    }).sort((left,right)=>ordering(left.id)-ordering(right.id));
+  return [spatialExperiment,...registered];
+}
+
+export function filterComputerExperiments(entries, topic='all', search='', codeOnly=false) {
+  const words=normalizeSearch(search).trim().split(/\s+/u).filter(Boolean);
+  const results=entries.filter(item=>{
+    if(topic!=='all'&&item.topic!==topic&&!item.extraTopics?.includes(topic)) return false;
+    if(codeOnly&&!item.code) return false;
+    const description=normalizeSearch(item.description??[item.label,item.title,item.course,item.intro].join(' '));
+    return words.every(word=>description.includes(word));
+  });
+  const order=Object.hasOwn(curatedTopics,topic)?curatedTopics[topic]:null;
+  return order ? results.sort((left,right)=>order.indexOf(left.id)-order.indexOf(right.id)) : results;
+}
+
+function normalizeSearch(value) {
+  return String(value).normalize('NFKC').toLocaleLowerCase().replace(/[‐‑–—−]/gu,'-')
+    .replace(/(?:二维|2d)\s*(?:[/、与和]\s*)?(?:三维|3d)/gu,'二维/三维');
+}

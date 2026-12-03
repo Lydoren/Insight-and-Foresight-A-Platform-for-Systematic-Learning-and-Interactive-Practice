@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学习任务看板</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.6 system-ui,sans-serif;margin:0;background:#f6f4ed;color:#222f36;padding:16px}
+main{max-width:720px;margin:auto}
+h1{margin:0 0 14px;font-size:1.45rem}
+form,.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+label[for="title"]{flex:1 0 100%;font-weight:650}
+input[type="text"]{width:100%;min-width:120px;flex:1}
+input[type="text"],button{font:inherit;min-height:40px;padding:.45rem .7rem;border:1px solid #a7aabb;border-radius:7px;background:#fff;color:#252943}
+button{cursor:pointer}button[aria-pressed="true"],form button{background:#443a7b;color:white;border-color:#443a7b}
+:focus-visible{outline:3px solid #755aaa;outline-offset:2px}
+ul{list-style:none;padding:0;margin:0}
+li label{display:flex;align-items:flex-start;gap:.7rem;padding:10px 0;border-bottom:1px solid #ceccd5;overflow-wrap:anywhere}
+li input{width:19px;height:19px;flex:none;accent-color:#443a7b}
+li input:checked+span{text-decoration:line-through;color:#564c67}
+#status{margin:0 0 12px;color:#393354}
+#empty{margin:8px 0}
+details{margin-top:12px;border-top:1px solid #ceccd5;padding-top:9px}
+summary{cursor:pointer;font-weight:650;width:max-content;max-width:100%}
+pre{margin:8px 0 0;padding:10px;background:#eeebf4;overflow-wrap:anywhere;white-space:pre-wrap}
+
+</style>
+</head>
+<body>
+<main>
+  <h1>学习任务看板</h1>
+  <form id="task-form">
+    <label for="title">新任务名称</label>
+    <input id="title" type="text" maxlength="80" placeholder="例如，读完数组章节" autocomplete="off">
+    <button type="submit">添加任务</button>
+  </form>
+  <div class="filters" aria-label="按状态筛选">
+    <button type="button" data-filter="all" aria-pressed="true">全部</button>
+    <button type="button" data-filter="open" aria-pressed="false">待办</button>
+    <button type="button" data-filter="done" aria-pressed="false">已完成</button>
+  </div>
+  <p id="status" role="status"></p>
+  <p id="empty">这里还没有任务。先添加一条。</p>
+  <ul id="tasks"></ul>
+  <details><summary>查看任务数组</summary><pre id="record-data"></pre></details>
+</main>
+<script>
+'use strict';
+
+// 数据层。每条任务用自己的编号区分，允许同名。
+const storageKey = 'zhiwei-task-board-example-v1';
+function load() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+    if (!Array.isArray(stored)) return [];
+    return stored.filter(task => task && Number.isSafeInteger(task.id) && task.id > 0
+      && typeof task.title === 'string' && task.title.length > 0 && task.title.length <= 80
+      && typeof task.done === 'boolean').slice(0, 500);
+  } catch {
+    return [];
+  }
+}
+let tasks = load();
+let nextId = 1 + Math.max(0, ...tasks.map(task => task.id));
+let filter = 'all';
+const list = document.querySelector('#tasks');
+const field = document.querySelector('#title');
+const status = document.querySelector('#status');
+const buttons = [...document.querySelectorAll('[data-filter]')];
+
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(tasks));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function announce(message) {
+  const saved = save();
+  status.textContent = saved ? message : message + ' 当前浏览器无法保存，刷新会丢失本次改动。';
+}
+
+function visibleTasks() {
+  if (filter === 'all') return tasks;
+  return tasks.filter(task => task.done === (filter === 'done'));
+}
+
+// 显示层只读取状态。练习时可在这里加入数量统计或按标题搜索。
+function render() {
+  const visible = visibleTasks();
+  list.replaceChildren();
+  document.querySelector('#empty').hidden = visible.length > 0;
+  document.querySelector('#empty').textContent = tasks.length ? '此筛选下没有任务。' : '这里还没有任务。先添加一条。';
+  for (const task of visible) {
+    const li = document.createElement('li');
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+    const title = document.createElement('span');
+    checkbox.type = 'checkbox';
+    checkbox.checked = task.done;
+    checkbox.dataset.id = String(task.id);
+    title.textContent = task.title;
+    label.append(checkbox, title);
+    li.append(label);
+    list.append(li);
+  }
+  for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+  document.querySelector('#record-data').textContent = JSON.stringify(tasks, null, 2);
+}
+
+document.querySelector('#task-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const title = field.value.trim();
+  if (!title) {
+    status.textContent = '请输入任务名称。';
+    field.focus();
+    return;
+  }
+  if (tasks.length >= 500) {
+    status.textContent = '任务已达到 500 条。';
+    return;
+  }
+  tasks.push({ id: nextId++, title, done: false });
+  field.value = '';
+  filter = 'all';
+  render();
+  announce('已添加任务。');
+  field.focus();
+});
+
+list.addEventListener('change', event => {
+  if (!event.target.matches('input[type="checkbox"]')) return;
+  const task = tasks.find(item => item.id === Number(event.target.dataset.id));
+  if (!task) return;
+  task.done = event.target.checked;
+  render();
+  (list.querySelector('input[data-id="' + task.id + '"]') ?? buttons.find(button => button.dataset.filter === filter)).focus();
+  announce(task.done ? '任务已完成。' : '任务已移回待办。');
+});
+
+for (const button of buttons) {
+  button.addEventListener('click', () => {
+    filter = button.dataset.filter;
+    render();
+  });
+}
+
+render();
+</script>
+</body>
+</html>

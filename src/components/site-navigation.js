@@ -1,20 +1,33 @@
 import { esc, icon, link } from './ui.js';
+import { illustratedIcon } from './illustrated-icon.js';
+import { siteName, shortSiteName } from '../core/brand.js';
 
-const navIcons={home:'home',courses:'book',map:'graph',experiments:'flask',practice:'file',transfer:'target',practicum:'check',projects:'cube'};
+const navIcons={home:'home',computer:'course','computer-visual':'lab',map:'graph',practice:'practice','computer-studio/project':'project'};
+const compactLabels={home:'首页',computer:'课程','computer-visual':'实验',map:'图谱',practice:'练习'};
+
+function navigationLink(id,label,displayLabel=label) {
+  const name=esc(label);
+  const attributes=displayLabel===label?'':' aria-label="'+name+'"';
+  const href=id==='practice'?'#/code/catalogue':'#/'+id;
+  return `<a href="${href}" data-site-section="${id}"${attributes}>${illustratedIcon(navIcons[id])}<span>${esc(displayLabel)}</span></a>`;
+}
 
 export function updateSiteNavigation(header,footer,items,section) {
   if (!header.querySelector('.site-navigation')) {
-    const links = items.map(([id,label])=>`<a href="#/${id}" data-site-section="${id}">${icon(navIcons[id])}<span>${esc(label)}</span></a>`).join('');
+    const links = items.map(([id,label])=>navigationLink(id,label)).join('');
+    const compact = items.filter(([id])=>Object.hasOwn(compactLabels,id))
+      .map(([id,label])=>navigationLink(id,label,compactLabels[id])).join('');
     header.innerHTML = '<div class="header-inner site-navigation">'
-      +link('#/home','<img src="assets/logo.svg" alt=""><span>知微见远</span>','brand')
+      +'<a class="brand" href="#/home" aria-label="'+esc(siteName)+'">'
+      +'<span class="brand-full">'+esc(siteName)+'</span><span class="brand-short">'+esc(shortSiteName)+'</span></a>'
       +'<nav class="main-nav" aria-label="主要导航">'+links+'</nav>'
-      +link('#/search','<span class="sr-only">全站搜索</span>'+icon('search'),'header-search')
-      +'<a class="user-link" href="#/me" data-site-section="me">我的学习</a>'
-      +link('#/me/settings','<span class="sr-only">阅读设置</span>'+icon('user'),'avatar')
-      +'<details class="site-mobile-navigation"><summary>导航</summary><nav aria-label="移动端导航">'+links
-      +'<a href="#/me" data-site-section="me">'+icon('user')+'我的学习</a>'
-      +'<a href="#/me/settings">'+icon('notes')+'阅读设置</a></nav></details></div>';
-    footer.innerHTML='<span>知微见远 · 系统学习与交互实践平台</span>';
+      +link('#/search',illustratedIcon('search')+'<span class="sr-only">全站搜索</span>','header-search')
+      +'<a href="#/computer-studio/project" data-site-section="computer-studio/project" class="mobile-project-link">项目开发</a>'
+      +'<a class="user-link" href="#/me" data-site-section="me">'+illustratedIcon('notes')+'<span>我的学习</span></a>'
+      +'<nav class="site-compact-nav" aria-label="移动端导航">'+compact+'</nav></div>';
+    mountNavigationLight(header.querySelector('.main-nav'));
+    mountNavigationLight(header.querySelector('.site-compact-nav'));
+    footer.innerHTML='<span>'+esc(siteName)+' · 可视化计算与编程实践</span>';
     mountPageTop(footer);
   }
   for (const element of header.querySelectorAll('[data-site-section]')) {
@@ -24,6 +37,47 @@ export function updateSiteNavigation(header,footer,items,section) {
     else element.removeAttribute('aria-current');
   }
   footer.hidden=section==='practice';
+}
+
+export function mountNavigationLight(nav) {
+  const { body, defaultView:viewport } = nav.ownerDocument;
+  const mouse = viewport.matchMedia('(any-hover: hover) and (any-pointer: fine)');
+  const reduced = viewport.matchMedia('(prefers-reduced-motion: reduce)');
+  const forced = viewport.matchMedia('(forced-colors: active)');
+  let frame = null;
+  let x = 0;
+  let y = 0;
+  const enabled = () => mouse.matches && !reduced.matches && !forced.matches && !body.classList.contains('reduce-motion');
+
+  function clear() {
+    if (frame !== null) viewport.cancelAnimationFrame(frame);
+    frame = null;
+    nav.removeAttribute('data-nav-glow');
+  }
+
+  function illuminate() {
+    frame = null;
+    if (!enabled()) { clear(); return; }
+    const box = nav.getBoundingClientRect();
+    if (!box.width || !box.height || x < box.left || x > box.right || y < box.top || y > box.bottom) {
+      clear();
+      return;
+    }
+    nav.style.setProperty('--nav-light-x', (x - box.left).toFixed(1) + 'px');
+    nav.style.setProperty('--nav-light-y', (y - box.top).toFixed(1) + 'px');
+    nav.toggleAttribute('data-nav-glow', true);
+  }
+
+  nav.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse') return;
+    if (!enabled()) { clear(); return; }
+    x = event.clientX;
+    y = event.clientY;
+    if (frame === null) frame = viewport.requestAnimationFrame(illuminate);
+  }, { passive: true });
+  nav.addEventListener('pointerleave', clear);
+  nav.addEventListener('pointercancel', clear);
+  for (const media of [mouse, reduced, forced]) media.addEventListener('change', clear);
 }
 
 function mountPageTop(footer) {
@@ -77,17 +131,6 @@ function mountPageTop(footer) {
     update();
   });
   scheduleUpdate();
-}
-export function closeMobileNavigation(returnFocus=false) {
-  const menu=document.querySelector('.site-mobile-navigation[open]');
-  if(!menu)return;
-  menu.open=false;
-  if(returnFocus)menu.querySelector('summary')?.focus();
-}
-export function handleNavigationFocus(event) {
-  const menu=document.querySelector('.site-mobile-navigation[open]');
-  // Let Tab follow document order; closing the overlay must not move focus back.
-  if(menu&&!menu.contains(event.target))menu.open=false;
 }
 export function focusPageTitle(main) {
   const heading=main.querySelector('h1');

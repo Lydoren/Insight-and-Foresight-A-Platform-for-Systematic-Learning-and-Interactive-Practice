@@ -1,0 +1,391 @@
+import { esc, icon, link } from '../components/ui.js';
+import { exerciseSticker } from '../components/exercise-sticker.js';
+import { availableComputerExperiments, computerVisualTopics, filterComputerExperiments } from '../content/computer-visual-data.js';
+import { cacheAddress, textBytes, toHex } from '../labs/computer-observation-models.js';
+import { bindPlayback } from '../labs/playback.js';
+import { taylor } from '../labs/inquiry-models.js';
+import { algorithmTraces, readTraceInput } from '../tools/algorithm-workbench.js';
+import { normalizeComputerVisualQuery } from '../tools/computer-visual-route.js';
+import { mountTraversalComparison, traversalComparison } from '../components/traversal-comparison.js';
+
+const topicName = id => computerVisualTopics.find(topic=>topic.id===id)?.label;
+const initialState = (topic,query,codeOnly=false) => ({
+  topic:topicName(topic)?topic:'all',query:normalizeComputerVisualQuery(query),codeOnly,page:0,
+});
+const landingState=initialState();
+const previewFrames=new Map();
+const pageSize=12;
+const binaryFrames=algorithmTraces('search',readTraceInput('search','3,8,12,20,27,37,45,60,72','37'))[1];
+const sortingFrames=algorithmTraces('sort',readTraceInput('sort','4,2,6,3,5,2'))[0];
+
+const cardIcons={start:'file',algorithm:'code',spatial:'cube',systems:'cube',build:'layers',math:'curve',research:'flask'};
+const topicArt={
+  all:'lab',start:'home-keyboard',algorithm:'home-algorithm',spatial:'home-spatial',
+  systems:'systems',build:'home-code',math:'data',research:'research',
+};
+const researchArt={
+  searchBenchmark:['catalogue-search-benchmark',204,134],
+  thresholdEvaluation:['catalogue-threshold-evaluation',199,165],
+  replicaRead:['shiji-stickers/compare-replica-logs',540,360],
+};
+const cacheResult={hit:'命中',fill:'调入',replace:'替换'};
+
+function catalogueArt(name, className) {
+  return '<img class="'+className+'" src="assets/learning-icons/'+name+'.webp" width="128" height="128" alt="" decoding="async">';
+}
+
+function tile(value, className='') {
+  return '<span class="cv-tile '+className+'">'+esc(value)+'</span>';
+}
+
+function curveValue(frame) {
+  const state=taylor({x:1,order:3},20+10*frame);
+  const px=x=>30+(x+2.5)*50;
+  const py=y=>75-43*y;
+  const points=state.points.filter(item=>item.x>=-2.5&&item.x<=2.5);
+  const path=key=>points.map((item,i)=>(i?'L':'M')+px(item.x).toFixed(2)+','+py(item[key]).toFixed(2)).join(' ');
+  const x=px(state.at);
+  return '<svg viewBox="0 0 300 150" class="cv-curve" role="img" aria-label="正弦与三阶泰勒近似的叠图，竖线表示当前取样位置">'
+    +'<path d="M30 20V126H280M30 75H280" fill="none" stroke="#b8b3cc"/>'
+    +'<path d="'+path('exact')+'" fill="none" stroke="#6141a6" stroke-width="3"/>'
+    +'<path d="'+path('y')+'" fill="none" stroke="#9c671a" stroke-dasharray="5 4" stroke-width="2"/>'
+    +'<line x1="'+x+'" y1="19" x2="'+x+'" y2="125" stroke="#5b4486" stroke-width="1.5"/>'
+    +'<circle cx="'+x+'" cy="'+py(state.cursor)+'" r="4" fill="#9c671a"/>'
+    +'</svg><p class="cv-frame-note">x = '+state.at.toFixed(1)+' · 绝对误差 '+Math.abs(state.cursor-Math.sin(state.at)).toFixed(3)+'</p>';
+}
+
+function cachePreview(frame) {
+  const state=cacheAddress({lineBytes:4,workload:'stride'},frame);
+  const rows=[
+    ['步', state.addresses.map((_,index)=>index+1)],
+    ['地址', state.addresses],
+    ['结果', state.addresses.map((_,index)=>cacheResult[state.history[index]?.outcome]??'—')],
+  ];
+  return '<table class="cv-cache-table" aria-label="四字节缓存行访问记录"><tbody>'
+    +rows.map(([label,values])=>'<tr><th scope="row">'+esc(label)+'</th>'+values.map((value,index)=>
+      '<td'+(frame>0&&index===frame-1?' class="is-current"':'')+'>'+esc(value)+'</td>').join('')+'</tr>').join('')
+    +'</tbody></table><p class="cv-frame-note">'
+    +(state.active?'第 '+state.active.row+' 行 · 标签 '+state.active.tag+' · '+cacheResult[state.active.outcome]:'四行缓存为空')
+    +'</p>';
+}
+
+function textPreview(frame) {
+  const state=textBytes({sample:'mixed'},frame);
+  const character=state.active?.character??'—';
+  const point=state.active?'U+'+toHex(state.active.codePoint,4):'—';
+  return '<ol class="cv-byte-flow" aria-label="字符、码点和字节的转换过程">'
+    +'<li><strong>字符</strong>'+tile(character,state.active?'is-available':'')+'</li>'
+    +'<li><strong>码点</strong>'+tile(point,state.active?'is-available':'')+'</li>'
+    +'<li><strong>字节流</strong><div class="cv-tiles">'+(state.bytes.length
+      ?state.bytes.map((byte,index)=>tile(toHex(byte),index>=state.active.start?'is-current':'is-available')).join('')
+      :'<span>等待写入字节</span>')+'</div></li></ol>'
+    +'<p class="cv-frame-note">'+(state.active?'已写入 '+state.byteCount+' 字节':'文字依次读取')+'</p>';
+}
+
+const previews=[
+  {id:'sort',label:'排序算法',group:'algorithm',heading:'插入排序',
+    intro:'跟踪比较与交换，观察等值元素能否维持原来的顺序。',max:sortingFrames.length-1,draw:frame=>{
+      const state=sortingFrames[frame];
+      return '<ol class="cv-sort-bars" aria-label="当前顺序">'+state.values.map(({value,index},position)=>
+        '<li class="'+(state.focus.includes(position)?'is-current':'')+'" aria-label="'+value+'，原位置 '+(index+1)+'">'
+        +'<span style="--bar-size:'+(100*value/6)+'%">'+value+'<sub>'+(index+1)+'</sub></span></li>').join('')
+        +'</ol><p class="cv-frame-note">'+state.counts.map(([key,value])=>key+' '+value).join(' · ')+'</p>';
+    }},
+  {id:'cacheAddress',label:'计算机硬件',group:'systems',heading:'缓存交替访问 0 和 16',
+    intro:'把地址拆成标签、索引和偏移，观察两个地址为什么争用同一行。',max:8,draw:cachePreview},
+  {id:'textBytes',label:'字符编码（UTF-8）',group:'start',heading:'A、汉、😀 写入 UTF-8',
+    intro:'逐个读出码点和字节，理解文本文件如何保存字符。',max:3,draw:textPreview},
+  {id:'taylor',label:'函数与曲线',group:'math',heading:'正弦与三阶近似',
+    intro:'移动取样线，比较正弦函数离展开点远近不同时的近似误差。',max:4,draw:curveValue},
+  {id:'binary',label:'查找算法',group:'algorithm',heading:'二分查找 · 目标 37',
+    intro:'高亮每次读取的位置，追踪候选区间怎样缩小。',max:binaryFrames.length-1,draw:frame=>{
+      const state=binaryFrames[frame];
+      return '<div class="cv-tiles cv-binary">'+state.values.map((value,index)=>tile(value,
+        state.focus.includes(index)?'is-current':index>=state.low&&index<state.high?'is-available':'is-past')).join('')
+        +'</div><p class="cv-frame-note">'+esc(state.result||'候选区间 ['+state.low+', '+state.high+')')+'</p>'
+        +'<p class="cv-frame-note">'+esc(state.message)+'</p>';
+    }},
+];
+
+function resultCards(entries, standalone) {
+  if(!entries.length)return '<div class="cv-empty"><p>没有符合条件的实验。试试更短的关键词。</p>'
+    +'<button type="button" data-cv-reset class="button">查看全部实验</button></div>';
+  return entries.map(item=>{
+    const research=researchArt[item.id];
+    let art=icon(cardIcons[item.topic]);
+    if(standalone) {
+      art=item.id==='studyMinutes'?'<img class="cv-result-art" src="assets/study-minutes-shiji.webp" width="595" height="292" alt="" decoding="async">'
+        :item.id==='diffuseLighting'?'<img class="cv-result-art" src="assets/diffuse-lighting-shiji.webp" width="450" height="304" alt="" decoding="async">'
+        :item.id==='kmeans'?'<img class="cv-result-art" src="assets/kmeans-shiji-mobile.webp" width="490" height="270" alt="" decoding="async">'
+        :item.id==='cableEcho'?'<img class="cv-result-art" src="assets/cable-echo-shiji-mobile.webp" width="587" height="263" alt="" decoding="async">'
+        :research?'<img class="cv-result-art cv-research-art" src="assets/'+research[0]+'.webp" width="'
+        +research[1]+'" height="'+research[2]+'" alt="" decoding="async">'
+        :catalogueArt(['spatial-computing','depthBuffer'].includes(item.id)?topicArt.spatial:topicArt[item.topic],'cv-result-art');
+    }
+    const courseLine=esc(item.course)+(item.course!==item.title&&item.title?' · '+esc(item.title):'');
+    const actions='<div class="cv-result-actions">'
+      +link(item.observation,standalone?icon('play')+'打开实验':'打开实验 '+icon('arrow'),'cv-open')
+      +(item.chapter?link(item.chapter,(standalone?icon('book'):'')+'看配套课','cv-minor'):'')
+      +(item.code?link(item.code,icon('code')+'写代码','cv-minor cv-code-action'):'')
+      +(item.practice&&(!standalone||!item.code)?link(item.practice,'做配套题','cv-minor'):'')
+      +'</div>';
+    return '<article class="cv-list-card cv-'+item.topic+'" data-cv-lab="'+item.id+'">'
+      +'<div class="cv-list-heading">'+art+'<div><h3>'+esc(item.label)+'</h3>'
+      +'<p>'+((standalone&&item.intro)?esc(item.intro):courseLine)+'</p></div></div>'
+      +actions+'</article>';
+  }).join('');
+}
+
+function previewCards(entries) {
+  const byId=new Map(entries.map(item=>[item.id,item]));
+  return previews.filter(item=>byId.has(item.id)).map(item=>{
+    const associated=byId.get(item.id);
+    const frame=previewFrames.get(item.id)??0;
+    return '<article class="cv-feature cv-'+item.group+'" data-cv-preview="'+item.id+'">'
+      +'<div class="cv-feature-copy"><h3><span class="cv-feature-icon">'+icon(cardIcons[item.group])+'</span>'
+      +esc(item.label)+'</h3>'
+      +'<p>'+esc(item.intro)+'</p>'
+      +'</div><div class="cv-preview-panel"><h4>'+esc(item.heading)+'</h4><div data-cv-diagram>'+item.draw(frame)+'</div>'
+      +'<div class="cv-preview-controls" role="group" aria-label="'+esc(item.label+'预览控制')+'">'
+      +'<button type="button" data-playback="previous" aria-label="上一帧">‹</button>'
+      +'<button type="button" data-playback="play" aria-pressed="false" aria-label="播放预览">▶</button>'
+      +'<button type="button" data-playback="next" aria-label="下一帧">›</button>'
+      +'<output data-playback-position>'+(frame+' / '+item.max)+'</output>'
+      +'<input data-playback-range aria-label="预览进度" type="range" min="0" max="'+item.max+'" value="'+frame+'" step="1">'
+      +'</div></div>'+link(associated.observation,'进入实验 '+icon('arrow'),'button cv-open')+'</article>';
+  }).join('');
+}
+
+const countText=(total,page)=>{
+  if(total<=pageSize)return total+' 项实验';
+  return total+' 项实验，显示 '+(page*pageSize+1)+'–'+Math.min(total,(page+1)*pageSize)+' 项';
+};
+
+const launches = [
+  { id:'algorithms', title:'算法可视化', subtitle:'对照查找、排序与图搜索', href:'#/algorithm-workbench' },
+  { id:'spatial', title:'二维／三维空间', subtitle:'旋转模型，比较投影', href:'#/spatial-computing' },
+  { id:'systems', title:'系统与硬件', subtitle:'观察缓存、调度与电路', href:'#/computer-visual/catalogue/systems' },
+  { id:'rules', title:'规则推理', subtitle:'沿已知事实推到结论', href:'#/experiments/ruleInference' },
+];
+const experimentShortcuts = [
+  ['code','二分查找与代码','#/algorithm-workbench/search'],
+  ['curve','排序过程对照','#/algorithm-workbench/sort'],
+  ['route','加权最短路','#/computer-visual/traversal/weighted'],
+];
+
+function visualLaunches() {
+  return '<nav class="cv-launches" aria-label="直达可视化实验">'+launches.map(({id,title,subtitle,href})=>{
+    const label='cv-launch-'+id;
+    const heading=id==='spatial'?'二维／<wbr>三维空间':esc(title);
+    return '<a href="'+href+'" class="cv-launch cv-launch-'+id+'" aria-labelledby="'+label+'" aria-describedby="'+label+'-description">'
+      +'<img class="cv-launch-art" src="assets/visual-portal-'+id+'.webp" width="260" height="260" alt="">'
+      +'<span class="cv-launch-copy"><strong id="'+label+'">'+heading+'</strong>'
+      +'<span id="'+label+'-description">'+esc(subtitle)+'</span></span>'+icon('arrow','cv-launch-arrow')+'</a>';
+  }).join('')+'</nav>';
+}
+
+function directory(entries, state, standalone=false) {
+  const results=filterComputerExperiments(entries,state.topic,state.query,state.codeOnly);
+  const topics=computerVisualTopics.map(({id,label})=>'<button type="button" data-cv-topic="'+id+'" aria-pressed="'
+    +(id===state.topic)+'">'+(standalone?catalogueArt(topicArt[id],'cv-topic-art'):icon(cardIcons[id]??'layers'))+'<span>'+esc(label)+'</span></button>').join('');
+  const title=standalone?topicName(state.topic):'实验目录';
+  const codeSwitch=standalone?'<label class="cv-code-switch">有编程练习'
+    +'<input type="checkbox" data-cv-code-only'+(state.codeOnly?' checked':'')+'></label>':'';
+  const resultHeader='<header><h2 id="cv-dir-heading" tabindex="-1">'+title+'</h2><p data-cv-count role="status">'
+    +countText(results.length,state.page)+'</p></header>';
+  return '<div class="cv-directory-layout"><form class="cv-search-form" role="search">'+icon('search')+'<label for="cv-search" class="sr-only">搜索实验</label>'
+    +'<input id="cv-search" type="search" maxlength="120" value="'+esc(state.query)+'" placeholder="搜索实验、知识点或编程题">'
+    +'<button class="button primary" type="submit">搜索</button></form>'
+    +'<aside class="cv-topic-sidebar"><h2>实验主题</h2>'
+    +'<div class="cv-filters" role="group" aria-label="按实验主题筛选">'+topics+'</div></aside>'
+    +'<section class="cv-directory" aria-labelledby="cv-dir-heading">'
+    +(standalone?'<div class="cv-directory-bar">'+codeSwitch+resultHeader+'</div>':resultHeader)
+    +'<div data-cv-results class="cv-list">'
+    +resultCards(results.slice(state.page*pageSize,(state.page+1)*pageSize),standalone)+'</div>'
+    +'<nav class="cv-pages" aria-label="实验目录分页"><button class="button secondary" type="button" data-cv-page="-1">上一页</button>'
+    +'<span data-cv-page-label></span><button class="button secondary" type="button" data-cv-page="1">下一页</button></nav></section></div>';
+}
+
+export function computerVisualPage({ catalogue=false, topic, query, codeOnly }={}) {
+  const entries=availableComputerExperiments();
+  if(catalogue) {
+    return '<div class="page computer-visual cv-standalone" data-computer-visual>'
+      +'<header class="cv-catalogue-hero"><div>'
+      +link('#/computer-visual','‹ 可视化实验','cv-catalogue-return')
+      +'<h1>实验目录</h1><p>按主题和关键词找实验。</p></div>'
+      +exerciseSticker('map-open','cv-catalogue-shiji')+'</header>'
+      +directory(entries,initialState(topic,query,codeOnly),true)+'</div>';
+  }
+  return '<div class="page computer-visual" data-computer-visual>'
+    +'<header class="cv-hero"><div class="cv-hero-copy"><h1>可视化实验</h1><p>从一次预测开始，逐帧看见计算。</p></div>'
+    +'<div class="cv-hero-art" aria-hidden="true"><picture><source media="(max-width:650px)" srcset="assets/visual-portal-hero-mobile.webp">'
+    +'<img class="cv-hero-scene" src="assets/visual-portal-hero.webp" width="1800" height="600" alt="" fetchpriority="high"></picture>'
+    +exerciseSticker('try','cv-hero-shiji')+'</div>'
+    +'<div class="cv-hero-actions"><button type="button" data-cv-jump>'+icon('graph')+'<span>开始图搜索</span></button>'
+    +link('#/computer-visual/catalogue',icon('layers')+'<span>浏览实验目录</span>','cv-hero-browse')
+    +link('#/computer-visual/catalogue/research',icon('flask')+'<span>科研复现</span>','cv-hero-research')+'</div></header>'
+    +visualLaunches()
+    +'<div class="cv-observation-layout"><nav class="cv-page-index" aria-label="本页导航"><h2>实验索引</h2>'
+    +'<button type="button" data-cv-jump data-cv-section="cv-traversal-title" aria-current="location">'+icon('graph')+'图搜索对比</button>'
+    +'<button type="button" data-cv-featured-jump data-cv-section="cv-feat-heading">'+icon('curve')+'精选实验</button>'
+    +'<button type="button" data-cv-directory-jump data-cv-section="cv-dir-heading">'+icon('layers')+'实验目录</button>'
+    +'<div class="cv-index-experiments"><h3>算法专题</h3>'
+    +experimentShortcuts.map(([symbol,title,href])=>link(href,icon(symbol)+esc(title))).join('')
+    +'</div></nav>'
+    +'<div class="cv-observation-content">'
+    +traversalComparison(entries)
+    +'<section class="cv-featured" data-cv-featured aria-labelledby="cv-feat-heading"><h2 id="cv-feat-heading" tabindex="-1">精选实验</h2>'
+    +'<div class="cv-feature-grid">'+previewCards(entries)+'</div></section>'
+    +directory(entries,landingState)+'</div></div></div>';
+}
+
+export function mountComputerVisual(host,{ scenarioId, catalogue=false, topic, query, codeOnly, onCatalogueChange }={}) {
+  const root=host.matches?.('[data-computer-visual]') ? host : host.querySelector?.('[data-computer-visual]');
+  if(!root)return ()=>{};
+  const catalogueState=catalogue?initialState(topic,query,codeOnly):landingState;
+  const entries=availableComputerExperiments();
+  const toolbar=Array.from(root.querySelectorAll('[data-cv-topic]'));
+  const input=root.querySelector('#cv-search');
+  const form=root.querySelector('.cv-search-form');
+  const filterCode=root.querySelector('[data-cv-code-only]');
+  const directoryHeading=root.querySelector('#cv-dir-heading');
+  const list=root.querySelector('[data-cv-results]');
+  const count=root.querySelector('[data-cv-count]');
+  const featured=root.querySelector('[data-cv-featured]');
+  const traversal=root.querySelector('[data-traversal]');
+  const traversalController=traversal?mountTraversalComparison(traversal):null;
+  if(scenarioId)traversalController?.selectScenario(scenarioId);
+  const pager=root.querySelector('.cv-pages');
+  const [previous,next]=pager.querySelectorAll('[data-cv-page]');
+  const pageLabel=pager.querySelector('[data-cv-page-label]');
+  const controllers=new Map();
+  for(const item of previews) {
+    const card=root.querySelector('[data-cv-preview="'+item.id+'"]');
+    if(!card)continue;
+    const drawing=card.querySelector('[data-cv-diagram]');
+    const play=card.querySelector('[data-playback=play]');
+    const playback=bindPlayback(card,{
+      getMax:()=>item.max,
+      onFrame:frame=>{
+        previewFrames.set(item.id,frame);
+        drawing.innerHTML=item.draw(frame);
+      },
+      onState:state=>{
+        play.textContent=state.running?'Ⅱ':'▶';
+        play.setAttribute('aria-label',state.running?'暂停预览':'播放预览');
+      },
+      initialStep:previewFrames.get(item.id)??0,
+      interval:680,
+    });
+    controllers.set(item.id,{card,playback});
+  }
+
+  function updateResults() {
+    const results=filterComputerExperiments(entries,catalogueState.topic,catalogueState.query,catalogueState.codeOnly);
+    const pages=Math.max(1,Math.ceil(results.length/pageSize));
+    catalogueState.page=Math.max(0,Math.min(catalogueState.page,pages-1));
+    const page=catalogueState.page;
+    list.innerHTML=resultCards(results.slice(page*pageSize,(page+1)*pageSize),catalogue);
+    count.textContent=countText(results.length,page);
+    if(catalogue)directoryHeading.textContent=topicName(catalogueState.topic);
+    pager.hidden=pages===1;
+    previous.disabled=page===0;
+    next.disabled=page===pages-1;
+    pageLabel.textContent='第 '+(page+1)+' / '+pages+' 页';
+    for(const button of toolbar) button.setAttribute('aria-pressed',String(button.dataset.cvTopic===catalogueState.topic));
+    const visible=new Set(results.map(item=>item.id));
+    let hasPreview=false;
+    for(const [id,{card,playback}] of controllers) {
+      const show=visible.has(id)&&(id!=='binary'||catalogueState.topic!=='all'||catalogueState.query.trim()!=='');
+      card.hidden=!show;
+      if(!show) playback.pause();
+      hasPreview||=show;
+    }
+    if(featured) featured.hidden=!hasPreview;
+    if(traversal) {
+      const showTraversal=results.some(item=>['bfs','dfs','routingDijkstra'].includes(item.id));
+      traversal.hidden=!showTraversal;
+      if(!showTraversal) traversalController.pause();
+    }
+  }
+
+  function changeFilters(change) {
+    Object.assign(catalogueState,change);
+    catalogueState.page=0;
+    updateResults();
+    onCatalogueChange?.(catalogueState);
+  }
+
+  function resetFilters() {
+    input.value='';
+    if(filterCode)filterCode.checked=false;
+    changeFilters({topic:'all',query:'',codeOnly:false});
+  }
+
+  function focusHeading(heading, target=heading) {
+    for(const item of root.querySelectorAll('[data-cv-section]')) {
+      if(item.dataset.cvSection===heading.id) item.setAttribute('aria-current','location');
+      else item.removeAttribute('aria-current');
+    }
+    (target===input?form:target.closest('.cv-directory-bar')??target).scrollIntoView({block:'start'});
+    target.focus({preventScroll:true});
+  }
+
+  function selectTopic(event) {
+    if(event.target.closest('[data-cv-jump]')) {
+      if(traversal.hidden) resetFilters();
+      focusHeading(traversal.querySelector('h2'));
+      return;
+    }
+    if(event.target.closest('[data-cv-featured-jump]')) {
+      if(featured.hidden) resetFilters();
+      focusHeading(root.querySelector('#cv-feat-heading'));
+      return;
+    }
+    if(event.target.closest('[data-cv-directory-jump]')) {
+      focusHeading(directoryHeading,input);
+      return;
+    }
+    if(event.target.closest('[data-cv-reset]')) {
+      resetFilters();
+      focusHeading(directoryHeading,input);
+      return;
+    }
+    const turn=event.target.closest('[data-cv-page]');
+    if(turn){
+      catalogueState.page+=Number(turn.dataset.cvPage);
+      updateResults();
+      focusHeading(directoryHeading);
+      return;
+    }
+    const button=event.target.closest('[data-cv-topic]');
+    if(!button)return;
+    changeFilters({topic:button.dataset.cvTopic});
+  }
+  function search(event) {
+    if(event.isComposing)return;
+    const keyword=normalizeComputerVisualQuery(input.value);
+    if(keyword!==catalogueState.query)changeFilters({query:keyword});
+    if(event.type==='submit') {
+      event.preventDefault();
+      focusHeading(directoryHeading);
+    }
+  }
+  const selectCode=()=>changeFilters({codeOnly:filterCode.checked});
+
+  root.addEventListener('click',selectTopic);
+  form.addEventListener('submit',search);
+  input.addEventListener('input',search);
+  input.addEventListener('compositionend',search);
+  filterCode?.addEventListener('change',selectCode);
+  updateResults();
+  return ()=>{
+    root.removeEventListener('click',selectTopic);
+    form.removeEventListener('submit',search);
+    input.removeEventListener('input',search);
+    input.removeEventListener('compositionend',search);
+    filterCode?.removeEventListener('change',selectCode);
+    for(const {playback} of controllers.values()) playback.dispose();
+    traversalController?.dispose();
+  };
+}

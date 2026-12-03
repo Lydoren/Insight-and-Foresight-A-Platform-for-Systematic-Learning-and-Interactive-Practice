@@ -6,9 +6,8 @@ import { addCourseCases, courseCases } from '../src/content/course-cases.js';
 const text = id => Object.values(courseCases[id]).flat().join(' ');
 const near = (actual, expected, tolerance) => assert.ok(Math.abs(actual - expected) < tolerance, `${actual} != ${expected}`);
 
-test('每课有一个综合案例，保留旧章并扩展至822章及原推演，覆盖条件、推导、边界和后续任务', () => {
-  assert.equal(Object.keys(courseCases).length, 137);
-  assert.equal(courses.flatMap(c => c.chapters).length, 822);
+test('每课末章保留推演，综合案例覆盖条件、推导、边界和后续任务', () => {
+  assert.equal(Object.keys(courseCases).length, courses.length);
   for (const c of courses) {
     const attached = c.chapters.filter(ch => ch.caseStudy);
     assert.equal(attached.length, 1, c.id);

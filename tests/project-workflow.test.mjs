@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {projects} from '../src/content/index.js';
-import {workflowStages,projectBriefs,noteKey,evaluateProject,projectRecordText} from '../src/tools/project-workflow.js';
+import {workflowStages,projectBriefs,noteKey,evaluateProject,projectRecordText,updateProjectNotes} from '../src/tools/project-workflow.js';
 import {createDefaultState,saveState,loadState} from '../src/core/storage.js';
 const full=()=>({notes:Object.fromEntries([...workflowStages.flatMap(s=>s.fields.map(([key])=>[noteKey(key),'具体过程记录'])),['wf-test-0-case','输入1200×800，目标宽900'],['wf-test-0-expected','高度600'],['wf-test-0-actual','高度600'],['wf-test-0-verdict','pass']])});
 test('each existing project has an explicit deliverable and independent check example',()=>{for(const p of projects){assert.ok(projectBriefs[p.id]?.deliverable,p.id);assert.equal(projectBriefs[p.id].example.length,3);assert.equal(projectBriefs[p.id].criteria.length,3);}});
@@ -9,6 +9,31 @@ test('blank, legacy-only and failed verification records cannot mark workflow co
 test('partially entered checks block completion while unused rows do not',()=>{const r=full();assert.equal(evaluateProject(r).count,5);r.notes['wf-test-1-case']='空输入';assert.equal(evaluateProject(r).testsComplete,false);r.notes['wf-test-1-case']='';assert.equal(evaluateProject(r).testsComplete,true);});
 test('new field keys round-trip using existing notes schema, preserving old records',()=>{const descriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage');let raw='';Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{setItem:(_,v)=>raw=v,getItem:()=>raw}});try{const state=createDefaultState();state.projects.survey={...full(),step:3,strategy:'keep'};state.projects.survey.notes[0]='原阶段记录';assert.equal(saveState(state),true);assert.deepEqual(loadState().projects.survey,state.projects.survey);}finally{if(descriptor)Object.defineProperty(globalThis,'localStorage',descriptor);else delete globalThis.localStorage;}});
 test('export includes evidence, verification and unchanged legacy notes',()=>{const r=full();r.notes[0]='旧记录请保留';const text=projectRecordText(projects[0],r);assert.ok(text.includes('高度600'));assert.ok(text.includes('旧记录请保留'));assert.ok(text.includes('不等于作品已经通过专业审查'));});
+test('editing verification evidence clears only the verdict attached to that evidence',()=>{
+ const record=full();
+ Object.assign(record.notes,{'wf-test-2-case':'空输入','wf-test-2-expected':'提示输入','wf-test-2-actual':'提示输入','wf-test-2-verdict':'pass',0:'原记录'});
+ const notes=updateProjectNotes(record.notes,[['test-0-actual','高度601'],['test-0-verdict','pass'],['test-2-actual','提示输入']]);
+ assert.equal(notes['wf-test-0-verdict'],'');
+ assert.equal(notes['wf-test-2-verdict'],'pass');
+ assert.equal(notes[0],'原记录');
+ assert.equal(record.notes['wf-test-0-verdict'],'pass');
+ assert.equal(evaluateProject({notes}).rows[0].status,'pending');
+ const reconsidered=updateProjectNotes(notes,[['test-0-verdict','fail']]);
+ assert.equal(evaluateProject({notes:reconsidered}).rows[0].status,'fail');
+});
+test('sparse verification rows retain their index and identify missing evidence in the report',()=>{
+ const record={notes:{'wf-test-2-case':'使用键盘重试','wf-test-2-verdict':'pass'}};
+ const result=evaluateProject(record);
+ assert.equal(result.rows[0].status,'empty');
+ assert.deepEqual(result.active.map(row=>row.number),[3]);
+ assert.deepEqual(result.active[0].missing,['预期结果','实际结果']);
+ assert.equal(result.complete,false);
+ const report=projectRecordText(projects.find(p=>p.id==='learning-web'),record);
+ assert.match(report,/### 检查 3\b/);
+ assert.doesNotMatch(report,/### 检查 1\b/);
+ assert.match(report,/阶段进度 0\/5/);
+ assert.match(report,/自查状态：缺少预期结果、实际结果/);
+});
 test('independent project examples have checkable numeric results',()=>{
  assert.equal([5,8,3,6,4].reduce((a,b)=>a+b)/5,5.2);
  assert.equal(800*900/1200,600);

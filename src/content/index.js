@@ -1,6 +1,8 @@
 import { appendNewCurriculum, newCurriculumQuestions } from './curriculum-202611.js';
 import { orderCourses, courseDependencies } from './course-system.js';
 import { appendCoreCurriculum, coreQuestions } from './core-curriculum.js';
+import { appendHashIndexLesson, hashIndexQuestions } from './hash-index-lesson.js';
+import { appendGitMergeLessons, gitMergeQuestions } from './git-merge-lessons.js';
 // Public content entry point shared by pages, learning tools and validation.
 import * as base from './base.js';
 import * as physics from './physics.js';
@@ -22,7 +24,7 @@ export const subjects = [...base.subjects, physics.subject, data.subject].map(su
   ? { ...subject, description: '从编程、算法、数据、网页和系统出发，进一步学习测试、输入校验与数据保护。通过推演、实验和迁移任务把可执行步骤组织成可靠作品。' } : subject);
 const expanded = expandCurriculum(series.flatMap(item => item.courses), series.flatMap(item => item.knowledge), series.flatMap(item => item.edges));
 const deepened = appendNewCurriculum(deepenCurriculum(expanded.courses, expanded.knowledge, expanded.edges));
-const completed = appendCoreCurriculum(deepened, courseDependencies);
+const completed = appendGitMergeLessons(appendHashIndexLesson(appendCoreCurriculum(deepened, courseDependencies)));
 const ordered = orderCourses(reviseCourses(addCourseCases(completed.courses.map(course => ({ ...course, chapters: course.chapters.map(chapter => ({ ...chapter, depth: chapterDepth(chapter) })) })))));
 export const courses = withCoreTopics(ordered);
 const chapterTopics = new Map(courses.flatMap(c=>c.chapters.filter(h=>h.topics).map(h=>[h.id,h.topics.map(({id,title})=>({id,title}))])));
@@ -39,5 +41,5 @@ export const knowledge = completed.knowledge.map(node => {
 });
 export const edges = completed.edges;
 const existingQuestions = [...series.flatMap((item) => item.questions), ...buildExtraQuestions(courses)];
-export const questions = [...existingQuestions, ...buildAdvancedQuestions(courses, existingQuestions), ...buildReasoningQuestions(courses), ...newCurriculumQuestions(), ...coreQuestions, ...revisionQuestions(courses), ...coreTopicQuestions(courses)];
+export const questions = [...existingQuestions, ...buildAdvancedQuestions(courses, existingQuestions), ...buildReasoningQuestions(courses), ...newCurriculumQuestions(), ...coreQuestions, ...revisionQuestions(courses), ...coreTopicQuestions(courses), ...hashIndexQuestions, ...gitMergeQuestions];
 export const projects = series.flatMap((item) => item.projects);

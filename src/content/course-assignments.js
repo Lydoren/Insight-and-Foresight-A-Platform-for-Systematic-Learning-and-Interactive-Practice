@@ -1,3 +1,9 @@
+import { readTraceInput, traceLink } from '../tools/algorithm-workbench.js';
+
+const packingWeights = [2, 3, 4, 6, 7];
+const packingCapacity = 11;
+const packingTrace = readTraceInput('knapsack', packingWeights.map(weight => weight + ':' + weight).join(', '), String(packingCapacity));
+
 // Original teaching tasks. Their order describes one assignment, not new graph prerequisites.
 export const courseAssignments = [
   {
@@ -94,15 +100,17 @@ export const courseAssignments = [
         goal: '用清楚的状态含义核对动态规划，解释更新顺序为什么影响结果。',
         input: ['五个附件依接受顺序为ID5/9/13/2/6，大小依次2、3、4、6、7 MB。容量上限11 MB，每个附件最多选一次，不允许拆分。', 'reach[s]表示“已经处理的附件中，能否选出总大小恰为s的子集”。初始只有reach[0]为真。'],
         formula: '处理大小a时，按s从11降到a：reach[s] ← reach[s] 或 reach[s−a]。',
-        work: ['逐项写出0至11范围内可达的总大小，找出一组恰好11 MB的附件ID。', '用“选当前附件／不选当前附件”说明递推覆盖所有合法情况，解释为何逆序读取的是上一轮状态。', '说明O(nT)依赖容量的数值T；容量用二进制输入时，不能直接称为关于输入位数的多项式时间。'],
+        work: ['逐项写出0至11范围内可达的总大小，找出一组恰好11 MB的附件ID。', '用“选当前附件／不选当前附件”说明递推覆盖所有合法情况，解释为何逆序读取的是上一轮状态。', '说明 O(nT) 依赖容量的数值 T，并将其与二进制输入位数区分。', '在背包工作台输入 2:2、3:3、4:4、6:6、7:7，容量设为 11。用同一输入运行限重代码题，检查最大填充值是否恰好等于 11。'],
         counterexample: '只剩一个2 MB附件、容量4 MB时，若s从小到大更新，会怎样错误地把4 MB标成可达？',
+        resources: [['用原附件清单打开背包工作台', traceLink('knapsack', packingTrace, 0)]],
         reference: [
           '前两项可达集合分别为{0,2}、{0,2,3,5}；加入4后为{0,2,3,4,5,6,7,9}；加入6后补8、10、11；加入7后0至11内除1外都可达。可选ID13与6，大小4+7=11 MB；也可选ID5、9、2，大小2+3+6=11 MB。',
           '归纳假设是处理前i−1项时reach准确。第i项大小a的解要么不选它，沿用reach旧[s]；要么选它，剩余由旧项组成s−a。逆序时s−a还未在本轮改写，因此不会重复使用当前项。',
           '单项2若正序更新，先令reach[2]=真，接着reach[4]读到本轮刚写入的reach[2]，相当于用了同一附件两次。逆序时先查reach旧[2]=假，因此4不可达。O(nT)是伪多项式界；输入位数约为log₂T，位数增加1时T可能近乎翻倍。',
+          '每件价值设为其大小后，最大价值就是容量限制下的最大填充量。本例等于 11，证明至少有一组恰好填满的附件。再试容量 1，最优值为 0，说明此时没有大小和恰好为 1 的组合。',
         ],
-        carry: '交付打包清单时同时保留ID、大小和一次性约束；一张“可达”表不能替代实际附件清单的复核。',
-        data: { ids: [5, 9, 13, 2, 6], weights: [2, 3, 4, 6, 7], capacity: 11, expectedReachable: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], exampleIds: [13, 6] },
+        carry: '交付时同时保留附件 ID、大小和一次性约束。附上工作台输入、最大填充量与实际附件清单，逐项验证大小合计。',
+        data: { ids: [5, 9, 13, 2, 6], weights: packingWeights, capacity: packingCapacity, expectedReachable: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], exampleIds: [13, 6] },
       },
     ],
   },

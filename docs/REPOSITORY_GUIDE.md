@@ -1,6 +1,6 @@
 # 仓库目录指南
 
-本目录是源码仓库根目录。`index.html`、`src/`、`assets/` 共同构成网页，测试、预览脚本和文档服务后续维护。参考图、临时脚本和验收截图保存在项目外的 `准备/` 目录中。本轮工作位于 `准备/2026-11-20-课内动态教学与导航/`，正式目录按已验收文件清单同步。
+本目录是源码仓库根目录。`index.html`、`src/`、`assets/` 共同构成网页。测试、预览脚本和文档供本地维护。设计参考、工作副本、核对脚本和验收截图位于同级 `准备/计算机主线与可视化/`。
 
 ## 根目录
 
@@ -34,6 +34,8 @@
 | 文件 | 职责 |
 | --- | --- |
 | index.js | 公共聚合入口；全站课程、知识、关系、题目和项目从此读取 |
+| computer-roadmap.js、computer-learning-paths.js、computer-practice-courses.js | 计算机模块、按目标组织的学习路径、先修顺序、补充课程和课程锚点 |
+| computer-visual-data.js | 计算机实验目录、分类、检索与课程锚点 |
 | base.js、physics.js、data.js | 基础四学科内容 |
 | curriculum-extension.js | 课程与应用章扩充、知识节点、关系和实验绑定 |
 | curriculum-advanced.js | 进一步深化到 40 课程、240 章/知识点 |
@@ -63,8 +65,10 @@
 
 | 文件 | 对应页面 / 职责 |
 | --- | --- |
-| catalog.js | 首页、课程中心；重导出 series 页面 |
-| series.js | 四个学科体系、独立透明主图、阶段导航、连续课程行、进度、继续学习和相关入口 |
+| computer-path.js | 首页、计算机课程路线、模块知识图谱和入门检查 |
+| computer-visual.js | 实验观测站、独立分类目录、过程预览和图遍历对照 |
+| course-catalogue.js | 课程总览、章节检索、学习进度和章节入口 |
+| computer-studio.js | 打字训练、项目任务看板预览和验收记录 |
 | learning.js | 章节、推演、综合案例、迁移任务、笔记、收藏和内嵌实验 |
 | path-check.js | 路径抽题、作答、返回补学、复测与会话恢复 |
 | pathways.js | 选择目标、查看先修、进入关联活动和导出清单 |
@@ -75,7 +79,7 @@
 | experiments.js | 连续实验工作台、学科切换、目录、相关课程；计算与绘图交给 labs |
 | practice.js | 连续练习界面、范围与状态过滤、题干搜索、材料、解析与稳定复习队列 |
 | transfer.js | 连续迁移目录、双情境作答、检查、草稿保存、导出 |
-| projects.js | 连续项目目录、筛选、原创调查样例及处理函数 |
+| projects.js | 项目工作簿入口、原创调查样例及其处理函数 |
 | project-workbook.js | 五阶段工作簿、字段保存、独立检查表、完成状态和报告导出 |
 | account.js | 概览、计划、笔记、作品、实验记录、阅读设置与导出 |
 | tools.js | 全站搜索与 CSV/TSV 分析界面 |
@@ -87,6 +91,8 @@
 | 文件 | 职责 |
 | --- | --- |
 | ui.js | SVG 图标、链接、文字转义 |
+| shiji.js、site-light.js、site-navigation.js | 拾迹动作与反馈、全站流光、桌面和移动导航 |
+| traversal-comparison.js | 将 BFS、DFS 实际搜索轨迹绘制成同步动画 |
 | study-art.js | 八个专题及复习的独立装饰图裁切，不承载计算结果 |
 | course-art.js、course-diagrams.js | 课程到插画区域或学科 SVG 的映射 |
 | knowledge-tree.js | 原生可展开课程树和学习状态 |
@@ -152,9 +158,8 @@ index.html 中的顺序是加载顺序。文件后缀代表改版来源，不表
 | 文件 | 负责范围 |
 | --- | --- |
 | src/styles.css | 字体、全局颜色、导航、基础组件与通用页面规则 |
-| styles/catalog-v2.css、catalog-v3.css | 首页/课程目录基础及课程插画卡片 |
-| styles/home.css | 首页标题字体、主图、文字与学科卡片分区 |
-| styles/series-core.css | 四科独立主图、可切换的阶段导航、连续课程行、学习进度与阶段指南 |
+| styles/computer.css、styles/computer-scope.css | 计算机首页、课程路线、模块图谱与主线工作区 |
+| styles/computer-visual.css、styles/computer-studio.css | 实验互动界面、动手工作室与移动布局 |
 | styles/learning-v2.css | 章节、例题与深入讲解 |
 | styles/knowledge-v2.css | 关系网、知识树、筛选和详情 |
 | styles/knowledge-views.css | 学习路线与概念邻域 |
@@ -164,7 +169,7 @@ index.html 中的顺序是加载顺序。文件后缀代表改版来源，不表
 | styles/workspace-v4.css | 共用页头、学科雕塑与基础布局 |
 | styles/experiments-v4.css | 连续实验目录、透明科学图、参数与指标区及四科主题；#main 作用域覆盖旧面板样式 |
 | styles/practice-v4.css | 连续练习目录、题目材料、选项与作答状态 |
-| styles/projects-v4.css | 连续项目目录与五阶段工作簿 |
+| styles/projects-v4.css | 五阶段工作簿、验收和结果区 |
 | styles/transfer.css | 连续迁移目录、双情境、作答与反馈 |
 | styles/reading.css | 最后加载的跨页面阅读与交互节奏：标题、字号、正文、学习案例和窄屏 |
 | labs/*.css | 实验内部图形与控制项 |

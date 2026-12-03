@@ -4,19 +4,48 @@ import { reproductionPage, handleReproductionClick, handleReproductionInput } fr
 import { openAssignmentsPage, handleOpenAssignmentClick, handleOpenAssignmentInput } from './pages/open-assignments.js';
 import { repairPage, handleRepairChange, handleRepairClick, handleRepairSubmit } from './pages/repair.js';
 import { modelCheckPage, handleModelAction, handleModelChoice } from './pages/model-check.js';
+import { experimentDesignPage, handleDesignClick, handleDesignKey, handleDesignSubmit } from './pages/experiment-design.js';
+import { experimentDesignRecipe } from './tools/experiment-design.js';
+import { schedulingRecordKey, schedulingScenarioForChapter } from './labs/cpu-scheduling-ui.js';
+import { algorithmWorkbenchPage, mountAlgorithmWorkbench } from './pages/algorithm-workbench.js';
+import { computerHome,computerRoadmapPage,computerGraphPage,mountComputerPath } from './pages/computer-path.js';
+import { computerGoalPage, mountComputerGoal } from './pages/computer-goal.js';
+import { siteName } from './core/brand.js';
+import { courseCataloguePage,mountCourseCatalogue } from './pages/course-catalogue.js';
+import { computerVisualPage,mountComputerVisual } from './pages/computer-visual.js';
+import { computerVisualCatalogueHref, readComputerVisualCatalogue } from './tools/computer-visual-route.js';
+import { spatialComputingPage, mountSpatialComputing } from './pages/spatial-computing.js';
+import { computerStudioPage,mountComputerStudio } from './pages/computer-studio.js';
+import { mountShiji } from './components/shiji.js';
 import { pathwayPage, changePathway, exportPathway } from './pages/pathways.js';
-import { home, catalog, series } from './pages/catalog.js';
-import { lesson } from './pages/learning.js';
+import { lesson, revealActiveLessonChapter } from './pages/learning.js';
 import { labs } from './pages/experiments.js';
 import { practice, syncPracticeRoute, handlePracticeAction, handlePracticeChange, setPracticeSearch } from './pages/practice.js';
 import { graph } from './pages/knowledge.js';
 import { transferCatalog, transferDetail, handleTransferAction, handleTransferInput } from './pages/transfer.js';
 import { treePath } from './tools/knowledge-tree.js';
-import { projectCatalog, projectDetail, surveyData, saveProject, handleProjectAction, handleProjectInput } from './pages/projects.js';
+import { projectDetail, surveyData, saveProject, handleProjectAction, handleProjectInput } from './pages/projects.js';
 import { capturePage, restorePage, rememberPage, recalledPage, captureAssignmentStep, restoreAssignmentStep, captureTopicLink, restoreTopicLink, revealTopic } from './core/navigation.js';
-import { captureLearningLink, mountLearningReturn } from './core/learning-return.js';
+import { captureLearningLink, goalLearningOrigin, isCodingCatalogueHash, learningOrigin, mountLearningReturn } from './core/learning-return.js';
 import { myLearning, handleAccountAction, handleAccountChange, handleAccountSubmit } from './pages/account.js';
-import { searchPage, analysisPage, handleToolsAction, handleToolsChange } from './pages/tools.js';
+import { searchPage, analysisPage, handleToolsAction, handleToolsChange, handleToolsSubmit, syncSearchRoute } from './pages/tools.js';
+import { codingWorkspacePage, mountCodingWorkspace } from './pages/coding-workspace.js';
+import { codingCataloguePage, focusCodingCatalogueCard, mountCodingCatalogue, rememberCodingExercise } from './pages/coding-catalogue.js';
+import { codingCatalogueHref, readCodingCatalogue } from './tools/coding-catalogue.js';
+import { reductionReplayParameters, utf8ReplaySample } from './tools/coding-lab-bridge.js';
+import { decodePriorityQueue } from './tools/priority-queue.js';
+import { decodeHashIndex } from './tools/hash-index.js';
+import { decodeSearchEvidence } from './tools/search-benchmark.js';
+import { decodeThresholdReplay } from './tools/threshold-evaluation.js';
+import { decodeGitMergeScenario } from './tools/git-merge.js';
+import { decodeDnsCacheConfig } from './tools/dns-cache.js';
+import { decodeReplicaReadConfig } from './tools/replica-read.js';
+import { decodeDepthBufferConfig } from './tools/depth-buffer.js';
+import { decodeDiffuseLightingConfig } from './tools/diffuse-lighting.js';
+import { decodeStudyMinutesConfig } from './tools/study-minutes-trace.js';
+import { decodeKmeansConfig } from './tools/kmeans-trace.js';
+import { decodeCableEchoConfig } from './tools/cable-echo.js';
+import { decodeCompilerProjectState } from './tools/compiler-project-state.js';
 import { studyCatalog, studyDetail, handleStudyAction, handleStudyInput } from './pages/studies.js';
 import { reviewPage, handleReviewAction, handleReviewInput, handleReviewChange } from './pages/review.js';
 
@@ -31,8 +60,11 @@ import { practicumPage, handlePracticumAction, handlePracticumInput, handlePract
 import { walkthroughPage, handleWalkthroughAction, handleWalkthroughChange } from './pages/walkthrough.js';
 import { specialtyPage, handleSpecialtyAction, handleSpecialtySubmit, handleSpecialtyChange } from './pages/specialty.js';
 import { handleLessonInteraction, pauseWorkedPlayback } from './components/worked-steps.js';
-import { updateSiteNavigation, closeMobileNavigation, handleNavigationFocus, focusPageTitle } from './components/site-navigation.js';
+import { updateSiteNavigation, focusPageTitle } from './components/site-navigation.js';
+import { mountSiteLight } from './components/site-light.js';
 import { worksheetRecord, updateWorksheet, checkWorksheet, workbookProgress, buildWorkbookReport } from './tools/assignment-workbook.js';
+
+mountSiteLight(document);
 
 let workbookSaveStatus = '';
 const workbookSaveMessage = () => workbookSaveStatus === 'failed'
@@ -115,8 +147,33 @@ function handleWorkbookSubmit(event) {
 
 let cleanup = null;
 let simulationKey = null;
+let releaseWorkbench = null;
 const experimentSessions = new Map();
 const replayKey = id => id + '/replay';
+const replayParameterReaders={
+  priorityQueue(token){
+    const operations=decodePriorityQueue(token);
+    return operations?{operations}:null;
+  },
+  hashIndex:decodeHashIndex,
+  searchBenchmark:decodeSearchEvidence,
+  thresholdEvaluation:decodeThresholdReplay,
+  dnsCache:decodeDnsCacheConfig,
+  replicaRead:decodeReplicaReadConfig,
+  depthBuffer:decodeDepthBufferConfig,
+  diffuseLighting:decodeDiffuseLightingConfig,
+  studyMinutes:decodeStudyMinutesConfig,
+  kmeans:decodeKmeansConfig,
+  cableEcho:decodeCableEchoConfig,
+  compilerTrace(token) {
+    const project = decodeCompilerProjectState(token);
+    return project ? { ...project, phase:'execute', caseId:'custom' } : null;
+  },
+  gitMerge(token){
+    const scenario=decodeGitMergeScenario(token);
+    return scenario ? {scenario} : null;
+  },
+};
 function rememberExperiment(id, snapshot) {
   experimentSessions.delete(id);
   experimentSessions.set(id, snapshot);
@@ -125,43 +182,169 @@ function rememberExperiment(id, snapshot) {
 let renderedHash = location.hash || '#/home';
 const isLab = id => Object.hasOwn(labNames, id);
 
-function render(scroll=false,sync=false){
+function replaceComputerVisualCatalogue(state) {
+  const href = computerVisualCatalogueHref(state);
+  if (location.hash === href) return;
+  history.replaceState(history.state,'',href);
+  renderedHash = location.hash;
+}
+
+function replaceCodingCatalogue(state) {
+  const href = codingCatalogueHref(state);
+  if (location.hash===href) return;
+  history.replaceState(history.state,'',href);
+  renderedHash=location.hash;
+}
+
+function render(scroll=false,sync=false,recordVisit=false){
 const continuity = !scroll && !sync ? capturePage() : null;
-let [route='home',a,b,c]=current();const expectedType=route==='learn'?(courseBy(a)?.chapters.find(ch=>ch.id===b)||courseBy(a)?.chapters[0])?.simulation:route==='experiments'?(isLab(a)?a:view.lab):null;const nextKey=expectedType?[route,a,b,c,expectedType].join('/') : null;const preserved=cleanup&&nextKey===simulationKey?document.querySelector('#simulation-host'):null;if(cleanup&&!preserved){cleanup();cleanup=null;simulationKey=null;}let section=route;
-if(route==='series'||route==='learn')section='courses';if(route==='project')section='projects';if(route==='analysis'||route==='reproduce')section='experiments';
-if(route==='path-check'||route==='pathways'||route==='compare'||route==='diagnose'||route==='validate'||route==='routes'||route==='walkthrough'||route==='specialty')section='courses';
-if(route==='studies'||route==='study')section='courses';if(route==='review')section='me';
-if(route==='open-assignments')section='practicum';
-if(route==='repair')section='practice';
-if(route==='model-check')section='experiments';
+const segments=current();
+const [route='home',a,b,c,row,column,...tail]=segments;
+const hasCatalogue=route==='computer-visual'&&a==='catalogue';
+const catalogueOptions=hasCatalogue?{catalogue:true,...readComputerVisualCatalogue(segments.slice(2))}:{catalogue:false};
+const codingCatalogue=route==='code'&&(!a||a==='catalogue');
+const codeCatalogueState=codingCatalogue?readCodingCatalogue(segments.slice(2)):null;
+const isDesignRun=route==='experiments'&&b==='design';
+const recipe=isDesignRun&&!tail.length?experimentDesignRecipe(a,c,row,column):null;
+const displayedChapter=route==='learn'?(courseBy(a)?.chapters.find(ch=>ch.id===b)||courseBy(a)?.chapters[0]):null;
+const chapterId=displayedChapter?.id ?? (route==='experiments'&&b==='from'?nodeBy(c)?.chapterId:undefined);
+const savedScheduleRoute=route==='experiments'&&a==='scheduler'&&b==='saved';
+const schedulesAtKey=savedScheduleRoute&&c&&!row?state.experiments.filter(record=>schedulingRecordKey(record)===c):[];
+const savedSchedule=schedulesAtKey.length===1?schedulesAtKey[0]:null;
+const isLinkedReplay=route==='experiments'&&b==='replay'&&Boolean(c)&&Object.hasOwn(replayParameterReaders,a);
+const replayFrameFormat=a==='cableEcho'?/^(0|[1-9]\d{0,3})$/u:/^(0|[1-9]\d{0,2})$/u;
+const linkedReplay=isLinkedReplay&&!column&&(!row||replayFrameFormat.test(row))?replayParameterReaders[a](c):null;
+const legacyKmeans=route==='experiments'&&a==='kmeans'&&(b==='classic'||(b==='replay'&&!c));
+const expectedType=route==='learn'?displayedChapter?.simulation:route==='experiments'?(isLab(a)?a:view.lab):null;
+const nextKey=expectedType?[route,a,b,c,row,column,expectedType].join('/') : null;
+// 首屏动作和实验输入共享状态，局部重绘时一同重新绑定。
+const includesHeroControls=route==='experiments'&&['diffuseLighting','studyMinutes'].includes(expectedType);
+const preserved=cleanup&&nextKey===simulationKey&&!includesHeroControls?document.querySelector('#simulation-host'):null;
+if(cleanup&&!preserved){cleanup();cleanup=null;simulationKey=null;}
+let section=route;
+if(['courses','series','learn'].includes(route))section='computer';
+if(['project','projects'].includes(route)||(route==='computer-studio'&&a==='project'))section='computer-studio/project';
+if(route==='computer-studio'&&a!=='project')section='computer';
+if(['analysis','reproduce','experiments','model-check','algorithm-workbench','experiment-design','spatial-computing'].includes(route))section='computer-visual';
+if(['path-check','pathways','compare','diagnose','validate','routes','walkthrough','specialty','studies','study'].includes(route))section='computer';
+if(route==='review')section='me';
+if(['open-assignments','practicum'].includes(route))section='computer-studio/project';
+if(route==='repair'||route==='code')section='practice';
 if(sync){
-if(route==='map'){view.graphSearch='';if(['tree','route','neighborhood','matrix','panorama'].includes(a)){view.graphMode=a;view.graphSubject=isSubjectId(b)?b:'all';}else if(a==='node'){if(['matrix','panorama'].includes(view.graphMode))view.graphMode='neighborhood';view.graphNode=b;view.graphSearch='';view.graphSubject='all';if(view.graphMode==='tree')view.graphTreeOpen=[...new Set([...(view.graphTreeOpen||[]),...treePath(nodeBy(b))])];}else if(isSubjectId(a))view.graphSubject=a;else view.graphSubject='all';}
+if(route==='map'){
+  view.graphSearch='';
+  if(['network','tree','route','neighborhood','matrix','panorama'].includes(a)){
+    view.graphMode=a;
+    view.graphSubject=isSubjectId(b)?b:'all';
+  }else if(a==='node'){
+    if(['matrix','panorama','route'].includes(view.graphMode))view.graphMode='neighborhood';
+    view.graphNode=b;
+    view.graphSubject='all';
+    if(view.graphMode==='tree')view.graphTreeOpen=[...new Set([...(view.graphTreeOpen||[]),...treePath(nodeBy(b))])];
+  }else if(isSubjectId(a)){
+    view.graphMode='network';
+    view.graphSubject=a;
+  }else view.graphSubject='all';
+}
 if(route==='experiments'&&isLab(a))view.lab=a;
-if(route==='practice')syncPracticeRoute(a,b);
-if(route==='projects')view.projectSubject=isSubjectId(a)?a:'all';
+if(route==='practice')syncPracticeRoute(a||'cs',b);
+if(route==='search')syncSearchRoute(a,b);
 }
 updateSiteNavigation(document.querySelector('#header'),document.querySelector('#footer'),navItems,section);
 applySettings();
-const pages={home:()=>home(),courses:()=>catalog(),series:()=>series(a,b),learn:()=>lesson(a,b),map:()=>graph(),experiments:()=>a&&!isLab(a)?missing('#/experiments','返回实验中心'):labs(b==='from'?c:undefined),practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>projectCatalog(),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
+const experiments = () => {
+  if(!a)return computerVisualPage();
+  if(isDesignRun&&!recipe) return missing('#/experiment-design','返回实验设计');
+  if(savedScheduleRoute&&savedSchedule?.type!=='scheduler') return missing('#/me/experiments','返回实验记录');
+  if(isLinkedReplay&&!linkedReplay) return missing('#/experiments/'+a,'返回'+labNames[a]);
+  return a&&!isLab(a)?missing('#/experiments','返回实验中心'):labs(b==='from'?c:undefined,{fromSavedRecord:savedScheduleRoute,legacyKmeans});
+};
+const previousSeries={math:'calculus',physics:'hardware',data:'data'};
+const pages={home:computerHome,courses:()=>computerRoadmapPage(a),series:()=>computerRoadmapPage(previousSeries[a]),learn:()=>lesson(a,b,{recordVisit,goalReturn:goalLearningOrigin(location.hash)}),map:()=>a?graph():computerGraphPage(),experiments,practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>computerStudioPage('project'),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
+pages.computer=()=>a==='path'?computerGoalPage(b):a==='catalogue'?courseCataloguePage(state):computerRoadmapPage(a);
+pages['computer-visual']=()=>computerVisualPage(catalogueOptions);
+pages['spatial-computing']=()=>spatialComputingPage(a==='replay'?(b||''):undefined);
+pages['computer-studio']=()=>computerStudioPage(a,b,c);
+pages.code=()=>{
+  const source=learningOrigin(location.hash)?.hash;
+  if (codingCatalogue) return codingCataloguePage(codeCatalogueState,{practiceSource:source});
+  const catalogueHref=isCodingCatalogueHash(source)
+    ? codingCatalogueHref({...readCodingCatalogue(source.split('/').slice(3)),from:a}) : undefined;
+  return codingWorkspacePage(a,b==='trace',c,{catalogueHref});
+};
 Object.assign(pages,{reproduce:reproductionPage,'path-check':()=>pathCheckPage(a),pathways:()=>pathwayPage(a,b),routes:()=>courseRoutePage(a,b),practicum:()=>practicumPage(a,b),walkthrough:()=>walkthroughPage(a,b),specialty:()=>specialtyPage(a,b),validate:()=>validationPage(a),diagnose:()=>diagnosticPage(a,b),compare:()=>comparisonPage(a),studies:()=>studyCatalog(a==='subject'?b:'all'),study:()=>studyDetail(a,b),review:()=>reviewPage()});
 pages['open-assignments']=()=>openAssignmentsPage(a);
 pages.repair=()=>repairPage(a);
 pages['model-check']=()=>modelCheckPage(a,b);
+pages['experiment-design']=()=>experimentDesignPage(a);
+pages['algorithm-workbench']=()=>algorithmWorkbenchPage(a,b);
 pauseWorkedPlayback();
+releaseWorkbench?.();
+releaseWorkbench=null;
 main.innerHTML=(Object.hasOwn(pages,route)?pages[route]:missing)();
+const workbench=main.querySelector('[data-trace-mode]');
+const studio=main.querySelector('[data-computer-studio]');
+const path=main.querySelector('.cs-roadmap,.cs-graph');
+const goal=main.querySelector('[data-goal-path]');
+const disposers=[];
+if(workbench)disposers.push(mountAlgorithmWorkbench(workbench));
+if(studio)disposers.push(mountComputerStudio(studio));
+const coding=main.querySelector('[data-coding-workspace]');
+if(coding){
+  rememberCodingExercise(coding.dataset.codingWorkspace);
+  disposers.push(mountCodingWorkspace(coding));
+}
+const codeCatalogueRoot=main.querySelector('[data-coding-catalogue]');
+if(codeCatalogueRoot)disposers.push(mountCodingCatalogue(codeCatalogueRoot,codeCatalogueState,replaceCodingCatalogue));
+if(route==='computer-visual'||(route==='experiments'&&!a))disposers.push(mountComputerVisual(main,{
+  scenarioId:route==='computer-visual'&&a==='traversal'?b:undefined,
+  ...catalogueOptions,
+  onCatalogueChange:hasCatalogue?replaceComputerVisualCatalogue:undefined,
+}));
+const spatial=main.querySelector('[data-spatial-computing]');
+if(spatial)disposers.push(mountSpatialComputing(spatial));
+if(path)disposers.push(mountComputerPath(path));
+if(goal)disposers.push(mountComputerGoal(goal));
+const catalogue=main.querySelector('[data-course-catalogue]');
+if(catalogue)disposers.push(mountCourseCatalogue(catalogue,state));
+disposers.push(mountShiji(main,route==='projects'?'computer-studio':route,route==='projects'?'project':a));
+releaseWorkbench=()=>disposers.forEach(dispose=>dispose?.());
 showWorkbookSaveStatus();
 mountLearningReturn(main,location.hash);
-document.title=(main.querySelector('h1')?.textContent||'知微见远')+' · 知微见远';
-let simulation=null;if(route==='learn')simulation=(courseBy(a)?.chapters.find(ch=>ch.id===b)||courseBy(a)?.chapters[0])?.simulation;if(route==='experiments')simulation=view.lab;
-const sessionKey = route==='experiments' && b==='replay' ? replayKey(simulation) : simulation;
+const pageTitle=main.querySelector('h1')?.textContent;
+document.title=pageTitle && pageTitle!==siteName ? pageTitle+' · '+siteName : siteName;
+const simulation=route==='experiments'?view.lab:displayedChapter?.simulation;
+let modeSession=simulation;
+if(simulation==='scheduler')modeSession=simulation+'/'+schedulingScenarioForChapter(chapterId);
+if(simulation==='kmeans')modeSession=legacyKmeans?'kmeans/classic':simulation+'/'+(chapterId??'entry');
+if(['compilerTrace','transactionReplay','sqlWorkbench','priorityQueue','hashIndex','searchBenchmark','thresholdEvaluation','gitMerge','dnsCache','replicaRead','depthBuffer','diffuseLighting','studyMinutes','cableEcho'].includes(simulation))modeSession=simulation+'/'+(chapterId??'entry');
+const utf8Sample=route==='experiments'&&simulation==='textBytes'&&b==='sample'?utf8ReplaySample(c):null;
+const reductionSample=route==='experiments'&&simulation==='parallelReduction'&&b==='sample'?reductionReplayParameters(c):null;
+const sampleParameters=utf8Sample?{sample:utf8Sample}:reductionSample;
+if(sampleParameters)modeSession=simulation+'/sample/'+c;
+const sessionKey=linkedReplay?replayKey(simulation)+'/'+c+'/'+(row??'final')
+  :route==='experiments'&&b==='replay'?replayKey(simulation):modeSession;
+const rememberedSession=experimentSessions.get(sessionKey);
+const replaySession=sampleParameters&&Object.entries(sampleParameters).some(([key,value])=>rememberedSession?.parameters?.[key]!==value)
+  ? {parameters:sampleParameters,step:0,speed:1,observation:''}
+  : rememberedSession;
 const host=document.querySelector('#simulation-host');if(host&&preserved){host.replaceWith(preserved);}else if(host&&simulation){cleanup=mountSimulation(host,simulation,{
-  session: experimentSessions.get(sessionKey),
-  onSuspend: snapshot => rememberExperiment(sessionKey, snapshot),
+  chapterId,
+  legacyKmeans,
+  session: savedScheduleRoute?{parameters:savedSchedule.parameters,step:savedSchedule.result?.step,observation:savedSchedule.result?.observation}
+    :linkedReplay?{parameters:linkedReplay,step:row===undefined?Number.MAX_SAFE_INTEGER:Number(row)}
+    :recipe||replaySession,
+  onSuspend: snapshot => {if(!isDesignRun&&!savedScheduleRoute) rememberExperiment(sessionKey,snapshot);},
   onSave:record=>{state.experiments.push({...record,at:new Date().toISOString()});const ok=saveState(state);notify(ok?'实验参数与结果已保存':'当前浏览器无法保存，请导出记录备份');return ok;}});simulationKey=nextKey;}
 if(scroll){window.scrollTo({top:0,behavior:'instant'});focusPageTitle(main);}
 else if(continuity)restorePage(continuity);
+if(route==='learn' && (scroll || sync)) revealActiveLessonChapter(main);
+if(codeCatalogueState?.from&&(scroll||sync))focusCodingCatalogueCard(codeCatalogueRoot,codeCatalogueState.from);
 if(route==='learn' && c?.startsWith('topic-') && (scroll || sync)) {
   revealTopic(c,location.hash);
+}
+if(route==='computer-visual' && a==='traversal' && (scroll || sync)) {
+  main.querySelector('[data-cv-jump]')?.click();
 }
 }
 function refreshInput(id){const el=document.getElementById(id),start=el?.selectionStart;render();const next=document.getElementById(id);next?.focus({preventScroll:true});try{next?.setSelectionRange(start,start);}catch{}}
@@ -170,8 +353,7 @@ document.addEventListener('click',event=>{
 captureLearningLink(event,main,location.hash);
 captureAssignmentStep(event);
 captureTopicLink(event);
-if(!event.target.closest('.site-mobile-navigation')||event.target.closest('.site-mobile-navigation a'))closeMobileNavigation();
-if(handleModelAction(event,render)||handleRepairClick(event,render)||handleOpenAssignmentClick(event)||handleReproductionClick(event,render,(id,snapshot)=>rememberExperiment(replayKey(id),snapshot))||handlePathCheck(event,render)||handleLessonInteraction(event))return;
+if(handleDesignClick(event,render)||handleModelAction(event,render)||handleRepairClick(event,render)||handleOpenAssignmentClick(event)||handleReproductionClick(event,render,(id,snapshot)=>rememberExperiment(replayKey(id),snapshot))||handlePathCheck(event,render)||handleLessonInteraction(event))return;
 if(event.target.closest('.skip-link')){event.preventDefault();main.focus();return;}const el=event.target.closest('[data-action]');if(!el)return;const action=el.dataset.action,value=el.dataset.value,key=el.dataset.key,id=el.dataset.id;
 if(handleWorkbookAction(action,el))return;
 if(action==='pathplan-export'){exportPathway();return;}
@@ -179,10 +361,7 @@ if(handleProjectAction(action,el,render)||handleTransferAction(action,el,render)
 if(handlePracticeAction(action,el,render))return;
 if(handleValidationAction(action)||handleDiagnosticAction(action,el,render)||handleComparisonAction(action,el,render))return;
 if(handleStudyAction(action,el,render)||handleReviewAction(action,el,render)||handlePracticumAction(action)||handleWalkthroughAction(action,el,render)||handleSpecialtyAction(action,el,render))return;
-if(action==='course-subject'){view.subject=value;render();}
-else if(action==='course-level'){view.level=value;render();}
-else if(action==='series-stage'){view.seriesStages={...(view.seriesStages||{}),[el.dataset.subject]:value};history.replaceState(null,'','#/series/'+el.dataset.subject+'/'+value);renderedHash=location.hash;render();}
-else if(action==='panorama-course'){view.panoramaCourse=value;render();}
+if(action==='panorama-course'){view.panoramaCourse=value;render();}
 else if(action==='panorama-zoom'){view.panoramaZoom=Number(value);render();}
 else if(action==='matrix-cell'){view.matrixFrom=el.dataset.from;view.matrixTo=el.dataset.to;render();}
 else if(action==='note-tab'){view.noteTab=value==='true';render();}
@@ -204,7 +383,7 @@ else if(action==='graph-node'){
     document.querySelector('.kt-leaf[data-value="'+CSS.escape(value)+'"]')?.focus({preventScroll:true});
   }
 }
-else if(action==='graph-view'){view.graphMode=['tree','route','neighborhood','matrix','panorama'].includes(value)?value:'network';const scope=isSubjectId(view.graphSubject)?'/'+view.graphSubject:'';history.replaceState(null,'',view.graphMode==='network'?'#/map'+scope:'#/map/'+view.graphMode+scope);renderedHash=location.hash;render();}
+else if(action==='graph-view'){view.graphMode=['tree','route','neighborhood','matrix','panorama'].includes(value)?value:'network';const scope=isSubjectId(view.graphSubject)?'/'+view.graphSubject:'';history.replaceState(null,'','#/map/'+view.graphMode+scope);renderedHash=location.hash;render();}
 else if(action==='tree-expand'){view.graphTreeOpen=[...new Set(courses.flatMap(course=>['subject:'+course.subject,'course:'+course.id]))];render();}
 else if(action==='tree-collapse'){view.graphTreeOpen=[...new Set(courses.map(course=>'subject:'+course.subject))];render();}
 else if(action==='graph-all'){view.graphAll=!view.graphAll;view.graphZoom=1;render();}
@@ -212,7 +391,6 @@ else if(action==='zoom-in'){view.graphZoom=Math.min(2,view.graphZoom+.2);render(
 else if(action==='zoom-out'){view.graphZoom=Math.max(.6,view.graphZoom-.2);render();}
 else if(action==='zoom-reset'){view.graphZoom=1;render();}
 else if(action==='lab'){location.hash='/experiments/'+value;}
-else if(action==='project-subject'){view.projectSubject=value;render();}
 else if(action==='export-survey'){const r=state.projects.survey||{};downloadText('调查示例数据.csv','\uFEFF编号,学习时长（小时每周）,学习方式,满意度\n'+surveyData(r).map(row=>row.map(v=>v===null?'':v).join(',')).join('\n'),'text/csv');notify('数据已导出');}
 else if(action==='export-data'){if(!exportJSON(state))notify('当前浏览器无法下载，请稍后重试');else notify('学习记录已导出');}
 });
@@ -223,9 +401,8 @@ if(el.id==='open-explanation'&&handleOpenAssignmentInput(event,render))return;
 if(handleWorkbookInput(event))return;handleTransferInput(event);handleProjectInput(event);
 handleStudyInput(event);handleReviewInput(event);handleComparisonInput(event);handleDiagnosticInput(event);handleValidationInput(event);handlePracticumInput(event);
 if(el.closest?.('#plan-form'))handleAccountChange(event);
-if(el.id==='global-search'){view.globalSearch=el.value;refreshInput(el.id);}
+if(el.id==='global-search'){view.globalSearch=el.value;view.searchPageNumber=1;refreshInput(el.id);}
 if(el.id==='practice-search'){setPracticeSearch(el.value);refreshInput(el.id);}
-if(el.id==='course-search'){view.search=el.value.trim();refreshInput(el.id);}
 if(el.id==='graph-search'){view.graphSearch=el.value.trim();refreshInput(el.id);}
 if(el.id==='experiment-search'){view.experimentSearch=el.value;refreshInput(el.id);}
 if(el.id==='lesson-note'){const [,c,ch]=current();const chapter=courseBy(c)?.chapters.find(x=>x.id===ch)||courseBy(c)?.chapters[0];if(chapter){state.notes[c+'/'+chapter.id]=el.value;persist();}}
@@ -242,12 +419,11 @@ if(el.dataset.setting){state.settings[el.dataset.setting]=el.checked;applySettin
 if(el.name==='strategy'){const r=saveProject('survey');r.strategy=el.value;persist();render();}
 if(el.id==='survey-fill'){const r=saveProject('survey');persist();render();}
 });
-document.addEventListener('submit',event=>{if(handleRepairSubmit(event,render)||handleWorkbookSubmit(event)||handlePathCheck(event,render)||handleSpecialtySubmit(event,render)||handlePracticumSubmit(event,render)||handleValidationSubmit(event,render)||handleDiagnosticSubmit(event,render)||handleComparisonSubmit(event,render))return;handleAccountSubmit(event,render);});
+document.addEventListener('submit',event=>{if(handleToolsSubmit(event)||handleDesignSubmit(event,render)||handleRepairSubmit(event,render)||handleWorkbookSubmit(event)||handlePathCheck(event,render)||handleSpecialtySubmit(event,render)||handlePracticumSubmit(event,render)||handleValidationSubmit(event,render)||handleDiagnosticSubmit(event,render)||handleComparisonSubmit(event,render))return;handleAccountSubmit(event,render);});
 document.addEventListener('toggle',event=>{const element=event.target;if(!element.isConnected||!element.matches?.('details[data-tree-key]')||view.graphSearch)return;const opened=new Set(view.graphTreeOpen||[]);if(element.open)opened.add(element.dataset.treeKey);else opened.delete(element.dataset.treeKey);view.graphTreeOpen=[...opened];},true);
 let focusSearch=false;
-document.addEventListener('focusin',handleNavigationFocus);
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape')closeMobileNavigation(true);
+  if(handleDesignKey(event,render))return;
   if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='k'){
     event.preventDefault();
     const search=document.getElementById('global-search');
@@ -261,7 +437,6 @@ document.addEventListener('keydown',event=>{
 });
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('hashchange', () => {
-  closeMobileNavigation();
   rememberPage(renderedHash, view);
   const [, lastRoute, lastSubject] = renderedHash.split('/');
   renderedHash = location.hash || '#/home';
@@ -272,7 +447,7 @@ window.addEventListener('hashchange', () => {
   const changingGoal = route === 'pathways' && lastRoute === 'pathways';
   const changingAssignment = route === 'open-assignments' && lastRoute === 'open-assignments';
   const picker = changingGoal ? document.activeElement?.id : null;
-  render(!previous && !switchStage && !changingGoal && !changingAssignment, !previous);
+  render(!previous && !switchStage && !changingGoal && !changingAssignment, !previous, true);
   if (!previous && changingAssignment) main.querySelector('.oa-subjects [aria-current="page"]')?.focus({preventScroll:true});
   if (!previous && changingGoal && (picker === 'pathplan-goal' || picker === 'pathplan-subject')) {
     document.getElementById(picker)?.focus({preventScroll:true});
@@ -291,4 +466,4 @@ window.addEventListener('hashchange', () => {
     document.getElementById('global-search')?.focus();
   }
 });
-render(false,true);
+render(false,true,true);

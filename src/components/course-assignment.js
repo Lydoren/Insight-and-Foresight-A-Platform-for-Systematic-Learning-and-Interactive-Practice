@@ -55,6 +55,8 @@ export function renderCourseAssignment({ assignment, step, index }, worksheets =
     + '<h4>给定输入</h4>' + step.input.map(paragraph => '<p>' + esc(paragraph) + '</p>').join('')
     + '<div class="formula">' + esc(step.formula) + '</div>'
     + '<h4>需要完成</h4><ol>' + step.work.map(item => '<li>' + esc(item) + '</li>').join('') + '</ol>'
+    + (step.resources?.length ? '<nav class="lesson-jumps" aria-label="本步实作入口">'
+      + step.resources.map(([label, href]) => link(href, esc(label) + ' ' + icon('arrow'), 'text-link')).join('') + '</nav>' : '')
     + '<p><strong>再查一个反例</strong> ' + esc(step.counterexample) + '</p>'
     + workbook(assignment, step, worksheets)
     + '<p class="small">先完成自己的工作簿，再展开参考解；依据是否成立需要你逐项复核。</p>'

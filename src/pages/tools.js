@@ -3,26 +3,198 @@ import { transferTasks } from '../content/transfer.js';
 import { studies } from '../content/studies.js';
 import { diagnosticCases } from '../content/diagnostics.js';
 import { modelCases } from '../content/model-cases.js';
+import { experimentDesigns } from '../tools/experiment-design.js';
+import { traceModes } from '../tools/algorithm-workbench.js';
 import { teachingPlans } from '../content/teaching-plans.js';
 import { walkthroughs } from '../content/walkthroughs.js';
 import { specialties } from '../content/specialties.js';
 import { lessonExtensions } from '../content/lesson-extensions.js';
-import { courses, knowledge, questions, projects, state, view, labDefinitions, miniSVG, esc, icon, link, title, crumb, button, pills, search, getSubject, subjectList, saveState, downloadText, notify, learnHref } from '../core/context.js';
-import { buildSearchIndex, searchIndex, noteSearchEntries } from '../tools/search-index.js';
+import { computerExperimentAliases, spatialExperiment } from '../content/computer-visual-data.js';
+import { codingExercises } from '../content/coding-exercises.js';
+import { illustratedIcon } from '../components/illustrated-icon.js';
+import { computerModules, computerCurriculumCourseIds, computerChapterIds, computerKnowledgeIds, computerProjectIds, computerLabIds } from '../content/computer-roadmap.js';
+import { computerLearningPaths } from '../content/computer-learning-paths.js';
+import { courses, knowledge, questions, projects, state, view, labDefinitions, esc, icon, link, title, crumb, button, pills, search, subjectList, saveState, downloadText, notify, learnHref } from '../core/context.js';
+import { buildSearchIndex, noteSearchEntries } from '../tools/search-index.js';
+import { buildScopedSearch, normalizeSearchScope, searchScopes } from '../tools/search-scopes.js';
 import { prepareDataset, analyzePair, sampleCSV } from '../tools/analysis-model.js';
 import { csvExport } from '../tools/data-analysis.js';
+import { labLessons } from '../labs/course-labs.js';
+import { advancedDefinitions } from '../labs/advanced-config.js';
+import { extensionDefinitions } from '../labs/extension-config.js';
 
-const types=[['all','全部'],['courses','课程'],['chapters','章节'],['knowledge','知识点'],['labs','实验'],['questions','练习'],['transfers','迁移训练'],['projects','项目'],['studies','专题研习'],['diagnostics','问题诊断'],['models','模型检验'],['practicum','综合实训'],['walkthroughs','分步推演'],['specialties','学科专项'],['notes','笔记']];
-const typeName=id=>types.find(x=>x[0]===id)?.[1]||id;
+const scopes = [{ id:'all', label:'全部', icon:'search' }, ...searchScopes];
+const destinations = [
+  ['code', '学会编程基础', '#/computer/programming'],
+  ['graph', '看算法怎样运行', '#/computer-visual/traversal'],
+  ['practice', '练一道代码题', '#/code'],
+  ['project', '做第一个项目', '#/computer-studio/project'],
+];
+const resultTypes = {
+  courses:['课程','course','打开课程'], routes:['路线','course','查看路线'],
+  chapters:['课程','course','打开课程'], knowledge:['知识点','graph','查看图谱'],
+  studies:['专题','research','打开专题'], labs:['实验','lab','进入实验'],
+  traces:['算法','graph','打开工作台'], walkthroughs:['推演','graph','查看推演'],
+  models:['模型','data','核对模型'], designs:['实验','lab','设计实验'],
+  diagnostics:['诊断','lab','开始诊断'], coding:['代码题','code','打开练习'],
+  questions:['练习','practice','打开练习'], specialties:['专项','practice','打开专项'],
+  projects:['项目','project','打开项目'], transfers:['应用','project','开始训练'],
+  practicum:['实训','project','开始实训'], notes:['笔记','notes','回到章节'],
+};
+const scopedCourses = courses.filter(course => computerCurriculumCourseIds.has(course.id)).map(course => ({
+  ...course,
+  chapters: course.chapters.filter(chapter => computerChapterIds.has(chapter.id)),
+}));
+const inComputer = item => item.subject === 'cs';
 let contentIndex;
-export function searchPage(){
-  const query=view.globalSearch||'', kind=view.searchType||'all';
-  if (query.trim() && !contentIndex) contentIndex = buildSearchIndex({courses,knowledge,questions,projects,labs:labDefinitions,transfers:transferTasks,studies,diagnostics:diagnosticCases,modelCases,teachingPlans,walkthroughs,lessonExtensions,specialties,subjects:subjectList});
-  const found = query.trim() ? searchIndex(contentIndex.concat(noteSearchEntries(courses,subjectList,state.notes)),query,kind) : [];
-  const groups=types.slice(1).map(([id,label])=>[id,label,found.filter(x=>x.type===id)]).filter(x=>x[2].length);
-  return '<div class="page search-page"><div class="search-page-head"><h1>搜索</h1>'+search('global-search','搜索课程、知识点、实验或笔记',query)+'</div>'+pills(types,kind,'search-type')+'<div class="search-layout"><section aria-live="polite">'+(!query.trim()?'<div class="empty">输入一个概念、问题或课程名称，找到相连的学习内容。</div>':!found.length?'<div class="empty">没有找到“'+esc(query)+'”，试试更短的关键词。</div>':'<p class="small">找到 '+found.length+' 条结果</p>'+groups.map(([id,label,items])=>'<section class="search-group"><div class="section-head"><h2>'+label+' <small>'+items.length+'</small></h2>'+(items.length>8?button('search-type','查看全部','text-button','data-value="'+id+'"'):'')+'</div>'+items.slice(0,kind==='all'?8:80).map(item=>'<a class="search-result '+esc(item.subject||'')+'" href="'+esc(item.href)+'">'+(id==='courses'||id==='labs'?'<div class="result-visual">'+miniSVG(id==='labs'?item.id:({math:'function',cs:'binary',physics:'motion',data:'regression'}[item.subject]))+'</div>':'')+'<div><h3>'+esc(item.title)+'</h3><p>'+esc(item.text.slice(0,145))+(item.text.length>145?'…':'')+'</p></div><span class="result-subject">'+esc(getSubject(item.subject)?.title||'跨学科')+'</span>'+icon('arrow')+'</a>').join('')+(kind!=='all'&&items.length>80?'<p class="small">已显示前 80 条，请增加关键词缩小范围。</p>':'')+'</section>').join(''))+'</section><aside><div class="panel"><h2>常用入口</h2><div class="search-shortcuts">'+subjectList.map(s=>link('#/series/'+s.id,miniSVG({math:'function',cs:'matrix',physics:'pendulum',data:'regression'}[s.id])+'<strong>'+esc(s.title)+'</strong>','shortcut '+s.id)).join('')+'</div></div><div class="panel"><h3>继续探索</h3>'+link('#/map',icon('graph')+'知识图谱','search-shortcut-link')+link('#/pathways',icon('graph')+'学习路径规划','search-shortcut-link')+link('#/analysis',icon('chart')+'数据分析','search-shortcut-link')+link('#/me/notes',icon('notes')+'我的笔记','search-shortcut-link')+'</div></aside></div></div>';
+
+function computerSearchIndex() {
+  const routes = computerModules.map(module => ({
+    type: 'routes', id: module.id, title: module.title, text: module.goal, subject: 'cs',
+    href: '#/computer/' + module.id,
+  }));
+  routes.push({ type: 'routes', id: 'typing', title: '打字训练', text: '键盘指法、字符、常用符号与代码输入。',
+    subject: 'cs', href: '#/computer-studio/typing' });
+  routes.push(...computerLearningPaths.map(path => ({
+    type: 'routes', id: 'goal-' + path.id, title: path.title, text: path.outcome,
+    subject: 'cs', href: '#/computer/path/' + path.id,
+  })));
+  const exercises = codingExercises.map(exercise => ({
+    type: 'coding', id: exercise.id, title: exercise.title,
+    text: [exercise.summary, exercise.task, 'JavaScript Python 编程练习'].join(' '),
+    href: '#/code/' + exercise.id, subject: 'cs',
+  }));
+  const labs = Object.fromEntries(Object.entries(labDefinitions).filter(([id]) => computerLabIds.has(id)).map(([id, lab]) => [
+    id, {
+      ...lab,
+      description: advancedDefinitions[id]?.intro || extensionDefinitions[id]?.intro,
+      searchTerms: [computerExperimentAliases(id), ...labLessons(id).filter(({ chapter }) => computerChapterIds.has(chapter.id))
+        .flatMap(({ course, chapter }) => [course.title, chapter.title])].filter(Boolean),
+    },
+  ]));
+  return buildSearchIndex({
+    subjects: subjectList,
+    courses: scopedCourses,
+    knowledge: knowledge.filter(node => computerKnowledgeIds.has(node.id)),
+    questions: questions.filter(question => computerChapterIds.has(question.chapterId)),
+    projects: projects.filter(project => computerProjectIds.has(project.id)),
+    labs,
+    transfers: transferTasks.filter(inComputer),
+    studies: studies.filter(inComputer),
+    diagnostics: diagnosticCases.filter(inComputer),
+    modelCases: { cs: modelCases.cs },
+    experimentDesigns: { cs: experimentDesigns.cs },
+    traceModes,
+    teachingPlans: { cs: teachingPlans.cs },
+    walkthroughs: { cs: walkthroughs.cs },
+    lessonExtensions: lessonExtensions.filter(item => computerChapterIds.has(item.chapterId)),
+    specialties: { cs: specialties.cs },
+    additions: [...routes,...exercises,{
+      type:'labs',id:spatialExperiment.id,title:spatialExperiment.label,
+      text:spatialExperiment.description,href:spatialExperiment.observation,subject:'cs',
+    },{
+      type:'projects',id:'study-service',title:'学习记录服务',
+      text:'下载真正能运行的后端项目，用 HTTP 接口练习创建、重试和持久保存。',
+      href:'#/computer-studio/project/service',subject:'cs',
+    },{
+      type:'projects',id:'studio-compiler',title:'表达式编译器实作',
+      text:'输入表达式，从分词和语法树观察常量折叠，比较栈指令与诊断。下载 Node.js 项目离线运行并添加测试。',
+      href:'#/computer-studio/project/compiler',subject:'cs',
+    }],
+    includeQuestionExplanations: false,
+  });
 }
 
+function resultArt(item, glyph) {
+  const scene = item.id === 'binary' && item.type === 'labs' ? 'experiment'
+    : item.id === 'first-sensor-reading' && item.type === 'coding' ? 'exercise'
+    : item.href === '#/learn/cs-algorithms/binary-search' && item.type === 'chapters' ? 'lesson' : '';
+  return scene ? '<img class="sw-preview-scene" src="assets/search-binary-' + scene + '.webp" width="252" height="106" alt="">'
+    : illustratedIcon(glyph);
+}
+
+function resultRow(item) {
+  const [label, glyph, action] = resultTypes[item.type];
+  const kind = normalizeSearchScope(item.type);
+  const title = item.type === 'labs' && item.id === 'binary' ? '二分查找可视化' : item.title;
+  const summary = item.text && item.text !== item.title ? esc(item.text.slice(0, 104)) + (item.text.length > 104 ? '…' : '') : '';
+  return '<li><a class="sw-result sw-result-' + kind + '" href="' + esc(item.href) + '">'
+    + '<span class="sw-result-art">' + resultArt(item, glyph) + '</span><div class="sw-result-copy">'
+    + '<div class="sw-result-heading"><span class="sw-result-kind">' + esc(label) + '</span><h3>' + esc(title) + '</h3></div>'
+    + (summary ? '<p>' + summary + '</p>' : '') + '</div><span class="sw-result-action">' + esc(action) + icon('arrow') + '</span></a></li>';
+}
+
+function resultPages({page, pageCount}) {
+  if (pageCount <= 1) return '';
+  const first = Math.max(1, Math.min(page - 2, pageCount - 4));
+  const last = Math.min(first + 4, pageCount);
+  const pageButton = (target, label, ariaLabel, disabled = false) => button('search-page', label, 'sw-page-button',
+    'data-value="' + target + '" aria-label="' + ariaLabel + '"' + (target === page && !disabled ? ' aria-current="page"' : '')
+    + (disabled ? ' disabled' : ''));
+  const numbered = Array.from({length:last - first + 1}, (_, i) => {
+    const target = first + i;
+    return pageButton(target, target, '第 ' + target + ' 页');
+  }).join('');
+  return '<nav class="sw-pagination" aria-label="搜索结果分页">' + pageButton(page - 1, '‹', '上一页', page === 1)
+    + numbered + pageButton(page + 1, '›', '下一页', page === pageCount) + '</nav>';
+}
+
+function searchResults(result, keyword) {
+  if (!keyword) {
+    const popular = ['二分查找', 'Python', '进程', '空间计算', '打字'];
+    return '<div class="sw-empty"><h3>常用搜索</h3>' + pills(popular.map(term => [term, term]), '', 'search-keyword') + '</div>';
+  }
+  if (!result.total) {
+    const broader = result.scope !== 'all' && result.counts.all > 0;
+    return '<div class="sw-empty"><p>没有找到“' + esc(keyword) + '”。</p>'
+      + (broader ? button('search-type', '在全部内容中查看 ' + result.counts.all + ' 条结果', 'button secondary', 'data-value="all"')
+        : '<p>试试更短的关键词，或选择一个学习目标。</p>') + '</div>';
+  }
+  return '<ul class="sw-result-list">' + result.items.map(resultRow).join('') + '</ul>' + resultPages(result);
+}
+
+export function syncSearchRoute(scope, encodedKeyword) {
+  if (scope) {
+    view.searchType = normalizeSearchScope(scope);
+    view.searchPageNumber = 1;
+  }
+  if (encodedKeyword) {
+    try { view.globalSearch = decodeURIComponent(encodedKeyword).slice(0, 120); }
+    catch { view.globalSearch = ''; }
+  }
+}
+
+export function searchPage() {
+  const query = view.globalSearch || '';
+  const keyword = query.trim();
+  if (view.searchPageQuery !== keyword) view.searchPageNumber = 1;
+  view.searchPageQuery = keyword;
+  if (keyword) contentIndex ||= computerSearchIndex();
+  const index = keyword ? contentIndex.concat(noteSearchEntries(scopedCourses, subjectList, state.notes)) : [];
+  const result = buildScopedSearch(index, keyword, view.searchType, view.searchPageNumber);
+  view.searchPageNumber = result.page;
+  const filters = scopes.map(({id,label,icon:glyph}) => {
+    const labelForReader = keyword ? label + ' ' + result.counts[id] + ' 条' : label;
+    return button('search-type', illustratedIcon(glyph) + '<span>' + esc(label) + '</span>', 'sw-filter',
+      'data-value="' + id + '" aria-label="' + esc(labelForReader) + '" aria-pressed="' + (result.scope === id) + '"');
+  }).join('');
+  const guide = '<aside class="sw-goals" aria-labelledby="sw-goals-heading"><h2 id="sw-goals-heading">'
+    + illustratedIcon('project') + '从目标开始</h2><ul>'
+    + destinations.map(([glyph,label,href]) => '<li>' + link(href, illustratedIcon(glyph) + '<span>' + esc(label) + '</span>' + icon('arrow')) + '</li>').join('')
+    + '</ul></aside>';
+  const count = keyword ? '<p class="sw-count" role="status">' + result.total + ' 条结果'
+    + (result.pageCount > 1 && result.total ? ' · 第 ' + result.page + ' 页，共 ' + result.pageCount + ' 页' : '') + '</p>' : '';
+
+  return '<div class="page search-workbench"><header class="sw-hero" data-shiji="inspect">'
+    + '<picture class="sw-hero-art"><source media="(max-width: 760px)" srcset="assets/search-observatory-mobile.webp">'
+    + '<img src="assets/search-observatory.webp" width="831" height="384" alt=""></picture><div class="sw-hero-content">'
+    + '<h1>查找学习内容</h1><form class="sw-form" id="search-workbench-form" role="search">'
+    + search('global-search', '搜索课程、实验、练习或项目', query) + '<button type="submit" class="button sw-submit">搜索</button></form>'
+    + '<div class="sw-filters" role="group" aria-label="按学习目标筛选">' + filters + '</div></div></header>'
+    + '<div class="sw-layout"><section class="sw-results" id="computer-search-results" aria-labelledby="sw-results-heading" tabindex="-1">'
+    + '<div class="sw-results-heading"><h2 id="sw-results-heading">搜索结果</h2>' + count + '</div>'
+    + searchResults(result,keyword) + '</section>' + guide + '</div></div>';
+}
 const tool={text:sampleCSV,name:'学习时长示例',header:true,delimiter:'auto',dataset:prepareDataset(sampleCSV,{name:'学习时长示例'}),x:1,y:2,tab:'preview',error:'',loadTicket:0};
 const fmt=value=>value===null||value===undefined||!Number.isFinite(value)?'—':value!==0&&(Math.abs(value)<0.0001||Math.abs(value)>=1e7)?value.toExponential(4):Number(value.toPrecision(5)).toLocaleString('zh-CN',{maximumFractionDigits:8});
 function options(){return tool.dataset.headers.map((name,i)=>'<option value="'+i+'">'+esc(name)+' · '+(i+1)+'</option>');}
@@ -56,7 +228,26 @@ function reportText(pair){
 }
 export function handleToolsAction(action,el,render){
   const value=el.dataset.value;
-  if(action==='search-type'){view.searchType=value;render();return true;}
+  if(action==='search-type'){
+    view.searchType=normalizeSearchScope(value);
+    view.searchPageNumber=1;
+    render();
+    globalThis.document?.querySelector('.sw-filter[aria-pressed="true"]')?.focus({preventScroll:true});
+    return true;
+  }
+  if(action==='search-page'){
+    view.searchPageNumber=Number(value);
+    render();
+    globalThis.document?.querySelector('.sw-pagination [aria-current="page"]')?.focus({preventScroll:true});
+    return true;
+  }
+  if (action === 'search-keyword') {
+    view.globalSearch = value;
+    view.searchPageNumber = 1;
+    render();
+    globalThis.document?.getElementById('global-search')?.focus();
+    return true;
+  }
   if(!action.startsWith('analysis-'))return false;
   if(action==='analysis-sample'){tool.loadTicket++;Object.assign(tool,{text:sampleCSV,name:'学习时长示例',header:true,delimiter:'auto',dataset:prepareDataset(sampleCSV,{name:'学习时长示例'}),x:1,y:2,error:''});render();}
   if(action==='analysis-tab'){tool.tab=value;render();}
@@ -67,6 +258,13 @@ export function handleToolsAction(action,el,render){
     if(action==='analysis-report')notify(downloadText('数据分析报告.md',summary,'text/markdown')?'分析报告已导出':'下载失败，请稍后重试');
     else {state.analysisRecords.push({id:'analysis-'+(globalThis.crypto?.randomUUID?.()||Date.now()),title:tool.dataset.headers[tool.x]+' 与 '+tool.dataset.headers[tool.y],at:new Date().toISOString(),sourceName:tool.dataset.name,rowCount:tool.dataset.rows.length,xColumn:tool.dataset.headers[tool.x],yColumn:tool.dataset.headers[tool.y],summary,parameters:{xIndex:tool.x,yIndex:tool.y,valid:pair.valid,excluded:pair.excluded,slope:pair.model.slope,intercept:pair.model.intercept,rSquared:pair.model.rSquared}});notify(saveState(state)?'分析摘要已保存到我的作品':'保存失败，请导出报告保留结果');}
   }
+  return true;
+}
+
+export function handleToolsSubmit(event) {
+  if (event.target?.id !== 'search-workbench-form') return false;
+  event.preventDefault();
+  globalThis.document?.getElementById(view.globalSearch?.trim() ? 'computer-search-results' : 'global-search')?.focus();
   return true;
 }
 export function handleToolsChange(event,render){

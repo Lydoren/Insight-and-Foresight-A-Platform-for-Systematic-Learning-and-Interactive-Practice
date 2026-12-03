@@ -1,0 +1,173 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { computerGraphCourses, computerLabIds } from '../src/content/computer-roadmap.js';
+import { courses, knowledge } from '../src/content/index.js';
+import { labLessons, labsForChapter } from '../src/labs/course-labs.js';
+import { chapterActionLinks } from '../src/tools/chapter-actions.js';
+
+function findChapter(courseId, chapterId) {
+  const course = courses.find(item => item.id === courseId);
+  return [course, course.chapters.find(item => item.id === chapterId)];
+}
+
+test('章内关联实验与代码按课程和章节生成精确入口', () => {
+  const cli = findChapter('cs-cli-project', 'cs-cli-project-read-json');
+  const links = chapterActionLinks(...cli, { scope: 'computer' });
+  assert.deepEqual(links.labs.map(item => item.href), [
+    '#/experiments/textBytes/from/n-cs-cli-project-read-json',
+  ]);
+  assert.deepEqual(links.code.map(item => item.href), ['#/code/valid-study-records']);
+
+  const web = findChapter('cs-web', 'web-state');
+  assert.equal(web[1].simulation, undefined);
+  const [workflow] = chapterActionLinks(...web, { conceptId: 'k-testing-cases' }).labs;
+  assert.equal(workflow.href, '#/experiments/stateWorkflow/from/k-web-state');
+
+  assert.deepEqual(chapterActionLinks(undefined, undefined), { labs: [], code: [] });
+});
+
+test('第一段程序推演从四节基础课返回原章节，条件与循环保留两道代码题', () => {
+  const chapters = ['programming-control', 'programming-variables', 'programming-functions', 'programming-errors'];
+  assert.deepEqual(labLessons('studyMinutes').map(({ chapter }) => chapter.id), chapters);
+  for (const id of chapters) {
+    const [course, chapter] = findChapter('cs-programming', id);
+    const { labs, code } = chapterActionLinks(course, chapter, { scope: 'computer' });
+    assert.deepEqual(labs.map(item => item.href), ['#/experiments/studyMinutes/from/k-' + id]);
+    const primary = id === 'programming-control';
+    assert.equal(chapter.simulation, primary ? 'studyMinutes' : undefined);
+    assert.deepEqual(code.map(item => item.href), primary ? ['#/code/study-minutes', '#/code/filtered-study-minutes'] : []);
+  }
+});
+
+test('图谱范围内的每个实验入口都有对应章节，课内实验优先', () => {
+  const nodes = new Map(knowledge.map(node => [node.id, node]));
+  for (const course of computerGraphCourses) {
+    for (const chapter of course.chapters) {
+      const { labs } = chapterActionLinks(course, chapter, { scope: 'computer' });
+      assert.deepEqual(new Set(labs.map(lab => lab.id)), new Set(labsForChapter(chapter.id).filter(id => computerLabIds.has(id))));
+      if (computerLabIds.has(chapter.simulation)) assert.equal(labs[0].id, chapter.simulation);
+      for (const lab of labs) {
+        const [,, id, from, concept] = lab.href.split('/');
+        assert.equal(id, lab.id);
+        assert.equal(from, 'from');
+        assert.equal(nodes.get(concept)?.courseId, course.id);
+        assert.equal(nodes.get(concept)?.chapterId, chapter.id);
+        assert.ok(labLessons(id).some(owner => owner.course.id === course.id && owner.chapter.id === chapter.id));
+      }
+    }
+  }
+});
+
+test('SQLite 实作回到精确查询章和索引章，原事务与读页实验仍在', () => {
+  const query = findChapter('cs-database', 'database-query');
+  const transaction = findChapter('cs-database', 'database-transaction');
+  const index = findChapter('cs-db-internals', 'cs-db-internals-index-selectivity');
+  assert.equal(query[1].simulation, 'sqlWorkbench');
+  assert.equal(chapterActionLinks(...query).labs[0].href, '#/experiments/sqlWorkbench/from/k-database-query');
+  assert.ok(chapterActionLinks(...transaction).labs.some(lab => lab.href === '#/experiments/transactionReplay/from/k-database-transaction'));
+  assert.equal(chapterActionLinks(...index).labs[0].href, '#/experiments/queryPlan/from/n-cs-db-internals-index-selectivity');
+  assert.ok(chapterActionLinks(...index).labs.some(lab => lab.href === '#/experiments/sqlWorkbench/from/n-cs-db-internals-index-selectivity'));
+});
+
+test('堆的上浮先练插入，再进入优先队列核对同级顺序与下沉', () => {
+  const insertion = findChapter('cs-trees', 'cs-trees-4');
+  const dispatch = findChapter('cs-trees', 'cs-trees-5');
+  assert.equal(insertion[1].simulation, 'heap');
+  assert.equal(dispatch[1].simulation, 'priorityQueue');
+  assert.deepEqual(labLessons('priorityQueue').map(({ chapter }) => chapter.id), ['cs-trees-5', 'cs-trees-4']);
+  const first = chapterActionLinks(...insertion, { scope: 'computer' });
+  assert.equal(first.labs[0].href, '#/experiments/heap/from/n-cs-trees-4');
+  assert.ok(first.labs.some(lab => lab.href === '#/experiments/priorityQueue/from/n-cs-trees-4'));
+  const second = chapterActionLinks(...dispatch, { scope: 'computer' });
+  assert.equal(second.labs[0].href, '#/experiments/priorityQueue/from/n-cs-trees-5');
+  assert.ok(second.labs.some(lab => lab.href === '#/experiments/huffmanBuild/from/n-cs-trees-5'));
+  assert.ok(second.code.some(item => item.href === '#/code/stable-dispatch-queue'));
+});
+
+test('图搜索入门、带权选路和进阶验收都能打开同一选路工作台', async () => {
+  const oldDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { querySelector: () => null } });
+  try {
+    const { lesson } = await import('../src/pages/learning.js');
+    const expectedBridge = '#/algorithm-workbench/path';
+    const chapters = ['cs-graphs-2', 'cs-graphs-5', 'cs-graph-algorithms-route-network-audit'];
+    for (const chapter of chapters) {
+      const course = chapter.startsWith('cs-graphs-') ? 'cs-graphs' : 'cs-graph-algorithms';
+      assert.ok(lesson(course, chapter, { recordVisit: false }).includes('href="' + expectedBridge + '"'), chapter);
+    }
+    const weighted = lesson('cs-graphs', 'cs-graphs-5', { recordVisit: false });
+    assert.match(weighted, /href="#\/code\/campus-route-costs"/u);
+    assert.match(weighted, /两条道路，沿 A→B→E 的成本为 15。最低成本为 7/u);
+    const advanced = lesson('cs-algorithm-design', 'cs-algorithm-design-rolling-capacity', { recordVisit: false });
+    assert.match(advanced, /href="#\/algorithm-workbench\/knapsack"/u);
+    assert.match(advanced, /href="#\/code\/knapsack-capacity-limit"/u);
+  } finally {
+    if (oldDocument) Object.defineProperty(globalThis, 'document', oldDocument);
+    else delete globalThis.document;
+  }
+});
+
+test('图谱工作台与完整知识点都呈现同一章的可运行入口', async () => {
+  const oldDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { querySelector: () => null } });
+  try {
+    const { view } = await import('../src/core/context.js');
+    const { computerGraphPage } = await import('../src/pages/computer-graph.js');
+    const { graph } = await import('../src/pages/knowledge.js');
+    const { labs } = await import('../src/pages/experiments.js');
+    view.computerGraphSelection = 'n-cs-cli-project-read-json';
+    view.graphNode = 'n-cs-cli-project-read-json';
+    for (const markup of [computerGraphPage(), graph()]) {
+      assert.ok(markup.includes('href="#/experiments/textBytes/from/n-cs-cli-project-read-json"'));
+      assert.ok(markup.includes('href="#/code/valid-study-records"'));
+      assert.ok(!markup.includes('href="#/code/study-minutes"'));
+    }
+    view.lab = 'textBytes';
+    assert.match(labs('n-cs-cli-project-read-json'),
+      /class="exp-return-lesson text-link" href="#\/learn\/cs-cli-project\/cs-cli-project-read-json"/u);
+  } finally {
+    if (oldDocument) Object.defineProperty(globalThis, 'document', oldDocument);
+    else delete globalThis.document;
+  }
+});
+
+test('数据库课参考资料打开官方文档，本机项目仍提供 ZIP 下载', async () => {
+  const oldDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { querySelector: () => null } });
+  try {
+    const { lesson } = await import('../src/pages/learning.js');
+    const database = lesson('cs-db-internals', 'cs-db-internals-index-selectivity');
+    assert.match(database, /href="https:\/\/www\.sqlite\.org\/eqp\.html" target="_blank" rel="noopener noreferrer"/u);
+    assert.match(database, /href="https:\/\/www\.postgresql\.org\/docs\/19\/transaction-iso\.html" target="_blank" rel="noopener noreferrer"/u);
+    assert.doesNotMatch(database, /href="" download/u);
+    const api = lesson('cs-api-delivery', 'cs-api-delivery-contract');
+    assert.match(api, /href="assets\/studio-study-service\.zip" download/u);
+  } finally {
+    if (oldDocument) Object.defineProperty(globalThis, 'document', oldDocument);
+    else delete globalThis.document;
+  }
+});
+
+test('键盘课直达打字，条件与循环课有推演和两道代码题', async () => {
+  const oldDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { querySelector: () => null } });
+  try {
+    const { lesson } = await import('../src/pages/learning.js');
+    const keyboard = lesson('cs-computer-use', 'cs-computer-use-keyboard');
+    const navigation = keyboard.match(/<nav class="lesson-jumps"[^>]*>([\s\S]*?)<\/nav>/u)?.[1];
+    assert.match(navigation, /href="#\/computer-studio\/typing">打开打字训练/u);
+
+    const control = lesson('cs-programming', 'programming-control');
+    assert.match(control, /data-lesson-jump="lesson-demonstration"/u);
+    assert.match(control, /0 → 15 → 15 → 40/u);
+    assert.match(control, /最低用时为 25 时，只有第三项 25 分钟达标，返回 25/u);
+    assert.match(control, /href="#\/experiments\/studyMinutes\/from\/k-programming-control"/u);
+    assert.match(control, /href="#\/code\/study-minutes"/u);
+    assert.match(control, /href="#\/code\/filtered-study-minutes"/u);
+    const functions = lesson('cs-programming', 'programming-functions');
+    assert.match(functions, /href="#\/learn\/cs-cli-project\/cs-cli-project-run-module">运行本地学习记录统计器/u);
+  } finally {
+    if (oldDocument) Object.defineProperty(globalThis, 'document', oldDocument);
+    else delete globalThis.document;
+  }
+});

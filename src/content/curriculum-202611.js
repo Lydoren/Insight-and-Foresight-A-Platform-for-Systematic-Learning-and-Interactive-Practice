@@ -362,7 +362,7 @@ const definitions = [
       ],
       [
         "缺页处理",
-        "不在内存的合法页需要装入",
+        "快表（TLB）缓存地址转换。快表查无对应项时读取页表。合法且驻留的页面可回填转换后继续访问。合法且未驻留的页面需要装入并重试原访问",
         "缺页≠非法地址",
         "4次访问中首次页A和页B各缺页一次的缺页数",
         "2",
@@ -402,7 +402,7 @@ const definitions = [
     "topics": [
       [
         "词法单元",
-        "词法分析把字符流分成有类型的记号",
+        "词法分析把字符流分成有类型的记号。用课内推演比较 2+12 与 2 + 12，核对每个记号的类型和在原文的位置",
         "标识符、数字、运算符",
         "表达式x+12包含几个记号",
         "3",
@@ -410,7 +410,7 @@ const definitions = [
       ],
       [
         "语法树",
-        "语法分析按优先级组织表达式",
+        "语法分析按优先级组织表达式。比较 2+3*4 与 (2+3)*4 的树，找出两棵树的根和首先计算的子树",
         "乘法优先于加法",
         "表达式2+3×4的值",
         "14",
@@ -426,7 +426,7 @@ const definitions = [
       ],
       [
         "中间表示",
-        "三地址形式显式保存中间结果",
+        "三地址形式用临时变量保存中间结果。栈指令可按语法树的后序输出，先压入左、右子树的值，再执行当前节点的运算。逐步追踪栈顶的值，核对减法和除法的两个操作数的位置",
         "t=a op b",
         "计算(a+b)×(c+d)需要几次二元运算",
         "3",
@@ -434,7 +434,7 @@ const definitions = [
       ],
       [
         "常量折叠",
-        "仅对确定且无副作用的表达式预先求值",
+        "常量折叠在编译时对确定且无副作用的子树求值。先回放 2+3*4，记录被折叠的子树，再比较折叠前后的指令条数和输出",
         "3×4→12",
         "表达式x+3×4中的常量乘积",
         "12",
@@ -442,7 +442,7 @@ const definitions = [
       ],
       [
         "语义保持",
-        "优化前后在约定输入上保持可观察行为",
+        "优化前后在约定输入上保持可观察行为。为优先级和括号各写一组可复算的测试，再选一条格式错误的输入，核对诊断停在正确阶段",
         "等价需考虑溢出与副作用",
         "无副作用整数式x×1在x=7时结果",
         "7",
@@ -676,8 +676,13 @@ const definitions = [
   }
 ];
 export const newCurriculumCourses=definitions.map(c=>({id:c.id,subject:c.subject,title:c.title,level:'进阶',summary:c.topics.map(t=>t[0]).join('、'),prerequisiteCourseIds:c.id==='math-optimization'?[c.pre,'math-calculus']:[c.pre],outcome:'能独立完成'+c.title+'的计算、条件检查与解释。',chapters:c.topics.map((t,i)=>{const e=chapterEnrichment[c.id][i];const steps=[e[0]];return {id:c.id+'-'+(i+1),title:t[0],body:[t[1]+'。'+e[0]+'。','适用条件与误区：'+t[5]+'。应用检查：'+e[1]],formula:t[2],example:t[3]+'？'+e[0]+'。',concepts:['n-'+c.id+'-'+(i+1)],keyPoints:[t[1],t[5]],prerequisiteChapters:i?[c.id+'-'+i]:[],depth:{scenario:t[3]+'。',steps:[...steps,'条件检查：'+e[5]+'。','结果解释：'+e[8]+'。'],mistake:t[5]+'。',transfer:e[1]}};})}));
+const chapterPrerequisites = {
+  'cs-sequences-1': ['k-programming-variables', 'k-algorithms-cost'],
+};
+
 export function appendNewCurriculum(state){
- const nodes=newCurriculumCourses.flatMap(c=>c.chapters.map((ch,i)=>({id:ch.concepts[0],label:ch.title,subject:c.subject,courseId:c.id,chapterId:ch.id,description:ch.body.join(''),formula:ch.formula,example:ch.example,prerequisites:i?[c.chapters[i-1].concepts[0]]:c.prerequisiteCourseIds.flatMap(id=>[...state.courses,...newCurriculumCourses].find(x=>x.id===id).chapters.at(-1).concepts)})));
+ const byId=new Map([...state.courses,...newCurriculumCourses].map(course=>[course.id,course]));
+ const nodes=newCurriculumCourses.flatMap(c=>c.chapters.map((ch,i)=>({id:ch.concepts[0],label:ch.title,subject:c.subject,courseId:c.id,chapterId:ch.id,description:ch.body.join(''),formula:ch.formula,example:ch.example,prerequisites:chapterPrerequisites[ch.id]??(i?[c.chapters[i-1].concepts[0]]:c.prerequisiteCourseIds.flatMap(id=>byId.get(id).chapters.at(-1).concepts))})));
  return {courses:[...state.courses,...newCurriculumCourses.map(c=>({...c,concepts:c.chapters.flatMap(ch=>ch.concepts)}))],knowledge:[...state.knowledge,...nodes],edges:[...state.edges,...nodes.flatMap(n=>n.prerequisites.map(from=>({from,to:n.id,type:'前置',explanation:'先掌握前置概念，再使用'+n.label+'的关系与条件。'})))]};
 }
 export function newCurriculumQuestions(){return definitions.flatMap(c=>c.topics.flatMap((t,i)=>{
@@ -688,6 +693,22 @@ export function newCurriculumQuestions(){return definitions.flatMap(c=>c.topics.
  return sets.map((q,j)=>{const r=(i+j)%4;return {...q,prompt:questionContexts[c.id][i]+'\n'+q.prompt,id:'qn-'+c.id+'-'+(i+1)+'-'+j,subject:c.subject,courseId:c.id,chapterId:c.id+'-'+(i+1),concept:'n-'+c.id+'-'+(i+1),choices:[...q.choices.slice(r),...q.choices.slice(0,r)],answer:(4-r)%4,hints:[t[1],t[2]],reasoning:[q.explanation,t[5]],source:'平台原创教学练习'};});
 }));}
 
-const bindings={'math-complex-1':'complex','math-complex-4':'series','math-optimization-5':'leastSquares','math-optimization-3':'linearProgram','cs-sequences-3':'linkedList','cs-trees-4':'heap','cs-architecture-2':'instruction','cs-memory-2':'paging','physics-statics-3':'lever','physics-statics-6':'collision','physics-transport-2':'conduction','physics-transport-4':'refraction','data-evaluation-4':'roc','data-exploration-2':'histogram','data-exploration-5':'outlier'};
+const bindings={'math-complex-1':'complex','math-complex-4':'series','math-optimization-5':'leastSquares','math-optimization-3':'linearProgram','cs-sequences-3':'linkedList','cs-trees-4':'heap','cs-trees-5':'priorityQueue','cs-architecture-2':'instruction','cs-memory-2':'paging','cs-memory-3':'virtualMemoryTrace','cs-compilers-1':'compilerTrace','cs-compilers-2':'compilerTrace','cs-compilers-4':'compilerTrace','cs-compilers-5':'compilerTrace','physics-statics-3':'lever','physics-statics-6':'collision','physics-transport-2':'conduction','physics-transport-4':'refraction','data-evaluation-4':'roc','data-evaluation-5':'thresholdEvaluation','data-exploration-2':'histogram','data-exploration-5':'outlier'};
 for(const c of newCurriculumCourses)for(const ch of c.chapters)if(bindings[ch.id])ch.simulation=bindings[ch.id];
+
+const compilerAcceptance = newCurriculumCourses.find(course => course.id === 'cs-compilers')
+  .chapters.find(chapter => chapter.id === 'cs-compilers-6');
+compilerAcceptance.materials = [{ href: '#/computer-studio/project/compiler', label: '打开表达式编译器实作' }];
+compilerAcceptance.body.push(
+  '在实作台比较 x + 3 * 4 在 x=2 时的两组栈指令。常量折叠把中间乘积换成 12，仍从绑定中读取 x。两组结果都是 14，指令条数分别为 5 条和 3 条。',
+  '下载项目后，用本机测试核对括号、执行结果和诊断。为 -(2 + 3) * 4 增加用例，先预测一元负号作用在哪棵子树上，再比较执行结果和出错位置。',
+);
+
+const thresholdChapter = newCurriculumCourses.find(course => course.id === 'data-evaluation')
+  .chapters.find(chapter => chapter.id === 'data-evaluation-5');
+thresholdChapter.body.push(
+  '以工单需要人工复核为阳性。先设定误报和漏报的单位代价，再在验证集上比较阈值。按选定阈值和代价锁定方案，随后只用这套设定评估独立测试集。',
+  '以阈值 60、每次误报代价 1、每次漏报代价 3 为例，验证集有 1 次误报、0 次漏报，成本为 1。沿用设定检验常态测试集，可数出 2 次误报、1 次漏报，成本变为 2×1+1×3=5。',
+  '记录总体、网页和邮件工单各自的样本数和四种分类结果。将两组的误报成本和漏报成本相加，应当等于总体成本。若两组样本量不同，可同时汇报每条工单的平均成本。',
+);
 export const curriculumTransferTasks=transferPairs.map((t,i)=>{const course=newCurriculumCourses.find(c=>c.id===t.courseId),chapterId=t.courseId+'-'+t.chapter;return {...t,id:'transfer-nov-'+(i+1),subject:course.subject,chapterId,concept:'n-'+chapterId,lab:bindings[chapterId]||t.lab,theme:course.chapters[t.chapter-1].title,summary:t.scenes.map(s=>s[0]).join(' → ')+'：比较条件，尝试用同一种方法求解。',focus:['已知量的单位与模型条件是否一致？',t.explanation],choice:0,scenes:t.scenes.map(([title,text,answer,unit])=>({title,text,label:'计算结果',answer,unit,figure:'result',details:{labels:[title],values:[answer]}}))};});

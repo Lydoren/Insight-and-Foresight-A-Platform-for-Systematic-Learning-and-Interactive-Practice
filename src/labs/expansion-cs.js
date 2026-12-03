@@ -22,20 +22,21 @@ export const csExpansionDefinitions = {
     metrics: [['matches', '命中记录', '条'], ['scanRead', '全表已读', '页'], ['indexRead', '索引已读', '页'], ['dataPageCount', '索引需回表', '页']],
   },
   parallelReduction: {
-    presets: [['单工人', { workers: 1 }], ['四名工人', { workers: 4 }]],
+    presets: [['单工人', { workers: 1 }], ['四名工人', { workers: 4 }], ['七项与两名工人', { exponent: 3, workers: 2, sizeMode: 'odd' }]],
     subject: 'cs',
     label: '并行树归约',
-    intro: '逐轮合并相邻数值，对照工作量、关键路径与工人数的关系。',
+    intro: '逐轮合并相邻数值，观察落单项如何进入下一层，以及工人数怎样改变空闲槽。',
     courseId: 'cs-parallel',
     chapterId: 'cs-parallel-tree-reduction',
     fields: [
-      ['exponent', '输入规模指数（2ᵏ）', 2, 4, 1, 3, ''],
+      ['exponent', '输入规模指数 k', 2, 4, 1, 3, ''],
       ['workers', '并行工人数', 1, 8, 1, 2, '个'],
     ],
-    formula: 'n=2ᵏ，W=n−1，S=k。每层最多并行 P 对，总轮数 = Σ⌈该层对子数/P⌉。',
-    assumption: '从固定整数数组选取前 2ᵏ 项，每层按从左至右顺序分派任务。一轮中每个工人最多做一次整数加法，整层完成才进入下一层。模型忽略输入输出、通信和调度开销。',
-    guide: '把输入规模保持在 8，分别用 1、2、4 名工人。逐轮核对每个中间和，比较总加法次数、依赖层数和实际排程轮数。',
-    metrics: [['work', '总加法数', '次'], ['span', '关键路径', '层'], ['computed', '已完成加法', '次'], ['totalSteps', '排程轮数', '轮']],
+    select: ['sizeMode', '输入长度', [['power', '完整输入（2ᵏ 项）'], ['odd', '少一项（2ᵏ−1 项）']], 'power'],
+    formula: '对 n≥1，W=n−1，S=⌈log₂n⌉。总轮数 = Σ⌈该层对子数/P⌉，空闲槽 = 已过轮数×P−已完成加法数。',
+    assumption: '每层从左至右两两相加，若落单就原值传入下一层。每个工人在一轮最多做一次加法，末项传递计为零次加法，整层完成才进入下一层。模型省略输入输出、通信和调度开销。',
+    guide: '先用两名工人对照八项与七项，追踪橙色虚线传递的末项。保持七项并改成四名工人，比较轮数、已完成加法和累计空闲槽。',
+    metrics: [['work', '总加法数', '次'], ['span', '关键路径', '层'], ['computed', '已完成加法', '次'], ['totalSteps', '排程轮数', '轮'], ['idleSlots', '累计空闲槽', '个']],
   },
 };
 
@@ -68,36 +69,48 @@ function queryPlan(parameters = {}, frame = 0) {
   };
 }
 
+function reductionPlan(values, workers) {
+  const levels = [values.slice()];
+  const rounds = [];
+  while (levels.at(-1).length > 1) {
+    const level = levels.length;
+    const previous = levels.at(-1);
+    const pairCount = Math.floor(previous.length / 2);
+    const carryIndex = previous.length % 2 === 1 ? pairCount : null;
+    const row = Array.from({ length: pairCount }, (_, index) =>
+      previous[2 * index] + previous[2 * index + 1]);
+    if (carryIndex !== null) row.push(previous.at(-1));
+    levels.push(row);
+    for (let first = 0; first < pairCount; first += workers) {
+      const count = Math.min(workers, pairCount - first);
+      rounds.push({ level, first, count, carryIndex: first + count === pairCount ? carryIndex : null });
+    }
+  }
+  return {
+    levels, rounds,
+    work: Math.max(0, values.length - 1),
+    span: levels.length - 1,
+    sum: levels.at(-1)[0] ?? 0,
+  };
+}
+
 function parallelReduction(parameters = {}, frame = 0) {
   const exponent = boundedInteger(parameters.exponent, 2, 4, 3);
   const workers = boundedInteger(parameters.workers, 1, 8, 2);
-  const input = reductionInput.slice(0, 2 ** exponent);
-  const levels = [input];
-  const rounds = [];
-  for (let level = 1; level <= exponent; level++) {
-    const previous = levels[level - 1];
-    const row = Array.from({ length: previous.length / 2 }, (_, index) =>
-      previous[2 * index] + previous[2 * index + 1]);
-    levels.push(row);
-    for (let first = 0; first < row.length; first += workers) {
-      rounds.push({ level, first, count: Math.min(workers, row.length - first) });
-    }
-  }
-
+  const input = reductionInput.slice(0, 2 ** exponent - (parameters.sizeMode === 'odd' ? 1 : 0));
+  const { levels, rounds, work, span, sum } = reductionPlan(input, workers);
   const totalSteps = rounds.length;
   const step = boundedInteger(frame, 0, totalSteps, 0);
-  const visibleCounts = [input.length, ...Array(exponent).fill(0)];
+  const visibleCounts = [input.length, ...Array(span).fill(0)];
   let computed = 0;
   for (const round of rounds.slice(0, step)) {
-    visibleCounts[round.level] += round.count;
+    visibleCounts[round.level] += round.count + (round.carryIndex === null ? 0 : 1);
     computed += round.count;
   }
   return {
-    step, totalSteps, levels, workers, visibleCounts, computed,
+    step, totalSteps, levels, workers, visibleCounts, computed, work, span, sum,
     activeRound: rounds[step - 1] ?? null,
-    work: input.length - 1,
-    span: exponent,
-    sum: levels.at(-1)[0],
+    idleSlots: step * workers - computed,
   };
 }
 
@@ -147,6 +160,15 @@ function queryVisual(_parameters, result) {
     + '<text x="229" y="269" font-size="15">实色表示已读页，浅色表示预计总量</text>');
 }
 
+export function reductionFrameStatus(result) {
+  const { activeRound } = result;
+  if (!activeRound) return '等待第一轮计算';
+  const carried = activeRound.carryIndex !== null
+    ? ' · 传递 ' + result.levels[activeRound.level][activeRound.carryIndex] : '';
+  return '相加 ' + activeRound.count + ' 对 · 空闲 ' + (result.workers - activeRound.count) + ' 个'
+    + carried + (result.step === result.totalSteps ? ' · 和 ' + result.sum : '');
+}
+
 function reductionVisual(_parameters, result) {
   const x = (level, index) => 69 + (index + 0.5) * 544 / result.levels[level].length;
   const y = level => 41 + level * (207 / result.span);
@@ -164,29 +186,33 @@ function reductionVisual(_parameters, result) {
       const cy = y(level);
       const ready = wasComputed(level, index);
       const active = isActive(level, index);
+      const childCount = level > 0 ? Math.min(2, result.levels[level - 1].length - 2 * index) : 0;
+      const carry = childCount === 1;
+      const carryActive = carry && result.activeRound?.level === level && result.activeRound.carryIndex === index;
       if (level > 0) {
-        for (const child of [2 * index, 2 * index + 1]) {
+        for (let child = 2 * index; child < 2 * index + childCount; child++) {
+          const stroke = carry ? (ready ? '#b45309' : '#cbb69b') : (ready ? '#416f9f' : '#a4b7ca');
           lines.push('<path d="M' + x(level - 1, child) + ' ' + (y(level - 1) + 13)
-            + ' L' + cx + ' ' + (cy - 13) + '" fill="none" stroke="'
-            + (ready ? '#416f9f' : '#a4b7ca') + '" stroke-width="' + (active ? 2.8 : 1.4) + '"/>');
+            + ' L' + cx + ' ' + (cy - 13) + '" fill="none" stroke="' + stroke
+            + '" stroke-width="' + (active || carryActive ? 2.8 : 1.4) + '"'
+            + (carry ? ' stroke-dasharray="5 4"' : '') + '/>');
         }
       }
-      const fill = active ? '#2f65a0' : ready ? '#dceafa' : '#f7f9fb';
+      const fill = carryActive ? '#9a420b' : active ? '#2f65a0' : ready && carry ? '#ffedd1' : ready ? '#dceafa' : '#f7f9fb';
+      const border = ready && carry ? '#b45309' : ready ? '#4676a6' : '#a4b7ca';
       nodes.push('<rect x="' + (cx - width / 2) + '" y="' + (cy - 13) + '" width="' + width
-        + '" height="26" rx="5" fill="' + fill + '" stroke="' + (ready ? '#4676a6' : '#a4b7ca') + '"/>'
+        + '" height="26" rx="5" fill="' + fill + '" stroke="' + border + '"/>'
         + '<text x="' + cx + '" y="' + (cy + 6) + '" text-anchor="middle" font-size="16"'
-        + (active ? ' fill="#fff"' : '') + '>' + (ready ? value : '·') + '</text>');
+        + (active || carryActive ? ' fill="#fff"' : '') + '>' + (ready ? value : '·') + '</text>');
     }
   }
 
-  const status = result.step === result.totalSteps ? '归约结果 ' + result.sum
-    : result.step ? '本轮计算第 ' + result.activeRound.level + ' 层的 ' + result.activeRound.count + ' 对'
-    : '等待第一轮计算';
+  const status = reductionFrameStatus(result);
   return plot('并行树归约第 ' + result.step + ' 轮，共 ' + result.totalSteps + ' 轮。已完成 ' + result.computed
     + ' 次加法。' + status + '。',
     lines.join('') + nodes.join('')
-    + '<text x="18" y="284" font-weight="650">第 ' + result.step + ' / ' + result.totalSteps + ' 轮</text>'
-    + '<text x="618" y="284" text-anchor="end">' + status + '</text>');
+    + '<g class="reduction-frame-readings"><text x="18" y="284" font-weight="650">第 ' + result.step + ' / ' + result.totalSteps + ' 轮</text>'
+    + '<text x="618" y="284" text-anchor="end">' + status + '</text></g>');
 }
 
 export const csExpansionVisuals = { queryPlan: queryVisual, parallelReduction: reductionVisual };

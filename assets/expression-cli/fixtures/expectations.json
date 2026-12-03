@@ -1,0 +1,42 @@
+[
+  {
+    "name": "乘法优先，五条指令折叠为一条",
+    "input": {"source":"2 + 3 * 4","bindings":""},
+    "result": 14, "instructions": [5, 1]
+  },
+  {
+    "name": "括号改变分组",
+    "input": {"source":"(2 + 3) * 4","bindings":""},
+    "result": 20, "instructions": [5, 1]
+  },
+  {
+    "name": "保留变量并折叠乘法",
+    "input": {"source":"x + 3 * 4","bindings":"x=-3"},
+    "result": 9, "instructions": [5, 3]
+  },
+  {
+    "name": "除法使用运行绑定",
+    "input": {"source":"18 - 6 / d","bindings":"d=3"},
+    "result": 16, "instructions": [5, 5]
+  },
+  {
+    "name": "UTF-16 中星星占两个单元",
+    "input": {"source":"2 + 🌟","bindings":""},
+    "diagnostic": ["lex", 4, 6]
+  },
+  {
+    "name": "在语法诊断指出意外的乘号",
+    "input": {"source":"2 + * 3","bindings":""},
+    "diagnostic": ["parse", 4, 5]
+  },
+  {
+    "name": "除零在执行阶段报告",
+    "input": {"source":"18 - 6 / d","bindings":"d=0"},
+    "diagnostic": ["runtime", 5, 10]
+  },
+  {
+    "name": "重复绑定定位到第二个变量名",
+    "input": {"source":"x+1","bindings":"x=1,x=2"},
+    "diagnostic": ["bindings", 4, 5]
+  }
+]

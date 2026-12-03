@@ -230,6 +230,24 @@
 #main .experiments-v4 .lab-instrument .advanced-metrics > div:nth-child(2) strong { color: #9e572d; }
 
 .lab-chart-scroll-hint { display: none; }
+.reduction-visual-summary { display: none; }
+
+@media (max-width: 760px) {
+  .lab-parallel-reduction .advanced-main { min-width: 0; }
+  .lab-parallel-reduction .advanced-visual { overflow-x: auto; }
+  .lab-parallel-reduction .expansion-lab-plot { min-width: 535px; }
+  .lab-parallel-reduction .reduction-frame-readings { visibility: hidden; }
+  .lab-parallel-reduction .lab-chart-scroll-hint,
+  .lab-parallel-reduction .reduction-visual-summary {
+    display: block;
+    margin: 8px 0 0;
+    color: #22394e;
+    font-size: 14px;
+  }
+  .lab-parallel-reduction .reduction-visual-summary { font-weight: 650; }
+  .lab-parallel-reduction .lab-field:has([data-advanced-select]),
+  .lab-parallel-reduction [data-reduction-coding-entry] { grid-column: 1 / -1; }
+}
 
 .lab-presets { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 6px; }
 #main .experiments-v4 .lab-presets .text-link {

@@ -1,9 +1,9 @@
-import {knowledge,questions,learnHref,esc,link,missing,getSubject} from '../core/context.js';
+import {questions,learnHref,esc,link,missing,getSubject} from '../core/context.js';
+import {defaultPathwayGoalId,pathwayIndex,pathwayNodes} from '../content/pathway-curriculum.js';
 import {disciplineArt} from '../components/discipline-art.js';
 import {buildPathway} from '../tools/pathway.js';
 import {selectPathQuestions,reviewFrontier,restoreCheck} from '../tools/path-check.js';
 
-const nodes = new Map(knowledge.map(n=>[n.id,n]));
 const byConcept = new Map();
 for (const q of questions) {
   if (!byConcept.has(q.concept)) byConcept.set(q.concept,[]);
@@ -11,14 +11,13 @@ for (const q of questions) {
 }
 const memory = new Map();
 const key = id => 'zhiwei-path-check/'+id;
-const defaultGoal = 'x-bisection-method';
 function load(goal) {
   let saved = memory.get(goal.id);
   if (!saved) {
     try { saved = JSON.parse(sessionStorage.getItem(key(goal.id))); } catch { /* Storage may be unavailable. */ }
   }
   const variant = Number.isSafeInteger(saved?.variant) && saved.variant >=0 && saved.variant<100000 ? saved.variant : 0;
-  const {steps} = buildPathway(nodes,goal.id);
+  const {steps} = buildPathway(pathwayIndex(goal.id),goal.id);
   const items = selectPathQuestions(steps,byConcept,variant);
   return {steps,items,record:restoreCheck(saved,items,variant)};
 }
@@ -47,14 +46,14 @@ function resultPanel(steps,items,r,goal) {
     '<details><summary>查看逐题结果</summary><ol>'+items.map((q,i)=>'<li>'+esc(q.prompt)+'<p>'+esc(r.answers[i]===-1?'已跳过':q.choices[r.answers[i]])+' · 正确答案：'+esc(q.choices[q.answer])+'</p></li>').join('')+'</ol></details>'+
     '<button type="button" data-check="retry" class="button primary">换题再测</button>';
 }
-export function pathCheckPage(id=defaultGoal) {
-  const goal=nodes.get(id);
+export function pathCheckPage(id=defaultPathwayGoalId) {
+  const goal=pathwayNodes.get(id);
   if(!goal) return missing('#/pathways','选择学习目标');
   const {steps,items,record}=load(goal);
   const finished=record.position===items.length;
   const theme=getSubject(goal.subject);
   const art=goal.subject==='math' ? '<img src="assets/path-check-math.jpg" alt="" width="590" height="270">' : disciplineArt(goal.subject,'experiment');
-  const side=items.map((q,i)=>'<li'+(i===record.position?' aria-current="step"':'')+'><strong>'+esc(nodes.get(q.concept).label)+'</strong>'+
+  const side=items.map((q,i)=>'<li'+(i===record.position?' aria-current="step"':'')+'><strong>'+esc(pathwayNodes.get(q.concept).label)+'</strong>'+
     (i<record.answers.length?'<span>'+(record.answers[i]===q.answer?'答对':record.answers[i]===-1?'跳过':'待复核')+'</span>':'')+'</li>').join('');
   return '<div class="page path-check" data-goal="'+esc(id)+'" style="--check-accent:'+theme.visual.accent+';--check-paper:'+theme.visual.soft+'">'+
     '<header><div><h1>路径自测</h1><h2>'+esc(goal.label)+'</h2>'+
@@ -66,13 +65,13 @@ export function handlePathCheck(event, render) {
   const el=event.target;
   const action=event.type==='submit' && el.id==='path-check-form'?'answer':el.closest('[data-check]')?.dataset.check;
   if(!action) return false;
-  const id=document.querySelector('.path-check')?.dataset.goal, goal=nodes.get(id);
+  const id=document.querySelector('.path-check')?.dataset.goal, goal=pathwayNodes.get(id);
   if(!goal) return false;
   event.preventDefault();
-  const {items,record:r}=load(goal);
+  const {steps,items,record:r}=load(goal);
   if(action==='retry' && r.position===items.length) {
     const variant=(r.variant+1)%100000;
-    save(id,{variant,answers:[],position:0},selectPathQuestions(buildPathway(nodes,id).steps,byConcept,variant));
+    save(id,{variant,answers:[],position:0},selectPathQuestions(steps,byConcept,variant));
   } else {
     if(action==='next' && r.position<r.answers.length) r.position++;
     else if((action==='skip'||action==='answer') && r.position===r.answers.length && r.position<items.length) {

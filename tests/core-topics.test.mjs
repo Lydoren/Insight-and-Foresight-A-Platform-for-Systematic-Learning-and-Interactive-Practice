@@ -9,7 +9,7 @@ import {units as auth} from '../src/content/message-authentication.js';
 test('所有深入单元都有章节锚点、图谱入口、直接搜索结果与独立练习',()=>{
   const topics=courses.flatMap(c=>c.chapters.flatMap(ch=>(ch.topics||[]).map(unit=>({c,ch,unit}))));
   const entries=buildSearchIndex({courses,knowledge,questions,projects:[],labs:{}});
-  assert.equal(topics.length,70);
+  assert.equal(topics.length,96);
   assert.equal(new Set(topics.map(x=>x.unit.id)).size,topics.length);
   for (const {c,ch,unit} of topics) {
     const list=matchKnowledgeNodes(knowledge,courses,{query:unit.title});

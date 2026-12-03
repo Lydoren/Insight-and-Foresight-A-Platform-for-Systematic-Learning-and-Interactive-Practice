@@ -17,7 +17,7 @@ export function noteSearchEntries(courses, subjects, notes) {
   return entries;
 }
 
-export function buildSearchIndex({ courses, knowledge, questions, projects, labs, subjects = [], notes = {}, transfers = [], studies = [], diagnostics = [], teachingPlans = {}, walkthroughs = {}, lessonExtensions = [], specialties = {}, modelCases = {} }) {
+export function buildSearchIndex({ courses, knowledge, questions, projects, labs, subjects = [], notes = {}, transfers = [], studies = [], diagnostics = [], teachingPlans = {}, walkthroughs = {}, lessonExtensions = [], specialties = {}, modelCases = {}, experimentDesigns = {}, traceModes = {}, additions = [], includeQuestionExplanations = true }) {
   const entries = [];
   const add = (type, id, title, text, href, subject) => entries.push(entry(type, id, title, text, href, subject, subjects));
   for (const c of courses) {
@@ -28,12 +28,22 @@ export function buildSearchIndex({ courses, knowledge, questions, projects, labs
     for (const ch of c.chapters) add('chapters', c.id + '/' + ch.id, ch.title, [c.title, ...(ch.body || []), ...(ch.keyPoints || [])].join(' '), '#/learn/' + c.id + '/' + ch.id, c.subject);
   }
   for (const n of knowledge) add('knowledge', n.id, n.label || n.title, n.definition || n.description, '#/map/node/' + n.id, n.subject);
-  for (const [id, lab] of Object.entries(labs)) add('labs', id, lab.label, lab.label, '#/experiments/' + id, lab.subject);
-  for (const q of questions) add('questions', q.id, q.title || q.stem || q.prompt || q.question, [q.stem || q.prompt || q.question || '', q.explanation || ''].join(' '), '#/practice/question/' + q.id, q.subject);
+  for (const [id, lab] of Object.entries(labs)) {
+    const result = entry('labs', id, lab.label, lab.description || lab.label, '#/experiments/' + id, lab.subject, subjects);
+    if (lab.searchTerms?.length) result.searchText += ' ' + lab.searchTerms.join(' ').toLocaleLowerCase();
+    entries.push(result);
+  }
+  for (const q of questions) {
+    const prompt = q.stem || q.prompt || q.question || '';
+    const explanation = includeQuestionExplanations && q.explanation ? ' ' + q.explanation : '';
+    add('questions', q.id, q.title || prompt, prompt + explanation, '#/practice/question/' + q.id, q.subject);
+  }
   for (const task of transfers) add('transfers', task.id, task.title, [task.theme, task.summary, ...task.scenes.map(scene => scene.title + ' ' + scene.text)].join(' '), '#/transfer/' + task.id, task.subject);
   for (const p of projects) add('projects', p.id, p.title, p.description || p.summary || p.goal, '#/project/' + p.id, p.subject);
   for (const item of diagnostics) add('diagnostics',item.id,item.title,item.intro+' '+item.claim,'#/diagnose/'+item.subject+'/'+item.id,item.subject);
   for (const item of Object.values(modelCases)) add('models',item.id,item.title+' · 模型检验',item.description,'#/model-check/'+item.id,item.id);
+  for (const item of Object.values(experimentDesigns)) add('designs',item.id,item.title+' · 实验设计',item.intro,'#/experiment-design/'+item.id,item.id);
+  for (const [id,item] of Object.entries(traceModes)) add('traces',id,item.title+' · 算法工作台',item.names.join(' '),'#/algorithm-workbench/'+id,'cs');
   for (const [subject, plan] of Object.entries(teachingPlans)) {
     for (const [stageId, { task }] of Object.entries(plan.stages)) {
       const id = subject + '/' + stageId;
@@ -59,6 +69,7 @@ export function buildSearchIndex({ courses, knowledge, questions, projects, labs
     add('studies',study.id,study.title,study.summary+' '+study.goal,'#/study/'+study.id,study.subject);
     for(const step of study.steps) add('studies',study.id+'/'+step.id,step.title+' · '+study.title,[step.problem,step.relation,...step.reasoning,step.boundary].join(' '),'#/study/'+study.id+'/'+step.id,study.subject);
   }
+  for (const { type, id, title, text, href, subject } of additions) add(type, id, title, text, href, subject);
   return entries.concat(noteSearchEntries(courses, subjects, notes));
 }
 export function searchIndex(index, query, type = 'all') {

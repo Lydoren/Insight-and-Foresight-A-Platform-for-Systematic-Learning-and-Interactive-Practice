@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { courses, questions, knowledge, edges } from '../src/content/index.js';
 import { courseAssignments, assignmentsForLesson, assignmentStepHref } from '../src/content/course-assignments.js';
 import { courseAssignmentSection, renderCourseAssignment } from '../src/components/course-assignment.js';
+import { algorithmTraces, readTraceLink } from '../src/tools/algorithm-workbench.js';
+import { knapsackCodingCase, knapsackCodingHref } from '../src/tools/coding-lab-bridge.js';
 
 const assignment = id => courseAssignments.find(item => item.id === id);
 const step = (id, stepId) => assignment(id).steps.find(item => item.id === stepId);
@@ -14,7 +16,7 @@ const median = values => {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 };
 
-test('四科作业各三步跨至少两课，十二入口真实且不另改题库或知识边', () => {
+test('四科作业各三步跨至少两课，十二入口真实，题库和知识边有完整计数', () => {
   assert.deepEqual(courseAssignments.map(item => item.subject), ['math', 'cs', 'physics', 'data']);
   assert.equal(new Set(courseAssignments.map(item => item.id)).size, 4);
   const keys = [];
@@ -38,8 +40,8 @@ test('四科作业各三步跨至少两课，十二入口真实且不另改题�
   assert.equal(new Set(keys).size, 12);
   assert.deepEqual(assignmentsForLesson('missing/chapter'), []);
   assert.equal(courseAssignmentSection('math-basics', 'function-model'), '');
-  assert.equal(courses.length, 137); assert.equal(knowledge.length, 822);
-  assert.equal(questions.length, 2363); assert.equal(edges.length, 1182);
+  assert.equal(courses.length, 147); assert.equal(knowledge.length, 891);
+  assert.equal(questions.length, 2598); assert.equal(edges.length, 1310);
 });
 
 test('有限能量用独立数值积分核对换元结果，尾部停止边界恰好达标', () => {
@@ -115,6 +117,16 @@ test('同一附件清单的倍增成本、线性扩容反例与0/1打包互相�
   }
   assert.deepEqual([...reachable].sort((a, b) => a - b), packing.expectedReachable);
   assert.equal(packing.exampleIds.reduce((sum, id) => sum + sizes[id], 0), packing.capacity);
+  const [[, traceHref]] = step('offline-package', 'subset').resources;
+  const { input, step: openedStep } = readTraceLink('knapsack', traceHref.split('/').at(-1));
+  assert.equal(openedStep, 0);
+  assert.equal(input.capacity, packing.capacity);
+  assert.deepEqual(input.items.map(item => item.weight), packing.weights);
+  assert.ok(input.items.every(item => item.weight === item.value));
+  for (const trace of algorithmTraces('knapsack', input)) assert.equal(trace.at(-1).best, Math.max(...reachable));
+  const codeCase = knapsackCodingCase(knapsackCodingHref(input).split('/').at(-1));
+  assert.deepEqual(codeCase.input, { capacity: packing.capacity, items: packing.weights.map(weight => ({ weight, value: weight })) });
+  assert.equal(codeCase.expected, packing.capacity);
   const wrong = [true, false, false, false, false];
   for (let sum = 2; sum <= 4; sum++) wrong[sum] ||= wrong[sum - 2];
   assert.equal(wrong[4], true);
@@ -200,7 +212,9 @@ test('组件只在对应章节呈现，参考解默认折叠，所有前后链�
     assert.doesNotMatch(html, /<details[^>]*\bopen\b|data-action="complete"/);
     const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
     assert.ok(hrefs.length >= 3);
-    for (const href of hrefs) assert.ok(item.steps.some(step => assignmentStepHref(step) === href));
+    const allowed = new Set([...item.steps.map(assignmentStepHref), ...(unit.resources ?? []).map(([, href]) => href)]);
+    for (const href of hrefs) assert.ok(allowed.has(href));
+    for (const [, href] of unit.resources ?? []) assert.ok(hrefs.includes(href));
     if (index > 0) assert.ok(hrefs.includes(assignmentStepHref(item.steps[index - 1])));
     if (index < 2) assert.ok(hrefs.includes(assignmentStepHref(item.steps[index + 1])));
   }

@@ -2,6 +2,56 @@
 
 项目是单入口静态应用。浏览器直接加载源代码，没有构建产物、业务后端或数据库。内容规模与运行方法见 [README](README.md)，文件职责见 [仓库指南](docs/REPOSITORY_GUIDE.md)。
 
+## 计算机学习主线
+
+`content/computer-roadmap.js` 组织计算机方向、模块先修、章节入口和辅助内容。`pages/computer-path.js` 渲染首页和课程路线，`tools/computer-path.js` 根据模块先修生成学习顺序。`pages/computer-graph.js` 从同一课程节点构造当前概念的先修、后续与应用关系。数学、工程物理和数据方法在对应计算机课程中提供支撑。课程、搜索、练习、实验与图谱复用公共内容 ID，旧链接保留对既有学习内容的访问。
+
+`content/computer-learning-paths.js` 定义 13 条目标路线，共 106 步。`pages/computer-goal.js` 在 `#/computer/path` 渲染目标入口，`#/computer/path/:goal` 可直达具体目标。每步复用课程、实验、练习或项目工作台。未单设操作链接的步骤沿用模块起点。`tools/goal-route-progress.js` 按已登记的路线及步骤 ID 校验自查记录，找出当前目标中第一个未完成自查的步骤。首次独立交付包含六步，从打字与文件走到浏览器看板、本机记录服务和独立扩展验收。
+
+课程路线、章节正文和两种图谱详情共用 `tools/chapter-actions.js` 的 `chapterActionLinks`。实验从双向章节关联表取得，代码练习从已登记的课程链接取得。实验链接可以携带 `/from/:concept`，让实验页直接连接回对应章节。
+
+`content/computer-visual-data.js` 为展现在主线上并可搜索的实验选择课程锚点。`pages/computer-visual.js` 在目录提供可操作的过程预览，筛选与分页始终在同一实验集合中进行。图遍历对照以一张图驱动 BFS 与 DFS 的独立轨迹。加权情境允许调整一条边的代价，并通过同一组边比较 BFS 与 Dijkstra 的路径与耗时。算法工作台链接携带当前权重和观察帧。
+
+空间计算实验由 `labs/spatial-projection.js` 计算三轴变换、相机基底和投影。`components/spatial-diagrams.js` 用同一模型结果绘制三维观察视图和二维屏幕，两处共享顶点编号。`pages/spatial-computing.js` 管理控制、读数、键盘操作及观察视图。实验回放链接记录模型与投影参数，浏览器按参数重算结果。
+
+透视投影课通过 `labs/projection-lesson.js` 复用投影计算，跟踪同一个例题的模型、相机和像平面坐标。改动深度的独立练习与推演使用同一公式。
+
+`pages/computer-studio.js` 提供打字训练与项目开发，`tools/computer-studio.js` 负责正确率、字符速度、进度和项目验收记录。可编辑任务看板由 `assets/studio-task-board.html` 提供，供源码预览、浏览器运行和下载。`components/shiji.js` 根据活动显示对应动作，动画和页面流光都响应减少动效设置。
+
+## 代码练习与内容搜索
+
+`content/coding-exercises.js` 统一定义每道题的起始代码、输入、期望输出、提示和课程链接。`pages/coding-workspace.js` 使用这些数据渲染、运行与评分。示例和完整测试分别运行。通过完整测试后记下语言与任务，草稿也分别保存。
+
+`tools/code-runner.js` 在需要时从站内加载 MicroPython。JavaScript 和 MicroPython 都在沙盒 iframe 内启动的独立 Worker 中运行。代码和输入经消息传入，运行环境限制网络访问、消息体大小与运行时间。完成、取消、超时和离开页面都会释放当前运行资源。运行时文件的版本与许可见 [MicroPython 文件说明](assets/code-runner/NOTICE.md)。
+
+`tools/search-scopes.js` 复用站内课程、实验、图谱、练习和项目索引。关键词和范围可保留在搜索链接中，后退时恢复页码与浏览位置。科研方向复用课程路线的先修与返回机制，并为每个主题链接相应实验和代码任务。
+
+## 学习工作台
+
+`pages/account.js` 提供八个学习子页。概览通过 `tools/learning-dashboard.js` 汇总课程访问、已有答题和复习记录。打开真实章节时记录最近阅读时间，最多保留 120 个不同章节。较早的学习记录缺少时间时，页面展示对应的活动名称。课程进度根据进入计算机主线的课程章节逐项计数。
+
+`tools/learning-backup.js` 校验版本 1 的学习记录导出，并复用 `core/storage.js` 的记录转换。备份包含目标选择和分步自查。学习者查看数量并确认应用后，页面先保存再更新内存状态。代码草稿和动手工作室使用各自的本地存储键。
+
+## 知识表示与规则推理
+
+`content/knowledge-reasoning-course.js` 将事实、前提、前向推理、证明边界、表示选型和综合案例依次组织为六章。课内实验与目录中的规则推理台调用同一模型。正向和反向证据用独立符号表示，两者可以同时存在。实验从已知事实计算能到达的结论，并保留触发规则与缺少的前提。
+
+## 局域网与项目交付
+
+`content/local-networks-course.js` 把一跳通信、帧边界、检错、交换机学习、媒介访问和跨网交付接成六章。`labs/switch-learning.js` 用四个符号端口计算每帧的学习表和出口。课内与独立实验使用同一模型。桌面课内推演在右侧同步显示当前转发表，窄屏在实验下方显示转发表。
+
+`tools/virtual-memory.js` 计算每次读写后的地址翻译、权限、TLB 和页框快照。`labs/virtual-memory-ui.js` 在缺页处理课和独立实验共用该模型。教学模型使用两项 TLB 和二至四个页框，比较 FIFO 和 LRU。未映射、写保护和越界访问各自计数，均不进入物理内存。
+
+`tools/cpu-scheduling.js` 生成单核调度事件、运行区间和每个任务的读数。`labs/cpu-scheduling-ui.js` 继续使用 `scheduler` 实验 ID，课程来源决定默认案例，会话按案例恢复。保存的调度记录通过完整保存时间定位，旧记录在经典三任务基准上恢复原策略和时间片。编程练习入口把运行片段传给当前标签页的 `#/code/scheduler-log-metrics/trace`，两种语言使用既有代码运行器。
+
+`tools/expression-compiler.js` 为教学算术语言计算词元、语法树、两种栈指令和运行帧，诊断保留源码或绑定文本的半开范围。`labs/compiler-trace-ui.js` 随章节打开对应阶段，使用 `compilerTrace` 实验 ID。成功执行的指令可带给同一标签页的栈机器题。条件与类型实验保留原 `expressionTrace` ID 和复现协议。
+
+`tools/transaction-replay.js` 从两条会话计算提交视图、行版本和预订回执，区别行锁占用、快照写入失败和行版本条件失败。`labs/transaction-replay-ui.js` 随章节选择案例，在同一步对照两种读法，并把指定行的已提交历史传给同一标签页的快照编程题。
+
+`labs/sql-workbench-ui.js` 提供草稿、表结构、结果和实际查询计划。每次运行由 `tools/sql-workbench-worker.js` 在独立的内存教学库中准备和执行单条只读查询。检查题在同结构的教学数据与核对数据上分别运行。运行库来自随站分发的 SQLite 3.54.1，页面可按 GitHub Pages 的仓库子路径加载。
+
+`pages/study-service-project.js` 使用 `tools/study-service-demo.js` 在站内演示创建、重发、冲突、无效字段和读取。下载包包含独立 Node.js 服务、前端、测试与启动说明。它以本机文件保存学习记录，目标是核对请求键、应用结果和重启后的状态。示例服务通过相同请求键返回已有记录。POST 的一般重试语义参见 [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)。
+
 ## 数据如何到达页面
 
 ~~~mermaid
@@ -29,7 +79,7 @@ flowchart TD
   Workbench --> Storage
 ~~~
 
-`app.js` 协调 hash 路由、全局事件和实验挂载；`pages/` 输出页面结构；`core/context.js` 汇总共享状态、内容和工具。页面不反向导入 app.js。独立功能按职责拆分，例如 catalog.js 重导出 series.js，projects.js 调用 project-workbook.js，knowledge.js 调用各图谱视图。
+`app.js` 协调 hash 路由、全局事件和实验挂载。`pages/` 输出页面结构，`core/context.js` 汇总共享状态、内容和工具。`projects.js` 调用项目工作簿，`knowledge.js` 调用各图谱视图。
 
 内容层不操作 DOM、不访问用户记录；模型与查询可以独立测试。一次学习沿着“学科 → 课程 → 章节 → 知识点 → 实验/练习 → 迁移训练/项目 → 学习记录”连接，各入口复用稳定 ID，不为图谱、题库或实验另建课程目录。
 
@@ -52,6 +102,18 @@ flowchart TD
 `content/model-cases.js` 按学科声明拟合与留出观测、稳定课程锚点和案例边界。拟合函数只使用拟合分区，公开后由同一个模型实例预测留出记录。评分约定为观测减预测，使用平均绝对误差描述本批次。两组条件之间的选择可以不同，避免把某种模型写成固定正确答案。
 
 `tools/model-check.js` 负责数值计算、报告和本地状态验证，`pages/model-check.js` 负责选择及公开流程，`components/model-check-chart.js` 绘制实际使用的参数和结果。浏览器仅保存分区编号、步骤和用户选择，固定教学观测由课程库提供。
+
+## 实验设计与参数深链
+
+`tools/experiment-design.js` 为四科声明可调参数、条件区间、模型读数与双目标。矩阵复用实验中心的计算模型。改变目标重新判定已计算的读数。缺少分母等情况保留空值，统计按当前矩阵覆盖范围解释。
+
+`pages/experiment-design.js` 展示参数表、选中条件、目标和导出，`components/experiment-design-plot.js` 按同组输入绘制曲线。实验链接只包含实验 ID、学科和矩阵行列。路由校验后从定义重建参数和观察步，当前场景与普通实验的暂存状态独立。
+
+## 算法工作台
+
+`tools/algorithm-workbench.js` 校验四类输入，分别生成两个算法的状态快照。各帧记录此时的候选项、已写内容、操作计数与解释。`pages/algorithm-workbench.js` 重用实验播放控制，在同一观察帧上显示两侧状态。较短的轨迹结束后保留末帧。路由变更或离开标签页停止播放。
+
+关键帧链接包含规范化输入和帧号。打开后重新计算，不依赖原浏览器状态。`components/site-light.js` 合并鼠标更新，通过底层光斑改变纸面背景，并响应系统和站内减少动效。
 
 ## 专题与复习
 
@@ -84,7 +146,7 @@ flowchart TD
 13. `transition-foundations.js` 提供近似误差、浮点可靠性、相似实验和测量误差四门衔接课，通过公共内容入口接入课程序列、图谱和题库。配套模型及绘图位于 `labs/learning-path-*.js` 和 `labs/coverage-interaction-*.js`。
 14. `continuity-*.js` 提供四门六章课程及 28 段既有章节修订。模型及绘图位于 `labs/continuity-models.js` 和 `labs/continuity-visuals.js`，八个实验共用 `expansion.js` 播放和保存。
 
-`course-system.js` 声明四个系列的四个学习阶段、入门条件、完成目标和建议课程先修，供 series.js 和学习路线共用。它只组织课程，不复制正文。`transfer.js` 聚合旧训练、`transfer-scenarios.js` 与 `curriculum-nov-transfers.js` 的情境，共 40 项，均引用公共实体。
+`course-system.js` 提供通用课程组织与先修，供章节、原有进阶工具和图谱视图共用。`transfer.js` 聚合旧训练、`transfer-scenarios.js` 与 `curriculum-nov-transfers.js` 的 40 项情境，均引用公共实体。
 
 `revision.js` 按各批次四科修订中已有的稳定章节 ID 深化 120 章，接在原章节与课程案例聚合之后。正文、公式、例题、图谱说明与新增练习使用同一份内容。`experimentBindings` 连接十二个实验及现有章节。新增题使用 `q-revision-` 前缀，保留原题和学习记录。实验计算与 SVG 由 `labs/coverage-*.js`、`labs/continuity-*.js` 的模型和绘图函数负责，经 `expansion.js` 注册，共用播放、参数、保存和 CSV 导出。
 
@@ -125,7 +187,7 @@ flowchart TD
 
 ## 实验模型与界面
 
-`labs/index.js` 统一注册 145 个实验，分发挂载、缩略图与清理。各层有明确职责：
+`labs/index.js` 统一注册实验并分发挂载、缩略图与清理。各层的职责如下。
 
 - `simulations.js`：首批数学、算法模型与界面；部分旧实现仍作为兼容出口。
 - `science-models.js` / `science.js`：物理、回归和样本统计的纯计算与工作台。
@@ -160,9 +222,9 @@ flowchart TD
 
 训练完成需要检查两次结果、共同关系并写解释。解释非空只表示流程记录齐全，不表示推理已被判正确。修改作答撤销上次检查，参考解释在检查之后显示。
 
-`pages/projects.js` 负责目录和调查样例，`pages/project-workbook.js` 负责工作簿、输入保存和操作，`tools/project-workflow.js` 负责五阶段定义、10 个项目的交付标准、记录校验与 Markdown 报告。
+`pages/computer-studio.js` 提供计算机项目入口，`pages/projects.js` 接入工作簿与调查样例。`pages/project-workbook.js` 负责工作簿和输入保存，`tools/project-workflow.js` 负责五阶段定义、各项目的交付标准、记录校验与 Markdown 报告。
 
-工作簿依次组织需求、方案、执行、检查和交付。检查表包含条件、预期、实际和自查结论；至少一行完整，且所有已填写行均标为符合预期，才能完成检查阶段。系统校验的是记录齐全及自查状态，不自动执行作品或判定质量。修改内容会撤销完成状态。旧数字键阶段笔记保留在“原阶段记录”中并进入导出，新字段放在原 notes 对象的 `wf-` 键下。
+工作簿依次组织需求、方案、执行、检查和交付。检查表包含条件、预期、实际和自查结论。至少一行完整，且所有已填写行均标为符合预期，才能完成检查阶段。修改检查证据会清除对应旧结论，报告沿用原检查编号。系统核对记录齐全及自查状态。旧数字键阶段笔记保留在“原阶段记录”中并进入导出，新字段放在原 notes 对象的 `wf-` 键下。
 
 ## 路由与使用连续性
 
@@ -170,15 +232,18 @@ flowchart TD
 
 | 路由 | 用途 |
 | --- | --- |
-| `#/home`、`#/courses`、`#/series/:subject` | 首页、课程中心、学科体系 |
+| `#/home`、`#/computer/:module?` | 首页、计算机课程路线与模块 |
+| `#/computer/path`、`#/computer/path/:goal` | 按目标学，打开最近选择的路线或直达指定路线 |
+| `#/courses`、`#/series/:subject` | 兼容旧课程入口并显示对应计算机方向 |
 | `#/learn/:course/:chapter` | 章节、例题、综合案例、内嵌实验和笔记 |
-| `#/map`、`#/map/:subject`、`#/map/node/:id` | 关系网、学科筛选、节点详情 |
+| `#/map`、`#/map/:subject`、`#/map/node/:id` | 模块图谱、关系网、节点详情 |
 | `#/map/tree`、`#/map/route`、`#/map/neighborhood`、`#/map/matrix`、`#/map/panorama` | 其余图谱视图；支持追加学科 ID |
-| `#/experiments/:type` | 独立实验工作台 |
+| `#/computer-visual`、`#/experiments/:type` | 实验目录、过程预演和独立实验工作台 |
+| `#/algorithm-workbench` | 算法逐步对照，支持精确重放 |
 | `#/practice/:subject` | 学科练习；课程在页面筛选 |
 | `#/practice/question/:id`、`#/practice/concept/:id` | 题目或概念练习深链接 |
 | `#/transfer`、`#/transfer/:id` | 迁移目录与双情境训练 |
-| `#/projects/:subject`、`#/project/:id` | 项目目录与工作簿 |
+| `#/computer-studio/typing`、`#/computer-studio/project`、`#/computer-studio/project/service`、`#/project/:id` | 打字训练、浏览器项目、学习记录服务、项目工作簿 |
 | `#/search`、`#/analysis` | 搜索、CSV/TSV 分析 |
 | `#/me`、`#/me/plan`、`#/me/notes`、`#/me/works` | 学习概览、计划、笔记、作品 |
 | `#/me/experiments`、`#/me/data`、`#/me/settings` | 实验记录、数据导出、阅读设置 |
@@ -194,6 +259,7 @@ hash 路由无需服务器重写；资源相对 index.html，适合静态站点�
 | 字段 | 含义 |
 | --- | --- |
 | completed / notes / bookmarks | 章节完成、笔记、收藏 |
+| goalPath / goalRouteProgress | 最近选择的目标 ID、各目标已完成自查的步骤 ID |
 | answers | 最近选择、正误、时间 |
 | experiments | 实验类型、参数、结果、观察和时间 |
 | projects | 阶段、notes（含 wf- 字段）、调查处理选择、完成状态 |
@@ -202,7 +268,7 @@ hash 路由无需服务器重写；资源相对 index.html，适合静态站点�
 | analysisRecords | 来源、行列概况、参数与统计摘要 |
 | settings / lastLesson | 阅读偏好与继续学习位置 |
 
-`storage.js` 校验并兼容已有数据。保存失败须反馈；计划操作按稳定 ID，不用筛选后的数组下标。CSV 原始数据仅存于当前内存，不进入分析记录。JSON 导出目前是备份，没有导入恢复功能。
+`storage.js` 校验并兼容已有数据。保存失败须反馈。计划操作使用稳定 ID。CSV 原始数据仅保存在当前内存，分析记录保存摘要。版本 1 JSON 备份可从学习工作台导出，经预览和确认后恢复。
 
 练习的状态筛选与错题复习保存本轮题目 ID 快照，检查后不会因状态改变而跳题。已检查选项锁定，阶段检测检查前隐藏提示与概念引导。搜索不索引答案和解析；题图只在与实际题干匹配时出现。
 
@@ -255,7 +321,7 @@ hash 路由无需服务器重写；资源相对 index.html，适合静态站点�
 
 ## 课程路线与实验工作台
 
-`#/routes/:subject/:stage?` 读取 `content/course-paths.js` 的课程分组，以及 `content/teaching-plans.js` 的阶段大纲。课程中心默认显示主入口，学科页在同组下展开应用分支。课程搜索和难度筛选仍以原课程为粒度。共用讲解映射以原章节键定位基础说明，本节应用、练习、记录与章节直达链接保留。
+`#/routes/:subject/:stage?` 读取 `content/course-paths.js` 的课程分组和 `content/teaching-plans.js` 的阶段大纲。共用讲解映射以原章节键定位基础说明，并继续提供本节应用、练习、记录与章节直达链接。
 
 `#/practicum/:subject/:stage?` 与课程路线共用阶段 ID。`teaching-plans.js` 按阶段声明目标、学习顺序、任务、单位、数值范围容差、推导及课程和实验引用。`tools/practicum.js` 核对数值并导出整科记录，`pages/practicum.js` 管理交互。记录按 `subject/stage` 写入 `state.practicum`，读取时仅接受已注册阶段，正确性根据已核对答案重新计算。课程完成与实训记录分别保存。
 

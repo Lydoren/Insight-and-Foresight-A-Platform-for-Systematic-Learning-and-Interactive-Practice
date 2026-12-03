@@ -13,7 +13,7 @@ test('四体系各四个明确阶段覆盖全部课程一次，建议前置始�
   for(const [subject,system] of Object.entries(learningSystems)){
     assert.equal(system.stages.length,4);assert.ok(system.entry.length>=2);assert.ok(system.outcome.length>20);
     assert.deepEqual(coursePaths[subject].stages.map(stageCourseIds),system.stages.map(stage=>stage.courseIds));
-    const ids=system.stages.flatMap(stage=>stage.courseIds);assert.equal(ids.length,({ math: 34, cs: 37, physics: 33, data: 33 })[subject]);
+    const ids=system.stages.flatMap(stage=>stage.courseIds);assert.equal(ids.length,({ math: 34, cs: 47, physics: 33, data: 33 })[subject]);
     for(const id of ids){
       const course=courses.find(c=>c.id===id);assert.equal(course?.subject,subject);visited.push(id);
       assert.ok(course.summary.length>20);assert.ok(course.outcome.length>10);
@@ -56,7 +56,7 @@ test('原32门160章节及知识ID保持可达，新章有先修说明且跨阶�
   const byId=new Map(courses.map(c=>[c.id,c]));
   for(const original of prior.courses){for(const chapter of original.chapters){const current=byId.get(original.id)?.chapters.find(c=>c.id===chapter.id);assert.ok(current);assert.deepEqual(current.concepts,chapter.concepts);}}
   const order=new Map(courses.map((c,i)=>[c.id,i])), nodes=new Map(knowledge.map(n=>[n.id,n]));
-  const added=knowledge.filter(n=>n.id.startsWith('a-'));assert.equal(added.length,80);
+  const added=knowledge.filter(n=>n.id.startsWith('a-'));assert.equal(added.length,81);
   for(const node of added){assert.ok(node.prerequisites.length);for(const id of node.prerequisites){const p=nodes.get(id);assert.ok(p);assert.ok(order.has(p.courseId),node.chapterId+'需要不可达课程'+p.chapterId);}}
 });
 
@@ -80,7 +80,7 @@ test('每章至少两道实际绑定练习',()=>{
 });
 
 test('四科只有明确入门课无需先修，课内前置也必须先于使用章节', () => {
-  const entryCourses = ['cs-programming', 'data-quality', 'math-basics', 'physics-measurement'];
+  const entryCourses = ['cs-computer-use', 'data-quality', 'math-basics', 'physics-measurement'];
   assert.deepEqual(courses.filter(course => courseDependencies[course.id].length === 0).map(course => course.id).sort(), entryCourses);
   const nodes = new Map(knowledge.map(node => [node.id, node]));
   const chapterPositions = new Map(courses.flatMap(course => course.chapters.map((chapter, index) => [chapter.id, index])));

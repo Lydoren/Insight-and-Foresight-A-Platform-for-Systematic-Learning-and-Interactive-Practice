@@ -1,10 +1,11 @@
-import {courses,knowledge,edges,state,view,esc,link,button,pills,search,knowledgeState,getSubject,learnHref,courseBy,nodeBy} from '../core/context.js';
+import {state,view,esc,link,button,pills,search,knowledgeState,getSubject,learnHref,courseBy,nodeBy} from '../core/context.js';
+import { computerGraphCourses as courses, computerGraphEdges as edges, computerGraphNodes as knowledge, computerGraphSubjects as subjects } from '../content/computer-roadmap.js';
 import {learningSystems,courseDependencies} from '../content/course-system.js';
 import {courseArt} from '../components/course-art.js';
 import {conceptNeighborhood,routeGroups} from '../tools/knowledge-views.js';
 import { matchKnowledgeNodes } from '../tools/knowledge-search.js';
 const symbol={math:'∫',cs:'⌘',physics:'φ',data:'▥'};
-const name=id=>getSubject(id)?.title||id;
+const name=id=>subjects.find(subject=>subject.id===id)?.title||id;
 const color=id=>getSubject(id)?.visual?.accent||'#59705a';
 const soft=id=>getSubject(id)?.visual?.soft||'#e7ede1';
 const topicButton=(node,cls='')=>'<button class="kv-node '+cls+'" data-action="graph-node" data-value="'+esc(node.id)+'" style="--node-color:'+color(node.subject)+';--node-soft:'+soft(node.subject)+'"><span class="kv-node-symbol" aria-hidden="true">'+symbol[node.subject]+'</span><span><strong>'+esc(node.label)+'</strong><small>'+esc(name(node.subject))+'</small></span></button>';
@@ -14,7 +15,7 @@ function routeCanvas(subject, query, selected, matches) {
  if(!total)return '<div class="kv-empty"><h2>没有匹配的课程</h2><p>试试其他知识名称，或清空搜索。</p></div>';
  return '<div class="kv-route-intro"><strong>'+esc(system.description)+'</strong></div><div class="kv-route-columns">'+groups.flatMap((stage,index)=>stage.courses.length ? ['<section class="kv-stage"><header><span>'+String(index+1).padStart(2,'0')+'</span><div><h2>'+esc(stage.title)+'</h2><p>'+esc(stage.description)+'</p></div></header><div class="kv-route-courses">'+stage.courses.map(course=>{
   const complete=course.chapters.filter(ch=>state.completed.includes(course.id+'/'+ch.id)).length;
-  const dependencies = (courseDependencies[course.id] || []).map(courseBy).filter(Boolean);
+  const dependencies = (courseDependencies[course.id] || []).map(id=>courses.find(course=>course.id===id)).filter(Boolean);
   const opened=selected?.courseId===course.id;
   return '<details class="kv-route-course" '+(opened?'open':'')+'><summary><span class="kv-course-dot '+(complete===course.chapters.length?'done':'')+'"></span><strong>'+esc(course.title)+'</strong><span class="kv-chevron">⌄</span><small>'+course.chapters.length+' 节 · 已完成 '+complete+'</small><span class="kv-course-art">'+courseArt(course.id)+'</span></summary><div class="kv-course-body">'+(dependencies.length?'<p>建议先学：'+dependencies.map(prior => link(learnHref(prior.id), esc(prior.title))).join('、')+'</p>':'<p>从基础概念开始。</p>')+course.chapters.map(ch=>{const node=knowledge.find(n=>n.courseId===course.id&&n.chapterId===ch.id);return node?'<button class="kv-chapter '+(selected?.id===node.id?'active':'')+'" data-action="graph-node" data-value="'+esc(node.id)+'"><span class="kv-chapter-dot '+knowledgeState(node)+'"></span>'+esc(ch.title)+'</button>':link(learnHref(course.id,ch.id),esc(ch.title));}).join('')+'</div></details>';
  }).join('')+'</div></section>'] : []).join('')+'</div>';
@@ -38,10 +39,10 @@ function searchResults(matches, selected) {
 }
 
 export function alternateGraph(mode,modeSwitch,renderDetail){
- const route=mode==='route';const subject = route ? (learningSystems[view.graphSubject] ? view.graphSubject : (nodeBy(view.graphNode)?.subject || 'math')) : (view.graphSubject || 'all');
+ const route=mode==='route';const subject = route ? (learningSystems[view.graphSubject] ? view.graphSubject : (nodeBy(view.graphNode)?.subject || 'cs')) : (view.graphSubject || 'all');
  const query=(view.graphSearch||'').trim().toLocaleLowerCase();
  const matches = matchKnowledgeNodes(knowledge, courses, { subject, query });
- const selected=matches.find(n=>n.id===view.graphNode)||matches.find(n=>n.id==='k-derivative')||matches[0];if(selected)view.graphNode=selected.id;
- const subjects=Object.keys(learningSystems).map(id=>[id,name(id)]);
- return '<div class="page wide knowledge-v2 knowledge-views"><header class="kg-page-heading"><div><h1>知识图谱</h1></div></header><div class="kg-view-bar">'+modeSwitch+'</div><div class="kg-filter-bar">'+pills(route?subjects:[['all','全部学科'],...subjects],subject,'graph-subject')+search('graph-search','搜索知识点或课程',view.graphSearch||'')+'</div><div class="graph-layout kg-layout kv-layout" style="--kv-accent:'+color(subject)+';--kv-soft:'+soft(subject)+'"><section class="kv-main" aria-label="'+(route?'按阶段组织的学习路线':'当前概念的直接邻域')+'">'+(route ? routeCanvas(subject, query, selected, matches) : (query ? searchResults(matches, selected) : '') + neighborhoodCanvas(selected))+'</section>'+renderDetail(selected,matches)+'</div></div>';
+ const selected=matches.find(n=>n.id===view.graphNode)||matches.find(n=>n.id==='k-programming-variables')||matches[0];if(selected)view.graphNode=selected.id;
+ const subjectOptions=subjects.map(subject=>[subject.id,subject.title]);
+ return '<div class="page wide knowledge-v2 knowledge-views"><header class="kg-page-heading"><div><h1>知识图谱</h1></div></header><div class="kg-view-bar">'+modeSwitch+'</div><div class="kg-filter-bar">'+pills(route?subjectOptions:[['all','整个体系'],...subjectOptions],subject,'graph-subject')+search('graph-search','搜索知识点或课程',view.graphSearch||'')+'</div><div class="graph-layout kg-layout kv-layout" style="--kv-accent:'+color(subject)+';--kv-soft:'+soft(subject)+'"><section class="kv-main" aria-label="'+(route?'按阶段组织的学习路线':'当前概念的直接邻域')+'">'+(route ? routeCanvas(subject, query, selected, matches) : (query ? searchResults(matches, selected) : '') + neighborhoodCanvas(selected))+'</section>'+renderDetail(selected,matches)+'</div></div>';
 }

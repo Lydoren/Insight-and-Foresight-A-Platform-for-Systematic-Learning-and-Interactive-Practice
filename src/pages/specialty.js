@@ -61,6 +61,7 @@ function lessonSection({ subject, lesson, stage, number, previous, next, outcome
     + '<p class="specialty-lesson-index">第 ' + number + ' 节 · ' + esc(stage.title) + '</p>'
     + '<h2 id="specialty-lesson-title" tabindex="-1">' + esc(lesson.title) + '</h2>'
     + '<p class="specialty-intro">' + esc(lesson.intro) + '</p>'
+    + (subject==='cs'&&lesson.id==='knapsack' ? link('#/algorithm-workbench/knapsack','逐步对照背包算法 '+icon('arrow'),'button secondary') : '')
     + button('specialty-go-practice', '做本节练习 ' + icon('arrow'), 'button teaching-outline specialty-practice-jump')
     + '<section class="teaching-section specialty-steps"><h3>解题步骤</h3><ol>' + steps + '</ol></section>'
     + '<section class="specialty-example"><h3>带入例题</h3><p>' + esc(input) + '</p><p>'

@@ -410,7 +410,14 @@ export const computerLearningPaths = [
       checkpoint('foundations', '读懂项目中的文件与数据格式。'),
       checkpoint('programming', '实现输入处理和数据校验。'),
       checkpoint('data', '使用表、约束和查询组织数据。'),
-      checkpoint('linear-algebra', '用向量和矩阵表示特征。'),
+      {
+        ...checkpoint('linear-algebra', '用向量和矩阵表示特征，并从四条双传感器记录复算中心、主方向和重建误差。',
+          ['学习双传感器校准例', '#/learn/math-spectral/math-spectral-pca-calibration']),
+        resources: [
+          ['观察校准记录的投影和重建', '#/experiments/pca/from/n-math-spectral-pca-calibration'],
+          ['用代码复算一维重建', '#/code/sensor-pca-reconstruction'],
+        ],
+      },
       checkpoint('calculus', '解释梯度方向和更新幅度。'),
       checkpoint('probability', '区分条件概率、训练波动和样本变化。'),
       checkpoint('discrete', '用图和逻辑表示搜索问题。'),
@@ -664,10 +671,26 @@ export const computerLearningPaths = [
       checkpoint('foundations', '建立原始输入、中间数据与结果目录，记下数据文件编码。'),
       checkpoint('programming', '在输入进入统计前检验字段类型、空值和范围。', ['编写数据验证规则', '#/code/valid-study-records']),
       checkpoint('data', '定义记录、稳定对象编号、标签来源与重复值处理规则。', ['核对观测单位', '#/learn/data-quality/observation-unit']),
-      checkpoint('linear-algebra', '用行、列和向量组织样本与特征，核对每列的单位与含义。'),
+      {
+        ...checkpoint('linear-algebra', '核对原始量纲，记录用于拟合的四条训练读数，再把未参与拟合的探针送入同一变换。',
+          ['回放主成分拟合与重建', '#/experiments/pca/from/n-data-dimension-reconstruction']),
+        resources: [
+          ['学习重建误差的计算', '#/learn/data-dimension/data-dimension-reconstruction'],
+          ['复算训练误差和探针误差', '#/code/sensor-pca-reconstruction'],
+        ],
+        checks: ['分别记录协方差分母、80% 的训练解释方差比例、0.5 的训练平均平方误差和探针的平方误差 4。移动探针后复查训练均值和主方向。'],
+      },
       checkpoint('calculus', '先用函数图像理解斜率与更新方向，为区分训练变化和最终评价做准备。', ['观察割线与切线', '#/experiments/derivative']),
       checkpoint('probability', '区分组内误差和整体误差，保留各组样本数。'),
-      checkpoint('discrete', '先按对象分组再划分样本，用集合交集为空核对训练和评价是否泄漏。', ['检查分组划分', '#/experiments/groupedValidation']),
+      {
+        ...checkpoint('discrete', '先用相同测试记录对照两种划分，再检查面向新对象时训练与验证的对象集合是否相交。',
+          ['检查分组划分', '#/experiments/groupedValidation']),
+        resources: [
+          ['学习交叉验证与分组边界', '#/learn/data-validation/validation-folds'],
+          ['用代码审计共享对象与预测', '#/code/group-split-audit'],
+        ],
+        checks: ['分别记录两边的训练名单，再确认测试记录均为 C2、C3、D2、D3。对照共享对象、逐条预测和答对的记录数。'],
+      },
       checkpoint('algorithms', '给候选实现找一个能完成同任务的简单基线，先验证两者输出约定一致。'),
       {
         id: 'data-engineering', title: '固定数据版本再复跑',

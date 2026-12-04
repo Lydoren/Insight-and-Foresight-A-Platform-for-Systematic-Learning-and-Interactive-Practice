@@ -6,7 +6,7 @@ import {
 } from '../src/content/computer-visual-data.js';
 
 const spatial = ['affine2D','spatial-computing','vector','matrix','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'];
-const research = ['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','trainingImputer','bootstrap','confidence','priorShift'];
+const research = ['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','pca','trainingImputer','bootstrap','confidence','priorShift'];
 const ids = entries => entries.map(({id})=>id);
 
 test('空间与科研专题按学习动作组织，保留每个实验原有分类和锚点', () => {
@@ -29,6 +29,11 @@ test('空间与科研专题按学习动作组织，保留每个实验原有分�
   assert.equal(byId.get('triangleRaster').observation,'#/experiments/triangleRaster/from/n-cs-graphics-triangle-rasterization');
   assert.equal(byId.get('searchBenchmark').observation,'#/experiments/searchBenchmark/from/n-cs-research-methods-measurement');
   assert.equal(byId.get('thresholdEvaluation').observation,'#/experiments/thresholdEvaluation/from/n-data-evaluation-5');
+  assert.equal(byId.get('groupedValidation').observation,'#/experiments/groupedValidation/from/a-validation-folds');
+  assert.equal(byId.get('groupedValidation').chapter,'#/learn/data-validation/validation-folds');
+  assert.equal(byId.get('pca').observation,'#/experiments/pca/from/n-data-dimension-principal-directions');
+  assert.equal(byId.get('pca').chapter,'#/learn/data-dimension/data-dimension-principal-directions');
+  assert.equal(byId.get('split').observation,'#/experiments/split/from/d-validation-split');
   assert.equal(byId.get('replicaRead').observation,'#/experiments/replicaRead/from/n-cs-distributed-read-guarantees');
   assert.equal(byId.get('depthBuffer').observation,'#/experiments/depthBuffer/from/n-cs-graphics-depth-and-color');
   assert.equal(byId.get('diffuseLighting').observation,'#/experiments/diffuseLighting/from/n-cs-graphics-diffuse-lighting');
@@ -56,10 +61,14 @@ test('实验代码链接指向实际题目，筛选与专题、搜索可共同�
     ['searchBenchmark','#/code/paired-timing'],['thresholdEvaluation','#/code/ticket-threshold-audit'],
     ['replicaRead','#/code/replica-read-replay'],
     ['depthBuffer','#/code/depth-buffer-replay'],
+    ['groupedValidation','#/code/group-split-audit'],
+    ['pca','#/code/sensor-pca-reconstruction'],
   ]);
   assert.deepEqual(matching('spatial','Z-buffer'),[['depthBuffer','#/code/depth-buffer-replay']]);
   assert.deepEqual(matching('spatial','漫反射'),[['diffuseLighting','#/code/diffuse-lighting']]);
   assert.deepEqual(matching('research','单调读'),[['replicaRead','#/code/replica-read-replay']]);
+  assert.deepEqual(matching('research','GroupKFold 固定测试集'),[['groupedValidation','#/code/group-split-audit']]);
+  assert.deepEqual(matching('research','PCA 协方差 重建误差'),[['pca','#/code/sensor-pca-reconstruction']]);
   assert.deepEqual(matching('algorithm','稳定性'),[['sort','#/code/stable-work-order']]);
   assert.deepEqual(matching('algorithm','有序数组'),[['binary','#/code/first-sensor-reading']]);
   assert.deepEqual(matching('start','UTF8'),[['textBytes','#/code/utf8-byte-budget']]);

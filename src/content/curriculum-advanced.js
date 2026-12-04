@@ -101,9 +101,17 @@ export const advancedCourses = [
     lesson('collection-nonresponse','非响应与选择偏差','被抽中的对象不一定都会响应。若响应概率与研究指标有关，最终样本就可能偏离原抽样设计；较高的总体响应率也不能单独保证没有重要群体被系统遗漏。|应记录联系次数、未响应数量以及可合理收集的原因，并比较响应者与目标总体已知特征。补充联系、调整权重或报告敏感性都需要依据，不能随意把未响应者按零值填写。','响应率=有效响应数/符合资格的邀请数','向100名合格对象发出邀请，60人响应。',['响应率为60%，但尚不知道其余40人的指标。','若忙碌者更少响应，关于空闲时间的均值可能偏高，需要调查机制。'],'把未响应填零会改变指标含义并制造新的偏差。','提出一种降低非响应的方法，并说明它仍不能保证消除所有偏差。',['collection-population','data-missing-mechanism']),
     lesson('collection-protocol','把采集规则写成协议','采集协议应说明对象资格、每个字段的单位、时间窗口、缺失编码和版本。先固定规则再收集，有助于减少不同采集者对同一问题作出不同解释造成的不可比。|试采集可以发现含糊题目、单位混用或无法回答的字段。修改协议后要记录版本与生效时间，必要时区分不同版本数据，不能把定义发生变化的数值直接拼接。','字段定义、单位、允许范围、缺失码、采集时间','记录一周学习时长，单位小时，允许0到168。',['把合法0与未填写分开，规定时长对应哪一周。','试采集后发现有人填分钟，应修订提示并保留原始记录以便核对。'],'字段名相同不保证不同批次采用了相同定义。','为“到校通勤时间”写清起止点、单位和多次出行的统计口径。',['observation-unit','collection-nonresponse']),
   ]},
-  {id:'data-validation',subject:'data',title:'模型选择与持续验证',level:'进阶',summary:'将模型比较与最终检验分开，持续检查评价、数据变化和复现证据。',chapters:[
+  {id:'data-validation',subject:'data',title:'模型选择与持续验证',level:'进阶',summary:'将模型比较与最终检验分开，持续检查评价、数据变化和复现证据。',
+    materials: [{title:'scikit-learn 分组交叉验证指南',url:'https://scikit-learn.org/stable/modules/cross_validation.html#cross-validation-iterators-for-grouped-data'}],
+    chapters:[
     lesson('validation-baseline','用简单基线衡量收益','新模型应与简单而合理的基线比较，例如用训练集均值预测数值，或用上一时刻预测下一时刻。只有在同一数据和指标上比较，才能判断复杂度是否带来实际收益。|基线也必须遵守信息边界，不能使用测试数据计算预测规则。报告改进时同时给出绝对差和相对比例，并考虑该差异是否足以抵消额外部署、维护或错误成本。','相对误差下降=(基线误差−新误差)/基线误差','相同留出集上基线MAE为5，新模型MAE为4。',['绝对误差下降为1，单位与目标变量一致。','相对下降为(5−4)/5=20%，还需检查不同分组表现。'],'相对百分比可以很大但实际收益很小，应保留原单位。','若另一测试集基线误差为1而新模型为0.8，比较两种下降的实际意义。',['validation-split','residual-pattern']),
-    lesson('validation-folds','交叉验证与分组边界','交叉验证把可用于开发的数据分成多份，轮流用于训练与验证，汇总多个划分的表现。它可以减少单次划分偶然性，但并不会自动解决同一对象重复出现或时间依赖的问题。|若同一对象有多条记录，应按对象分组划分。预测未来要保留时间方向，预测一片未布点区域可留出相邻站点组成的整片区域。预处理只在每折训练部分拟合，避免让标准化或特征选择提前使用验证资料。','同一对象的记录不得跨训练与验证分组','100条记录来自20人，每人5条。',['若逐行随机分折，同一人可能同时出现在训练与验证中。','按人划分并在训练折拟合预处理，才能检验对未见对象的表现。'],'交叉验证的折数不是越大越能消除信息泄漏。','为连续一个月的日用电预测设计按时间划分的验证方式。',['validation-split','clustering-scale']),
+    {
+      ...lesson('validation-folds','交叉验证与分组边界','交叉验证把可用于开发的数据分成多份，轮流用于训练与验证，汇总多个划分的表现。它可以减少单次划分偶然性，但并不会自动解决同一对象重复出现或时间依赖的问题。|若同一对象有多条记录，应按对象分组划分。预测未来要保留时间方向，预测一片未布点区域可留出相邻站点组成的整片区域。预处理只在每折训练部分拟合，避免让标准化或特征选择提前使用验证资料。','同一对象的记录不得跨训练与验证分组','100条记录来自20人，每人5条。',['若逐行随机分折，同一人可能同时出现在训练与验证中。','按人划分并在训练折拟合预处理，才能检验对未见对象的表现。'],'交叉验证的折数不是越大越能消除信息泄漏。','为连续一个月的日用电预测设计按时间划分的验证方式。',['validation-split','clustering-scale']),
+      materials: [
+        {href:'#/experiments/groupedValidation/replay/v1.controlled.record.0',label:'打开固定测试集对照'},
+        {href:'#/experiments/split/from/d-validation-split',label:'另练随机划分与按时间留后'},
+      ],
+    },
     lesson('validation-nested','模型选择与最终检验','反复比较模型并挑选验证分数最好者，会让该验证集参与决策。为了估计最终方案的泛化表现，需要保留独立测试集或在外层划分中重新执行整个选择过程。|嵌套验证的内层用于选择参数，外层用于评估选择流程。若还要给未来记录提供预测区间，应在训练后另留校准集，用其误差定下半宽，再到独立测试集核对覆盖率。看到测试结果后再修改区间，要另行收集独立数据验收。','开发数据用于选择；独立数据用于最后评价','用A集选出5个模型中最好者，再在B集只评价一次。',['A集参与模型选择，最佳A分数不能直接当作最终效果。','冻结方案后在B集计算指标，报告选择流程与B集来源。'],'把验证集改名为测试集不会恢复已经泄漏的独立性。','如果看到B结果后改动特征，说明新的最终验证需要什么。',['validation-folds','multiple-comparisons']),
     lesson('validation-metrics','评价指标与决策代价','评价指标应与使用目标对应。平均误差、最大误差、漏检和误报回答不同问题，同一个模型可能在不同指标下排序相反，因此应在比较前明确主要指标和约束。|当错误代价不同，可以先展示混淆矩阵，再用明确的代价计算总损失。代价本身来自使用情境，不能为了让某模型胜出而在结果出现后随意更改。','损失=漏报数×漏报代价+误报数×误报代价','模型A漏报2次误报10次，代价分别20和1。',['A总损失为2×20+10×1=50。','若B漏报1次误报25次，其损失45，按该代价B更好。'],'准确率相同的模型可能具有完全不同的错误代价。','把漏报代价改为5，重算两模型并解释排序为何改变。',['confusion-matrix','data-classification-application']),
     lesson('validation-drift','上线后的分布变化','模型部署后，输入来源、测量方式或目标关系都可能变化。监控输入分布可以提示适用条件改变，但输入发生变化不必然意味着预测错误，仍需获取可靠结果进行评价。|应区分数据质量异常、正常季节变化和关系变化。给告警设定复查流程，记录发生时间与受影响范围；在没有新标签时，不能把代理指标直接称为模型准确率。','输入变化提示风险；性能变化需要结果证据','训练样本温度在10到25℃，应用时出现35℃记录。',['35℃超出原范围，应标记为外推并检查来源与单位。','收集该范围的真实结果再评估，不能只凭输入变化计算错误率。'],'检测到分布不同不自动证明模型失效，也不能自动证明仍有效。','列出部署监控中一个质量指标和一个需要结果标签的性能指标。',['data-shift','validation-baseline']),
@@ -152,7 +160,8 @@ const advancedLabBindings = {
   'cs-programming-transfer':'sliding', 'digital-logic':'gates', 'cs-algorithms-transfer':'dfs', 'network-reliability':'retry', 'cs-systems-transfer':'lru',
   'network-dns':'dnsCache', 'network-dns-cutover':'dnsCache',
   'physics-waves-transfer':'waves', 'waves-period':'spring', 'fluids-buoyancy':'buoyancy', 'fields-induction':'induction',
-  'clustering-kmeans':'kmeans', 'data-inference-transfer':'bootstrap', 'validation-folds':'split', 'causal-adjustment':'confounding',
+  'clustering-kmeans':'kmeans', 'data-inference-transfer':'bootstrap', 'validation-split':'split',
+  'validation-folds':'groupedValidation', 'causal-adjustment':'confounding',
 };
 
 export function deepenCurriculum(baseCourses, baseKnowledge, baseEdges) {

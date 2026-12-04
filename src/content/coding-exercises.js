@@ -60,6 +60,14 @@ const truthTableInputs = [[0, 0, 0], [0, 0, 1], [0, 1, 0], [0, 1, 1],
   [1, 0, 0], [1, 0, 1], [1, 1, 0], [1, 1, 1]];
 const gateComparisonInputs = [[1, 1, 0], [1, 1, 1], [0, 1, 0], [1, 0, 1]];
 const truthTableRows = (...rows) => rows.map(([first, output]) => ({ first, output }));
+const splitAuditRecords = [
+  { id: 'A1', group: 'A', label: 0 }, { id: 'A2', group: 'A', label: 0 },
+  { id: 'B1', group: 'B', label: 1 }, { id: 'B2', group: 'B', label: 1 },
+  { id: 'C1', group: 'C', label: 0 }, { id: 'C2', group: 'C', label: 0 }, { id: 'C3', group: 'C', label: 0 },
+  { id: 'D1', group: 'D', label: 1 }, { id: 'D2', group: 'D', label: 1 }, { id: 'D3', group: 'D', label: 1 },
+];
+const splitAuditTestIds = ['C2', 'C3', 'D2', 'D3'];
+const pcaCalibrationPoints = [[5, 3], [1, 3], [3, 4], [3, 2]];
 const fifoTrace = [0, 1, 2, 3, 0, 1, 4, 0, 1, 2, 3, 4];
 const dnsOldAddress = '192.0.2.10';
 const dnsNewAddress = '198.51.100.20';
@@ -1289,6 +1297,133 @@ export const codingExercises = [
       check('较大的配对差仍保留半微秒', {
         baseline: [0, 0], candidate: [1999999998, 1999999999], unit: 'us',
       }, timing(1999999998.5, 0, 0, 2)),
+    ],
+  },
+  {
+    id: 'sensor-pca-reconstruction',
+    title: '双传感器主成分重建',
+    level: 'research',
+    summary: '用训练点拟合主成分，重建另一个固定观测并核对丢失的信息。',
+    task: '两路传感器的读数可以一起记录。尝试用一个主成分保存合成读数，再与保留两个成分的重建对照，报告训练误差及探针点的损失。',
+    input: 'points 是训练坐标，probe 为单独评价的探针点。components 表示保留 1 或 2 个主成分。ddof 为 0 或 1，协方差分母为 n − ddof。',
+    output: '返回 {mean1000, covariance1000, axis1000, eigenvalues1000, varianceRatio1000, trainMse1000, probe}。axis1000 只保存第一轴，eigenvalues1000 按从大到小排列。probe 为 {scores1000, reconstructed1000, error1000}，scores 的长度等于 components。',
+    constraints: [
+      '训练点为 2 至 12 个，可以重复。每个训练点与探针点都由两个 −30 至 30 的整数坐标组成。探针点只参与投影与评价。',
+      '各轴都为单位向量。第一轴取最大特征值的方向，使横分量为正。横分量为 0 时取 (0,1)。',
+      '交叉协方差为 0 时，第一轴沿方差较大的坐标轴。两个方差相等时约定取 (1,0)。若第一轴为 (vx,vy)，第二轴为 (−vy,vx)。',
+      '训练误差是所有重建平方距离的和除以 n，探针误差是单点平方距离。保留两个轴时重建等于原坐标，误差为 0。',
+      '解释方差比例是保留特征值之和除以总特征值。总方差为 0 时返回 null。所有带 1000 的字段在最终输出时按 floor(值×1000 + 0.5 + 1e−9) 转成整数，中间过程保留精度。',
+    ],
+    pseudocode: [
+      '只用训练点求坐标均值。减去均值后，累加坐标平方与乘积，再除以 n − ddof 得到协方差。',
+      '找最大特征值的单位方向，按约定统一符号，再旋转得到第二轴。用相应轴和去均值点的点积计算得分。',
+      '将保留轴按各自得分相加，再加回均值。分别报告保留方差比例、训练点平均误差和探针点结果。',
+    ],
+    hints: [
+      '设协方差矩阵的两条对角线值为 a、d，交叉项为 b，最大特征值为 (a + d + sqrt((a − d)² + 4b²)) / 2。',
+      'b 不为 0 时，可以先取 (b, 最大特征值 − a) 再归一化，并按约定统一符号。',
+      '比较 ddof 为 0 和 1 的结果。改变分母会改变特征值，按 n 计算的训练重建误差保持一致。',
+    ],
+    links: links('data-dimension', 'data-dimension-reconstruction', 'n-data-dimension-reconstruction', {
+      lab: '#/experiments/pca/from/n-data-dimension-reconstruction',
+    }),
+    starters: withNativeStarters('sensor-pca-reconstruction', 'const { points, probe, components, ddof } = input;',
+      'points, probe = input["points"], input["probe"]\n    components, ddof = input["components"], input["ddof"]'),
+    cases: [
+      example('课堂测点与单轴重建', { points: pcaCalibrationPoints, probe: [5, 5], components: 1, ddof: 0 }, {
+        mean1000: [3000, 3000], covariance1000: [[2000, 0], [0, 500]], axis1000: [1000, 0],
+        eigenvalues1000: [2000, 500], varianceRatio1000: 800, trainMse1000: 500,
+        probe: { scores1000: [2000], reconstructed1000: [5000, 3000], error1000: 4000 },
+      }),
+      example('样本分母改变特征值，保留重建误差的定义', {
+        points: pcaCalibrationPoints, probe: [1, 2], components: 1, ddof: 1,
+      }, {
+        mean1000: [3000, 3000], covariance1000: [[2667, 0], [0, 667]], axis1000: [1000, 0],
+        eigenvalues1000: [2667, 667], varianceRatio1000: 800, trainMse1000: 500,
+        probe: { scores1000: [-2000], reconstructed1000: [1000, 3000], error1000: 1000 },
+      }),
+      check('竖直第一轴与完整重建', {
+        points: [[-1, 0], [1, 0], [0, 3], [0, -3]], probe: [2, -4], components: 2, ddof: 0,
+      }, {
+        mean1000: [0, 0], covariance1000: [[500, 0], [0, 4500]], axis1000: [0, 1000],
+        eigenvalues1000: [4500, 500], varianceRatio1000: 1000, trainMse1000: 0,
+        probe: { scores1000: [-4000, -2000], reconstructed1000: [2000, -4000], error1000: 0 },
+      }),
+      check('负协方差与有符号投影', {
+        points: [[-2, 2], [0, 0], [2, -2], [1, 1]], probe: [-1, 3], components: 1, ddof: 0,
+      }, {
+        mean1000: [250, 250], covariance1000: [[2188, -1812], [-1812, 2188]], axis1000: [707, -707],
+        eigenvalues1000: [4000, 375], varianceRatio1000: 914, trainMse1000: 375,
+        probe: { scores1000: [-2828], reconstructed1000: [-1750, 2250], error1000: 1125 },
+      }),
+      check('方差相同时选固定第一轴', {
+        points: [[-1, -1], [1, -1], [-1, 1], [1, 1]], probe: [-3, 2], components: 1, ddof: 0,
+      }, {
+        mean1000: [0, 0], covariance1000: [[1000, 0], [0, 1000]], axis1000: [1000, 0],
+        eigenvalues1000: [1000, 1000], varianceRatio1000: 500, trainMse1000: 1000,
+        probe: { scores1000: [-3000], reconstructed1000: [-3000, 0], error1000: 4000 },
+      }),
+      check('训练点重合时方差比例无定义', { points: [[-3, 2], [-3, 2]], probe: [-6, 6], components: 1, ddof: 0 }, {
+        mean1000: [-3000, 2000], covariance1000: [[0, 0], [0, 0]], axis1000: [1000, 0],
+        eigenvalues1000: [0, 0], varianceRatio1000: null, trainMse1000: 0,
+        probe: { scores1000: [-3000], reconstructed1000: [-6000, 2000], error1000: 16000 },
+      }),
+    ],
+  },
+  {
+    id: 'group-split-audit',
+    title: '核对分组划分与同组泄漏',
+    level: 'research',
+    summary: '固定测试记录，核对训练时见过哪些对象、怎样改变预测与正确条数。',
+    task: '同一台设备可能留下多条记录。如果其中一条用于训练，另一条用于测试，靠记住设备标签也能得到高分。实现一个核对程序，按给定的训练和测试编号复算这条记忆规则，并列出在两边都出现的对象。',
+    input: 'records 是记录列表，每项有字符串 id、对象组名 group 和二元标签 label。train 与 test 分别保存记录编号，fallback 为遇到未见对象时的预测标签。',
+    output: '返回 {sharedGroups, predictions, correct, tested}。按测试记录的顺序返回预测。sharedGroups 只记录训练和测试都有的对象，每组只列一次，依它首次出现在 test 中的顺序排列。correct 是正确预测条数，tested 是测试条数。',
+    constraints: [
+      '最多 48 条记录。记录编号唯一，组名可以重复，同组所有记录的 label 必须一致。编号和组名非空，最多 24 个 UTF-16 代码单元，也可以使用中文。',
+      '训练和测试编号必须来自 records，两边合计每个编号最多出现一次。允许保留未使用记录，训练和测试可分别为空。',
+      'label 和 fallback 都是整数 0 或 1。训练时见过的对象用训练标签预测，训练中没出现的对象使用 fallback。',
+      '只用训练记录记忆组标签。测试中的真实标签只用于最后核对，不能用来决定预测。',
+    ],
+    pseudocode: [
+      '建立记录编号到记录的索引，再从训练编号建立对象到训练标签的表。',
+      '按 test 的顺序取记录。查到对象时使用训练标签，并在第一次遇到该组时记下组名，否则使用 fallback。',
+      '逐条保存预测，并和相应测试标签比较。最后返回共享组、预测及计数。',
+    ],
+    hints: [
+      '训练标签为 0 也表示见过这个组。查询前判断组是否存在，避免把 0 当成未见。',
+      '固定测试编号，再改训练划分才能解释结果差异。两边都空时返回两个空数组和两个 0。',
+    ],
+    links: links('data-validation', 'validation-folds', 'a-validation-folds', {
+      lab: '#/experiments/groupedValidation/from/a-validation-folds',
+    }),
+    starters: withNativeStarters('group-split-audit', 'const { records, train, test, fallback } = input;',
+      'records, train, test, fallback = input["records"], input["train"], input["test"], input["fallback"]'),
+    cases: [
+      example('同一测试集按记录划分', {
+        records: splitAuditRecords, train: ['A1', 'B1', 'C1', 'D1'], test: splitAuditTestIds, fallback: 0,
+      }, { sharedGroups: ['C', 'D'], predictions: [0, 0, 1, 1], correct: 4, tested: 4 }),
+      example('同一测试集按对象划分', {
+        records: splitAuditRecords, train: ['A1', 'A2', 'B1', 'B2'], test: splitAuditTestIds, fallback: 0,
+      }, { sharedGroups: [], predictions: [0, 0, 0, 0], correct: 2, tested: 4 }),
+      check('混排测试保持共享组首次出现的顺序', {
+        records: [
+          { id: '北站训练', group: '北站', label: 0 }, { id: '南站训练', group: '南站🧪', label: 1 },
+          { id: '北站第二', group: '北站', label: 0 }, { id: '南站第二', group: '南站🧪', label: 1 },
+          { id: '南站第三', group: '南站🧪', label: 1 }, { id: '新站', group: '西站', label: 0 },
+          { id: '保留', group: '西站', label: 0 },
+        ],
+        train: ['北站训练', '南站训练'], test: ['南站第二', '新站', '北站第二', '南站第三'], fallback: 1,
+      }, { sharedGroups: ['南站🧪', '北站'], predictions: [1, 1, 0, 1], correct: 3, tested: 4 }),
+      check('训练为空时每条都用回退标签', {
+        records: [{ id: 'P1', group: 'P', label: 1 }, { id: 'Q1', group: 'Q', label: 0 }],
+        train: [], test: ['Q1', 'P1'], fallback: 1,
+      }, { sharedGroups: [], predictions: [1, 1], correct: 1, tested: 2 }),
+      check('没有测试记录时没有可核对的预测', {
+        records: [{ id: 'A1', group: 'A', label: 0 }],
+        train: ['A1'], test: [], fallback: 1,
+      }, { sharedGroups: [], predictions: [], correct: 0, tested: 0 }),
+      check('完全没有记录', { records: [], train: [], test: [], fallback: 0 },
+        { sharedGroups: [], predictions: [], correct: 0, tested: 0 }),
     ],
   },
   {

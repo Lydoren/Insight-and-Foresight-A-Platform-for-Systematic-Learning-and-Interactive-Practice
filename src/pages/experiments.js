@@ -10,6 +10,8 @@ import { switchLearningPage } from '../labs/switch-learning-ui.js';
 import { virtualMemoryPage } from '../labs/virtual-memory-ui.js';
 import { logicGatePage } from '../labs/logic-gate-ui.js';
 import { intervalMergePage } from '../labs/interval-merge-ui.js';
+import { groupedValidationPage } from '../labs/grouped-validation-ui.js';
+import { pcaReconstructionPage } from '../labs/pca-reconstruction-ui.js';
 import { cpuSchedulingPage } from '../labs/cpu-scheduling-ui.js';
 import { compilerTracePage } from '../labs/compiler-trace-ui.js';
 import { transactionReplayPage } from '../labs/transaction-replay-ui.js';
@@ -60,15 +62,15 @@ function relatedChapters(type) {
     + link('#/map/node/' + node, '<strong>查看知识图谱</strong>' + icon('graph'), 'exp-related-link') + '</div></section>';
 }
 
-export function labs(originId, {fromSavedRecord = false, legacyKmeans = false} = {}) {
+export function labs(originId, {fromSavedRecord = false, legacyKmeans = false, legacyPca = false} = {}) {
   if (!Object.hasOwn(labDefinitions, view.lab)) {
     view.lab = [...computerLabIds].find(id => Object.hasOwn(labDefinitions, id));
   }
   const selected = labDefinitions[view.lab];
   const seriesBack = visualSeriesReturnLink('#/experiments/' + view.lab);
   const origin = originId ? nodeBy(originId) : null;
-  const originTitle = origin && (['scheduler','compilerTrace','transactionReplay','sqlWorkbench','priorityQueue','hashIndex','searchBenchmark','thresholdEvaluation','gitMerge','dnsCache','replicaRead','depthBuffer','diffuseLighting','studyMinutes'].includes(view.lab)
-    ? '<span>返回课程<span class="sc-wide-return cp-wide-return tx-wide-return sw-wide-return pq-wide-return hi-wide-return sb-wide-return te-wide-return gm-wide-return dns-wide-return rr-wide-return zb-wide-return"> · ' + esc(origin.label) + '</span></span>'
+  const originTitle = origin && (['scheduler','compilerTrace','transactionReplay','sqlWorkbench','priorityQueue','hashIndex','searchBenchmark','thresholdEvaluation','gitMerge','dnsCache','replicaRead','depthBuffer','diffuseLighting','studyMinutes','pca'].includes(view.lab)
+    ? '<span>返回课程<span class="sc-wide-return cp-wide-return tx-wide-return sw-wide-return pq-wide-return hi-wide-return sb-wide-return te-wide-return gm-wide-return dns-wide-return rr-wide-return zb-wide-return pcaw-wide-return"> · ' + esc(origin.label) + '</span></span>'
     : '返回课程 · ' + esc(origin.label));
   const back = origin && labLessons(view.lab).some(({chapter})=>chapter.id===origin.chapterId)
     ? link(learnHref(origin.courseId, origin.chapterId), icon('book') + originTitle, 'exp-return-lesson text-link')
@@ -77,6 +79,8 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false} =
   if (view.lab==='switchLearning') return switchLearningPage(back,relatedChapters(view.lab));
   if (view.lab==='gates') return logicGatePage(back + seriesBack,relatedChapters(view.lab));
   if (view.lab==='intervalMerge') return intervalMergePage(back,relatedChapters(view.lab));
+  if (view.lab==='groupedValidation') return groupedValidationPage(back,relatedChapters(view.lab));
+  if (view.lab==='pca' && !legacyPca) return pcaReconstructionPage(back,relatedChapters(view.lab));
   if (view.lab==='virtualMemoryTrace') return virtualMemoryPage(back + seriesBack,relatedChapters(view.lab));
   if (view.lab==='compilerTrace') return compilerTracePage(back + seriesBack,relatedChapters(view.lab));
   if (view.lab==='transactionReplay') return transactionReplayPage(back,relatedChapters(view.lab));

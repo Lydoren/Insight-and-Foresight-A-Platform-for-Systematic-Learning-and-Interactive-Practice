@@ -25,6 +25,8 @@ import { kmeansDefinition, kmeansThumbnail, mountKmeans } from './kmeans-workben
 import { cableEchoDefinition, cableEchoThumbnail, mountCableEcho } from './cable-echo-ui.js';
 import { affineTransformDefinition, affineTransformThumbnail, mountAffineTransform } from './affine-transform-ui.js';
 import { intervalMergeDefinition, intervalMergeThumbnail, mountIntervalMerge } from './interval-merge-ui.js';
+import { groupedValidationThumbnail, mountGroupedValidation } from './grouped-validation-ui.js';
+import { mountPcaReconstruction, pcaReconstructionThumbnail } from './pca-reconstruction-ui.js';
 
 export const labDefinitions = Object.freeze({
   derivative: { label: '割线与切线', subject: 'math' },
@@ -82,6 +84,8 @@ export function mountSimulation(host, type, options = {}) {
   if (type==='diffuseLighting') return mountDiffuseLighting(host,options);
   if (type==='affine2D') return mountAffineTransform(host,options);
   if (type==='intervalMerge') return mountIntervalMerge(host,options);
+  if (type==='groupedValidation') return mountGroupedValidation(host,options);
+  if (type==='pca' && !options.legacyPca) return mountPcaReconstruction(host,options);
   if (type==='studyMinutes') return mountStudyMinutes(host,options);
   if (type==='kmeans' && !options.legacyKmeans) return mountKmeans(host,options);
   if (type==='cableEcho') return mountCableEcho(host,options);
@@ -100,6 +104,8 @@ export function mountSimulation(host, type, options = {}) {
 export function miniSVG(type) {
   if (type==='affine2D') return affineTransformThumbnail();
   if (type==='intervalMerge') return intervalMergeThumbnail();
+  if (type==='groupedValidation') return groupedValidationThumbnail();
+  if (type==='pca') return pcaReconstructionThumbnail();
   if (type==='ruleInference') return ruleInferenceThumbnail();
   if (type==='switchLearning') return switchLearningThumbnail();
   if (type==='virtualMemoryTrace') return virtualMemoryThumbnail();

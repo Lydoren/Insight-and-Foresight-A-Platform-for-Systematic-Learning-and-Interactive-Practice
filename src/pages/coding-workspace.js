@@ -16,6 +16,8 @@ import { pagingCodingCase, pagingExerciseId } from '../tools/paging-coding-bridg
 import { schedulingCodingCase, schedulingExerciseId } from '../tools/scheduling-coding-bridge.js';
 import { logicGateCodingCase, logicGateExerciseId } from '../tools/logic-gate-bridge.js';
 import { intervalCodingCase, intervalExerciseId } from '../tools/interval-merge.js';
+import { groupAuditCodingCase, groupAuditExerciseId } from '../tools/grouped-validation-audit.js';
+import { pcaCodingCase, pcaExerciseId } from '../tools/pca-reconstruction.js';
 import {
   cableEchoCodingCase, cableEchoExerciseId,
   compilerCodingCase, compilerExerciseId,
@@ -82,6 +84,8 @@ const labInputLabels = {
   [schedulingExerciseId]:'本次调度记录',
   [logicGateExerciseId]:'本次电路的八组输入',
   [intervalExerciseId]:'本次设备预约记录',
+  [groupAuditExerciseId]:'本次划分记录',
+  [pcaExerciseId]:'本次传感器读数',
   [compilerExerciseId]:'本次编译指令',
   'snapshot-visible-value':'本次事务快照',
 };
@@ -105,6 +109,8 @@ const linkLabCases = {
   [schedulingExerciseId]: token => token === undefined ? readLabCodingCase(schedulingExerciseId) : schedulingCodingCase(token),
   [logicGateExerciseId]: logicGateCodingCase,
   [intervalExerciseId]: intervalCodingCase,
+  [groupAuditExerciseId]: groupAuditCodingCase,
+  [pcaExerciseId]: pcaCodingCase,
   [stableSortExerciseId]: stableSortCodingCase,
   [pathExerciseId]: pathCodingCase,
   [graphBfsExerciseId]: token => graphCodingCase(graphBfsExerciseId, token),

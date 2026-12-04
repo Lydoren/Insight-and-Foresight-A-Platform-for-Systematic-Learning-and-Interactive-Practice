@@ -18,6 +18,8 @@ export const nativeJsonExerciseIds = Object.freeze([
   'direct-cache-trace',
   'page-fault-counter',
   'scheduler-log-metrics',
+  'group-split-audit',
+  'sensor-pca-reconstruction',
 ]);
 export const nativeExerciseIds = Object.freeze([...integerExerciseIds, ...nativeJsonExerciseIds]);
 export const nativeLanguageFiles = Object.freeze({
@@ -82,6 +84,7 @@ const isTraversalNode = value => typeof value === 'string' && /^[A-F]$/u.test(va
 const positiveReal = value => Number.isFinite(value) && value > 0;
 const unitReal = value => Number.isFinite(value) && value >= 0 && value <= 1;
 const vector = (value, check = Number.isFinite) => entries(value, check, 3, 3);
+const sensorPoint = value => entries(value, coordinate => integerIn(coordinate, -30, 30), 2, 2);
 const direction = value => vector(value) && value.some(component => component !== 0);
 const realExercises = new Set(['camera-grid-projection','diffuse-lighting']);
 const affineOperations = ['scale','rotate','translate'];
@@ -152,6 +155,22 @@ function schedulerLogInput({ jobs, runs }) {
   return valid && seen.size === arrivals.size;
 }
 
+function groupSplitInput({ records, train, test, fallback }) {
+  const isLabel = value => value === 0 || value === 1;
+  const isName = value => jsonText(value) && value.length > 0 && value.length <= 24;
+  const unusedIds = new Set();
+  const labels = new Map();
+  const validRecords = entries(records, row => {
+    if (!plainObject(row) || !isName(row.id) || !isName(row.group) || !isLabel(row.label)
+      || unusedIds.has(row.id) || (labels.has(row.group) && labels.get(row.group) !== row.label)) return false;
+    unusedIds.add(row.id);
+    labels.set(row.group, row.label);
+    return true;
+  }, 0, 48);
+  return isLabel(fallback) && validRecords && entries(train, id => unusedIds.delete(id))
+    && entries(test, id => unusedIds.delete(id));
+}
+
 const jsonInputs = {
   'stable-work-order': ({ orders }) => entries(orders, item =>
     plainObject(item) && jsonText(item.id) && Number.isSafeInteger(item.priority))
@@ -187,6 +206,9 @@ const jsonInputs = {
   'page-fault-counter': ({ capacity, pages }) => integerIn(capacity, 1, 8)
     && entries(pages, value => integerIn(value, 0, 31), 0, 60),
   'scheduler-log-metrics': schedulerLogInput,
+  'group-split-audit': groupSplitInput,
+  'sensor-pca-reconstruction': ({ points, probe, components, ddof }) => entries(points, sensorPoint, 2, 12)
+    && sensorPoint(probe) && (components === 1 || components === 2) && (ddof === 0 || ddof === 1),
 };
 
 export function readNativeCaseInput(exercise, input) {

@@ -54,6 +54,7 @@ const extraLabChapters = {
 
   intervalCoverage: ['validation-nested'],
   functionProjection: ['math-spectral-orthogonal-fit'],
+  pca: ['math-spectral-pca-calibration','data-dimension-covariance','data-dimension-projection-case'],
   stateWorkflow: ['database-transaction', 'web-state', 'security-identity'],
   transactionReplay: ['cs-database-transfer','cs-database-application','cs-software-design-state-invariants',
     'cs-engineering-application','data-pipeline-reproducible-release'],

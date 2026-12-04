@@ -17,6 +17,8 @@ import { encodePriorityQueue, priorityQueueTrace } from '../tools/priority-queue
 import { encodeHashIndex, hashIndexTrace } from '../tools/hash-index.js';
 import { encodeSearchEvidence } from '../tools/search-benchmark.js';
 import { encodeThresholdReplay } from '../tools/threshold-evaluation.js';
+import { groupAuditReplayHref } from '../tools/grouped-validation-audit.js';
+import { pcaReplayHref } from '../tools/pca-reconstruction.js';
 import { localDate, isDateOnly, weekDates, selectPlans, planStatistics, setPlanDone, removePlan, validatePlanDraft } from '../tools/planning.js';
 
 export const myLinks = [
@@ -228,6 +230,13 @@ const recordedReplayFormats = {
 const measurementReplayEncoders = { searchBenchmark:encodeSearchEvidence, thresholdEvaluation:encodeThresholdReplay };
 
 function recordedReplayHref(record) {
+  if (record.type === 'pca' && record.parameters?.input) {
+    return pcaReplayHref(record.parameters.input,record.result?.step);
+  }
+  if (record.type === 'groupedValidation') {
+    const { scenario='classroom', split } = record.parameters ?? {};
+    return groupAuditReplayHref({ scenario, split },record.result?.step ?? record.parameters?.step);
+  }
   if (Object.hasOwn(measurementReplayEncoders,record.type)) {
     try { return '#/experiments/'+record.type+'/replay/' + measurementReplayEncoders[record.type](record.parameters); }
     catch { return ''; }

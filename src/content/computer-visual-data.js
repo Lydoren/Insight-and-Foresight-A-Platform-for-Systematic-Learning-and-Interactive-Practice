@@ -18,8 +18,9 @@ export const computerVisualTopics = [
 
 const curatedTopics = {
   spatial:['affine2D','spatial-computing','vector','matrix','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'],
-  research:['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','trainingImputer','bootstrap','confidence','priorShift'],
+  research:['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','pca','trainingImputer','bootstrap','confidence','priorShift'],
 };
+const catalogueChapters = {groupedValidation:'validation-folds'};
 const topicSearchTerms = {
   algorithm:'算法可视化',
   research:'科研实验 科研向',
@@ -94,6 +95,8 @@ const aliases = {
   hashIndex:'hash table hash index open addressing linear probing tombstone 哈希表 散列 开放寻址 线性探测 线性探查 删除标记 墓碑 快递柜 取件码 索引',
   searchBenchmark:'benchmark paired timing reproducibility binary search linear search performance 查找基准 查找性能 性能研究 配对计时 性能测量 线性查找 顺序查找 二分查找 首个原下标 随机种子 排序索引 构建成本 查询 原始读数 复现实验',
   thresholdEvaluation:'classification threshold holdout confusion matrix precision recall 分类评估 阈值选择 分类阈值 代价敏感 独立测试 独立检验 留出验证 分组评估 混淆矩阵 误报 漏报 工单分流 网页 邮件',
+  groupedValidation:'grouped validation GroupKFold group leakage 分组验证 分组交叉验证 对象隔离 对象泄漏 固定测试集 按记录划分 按对象划分 共享对象',
+  pca:'PCA principal component covariance 主成分 降维 协方差 特征向量 主轴 中心化 解释方差 重建误差 传感器校准 冻结训练均值',
   gitMerge:'Git branch merge merge-base commit 分支 提交图 版本控制 版本管理 三方合并 快进 合并冲突 共同祖先 发布验收 回归测试',
   bfs:'BFS 广搜 图搜索 无权最短路径 FIFO', dfs:'DFS 深搜 图搜索 回溯 LIFO',
   dfsTimeline:'DFS 图搜索 回溯 时间戳', routingDijkstra:'Dijkstra 图搜索 最短路',
@@ -128,7 +131,8 @@ export function availableComputerExperiments() {
     .map(([id,item])=>{
       const lessons=labLessons(id);
       const visible=lessons.filter(({chapter})=>chapter.concepts.some(id=>computerKnowledgeIds.has(id)));
-      const anchor=visible.find(({course})=>course.subject==='cs')??visible[0]??lessons[0];
+      const anchor=visible.find(({chapter})=>chapter.id===catalogueChapters[id])
+        ??visible.find(({course})=>course.subject==='cs')??visible[0]??lessons[0];
       const title=anchor?.chapter.title??'';
       const course=anchor?.course.title??'';
       const concept=anchor?.chapter.concepts.find(id=>computerKnowledgeIds.has(id))??anchor?.chapter.concepts[0]??null;

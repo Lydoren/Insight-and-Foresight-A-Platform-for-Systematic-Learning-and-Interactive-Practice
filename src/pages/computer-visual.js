@@ -28,6 +28,7 @@ const researchArt={
   searchBenchmark:['catalogue-search-benchmark',204,134],
   thresholdEvaluation:['catalogue-threshold-evaluation',199,165],
   replicaRead:['shiji-stickers/compare-replica-logs',540,360],
+  pca:['pca-shiji-workbench-mobile',690,365],
 };
 const cacheResult={hit:'命中',fill:'调入',replace:'替换'};
 

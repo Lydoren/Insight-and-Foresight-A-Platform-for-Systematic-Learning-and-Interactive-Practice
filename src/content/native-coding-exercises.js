@@ -115,4 +115,8 @@ export const nativeCodingStarters = Object.freeze({
     '按装入次序保存驻留页，命中不改变淘汰顺序。', objectResult),
   'scheduler-log-metrics': jsonStarters([['jobs'], ['runs']],
     '保留任务原顺序。累计运行时长，并记录首次开始与末次结束。', arrayResult),
+  'group-split-audit': jsonStarters([['records'], ['train'], ['test'], ['fallback', 'number']],
+    '只用训练记录记住对象标签，按测试顺序核对预测和共享对象。', objectResult),
+  'sensor-pca-reconstruction': jsonStarters([['points'], ['probe'], ['components', 'number'], ['ddof', 'number']],
+    '用训练点求主轴，重建训练点和探针。输出前才将结果转换成整数。', objectResult),
 });

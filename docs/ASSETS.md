@@ -125,6 +125,10 @@
 
 `interval-merge-shiji.webp`（1280×427）和 `interval-merge-shiji-mobile.webp`（690×405）由 ImageGen 绘制，呈现拾迹在时间尺上对齐相接的预约色块。区间合并桌面、手机参考及原稿在 `准备/拾迹区间合并实验/图稿/`。实验轴的刻度、区间位置和读数由当前输入计算。
 
+`grouped-validation-shiji.webp`（1280×427）、`grouped-validation-shiji-mobile.webp`（690×400）和 `grouped-validation-specimens.webp`（112×42）取自 ImageGen 绘制的拾迹核对样本原稿与桌面、手机参考。原稿保存在 `准备/拾迹分组验证实作/图稿/`。积木托盘对应两种划分，卡片编号、类别、交集描边和得分来自实验数据。
+
+`pca-shiji-workbench.webp`（1280×427）和 `pca-shiji-workbench-mobile.webp`（690×365）来自内置 ImageGen 的拾迹校准投影尺原稿。桌面和手机参考保存在 `准备/拾迹主成分重建实作/图稿/`。图中实际坐标、主轴、投影和残差由模型动态绘制。
+
 `shiji-graph-detail.webp`（840×280，14,798 字节）为 ImageGen 绘制的拾迹连接知识点横幅，供图谱概览和节点详情共用。课程、实验、代码和习题入口沿用已绘制的四类学习图标。桌面和手机参考、横幅原稿位于 `准备/拾迹知识图谱实作入口/图稿/`。
 
 `logic-gate-shiji.webp`（1280×427）和 `logic-gate-shiji-mobile.webp`（700×375）来自 ImageGen 绘制的拾迹拨动开关插画。逻辑门实验的桌面和手机参考及插画原稿位于 `准备/拾迹真值表实验/图稿/`。开关读数、连线明暗、真值表和播放状态来自当前实验数据。

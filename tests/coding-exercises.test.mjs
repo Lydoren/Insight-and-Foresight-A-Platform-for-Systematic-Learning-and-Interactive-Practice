@@ -26,6 +26,7 @@ import {
 } from '../src/tools/coding-lab-bridge.js';
 import { algorithmTraces, readTraceInput, readTraceLink, traceModes } from '../src/tools/algorithm-workbench.js';
 import { analyzeExpression } from '../src/tools/expression-compiler.js';
+import { pcaCodingExpected } from '../src/tools/pca-reconstruction.js';
 import { decodeHashIndex, encodeHashIndex } from '../src/tools/hash-index.js';
 import { decodePriorityQueue, encodePriorityQueue } from '../src/tools/priority-queue.js';
 import { decodeSearchEvidence, encodeSearchEvidence } from '../src/tools/search-benchmark.js';
@@ -397,7 +398,8 @@ test('入门题保留整数签名，支持的结构化练习共用五种语言�
   const structuredIds = new Set(['stable-work-order', 'campus-route-costs', 'service-queue',
     'graph-route-bfs', 'graph-route-traversal', 'stable-dispatch-queue', 'parcel-hash-index', 'knapsack-capacity-limit',
     'affine-transform-replay', 'camera-grid-projection', 'raster-coverage-audit', 'depth-buffer-replay', 'diffuse-lighting',
-    'device-occupancy-intervals', 'logic-gate-trace', 'direct-cache-trace', 'page-fault-counter', 'scheduler-log-metrics']);
+    'device-occupancy-intervals', 'logic-gate-trace', 'direct-cache-trace', 'page-fault-counter', 'scheduler-log-metrics',
+    'group-split-audit', 'sensor-pca-reconstruction']);
   for (const exercise of codingExercises) {
     const argumentsForTask = parameters.get(exercise.id);
     const structured = structuredIds.has(exercise.id);
@@ -460,6 +462,79 @@ test('算法判题接收 Unicode 和空值，拒绝题意之外的值与不安�
   assert.equal(encodeNativeCaseInput('campus-route-costs', {
     edges: [{a:'A',b:'B',weight:0}, {a:'B',b:'A',weight:2}],
   }), null);
+});
+
+test('主成分题按约定核对六种重建及原生输入的边界', () => {
+  const id = 'sensor-pca-reconstruction';
+  const exercise = codingExercises.find(item => item.id === id);
+  assert.equal(exercise.level, 'research');
+  assert.deepEqual(exercise.links, {
+    lesson: '#/learn/data-dimension/data-dimension-reconstruction',
+    graph: '#/map/node/n-data-dimension-reconstruction',
+    lab: '#/experiments/pca/from/n-data-dimension-reconstruction',
+  });
+  assert.equal(exercise.cases.length, 6);
+  for (const { input, expected, label } of exercise.cases) {
+    assert.deepEqual(pcaCodingExpected(input), expected, label);
+    assert.deepEqual(JSON.parse(encodeNativeCaseInput(id, input)), input);
+  }
+  const maximum = { points: Array.from({ length: 12 }, () => [-30, 30]), probe: [30, -30], components: 2, ddof: 1 };
+  assert.deepEqual(JSON.parse(encodeNativeCaseInput(id, maximum)), maximum);
+  for (const invalid of [
+    { ...maximum, points: [maximum.points[0]] },
+    { ...maximum, points: [...maximum.points, [0, 0]] },
+    { ...maximum, points: [[0, 31], [1, 2]] },
+    { ...maximum, probe: [0, 0, 0] },
+    { ...maximum, probe: ['0', 0] },
+    { ...maximum, probe: [0, 0.125] },
+    { ...maximum, components: 0 },
+    { ...maximum, ddof: 2 },
+  ]) assert.equal(encodeNativeCaseInput(id, invalid), null);
+});
+
+test('分组划分核对固定测试集、组标签和按测试顺序输出', () => {
+  const id = 'group-split-audit';
+  const exercise = codingExercises.find(item => item.id === id);
+  assert.equal(exercise.level, 'research');
+  assert.deepEqual(exercise.links, {
+    lesson: '#/learn/data-validation/validation-folds',
+    graph: '#/map/node/a-validation-folds',
+    lab: '#/experiments/groupedValidation/from/a-validation-folds',
+  });
+  assert.equal(exercise.cases.length, 6);
+  const [byRecord, byGroup] = exercise.cases;
+  assert.ok(byRecord.example && byGroup.example);
+  assert.deepEqual(byRecord.input.test, ['C2', 'C3', 'D2', 'D3']);
+  assert.deepEqual(byRecord.input.test, byGroup.input.test);
+  assert.equal(byRecord.input.train.length, byGroup.input.train.length);
+  assert.deepEqual([byRecord.expected.correct, byGroup.expected.correct], [4, 2]);
+  for (const { input, expected } of exercise.cases) {
+    const testRows = input.test.map(id => input.records.find(row => row.id === id));
+    const trainingRows = input.records.filter(row => input.train.includes(row.id));
+    const predictions = testRows.map(({ group }) => trainingRows.find(row => row.group === group)?.label ?? input.fallback);
+    const sharedGroups = testRows.map(row => row.group).filter((group, index, groups) =>
+      groups.indexOf(group) === index && trainingRows.some(row => row.group === group));
+    const correct = predictions.filter((value, index) => value === testRows[index].label).length;
+    assert.deepEqual(expected, { sharedGroups, predictions, correct, tested: testRows.length });
+  }
+
+  const unicode = '🐁'.repeat(12);
+  const records = [{ id: unicode, group: '__proto__', label: 0 }, { id: '测点\u0000一', group: '__proto__', label: 0 }];
+  const input = { records, train: [unicode], test: ['测点\u0000一'], fallback: 1 };
+  assert.deepEqual(JSON.parse(encodeNativeCaseInput(id, input)), input);
+  const maximum = { records: Array.from({ length: 48 }, (_, i) => ({ id: String(i), group: 'A', label: 0 })),
+    train: ['0'], test: ['47'], fallback: 1 };
+  assert.deepEqual(JSON.parse(encodeNativeCaseInput(id, maximum)), maximum);
+  for (const invalid of [
+    { ...maximum, records: [...maximum.records, { id: '48', group: 'A', label: 0 }] },
+    { ...input, fallback: true }, { ...input, train: ['unknown'] },
+    { ...input, train: [unicode, unicode] }, { ...input, test: [unicode] },
+    { ...input, test: ['测点\u0000一', '测点\u0000一'] },
+    { ...input, records: [records[0], records[0]] },
+    { ...input, records: [records[0], { ...records[1], label: 1 }] },
+    { ...input, records: [{ ...records[0], id: '\uD800' }, records[1]] },
+    { ...input, records: [{ ...records[0], group: unicode + '鼠' }, records[1]] },
+  ]) assert.equal(encodeNativeCaseInput(id, invalid), null);
 });
 
 test('预约用例逐分钟核对占用和冲突，保留半开边界和输入次序', () => {

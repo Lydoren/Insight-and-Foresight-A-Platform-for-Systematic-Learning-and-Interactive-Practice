@@ -41,6 +41,8 @@ import { readPagingReplay } from './tools/paging-coding-bridge.js';
 import { readSchedulingReplay } from './tools/scheduling-coding-bridge.js';
 import { readLogicGateReplay } from './tools/logic-gate-bridge.js';
 import { readIntervalReplay } from './tools/interval-merge.js';
+import { readGroupAuditReplay } from './tools/grouped-validation-audit.js';
+import { readPcaReplay } from './tools/pca-reconstruction.js';
 import { decodeAffineConfig } from './tools/affine-transform.js';
 import { decodePriorityQueue } from './tools/priority-queue.js';
 import { decodeHashIndex } from './tools/hash-index.js';
@@ -181,6 +183,8 @@ const replayParameterReaders={
   scheduler:readSchedulingReplay,
   gates:readLogicGateReplay,
   intervalMerge:readIntervalReplay,
+  groupedValidation:readGroupAuditReplay,
+  pca:readPcaReplay,
   affine2D:decodeAffineConfig,
   compilerTrace(token) {
     const project = decodeCompilerProjectState(token);
@@ -191,7 +195,7 @@ const replayParameterReaders={
     return scenario ? {scenario} : null;
   },
 };
-const replayWithEmbeddedStep = new Set(['triangleRaster', 'cacheAddress', 'virtualMemoryTrace', 'scheduler', 'gates', 'intervalMerge']);
+const replayWithEmbeddedStep = new Set(['triangleRaster', 'cacheAddress', 'virtualMemoryTrace', 'scheduler', 'gates', 'intervalMerge', 'groupedValidation', 'pca']);
 function rememberExperiment(id, snapshot) {
   experimentSessions.delete(id);
   experimentSessions.set(id, snapshot);
@@ -247,10 +251,11 @@ const linkedReplayRecord=isLinkedReplay&&!column&&hasReplayFrame?replayParameter
 const linkedReplay=hasEmbeddedStep?linkedReplayRecord?.parameters:linkedReplayRecord;
 const linkedReplayStep=hasEmbeddedStep?linkedReplayRecord?.step:undefined;
 const legacyKmeans=route==='experiments'&&a==='kmeans'&&(b==='classic'||(b==='replay'&&!c));
+const legacyPca=route==='experiments'&&a==='pca'&&b==='classic';
 const expectedType=route==='learn'?displayedChapter?.simulation:route==='experiments'?(isLab(a)?a:view.lab):null;
 const nextKey=expectedType?[route,a,b,c,row,column,expectedType].join('/') : null;
 // 首屏动作和实验输入共享状态，局部重绘时一同重新绑定。
-const includesHeroControls=route==='experiments'&&['diffuseLighting','studyMinutes'].includes(expectedType);
+const includesHeroControls=route==='experiments'&&!legacyPca&&['diffuseLighting','studyMinutes','groupedValidation','pca'].includes(expectedType);
 const preserved=cleanup&&nextKey===simulationKey&&!includesHeroControls?document.querySelector('#simulation-host'):null;
 if(cleanup&&!preserved){cleanup();cleanup=null;simulationKey=null;}
 let section=route;
@@ -289,7 +294,7 @@ const experiments = () => {
   if(isDesignRun&&!recipe) return missing('#/experiment-design','返回实验设计');
   if(savedScheduleRoute&&savedSchedule?.type!=='scheduler') return missing('#/me/experiments','返回实验记录');
   if(isLinkedReplay&&!linkedReplay) return missing('#/experiments/'+a,'返回'+labNames[a]);
-  return a&&!isLab(a)?missing('#/experiments','返回实验中心'):labs(b==='from'?c:undefined,{fromSavedRecord:savedScheduleRoute,legacyKmeans});
+  return a&&!isLab(a)?missing('#/experiments','返回实验中心'):labs(b==='from'?c:undefined,{fromSavedRecord:savedScheduleRoute,legacyKmeans,legacyPca});
 };
 const previousSeries={math:'calculus',physics:'hardware',data:'data'};
 const pages={home:computerHome,courses:()=>computerRoadmapPage(a),series:()=>computerRoadmapPage(previousSeries[a]),learn:()=>lesson(a,b,{recordVisit,goalReturn:goalLearningOrigin(location.hash)}),map:()=>a?graph():computerGraphPage(),experiments,practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>computerStudioPage('project'),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
@@ -352,6 +357,7 @@ const simulation=route==='experiments'?view.lab:displayedChapter?.simulation;
 let modeSession=simulation;
 if(simulation==='scheduler')modeSession=simulation+'/'+schedulingScenarioForChapter(chapterId);
 if(simulation==='kmeans')modeSession=legacyKmeans?'kmeans/classic':simulation+'/'+(chapterId??'entry');
+if(legacyPca)modeSession='pca/classic';
 if(['compilerTrace','transactionReplay','sqlWorkbench','priorityQueue','hashIndex','searchBenchmark','thresholdEvaluation','gitMerge','dnsCache','replicaRead','depthBuffer','diffuseLighting','studyMinutes','cableEcho'].includes(simulation))modeSession=simulation+'/'+(chapterId??'entry');
 const utf8Sample=route==='experiments'&&simulation==='textBytes'&&b==='sample'?utf8ReplaySample(c):null;
 const reductionSample=route==='experiments'&&simulation==='parallelReduction'&&b==='sample'?reductionReplayParameters(c):null;
@@ -366,6 +372,7 @@ const replaySession=sampleParameters&&Object.entries(sampleParameters).some(([ke
 const host=document.querySelector('#simulation-host');if(host&&preserved){host.replaceWith(preserved);}else if(host&&simulation){cleanup=mountSimulation(host,simulation,{
   chapterId,
   legacyKmeans,
+  legacyPca,
   session: savedScheduleRoute?{parameters:savedSchedule.parameters,step:savedSchedule.result?.step,observation:savedSchedule.result?.observation}
     :linkedReplay?{parameters:linkedReplay,step:linkedReplayStep ?? (row===undefined?Number.MAX_SAFE_INTEGER:Number(row))}
     :recipe||replaySession,

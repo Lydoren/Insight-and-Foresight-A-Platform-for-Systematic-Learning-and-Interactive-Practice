@@ -27,6 +27,7 @@ export const graphChapterTransitions = [
   ["a-collection-population","a-collection-random","前置","只有先确定总体和抽样框，才能判断对象是否有入样机会并计算其概率。"],
   ["d-sampling-variation","d-random-experiment","关联","抽样波动描述换一批对象会怎样。随机分配描述同一批对象进入不同方案的规则。"],
   ["a-validation-baseline","a-validation-folds","应用","对基线和候选模型使用同一组验证折，才能把结果差异归因到可比较的评估设计。"],
+  ["n-math-spectral-pca-calibration","n-data-dimension-reconstruction","应用","把校准样本拟合的均值和主方向冻结，用它们重建未参与拟合的读数，分别报告训练误差和探针误差。"],
   ["a-validation-baseline","a-validation-metrics","应用","保持基线和候选模型的对象、时间范围一致，再按应用代价比较两者的评价指标。"],
   ["n-data-evaluation-5","a-validation-nested","关联","用验证集选好分类阈值并锁定代价后，再用留出的独立测试集估计错误与成本。"],
   ["n-data-evaluation-5","a-validation-release","应用","发布记录保留阈值选择规则、冻结的代价和分组混淆计数，供同伴复算。"],

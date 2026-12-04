@@ -7,6 +7,7 @@ import { computerGraphEdges, computerLabIds } from '../src/content/computer-road
 import { availableComputerExperiments, filterComputerExperiments } from '../src/content/computer-visual-data.js';
 import { labLessons } from '../src/labs/course-labs.js';
 import { chapterActionLinks } from '../src/tools/chapter-actions.js';
+import { groupAuditCodingCase } from '../src/tools/grouped-validation-audit.js';
 
 const labId = 'thresholdEvaluation';
 const chapterId = 'data-evaluation-5';
@@ -49,7 +50,8 @@ test('独立检验和复查报告可回到分类实验，原有评估实验保�
   }
   const previous = [
     [evaluation, 'data-evaluation-4', 'roc', 'n-data-evaluation-4'],
-    [validation, 'validation-folds', 'split', 'a-validation-folds'],
+    [validation, 'validation-folds', 'groupedValidation', 'a-validation-folds'],
+    [getCourse('data-regression'), 'validation-split', 'split', 'd-validation-split'],
     [getCourse('data-logistic'), 'data-logistic-queue-classifier', 'reviewThreshold', 'n-data-logistic-queue-classifier'],
   ];
   for (const [course, id, lab, origin] of previous) {
@@ -81,6 +83,28 @@ test('开发与数据目录和站内搜索都能按阈值、独立检验和混�
   }
 });
 
+test('分组课、图谱和固定测试集对照保持相同的预测规则与数字', () => {
+  const folds = validation.chapters.find(chapter => chapter.id === 'validation-folds');
+  const origin = knowledge.find(node => node.id === 'a-validation-folds');
+  const groupedLab = '#/experiments/groupedValidation';
+  const groupedLesson = '#/learn/data-validation/validation-folds';
+  assert.equal(origin.experiment,'groupedValidation');
+  assert.deepEqual(folds.prerequisiteChapters,['validation-split','clustering-scale']);
+  assert.equal(folds.materials[0].href,groupedLab + '/replay/v1.controlled.record.0');
+  assert.ok(validation.materials.some(material => material.url === 'https://scikit-learn.org/stable/modules/cross_validation.html#cross-validation-iterators-for-grouped-data'));
+  const entry = availableComputerExperiments().find(item => item.id === 'groupedValidation');
+  assert.equal(entry.chapter,groupedLesson);
+  assert.equal(entry.practice,'#/practice/concept/' + origin.id);
+  const record = groupAuditCodingCase('v1.controlled.record.0');
+  const object = groupAuditCodingCase('v1.controlled.object.0');
+  assert.deepEqual(record.input.test,object.input.test);
+  assert.ok(folds.body.some(paragraph => paragraph.includes(record.input.test.join('、'))));
+  assert.ok(folds.body.some(paragraph => paragraph.startsWith('按记录划分使用') && paragraph.includes(record.expected.correct + '/' + record.expected.tested)));
+  assert.ok(folds.body.some(paragraph => paragraph.startsWith('按对象划分使用') && paragraph.includes(object.expected.correct + '/' + object.expected.tested)));
+  assert.match(folds.depth.scenario,/五折/u);
+  assert.ok(folds.body.some(paragraph => paragraph.includes('得分只描述这组构造数据')));
+});
+
 test('科研路线按划分、评估、发布和复算推进，AI 路线保留模型训练演示', () => {
   const findPath = id => computerLearningPaths.find(path => path.id === id);
   const aiStep = findPath('ai-data').steps.find(step => step.id === 'ai');
@@ -94,6 +118,11 @@ test('科研路线按划分、评估、发布和复算推进，AI 路线保留�
     '#/code/audit-repeatability',
   ];
   assert.deepEqual(research.steps.map(step => step.action?.[1]).filter(href => expectedOrder.includes(href)), expectedOrder);
+  const splitStep = research.steps.find(step => step.id === 'discrete');
+  assert.deepEqual(splitStep.resources.map(([,href])=>href),[
+    '#/learn/data-validation/validation-folds', '#/code/group-split-audit',
+  ]);
+  assert.ok(splitStep.checks.some(check => check.includes('C2、C3、D2、D3')));
   const thresholdStep = research.steps.find(step => step.id === 'ai');
   assert.deepEqual(thresholdStep.resources.map(([, href]) => href), ['#/learn/data-validation/validation-nested', codeHref]);
   assert.ok(thresholdStep.checks.some(check => check.includes('网页') && check.includes('邮件')));

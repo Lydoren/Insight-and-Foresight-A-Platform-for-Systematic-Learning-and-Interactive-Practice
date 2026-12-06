@@ -119,4 +119,6 @@ export const nativeCodingStarters = Object.freeze({
     '只用训练记录记住对象标签，按测试顺序核对预测和共享对象。', objectResult),
   'sensor-pca-reconstruction': jsonStarters([['points'], ['probe'], ['components', 'number'], ['ddof', 'number']],
     '用训练点求主轴，重建训练点和探针。输出前才将结果转换成整数。', objectResult),
+  'report-save-recovery': jsonStarters([['method', 'text'], ['stop', 'number']],
+    '分别维护正式文件所见、恢复候选和程序回执。按题目给出的先后顺序执行到 stop。', objectResult),
 });

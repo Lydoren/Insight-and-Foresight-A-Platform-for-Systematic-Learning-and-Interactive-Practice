@@ -38,8 +38,8 @@ test('目录从真实任务读取名称、章、语言、原始编辑地址与�
 });
 
 test('图形、数据、硬件和软件任务按真实主题归类，学习阶段独立',()=>{
-  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[42,5,9,5,12,7,4]);
-  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[42,6,14,13,9]);
+  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[43,5,9,5,13,7,4]);
+  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[43,6,14,14,9]);
   assert.deepEqual(ids(findCodingCatalogueEntries({topic:'graphics'})),
     ['affine-transform-replay','camera-grid-projection','depth-buffer-replay','diffuse-lighting','raster-coverage-audit']);
   assert.equal(entryById('sensor-log-audit').topic,'systems');
@@ -59,6 +59,9 @@ test('图形、数据、硬件和软件任务按真实主题归类，学习阶�
   assert.equal(entryById('sensor-pca-reconstruction').topic,'data');
   assert.equal(entryById('sensor-pca-reconstruction').module.id,'ai');
   assert.equal(entryById('sensor-pca-reconstruction').stage,'research');
+  assert.equal(entryById('report-save-recovery').stage,'systems');
+  assert.equal(entryById('report-save-recovery').topic,'systems');
+  assert.equal(entryById('report-save-recovery').module.id,'systems-advanced');
 });
 
 test('实验工作台、空间入口和项目按各自的真实资源类型与名称呈现',()=>{
@@ -101,6 +104,7 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
     ['设备预约 半开区间','device-occupancy-intervals'],
     ['分组划分 同组泄漏','group-split-audit'],
     ['主成分 PCA','sensor-pca-reconstruction'],
+    ['报告落盘 目录同步','report-save-recovery'],
     ['Ｋ－ＭＥＡＮＳ','kmeans-iteration'],
     ['KMeans','kmeans-iteration'],
   ]) assert.deepEqual(ids(findCodingCatalogueEntries({query})),[expected],query);
@@ -116,7 +120,7 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
       'study-minutes','filtered-study-minutes','device-occupancy-intervals','logic-gate-trace','first-sensor-reading','service-queue','stable-dispatch-queue',
       'parcel-hash-index','graph-route-bfs','graph-route-traversal','campus-route-costs','stable-work-order','knapsack-capacity-limit',
       'affine-transform-replay','camera-grid-projection','depth-buffer-replay','diffuse-lighting',
-      'direct-cache-trace','scheduler-log-metrics','page-fault-counter','raster-coverage-audit','sensor-pca-reconstruction','group-split-audit',
+      'direct-cache-trace','scheduler-log-metrics','page-fault-counter','report-save-recovery','raster-coverage-audit','sensor-pca-reconstruction','group-split-audit',
     ],query);
   }
 });

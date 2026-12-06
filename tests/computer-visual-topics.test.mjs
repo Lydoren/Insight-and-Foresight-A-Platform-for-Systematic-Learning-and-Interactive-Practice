@@ -69,9 +69,15 @@ test('实验代码链接指向实际题目，筛选与专题、搜索可共同�
   assert.deepEqual(matching('research','单调读'),[['replicaRead','#/code/replica-read-replay']]);
   assert.deepEqual(matching('research','GroupKFold 固定测试集'),[['groupedValidation','#/code/group-split-audit']]);
   assert.deepEqual(matching('research','PCA 协方差 重建误差'),[['pca','#/code/sensor-pca-reconstruction']]);
+  assert.deepEqual(matching('systems','fsync 目录同步'),[['reportSave','#/code/report-save-recovery']]);
+  assert.equal(entries.find(entry=>entry.id==='reportSave').observation,'#/experiments/reportSave/from/n-cs-file-systems-cache-and-flush');
   assert.deepEqual(matching('algorithm','稳定性'),[['sort','#/code/stable-work-order']]);
   assert.deepEqual(matching('algorithm','有序数组'),[['binary','#/code/first-sensor-reading']]);
   assert.deepEqual(matching('start','UTF8'),[['textBytes','#/code/utf8-byte-budget']]);
+  const [terminal] = filterComputerExperiments(entries,'start','PowerShell 引号');
+  assert.equal(terminal.id,'terminalFiles');
+  assert.equal(terminal.observation,'#/experiments/terminalFiles/from/n-cs-computer-use-terminal');
+  assert.equal(terminal.chapter,'#/learn/cs-computer-use/cs-computer-use-terminal');
   assert.deepEqual(matching('research','自助抽样'),[]);
 });
 

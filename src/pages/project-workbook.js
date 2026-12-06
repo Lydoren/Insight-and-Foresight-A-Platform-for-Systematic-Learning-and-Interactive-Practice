@@ -1,6 +1,8 @@
 import { projects, state, view, esc, link, icon, button, nodeBy, learnHref, saveState, notify, downloadText, missing } from '../core/context.js';
 import { projectCheckGuides } from '../content/project-checks.js';
 import { projectArt } from '../components/project-art.js';
+import { projectIndex } from '../components/studio-project-index.js';
+import { computerProjectIds } from '../content/computer-roadmap.js';
 import {
   workflowStages, projectBriefs, workflowValue, noteKey, evaluateProject, projectRecordText,
   verificationFields, verdictLabels, updateProjectNotes,
@@ -160,6 +162,7 @@ export function renderProjectWorkbook(id, { surveyTable, surveyStats }) {
   return '<div class="page wide projects-v4 project-workbook-v4 pw-workspace" data-project-workbook="' + id + '">'
     + '<header class="pw-heading"><div><h1>' + esc(project.title) + '</h1><p>' + esc(brief.deliverable) + '</p></div>'
     + '<div class="pw-art' + (id === 'learning-web' ? ' pw-art-wide' : '') + '" aria-hidden="true">' + art + '</div></header>'
+    + (computerProjectIds.has(id) ? projectIndex(id) : '')
     + renderStageNav(id, step, status) + '<div class="pw-layout"><div class="pw-main"><article class="pw-editor">'
     + '<header>' + icon(stageIcons[step]) + '<div><h2 tabindex="-1">' + stage.title + '</h2><p>' + esc(project.steps[step]) + '</p></div></header>'
     + material + (stage.id === 'verification' ? checks(record, status.rows, projectCheckGuides[id]) : editorFields(record, project, brief, step))

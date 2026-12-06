@@ -12,6 +12,8 @@ import { logicGatePage } from '../labs/logic-gate-ui.js';
 import { intervalMergePage } from '../labs/interval-merge-ui.js';
 import { groupedValidationPage } from '../labs/grouped-validation-ui.js';
 import { pcaReconstructionPage } from '../labs/pca-reconstruction-ui.js';
+import { reportSavePage } from '../labs/report-save-ui.js';
+import { terminalFilesPage } from '../labs/terminal-files-ui.js';
 import { cpuSchedulingPage } from '../labs/cpu-scheduling-ui.js';
 import { compilerTracePage } from '../labs/compiler-trace-ui.js';
 import { transactionReplayPage } from '../labs/transaction-replay-ui.js';
@@ -69,8 +71,8 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false, l
   const selected = labDefinitions[view.lab];
   const seriesBack = visualSeriesReturnLink('#/experiments/' + view.lab);
   const origin = originId ? nodeBy(originId) : null;
-  const originTitle = origin && (['scheduler','compilerTrace','transactionReplay','sqlWorkbench','priorityQueue','hashIndex','searchBenchmark','thresholdEvaluation','gitMerge','dnsCache','replicaRead','depthBuffer','diffuseLighting','studyMinutes','pca'].includes(view.lab)
-    ? '<span>返回课程<span class="sc-wide-return cp-wide-return tx-wide-return sw-wide-return pq-wide-return hi-wide-return sb-wide-return te-wide-return gm-wide-return dns-wide-return rr-wide-return zb-wide-return pcaw-wide-return"> · ' + esc(origin.label) + '</span></span>'
+  const originTitle = origin && (['scheduler','compilerTrace','transactionReplay','sqlWorkbench','priorityQueue','hashIndex','searchBenchmark','thresholdEvaluation','gitMerge','dnsCache','replicaRead','depthBuffer','diffuseLighting','studyMinutes','pca','reportSave','terminalFiles'].includes(view.lab)
+    ? '<span>返回课程<span class="sc-wide-return cp-wide-return tx-wide-return sw-wide-return pq-wide-return hi-wide-return sb-wide-return te-wide-return gm-wide-return dns-wide-return rr-wide-return zb-wide-return pcaw-wide-return rs-wide-return tf-wide-return"> · ' + esc(origin.label) + '</span></span>'
     : '返回课程 · ' + esc(origin.label));
   const back = origin && labLessons(view.lab).some(({chapter})=>chapter.id===origin.chapterId)
     ? link(learnHref(origin.courseId, origin.chapterId), icon('book') + originTitle, 'exp-return-lesson text-link')
@@ -81,6 +83,8 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false, l
   if (view.lab==='intervalMerge') return intervalMergePage(back,relatedChapters(view.lab));
   if (view.lab==='groupedValidation') return groupedValidationPage(back,relatedChapters(view.lab));
   if (view.lab==='pca' && !legacyPca) return pcaReconstructionPage(back,relatedChapters(view.lab));
+  if (view.lab==='reportSave') return reportSavePage(back,relatedChapters(view.lab));
+  if (view.lab==='terminalFiles') return terminalFilesPage(back,relatedChapters(view.lab));
   if (view.lab==='virtualMemoryTrace') return virtualMemoryPage(back + seriesBack,relatedChapters(view.lab));
   if (view.lab==='compilerTrace') return compilerTracePage(back + seriesBack,relatedChapters(view.lab));
   if (view.lab==='transactionReplay') return transactionReplayPage(back,relatedChapters(view.lab));

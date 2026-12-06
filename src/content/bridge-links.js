@@ -123,6 +123,7 @@ export function connectCurriculumBridges(state) {
     ['n-cs-local-networks-local-delivery-case','n-cs-address-routing-forwarding-hop','先在局域网核对帧去往的接口，再将这个地址理解用于复核路由选出的下一跳。'],
     ['n-cs-local-networks-medium-access','n-cs-network-performance-fifo-capacity','用共享出口的有限服务能力解释全双工交换网络里仍会出现队列。'],
     ['n-cs-sequences-1', 'k-binary-search', '二分查找需要按下标定位中间项。元素连续等宽时，可用基址、下标和宽度算出它的位置。'],
+    ['n-cs-computer-use-terminal', 'k-programming-control', '从终端找到学习记录后，把同一组分钟数交给循环，逐步核对累计值。'],
     ['n-cs-cli-project-read-json', 'k-data-structures', '从 JSON 数组的字段约定出发，比较对象记录与按列保存的数据表。'],
     ['n-cs-cli-project-regression', 'k-testing-cases', '把命令行工具的阈值边界转成独立测试，之后迁移到同样有输入条件的网页功能。'],
     [concept('math-real-analysis', 5), concept('math-fourier', 2), '用逐点与一致收敛的区别复核方波重构：跳点附近的超调不能由平均误差下降直接排除。'],

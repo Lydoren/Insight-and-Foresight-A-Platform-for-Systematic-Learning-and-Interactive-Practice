@@ -399,7 +399,7 @@ test('入门题保留整数签名，支持的结构化练习共用五种语言�
     'graph-route-bfs', 'graph-route-traversal', 'stable-dispatch-queue', 'parcel-hash-index', 'knapsack-capacity-limit',
     'affine-transform-replay', 'camera-grid-projection', 'raster-coverage-audit', 'depth-buffer-replay', 'diffuse-lighting',
     'device-occupancy-intervals', 'logic-gate-trace', 'direct-cache-trace', 'page-fault-counter', 'scheduler-log-metrics',
-    'group-split-audit', 'sensor-pca-reconstruction']);
+    'group-split-audit', 'sensor-pca-reconstruction', 'report-save-recovery']);
   for (const exercise of codingExercises) {
     const argumentsForTask = parameters.get(exercise.id);
     const structured = structuredIds.has(exercise.id);
@@ -462,6 +462,36 @@ test('算法判题接收 Unicode 和空值，拒绝题意之外的值与不安�
   assert.equal(encodeNativeCaseInput('campus-route-costs', {
     edges: [{a:'A',b:'B',weight:0}, {a:'B',b:'A',weight:2}],
   }), null);
+});
+
+test('报告落盘题逐步覆盖两种写入方式，原生输入拒绝无效方法和中断点', () => {
+  const id = 'report-save-recovery';
+  const exercise = codingExercises.find(item => item.id === id);
+  assert.equal(exercise.level, 'systems');
+  assert.deepEqual(exercise.links, {
+    lesson: '#/learn/cs-file-systems/cs-file-systems-cache-and-flush',
+    graph: '#/map/node/n-cs-file-systems-cache-and-flush',
+    lab: '#/experiments/reportSave/from/n-cs-file-systems-cache-and-flush',
+  });
+  for (const [method, durable, finished] of [['overwrite', 4, 5], ['replace', 5, 6]]) {
+    const cases = exercise.cases.filter(item => item.input.method === method).sort((a, b) => a.input.stop - b.input.stop);
+    assert.deepEqual(cases.map(item => item.input.stop), Array.from({ length: finished + 1 }, (_, step) => step));
+    for (const { input, expected } of cases) {
+      const direct = method === 'overwrite';
+      const { stop } = input;
+      const versions = ['old', 'empty', 'partial', 'new'];
+      const visible = direct ? versions[Math.min(stop, 3)] : versions[stop < 4 ? 0 : 3];
+      const ready = stop >= durable;
+      const recovered = ready ? ['new']
+        : direct ? versions.slice(0, stop + 1) : stop < durable - 1 ? ['old'] : ['old', 'new'];
+      assert.deepEqual(expected, { visible, recovered, ready, acknowledged: stop === finished });
+      assert.deepEqual(JSON.parse(encodeNativeCaseInput(id, input)), input);
+    }
+  }
+  for (const invalid of [
+    {}, { method: 'overwrite', stop: 6 }, { method: 'replace', stop: 7 }, { method: 'replace', stop: -1 },
+    { method: 'replace', stop: '4' }, { method: 'overwrite', stop: 1.5 }, { method: '__proto__', stop: 0 },
+  ]) assert.equal(encodeNativeCaseInput(id, invalid), null);
 });
 
 test('主成分题按约定核对六种重建及原生输入的边界', () => {

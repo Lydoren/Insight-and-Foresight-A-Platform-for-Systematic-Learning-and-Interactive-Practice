@@ -19,6 +19,7 @@ import { encodeSearchEvidence } from '../tools/search-benchmark.js';
 import { encodeThresholdReplay } from '../tools/threshold-evaluation.js';
 import { groupAuditReplayHref } from '../tools/grouped-validation-audit.js';
 import { pcaReplayHref } from '../tools/pca-reconstruction.js';
+import { reportSaveReplayHref } from '../tools/report-save-replay.js';
 import { localDate, isDateOnly, weekDates, selectPlans, planStatistics, setPlanDone, removePlan, validatePlanDraft } from '../tools/planning.js';
 
 export const myLinks = [
@@ -230,6 +231,7 @@ const recordedReplayFormats = {
 const measurementReplayEncoders = { searchBenchmark:encodeSearchEvidence, thresholdEvaluation:encodeThresholdReplay };
 
 function recordedReplayHref(record) {
+  if (record.type === 'reportSave') return reportSaveReplayHref(record.parameters?.input);
   if (record.type === 'pca' && record.parameters?.input) {
     return pcaReplayHref(record.parameters.input,record.result?.step);
   }
@@ -350,10 +352,10 @@ function readingSettings() {
     + (state.settings.reducedMotion ? 'checked' : '') + '>减少界面动效</label></div></div></section>';
 }
 function learningIndex(tab) {
-  return '<details class="av-index" open><summary>学习工作台</summary><nav class="av-nav" aria-label="学习工作台">'
+  return '<aside class="av-index"><h2 id="learning-index-title">学习工作台</h2><nav class="av-nav" aria-labelledby="learning-index-title">'
     + myLinks.map(([id, label, glyph], index) => '<a href="#/me/' + id + '"'
       + (tab === id ? ' aria-current="page"' : '') + (index === 3 || index === 6 ? ' class="av-nav-break"' : '')
-      + '>' + illustratedIcon(glyph) + '<span>' + esc(label) + '</span></a>').join('') + '</nav></details>';
+      + '>' + illustratedIcon(glyph) + '<span>' + esc(label) + '</span></a>').join('') + '</nav></aside>';
 }
 export function myLearning(tab = 'overview') {
   if (!myLinks.some(([id]) => id === tab)) tab = 'overview';
@@ -368,8 +370,8 @@ export function myLearning(tab = 'overview') {
   if (tab === 'data') body = backupPage();
   if (tab === 'settings') body = readingSettings();
   return '<div class="page account-v2 account-tab-' + tab + '"><header class="av-hero" data-shiji="reflect">'
-    + '<picture><source media="(max-width: 660px)" srcset="assets/learning-archive-mobile.webp">'
-    + '<img src="assets/learning-archive.webp" width="1097" height="273" alt="" fetchpriority="high"></picture>'
+    + '<picture><source media="(max-width: 660px)" srcset="assets/learning-archive-mobile.webp" width="620" height="412">'
+    + '<img src="assets/learning-archive.webp" width="1500" height="500" alt="" fetchpriority="high"></picture>'
     + '<div class="av-hero-copy"><h1>' + (tab === 'overview' ? '我的学习' : esc(title)) + '</h1><p>'
     + esc(tabSubtitles[tab]) + '</p></div></header><div class="av-layout">' + learningIndex(tab)
     + '<div class="av-main">' + body + '</div></div></div>';

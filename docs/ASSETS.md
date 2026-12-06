@@ -37,7 +37,7 @@
 | coding-console-observatory.webp | 79,616 | 代码工作台无角色观测站，角色另用透明贴纸。原图及桌面、手机参考见「拾迹代码工作台与表示实验」准备目录 |
 | coding-console-shiji-mobile.webp | 37,748 | 拾迹举起验收卡，裁自「拾迹手机代码工作台」准备目录的手机紧凑图稿 |
 | course-catalogue-observatory.webp | 132,418 | 课程总览的导航仪器与阶梯，原图和桌面、手机参考见「拾迹学习接续与课程导航」准备目录 |
-| search-observatory.webp / search-observatory-mobile.webp | 40,214 / 18,858 | 搜索页桌面与手机首图 |
+| search-observatory.webp / search-observatory-mobile.webp / search-observatory-empty.webp | 67,060 / 52,804 / 32,774 | 搜索页桌面与手机首图、搜索无结果时的拾迹插画，来自 ImageGen 图版 |
 | search-binary-lesson.webp / search-binary-experiment.webp / search-binary-exercise.webp | 7,712 / 7,240 / 9,244 | 二分查找的课程、实验和题目预览图 |
 | catalogue-search-benchmark.webp / catalogue-threshold-evaluation.webp | 8,040 / 6,986 | 查找性能图和阈值散点图，取自 ImageGen「实验目录-专题与编程筛选.png」。源图和导出记录在「拾迹实验专题导航」准备目录 |
 | git-merge-observatory.webp | 33,734 | 沿提交分支查看共同祖先的拾迹，取自 ImageGen「版本合并推演台-桌面与手机.png」。源图和导出记录在「拾迹版本合并推演」准备目录 |
@@ -52,7 +52,7 @@
 | code-catalogue-shiji.webp / code-catalogue-shiji-mobile.webp | 60,072 / 60,572 | 拾迹敲键盘和翻题卡，分别裁自编程练习目录桌面和手机图稿 |
 | code-catalogue-{foundation,foundation-mobile,algorithms,data,graphics,systems,development}.webp | 7 张 | 供题卡按真实方向选择。原图、方向图集和裁切记录在「拾迹编程练习目录」准备目录 |
 | learning-icons/*.webp | 19 张，共 179,352 | 原创学习入口和操作图标，源于三张 ImageGen 图板 |
-| learning-archive.webp / learning-archive-mobile.webp | 35,302 / 21,924 | 我的学习的桌面与手机记录室，来自 ImageGen 图版 |
+| learning-archive.webp / learning-archive-mobile.webp | 99,868 / 61,882 | 我的学习的桌面与手机记录室，拾迹整理记录并放入书签，来自 ImageGen 图版 |
 | learning-resume.webp | 15,858 | 概览续学卡片的玻璃记忆立方体，保留透明背景 |
 | course-rule-observatory.webp | 7,112 | 知识表示与规则推理课程的条件光路，来自 ImageGen 图版 |
 | course-switch-observatory.webp / course-switch-observatory-mobile.webp | 13,114 / 16,784 | 局域网与以太网课程的交换机装置，来自 ImageGen 图版 |
@@ -67,7 +67,8 @@
 | visual-portal-*.webp | 6 张，共 314,536 | 响应式观测站与算法、空间、系统、推理四幅入口插画 |
 | shiji-spatial-observer.webp | 14,236 | 空间实验室的三维坐标装置，角色使用独立贴纸，来自 ImageGen 图版 |
 | shiji-projection-observatory.webp / shiji-project-workbench.webp | 25,472 / 27,866 | 投影课的相机和平面以及项目工作簿的台面，来自 ImageGen 图版 |
-| roadmap-observatory.webp / roadmap-*.webp | 39,806 / 5 张，共 50,484 | 课程路线的观测站主图与方向图标，来自 ImageGen 图版 |
+| roadmap-observatory.webp / roadmap-observatory-mobile.webp | 89,136 / 58,550 | 桌面与手机课程路线插画，拾迹展开路线图，来自 ImageGen 图版 |
+| 其余 roadmap-*.webp | 5 张，共 50,484 | 课程方向插画，来自 ImageGen 图版 |
 | goal-route-shiji.webp / goal-route-shiji-mobile.webp | 117,456 / 82,236 | 按目标学的桌面与手机星空观测站。拾迹展开地图并指向下一站，画面取自原版布局的 ImageGen 还原参考。图稿、裁切记录与旧背景归档在「拾迹目标路径对图还原」准备目录 |
 | shiji-graph-*.webp | 7 张，共 54,416 | 知识图谱的观测厅与六幅模式图标，来自 ImageGen 图版 |
 | studio-task-board.html | 5,789 | 项目开发工作室的可运行、可下载教学样例 |
@@ -128,6 +129,12 @@
 `grouped-validation-shiji.webp`（1280×427）、`grouped-validation-shiji-mobile.webp`（690×400）和 `grouped-validation-specimens.webp`（112×42）取自 ImageGen 绘制的拾迹核对样本原稿与桌面、手机参考。原稿保存在 `准备/拾迹分组验证实作/图稿/`。积木托盘对应两种划分，卡片编号、类别、交集描边和得分来自实验数据。
 
 `pca-shiji-workbench.webp`（1280×427）和 `pca-shiji-workbench-mobile.webp`（690×365）来自内置 ImageGen 的拾迹校准投影尺原稿。桌面和手机参考保存在 `准备/拾迹主成分重建实作/图稿/`。图中实际坐标、主轴、投影和残差由模型动态绘制。
+
+`report-save-shiji.webp`（1280×427）和 `report-save-shiji-mobile.webp`（690×368）为内置 ImageGen 绘制的拾迹暂存采集报告。桌面和手机参考、原稿存放在 `准备/拾迹报告可靠保存/图稿/`。实验卡片、步骤和读数由保存模型决定。
+
+`terminal-files-shiji.webp`（1280×427）和 `terminal-files-shiji-mobile.webp`（690×370）来自 ImageGen 的拾迹循路径找文件插画。双端参考和原稿存放于 `准备/拾迹终端找文件/图稿/`。终端历史、当前目录和文件树使用同一份虚拟目录数据。
+
+项目开发的桌面、手机索引和详情切换栏参考保存于 `准备/拾迹终端找文件/图稿/项目导航-桌面手机与详情切换.png`。页面索引中的项目卡调用原有发布插画，跳转与当前项目标记由路由确定。
 
 `shiji-graph-detail.webp`（840×280，14,798 字节）为 ImageGen 绘制的拾迹连接知识点横幅，供图谱概览和节点详情共用。课程、实验、代码和习题入口沿用已绘制的四类学习图标。桌面和手机参考、横幅原稿位于 `准备/拾迹知识图谱实作入口/图稿/`。
 

@@ -26,6 +26,34 @@ test('章内关联实验与代码按课程和章节生成精确入口', () => {
   assert.deepEqual(chapterActionLinks(undefined, undefined), { labs: [], code: [] });
 });
 
+test('报告保存从持久化课开实验和代码，日志恢复课仍优先打开原实验', () => {
+  const courseId = 'cs-file-systems';
+  const [course, chapter] = findChapter(courseId, 'cs-file-systems-cache-and-flush');
+  const concept = 'n-cs-file-systems-cache-and-flush';
+  const actions = chapterActionLinks(course, chapter, { scope: 'computer' });
+  assert.equal(actions.labs[0].href, '#/experiments/reportSave/from/' + concept);
+  assert.equal(actions.code[0].href, '#/code/report-save-recovery');
+  assert.ok(chapter.depth.steps.some(step => /第 4 步重命名后.*旧版和新版.*第 5 步成功同步目录.*第 6 步才返回成功/u.test(step)));
+  assert.ok(course.materials.some(item => item.url === 'https://man7.org/linux/man-pages/man2/fsync.2.html'));
+  const journal = chapterActionLinks(...findChapter(courseId, 'cs-file-systems-journal-replay'), { scope: 'computer' });
+  assert.deepEqual(journal.labs.map(item => item.id), ['journalingRecovery', 'reportSave']);
+  const benchmark = chapterActionLinks(...findChapter(courseId, 'cs-file-systems-storage-benchmark'), { scope: 'computer' });
+  assert.equal(benchmark.labs[0].href, '#/experiments/reportSave/from/n-cs-file-systems-storage-benchmark');
+});
+
+test('终端主章可内嵌练习，路径课可从自己的知识点打开同一实验', () => {
+  const courseId = 'cs-computer-use';
+  const [course, terminal] = findChapter(courseId, 'cs-computer-use-terminal');
+  assert.equal(terminal.simulation, 'terminalFiles');
+  assert.equal(chapterActionLinks(course, terminal, { scope:'computer' }).labs[0].href,
+    '#/experiments/terminalFiles/from/n-cs-computer-use-terminal');
+  assert.deepEqual(labLessons('terminalFiles').map(({chapter}) => chapter.id),
+    ['cs-computer-use-terminal', 'cs-computer-use-paths']);
+  const paths = chapterActionLinks(...findChapter(courseId, 'cs-computer-use-paths'), { scope:'computer' });
+  assert.equal(paths.labs[0].href, '#/experiments/terminalFiles/from/n-cs-computer-use-paths');
+  assert.ok(terminal.depth.steps.some(step => /study\.json.*40 分钟/u.test(step)));
+});
+
 test('第一段程序推演从基础课和循环不变量章返回各自课程', () => {
   const chapters = ['programming-control', 'programming-variables', 'programming-functions', 'programming-errors'];
   const invariant = 'cs-program-design-loop-invariants';

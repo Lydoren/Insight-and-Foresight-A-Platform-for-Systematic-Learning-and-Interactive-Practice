@@ -68,6 +68,8 @@ const splitAuditRecords = [
 ];
 const splitAuditTestIds = ['C2', 'C3', 'D2', 'D3'];
 const pcaCalibrationPoints = [[5, 3], [1, 3], [3, 4], [3, 2]];
+const savedReport = (visible, recovered, ready = false, acknowledged = false) =>
+  ({ visible, recovered, ready, acknowledged });
 const fifoTrace = [0, 1, 2, 3, 0, 1, 4, 0, 1, 2, 3, 4];
 const dnsOldAddress = '192.0.2.10';
 const dnsNewAddress = '198.51.100.20';
@@ -1297,6 +1299,53 @@ export const codingExercises = [
       check('较大的配对差仍保留半微秒', {
         baseline: [0, 0], candidate: [1999999998, 1999999999], unit: 'us',
       }, timing(1999999998.5, 0, 0, 2)),
+    ],
+  },
+  {
+    id: 'report-save-recovery',
+    title: '复算报告落盘与中断恢复',
+    level: 'systems',
+    summary: '逐步比较直接覆盖与同目录替换，核对读者所见、重启后可能保留的内容和确认时机。',
+    task: '一份已可靠保存的旧报告等待更新。请重放指定的写入方法，在给定步骤之后模拟中断。输出中断前以正式文件名读取的版本、重启后的候选结果，以及新报告是否已具备确认条件、程序是否已返回成功。',
+    input: 'method 为 overwrite（直接覆盖）或 replace（同目录临时文件替换）。stop 是从 0 起的整数，表示完成到哪一步。0 表示仅有已可靠保存的旧报告；overwrite 可取 0 到 5，replace 可取 0 到 6。',
+    output: '返回 {visible, recovered, ready, acknowledged}。visible 是中断前正式文件名的内容。recovered 是可能的恢复内容数组，按 old（旧报告）、empty（空文件）、partial（只写了前一段）、new（完整的新报告）的顺序列出，无重复。ready 表示现在可以确认新报告已持久化；acknowledged 表示已完成返回成功的步骤。',
+    constraints: [
+      '直接覆盖按步骤执行截断、写前一段、写完整、同步正式文件、返回成功。同步前，已出现过的内容都有可能保留。同步文件后，候选只剩 new。',
+      '同目录替换依次创建暂存文件、写完整、同步暂存文件、重命名替换、同步目录、返回成功。重命名前正式文件仍是 old；重命名后到同步目录前，读者看到 new，恢复候选为 old 与 new；同步目录后只剩 new。',
+      '练习只考虑一种受控恢复模型。假设初始旧报告可靠、同步调用成功、同一目录内替换且没有其他写入者。真实恢复结果受文件系统、存储设备与具体故障影响。',
+    ],
+    pseudocode: [
+      '将正式文件内容、恢复候选和返回成功标记分别初始化。',
+      '按方法取出操作序列。只处理到 stop 指定的那一步。',
+      '直接覆盖时累积同步前出现过的内容。同目录替换时，用重命名改变在线所见，用同步目录确定恢复候选。',
+      '当完整新报告是唯一恢复候选时置 ready。仅在执行返回步骤后置 acknowledged。',
+    ],
+    hints: [
+      '先从重命名刚完成的案例手算。读者已经能读到 new，此时目录还没有同步。',
+      '同步完成和向调用者返回成功是两个连续步骤。若在它们之间中断，报告已保住，调用者仍未收到成功。',
+    ],
+    links: links('cs-file-systems', 'cs-file-systems-cache-and-flush', 'n-cs-file-systems-cache-and-flush', {
+      lab: '#/experiments/reportSave/from/n-cs-file-systems-cache-and-flush',
+    }),
+    starters: withNativeStarters('report-save-recovery', 'const { method, stop } = input;',
+      'method, stop = input["method"], input["stop"]'),
+    cases: [
+      example('直接覆盖刚写入第一段', { method: 'overwrite', stop: 2 },
+        savedReport('partial', ['old', 'empty', 'partial'])),
+      example('临时文件已替换，目录尚未同步', { method: 'replace', stop: 4 },
+        savedReport('new', ['old', 'new'])),
+      check('覆盖前的已保存报告', { method: 'overwrite', stop: 0 }, savedReport('old', ['old'])),
+      check('截断还没开始写', { method: 'overwrite', stop: 1 }, savedReport('empty', ['old', 'empty'])),
+      check('覆盖已写完整但尚未同步', { method: 'overwrite', stop: 3 },
+        savedReport('new', ['old', 'empty', 'partial', 'new'])),
+      check('覆盖已持久化但尚未回执', { method: 'overwrite', stop: 4 }, savedReport('new', ['new'], true)),
+      check('覆盖已返回成功', { method: 'overwrite', stop: 5 }, savedReport('new', ['new'], true, true)),
+      check('替换流程开始前', { method: 'replace', stop: 0 }, savedReport('old', ['old'])),
+      check('刚创建临时文件', { method: 'replace', stop: 1 }, savedReport('old', ['old'])),
+      check('暂存完整但还没同步', { method: 'replace', stop: 2 }, savedReport('old', ['old'])),
+      check('临时文件已经同步', { method: 'replace', stop: 3 }, savedReport('old', ['old'])),
+      check('目录已同步但尚未回执', { method: 'replace', stop: 5 }, savedReport('new', ['new'], true)),
+      check('替换已返回成功', { method: 'replace', stop: 6 }, savedReport('new', ['new'], true, true)),
     ],
   },
   {

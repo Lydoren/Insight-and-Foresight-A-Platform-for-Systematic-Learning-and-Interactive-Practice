@@ -14,6 +14,7 @@ export const computerPracticeCourses = [
     focus: '先用键盘定位输入，再在真实目录保存页面，从终端与浏览器核对它。',
     summary: '从键盘与桌面开始，逐步学会管理文件、编辑源码、使用终端，并在浏览器中查找问题。',
     outcome: '独立建好一个项目目录，准确保存 HTML，并通过浏览器验证修改。',
+    materials: [{ title:'Microsoft PowerShell 读取文件说明', url:'https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-content' }],
     chapters: [
       {
         ...h('keyboard', '键盘、焦点与输入', [
@@ -56,14 +57,17 @@ export const computerPracticeCourses = [
         q('已修改源码但页面无变化，首先怎样定位？','保存并核对地址后刷新',['改电脑屏幕','清空项目','改图片后缀'],'先区分未保存、旧页面和打开了别的文件。','确认看到的是哪份文件。'),
       ], 'textBytes'),
       h('terminal', '用终端定位与整理项目', [
-        '终端把命令交给外壳解释，命令和参数由空格区分。PowerShell 用 Get-Location 看当前位置，用 Get-ChildItem 看目录内容，也可用 Set-Location 在目录间切换。Unix 类环境常用 pwd、ls、cd 完成相似动作。',
-        '包含空格的路径需要按外壳的语法作为一个参数传递。执行会改文件的命令前先确认当前位置及文件名。路径解析出错时，先列表确认目录和文件是否实际存在。',
-      ], '确认位置 → 查看文件 → 切换目录 → 再核对位置。', '从项目根进入一个名字叫 first demo 的子目录。',
-      ['用 Get-Location 确认当前位于项目根目录。','用 Set-Location "first demo" 进入，并再次查看位置。'],
-      '几次尝试都略过当前位置，反复执行同一条错误路径。','从子目录返回项目根，打印位置并找到页面所在目录。', [
+        '先知道自己在哪，再决定要查什么。PowerShell 用 Get-Location 查看当前位置，用 Get-ChildItem 列出文件，用 Set-Location 切换目录，用 Get-Content 读取文件。Bash 中可以输入 pwd、ls、cd 和 cat 完成这四类操作。',
+        '相对路径从当前工作目录出发，含空格的文件夹名要用引号作为一个参数传入。切换目录后，即使相对路径的写法相同，实际指向也可能变化。用 .. 回到上一层后，再查看一次当前位置。',
+        '先读完整文件名。study.json.txt 的最后一个扩展名为 .txt。进入实验项目的 lesson files 目录后，列出 data 目录，再读取 study.json。把取得的同一组用时交给循环推演，观察每条记录怎样改变累计值。',
+      ], '确认位置 → 列出文件 → 进入目录 → 读出数据 → 推演程序。', '在练习项目中找到三段学习记录，并核对合计。',
+      ['在 PowerShell 用 Get-Location 确认位置，再用 Get-ChildItem 列出项目根目录。Bash 对应 pwd 和 ls。',
+        '输入 Set-Location "lesson files" 进入含空格的目录，再输入 Get-ChildItem data 核对文件名。在 Bash 用 cd "lesson files" 和 ls data。',
+        '在 PowerShell 输入 Get-Content "data\\study.json"，或在 Bash 输入 cat data/study.json。读到 15、0、25 分钟后，把这组数据交给程序，核对合计是 40 分钟。'],
+      '看到文件名含有 .json 就忽略最后的 .txt，或者换了目录后仍用旧起点写相对路径。','返回练习项目根目录，分别用相对路径和完整路径找到同一份学习记录，解释为什么两种写法指向同一文件。', [
         q('PowerShell 中用什么查看当前位置？','Get-Location',['Get-Date','New-Item','Get-Process'],'Get-Location 显示当前 PowerShell 位置。','位置不等同于目录内容。'),
         q('含空格的目录名如何作为一个参数？','使用适合当前外壳的引号包围路径',['删除空格','把路径拆成两条命令','只输入路径后半段'],'引号让外壳把路径作为一个参数解释。','空格在命令中通常分隔参数。'),
-      ]),
+      ], 'terminalFiles'),
       h('browser-check', '用浏览器完成第一次验收', [
         '浏览器显示页面，开发者工具能观察页面结构、控制台消息和网络请求。修改文字后用检查器找到元素，资源未加载时核对路径。HTML 语法问题有时会被浏览器自动修复，应同时检查源码和显示结果。',
         '把验收写成别人也能照做的步骤，例如打开页面、确认标题、检查图片、试键盘焦点。每次只改一处并复查，可以更快定位哪次变更产生预期效果。',

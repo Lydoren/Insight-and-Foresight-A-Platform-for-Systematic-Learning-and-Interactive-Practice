@@ -20,6 +20,7 @@ export const nativeJsonExerciseIds = Object.freeze([
   'scheduler-log-metrics',
   'group-split-audit',
   'sensor-pca-reconstruction',
+  'report-save-recovery',
 ]);
 export const nativeExerciseIds = Object.freeze([...integerExerciseIds, ...nativeJsonExerciseIds]);
 export const nativeLanguageFiles = Object.freeze({
@@ -209,6 +210,8 @@ const jsonInputs = {
   'group-split-audit': groupSplitInput,
   'sensor-pca-reconstruction': ({ points, probe, components, ddof }) => entries(points, sensorPoint, 2, 12)
     && sensorPoint(probe) && (components === 1 || components === 2) && (ddof === 0 || ddof === 1),
+  'report-save-recovery': ({ method, stop }) => (method === 'overwrite' && integerIn(stop, 0, 5))
+    || (method === 'replace' && integerIn(stop, 0, 6)),
 };
 
 export function readNativeCaseInput(exercise, input) {

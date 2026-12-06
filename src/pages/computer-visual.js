@@ -29,6 +29,8 @@ const researchArt={
   thresholdEvaluation:['catalogue-threshold-evaluation',199,165],
   replicaRead:['shiji-stickers/compare-replica-logs',540,360],
   pca:['pca-shiji-workbench-mobile',690,365],
+  reportSave:['report-save-shiji-mobile',690,368],
+  terminalFiles:['terminal-files-shiji-mobile',690,370],
 };
 const cacheResult={hit:'命中',fill:'调入',replace:'替换'};
 

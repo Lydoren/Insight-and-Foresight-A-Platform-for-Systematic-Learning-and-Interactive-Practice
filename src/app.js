@@ -43,6 +43,7 @@ import { readLogicGateReplay } from './tools/logic-gate-bridge.js';
 import { readIntervalReplay } from './tools/interval-merge.js';
 import { readGroupAuditReplay } from './tools/grouped-validation-audit.js';
 import { readPcaReplay } from './tools/pca-reconstruction.js';
+import { readReportSaveReplay } from './tools/report-save-replay.js';
 import { decodeAffineConfig } from './tools/affine-transform.js';
 import { decodePriorityQueue } from './tools/priority-queue.js';
 import { decodeHashIndex } from './tools/hash-index.js';
@@ -185,6 +186,7 @@ const replayParameterReaders={
   intervalMerge:readIntervalReplay,
   groupedValidation:readGroupAuditReplay,
   pca:readPcaReplay,
+  reportSave:readReportSaveReplay,
   affine2D:decodeAffineConfig,
   compilerTrace(token) {
     const project = decodeCompilerProjectState(token);
@@ -195,7 +197,7 @@ const replayParameterReaders={
     return scenario ? {scenario} : null;
   },
 };
-const replayWithEmbeddedStep = new Set(['triangleRaster', 'cacheAddress', 'virtualMemoryTrace', 'scheduler', 'gates', 'intervalMerge', 'groupedValidation', 'pca']);
+const replayWithEmbeddedStep = new Set(['triangleRaster', 'cacheAddress', 'virtualMemoryTrace', 'scheduler', 'gates', 'intervalMerge', 'groupedValidation', 'pca', 'reportSave']);
 function rememberExperiment(id, snapshot) {
   experimentSessions.delete(id);
   experimentSessions.set(id, snapshot);
@@ -216,6 +218,12 @@ function replaceCodingCatalogue(state) {
   if (location.hash===href) return;
   history.replaceState(history.state,'',href);
   renderedHash=location.hash;
+}
+
+function replaceSearchRoute(href) {
+  if (location.hash === href) return;
+  history.replaceState(history.state, '', href);
+  renderedHash = location.hash;
 }
 
 function focusGraphPanel(id) {
@@ -255,7 +263,7 @@ const legacyPca=route==='experiments'&&a==='pca'&&b==='classic';
 const expectedType=route==='learn'?displayedChapter?.simulation:route==='experiments'?(isLab(a)?a:view.lab):null;
 const nextKey=expectedType?[route,a,b,c,row,column,expectedType].join('/') : null;
 // 首屏动作和实验输入共享状态，局部重绘时一同重新绑定。
-const includesHeroControls=route==='experiments'&&!legacyPca&&['diffuseLighting','studyMinutes','groupedValidation','pca'].includes(expectedType);
+const includesHeroControls=route==='experiments'&&!legacyPca&&['diffuseLighting','studyMinutes','groupedValidation','pca','reportSave','terminalFiles'].includes(expectedType);
 const preserved=cleanup&&nextKey===simulationKey&&!includesHeroControls?document.querySelector('#simulation-host'):null;
 if(cleanup&&!preserved){cleanup();cleanup=null;simulationKey=null;}
 let section=route;
@@ -405,7 +413,7 @@ if(handleDesignClick(event,render)||handleModelAction(event,render)||handleRepai
 if(event.target.closest('.skip-link')){event.preventDefault();main.focus();return;}const el=event.target.closest('[data-action]');if(!el)return;const action=el.dataset.action,value=el.dataset.value,key=el.dataset.key,id=el.dataset.id;
 if(handleWorkbookAction(action,el))return;
 if(action==='pathplan-export'){exportPathway();return;}
-if(handleProjectAction(action,el,render)||handleTransferAction(action,el,render)||handleToolsAction(action,el,render)||handleAccountAction(action,el,render))return;
+if(handleProjectAction(action,el,render)||handleTransferAction(action,el,render)||handleToolsAction(action,el,render,replaceSearchRoute)||handleAccountAction(action,el,render))return;
 if(handlePracticeAction(action,el,render))return;
 if(handleValidationAction(action)||handleDiagnosticAction(action,el,render)||handleComparisonAction(action,el,render))return;
 if(handleStudyAction(action,el,render)||handleReviewAction(action,el,render)||handlePracticumAction(action)||handleWalkthroughAction(action,el,render)||handleSpecialtyAction(action,el,render))return;
@@ -471,7 +479,7 @@ if(el.dataset.setting){state.settings[el.dataset.setting]=el.checked;applySettin
 if(el.name==='strategy'){const r=saveProject('survey');r.strategy=el.value;persist();render();}
 if(el.id==='survey-fill'){const r=saveProject('survey');persist();render();}
 });
-document.addEventListener('submit',event=>{if(handleToolsSubmit(event)||handleDesignSubmit(event,render)||handleRepairSubmit(event,render)||handleWorkbookSubmit(event)||handlePathCheck(event,render)||handleSpecialtySubmit(event,render)||handlePracticumSubmit(event,render)||handleValidationSubmit(event,render)||handleDiagnosticSubmit(event,render)||handleComparisonSubmit(event,render))return;handleAccountSubmit(event,render);});
+document.addEventListener('submit',event=>{if(handleToolsSubmit(event,replaceSearchRoute)||handleDesignSubmit(event,render)||handleRepairSubmit(event,render)||handleWorkbookSubmit(event)||handlePathCheck(event,render)||handleSpecialtySubmit(event,render)||handlePracticumSubmit(event,render)||handleValidationSubmit(event,render)||handleDiagnosticSubmit(event,render)||handleComparisonSubmit(event,render))return;handleAccountSubmit(event,render);});
 document.addEventListener('toggle',event=>{const element=event.target;if(!element.isConnected||!element.matches?.('details[data-tree-key]')||view.graphSearch)return;const opened=new Set(view.graphTreeOpen||[]);if(element.open)opened.add(element.dataset.treeKey);else opened.delete(element.dataset.treeKey);view.graphTreeOpen=[...opened];},true);
 let focusSearch=false;
 document.addEventListener('keydown',event=>{

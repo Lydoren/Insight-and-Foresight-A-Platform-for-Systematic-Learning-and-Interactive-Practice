@@ -32,12 +32,12 @@ const supportingExperiments = {
   taylor:'math', descent:'math', leastSquares:'math', surfaceGradient:'math', nodeInterpolation:'math',
   onlineVariance:'build', groupedValidation:'build',
 };
-const startLabs = new Set(['textBytes','studyMinutes','sliding']);
+const startLabs = new Set(['textBytes','terminalFiles','studyMinutes','sliding']);
 const systemLabs = new Set(['cacheAddress','gates','instruction','paging','pipelineCycle','scheduler','virtualMemoryTrace','lru','retry','switchLearning','dnsCache',
   'deadlockBench','embeddedSampling','prefixForwarding','queueFeedback','lostUpdate','parallelReduction',
-  'distributedQuorum','replicaRead','journalingRecovery','floatRounding']);
+  'distributedQuorum','replicaRead','reportSave','journalingRecovery','floatRounding']);
 const buildLabs = new Set(['pointingTargets','queryPlan','externalMerge','stateWorkflow','imageConvolution','affine2D','triangleRaster','depthBuffer','diffuseLighting','hash','eventDeduplication','compilerTrace','transactionReplay','sqlWorkbench','gitMerge']);
-const starterOrder = ['textBytes','studyMinutes','binary','gates','cacheAddress','matrix','ruleInference','stateWorkflow','switchLearning','dnsCache','instruction','scheduler','virtualMemoryTrace','sqlWorkbench','transactionReplay','gitMerge','compilerTrace','sort','intervalMerge','searchBenchmark','priorityQueue','hash','hashIndex','kmeans','thresholdEvaluation','circuit','queryPlan','taylor'];
+const starterOrder = ['textBytes','terminalFiles','studyMinutes','binary','gates','cacheAddress','matrix','ruleInference','stateWorkflow','switchLearning','dnsCache','instruction','scheduler','virtualMemoryTrace','reportSave','sqlWorkbench','transactionReplay','gitMerge','compilerTrace','sort','intervalMerge','searchBenchmark','priorityQueue','hash','hashIndex','kmeans','thresholdEvaluation','circuit','queryPlan','taylor'];
 const labRoute = href => href?.split('/').slice(0,3).join('/');
 
 function linkedCodingExercise(observation) {
@@ -84,7 +84,9 @@ const aliases = {
   transactionReplay:'transaction database isolation MVCC snapshot read committed 数据库 事务 并发 隔离 读已提交 不可重复读 固定事务快照 行版本 库存 版本冲突 提交 回滚 写偏斜 写偏差',
   sqlWorkbench:'SQL SQLite WASM 数据库 查询 筛选 排序 SELECT WHERE ORDER BY JOIN 内连接 左连接 LEFT JOIN 空值 NULL 重复匹配 COUNT 分组汇总 GROUP BY HAVING 执行计划 EXPLAIN QUERY PLAN SCAN SEARCH 索引 报表',
   virtualMemoryTrace:'virtual memory TLB 快表 地址转换缓存 页表 缺页 page fault 驻留 页框 局部性 页面置换 页面替换 replacement FIFO LRU 权限',
+  reportSave:'report save fsync rename crash consistency atomic replace 文件系统 写回 持久化 文件同步 目录同步 临时文件 原子替换 覆盖写入 崩溃恢复 掉电恢复 采集报告',
   textBytes:'Unicode UTF-8 UTF8 字符编码 文件大小',
+  terminalFiles:'终端 命令行 文件列表 工作目录 文件后缀 相对路径 绝对路径 引号 学习记录 PowerShell Bash Get-Location Get-ChildItem Set-Location Get-Content pwd ls cd cat',
   studyMinutes:'第一段代码 零基础 入门 逐行执行 变量 循环 条件 分支 累计 求和 学习用时 伪代码 JavaScript Python',
   intervalMerge:'区间合并 半开区间 设备预约 累计占用 重叠分钟 时间轴 排序 扫描 interval merge',
   cableEcho:'TDR 时域反射 传输线 电缆 同轴 线缆 回波 开路 短路 端接 匹配 反射系数 示波器 电压 时延 线速 GPIO 传感器验收',

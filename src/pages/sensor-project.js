@@ -1,3 +1,4 @@
+import { projectIndex } from '../components/studio-project-index.js';
 import { esc, icon, link } from '../components/ui.js';
 import { downloadText } from '../core/storage.js';
 import { decodeSensorLogCase, sensorLogCodingHref } from '../tools/coding-lab-bridge.js';
@@ -20,7 +21,7 @@ export function sensorProjectPage(token) {
     + 'width="647" height="324" fetchpriority="high"></picture>';
   return '<div class="page sensor-project" data-computer-studio="project" data-studio-track="sensor"'
     + (token ? ' data-sensor-token="'+esc(token)+'"' : '') + '>' + links
-    + sensorDashboardMarkup({art,related:projectGuide,online:true}) + '</div>';
+    + sensorDashboardMarkup({art,related:projectGuide,online:true,projectNavigation:projectIndex('sensor')}) + '</div>';
 }
 
 async function fetchSource(name,signal) {

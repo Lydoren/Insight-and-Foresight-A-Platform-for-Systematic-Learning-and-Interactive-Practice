@@ -27,6 +27,8 @@ import { affineTransformDefinition, affineTransformThumbnail, mountAffineTransfo
 import { intervalMergeDefinition, intervalMergeThumbnail, mountIntervalMerge } from './interval-merge-ui.js';
 import { groupedValidationThumbnail, mountGroupedValidation } from './grouped-validation-ui.js';
 import { mountPcaReconstruction, pcaReconstructionThumbnail } from './pca-reconstruction-ui.js';
+import { mountReportSave, reportSaveDefinition, reportSaveThumbnail } from './report-save-ui.js';
+import { mountTerminalFiles, terminalFilesDefinition, terminalFilesThumbnail } from './terminal-files-ui.js';
 
 export const labDefinitions = Object.freeze({
   derivative: { label: '割线与切线', subject: 'math' },
@@ -57,6 +59,8 @@ export const labDefinitions = Object.freeze({
   diffuseLighting: diffuseLightingDefinition,
   affine2D: affineTransformDefinition,
   intervalMerge: intervalMergeDefinition,
+  reportSave: reportSaveDefinition,
+  terminalFiles: terminalFilesDefinition,
   studyMinutes: studyMinutesDefinition,
   ...Object.fromEntries(Object.entries(advancedDefinitions).map(([key,value])=>[key,{label:value.label,subject:value.subject}])),
   ...Object.fromEntries(Object.entries(extensionDefinitions).map(([key,value])=>[key,{label:value.label,subject:value.subject}])),
@@ -86,6 +90,8 @@ export function mountSimulation(host, type, options = {}) {
   if (type==='intervalMerge') return mountIntervalMerge(host,options);
   if (type==='groupedValidation') return mountGroupedValidation(host,options);
   if (type==='pca' && !options.legacyPca) return mountPcaReconstruction(host,options);
+  if (type==='reportSave') return mountReportSave(host,options);
+  if (type==='terminalFiles') return mountTerminalFiles(host,options);
   if (type==='studyMinutes') return mountStudyMinutes(host,options);
   if (type==='kmeans' && !options.legacyKmeans) return mountKmeans(host,options);
   if (type==='cableEcho') return mountCableEcho(host,options);
@@ -106,6 +112,8 @@ export function miniSVG(type) {
   if (type==='intervalMerge') return intervalMergeThumbnail();
   if (type==='groupedValidation') return groupedValidationThumbnail();
   if (type==='pca') return pcaReconstructionThumbnail();
+  if (type==='reportSave') return reportSaveThumbnail();
+  if (type==='terminalFiles') return terminalFilesThumbnail();
   if (type==='ruleInference') return ruleInferenceThumbnail();
   if (type==='switchLearning') return switchLearningThumbnail();
   if (type==='virtualMemoryTrace') return virtualMemoryThumbnail();

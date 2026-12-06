@@ -18,6 +18,7 @@ import { logicGateCodingCase, logicGateExerciseId } from '../tools/logic-gate-br
 import { intervalCodingCase, intervalExerciseId } from '../tools/interval-merge.js';
 import { groupAuditCodingCase, groupAuditExerciseId } from '../tools/grouped-validation-audit.js';
 import { pcaCodingCase, pcaExerciseId } from '../tools/pca-reconstruction.js';
+import { reportSaveCodingCase, reportSaveExerciseId } from '../tools/report-save-replay.js';
 import {
   cableEchoCodingCase, cableEchoExerciseId,
   compilerCodingCase, compilerExerciseId,
@@ -86,6 +87,7 @@ const labInputLabels = {
   [intervalExerciseId]:'本次设备预约记录',
   [groupAuditExerciseId]:'本次划分记录',
   [pcaExerciseId]:'本次传感器读数',
+  [reportSaveExerciseId]:'本次保存方案与中断点',
   [compilerExerciseId]:'本次编译指令',
   'snapshot-visible-value':'本次事务快照',
 };
@@ -111,6 +113,7 @@ const linkLabCases = {
   [intervalExerciseId]: intervalCodingCase,
   [groupAuditExerciseId]: groupAuditCodingCase,
   [pcaExerciseId]: pcaCodingCase,
+  [reportSaveExerciseId]: reportSaveCodingCase,
   [stableSortExerciseId]: stableSortCodingCase,
   [pathExerciseId]: pathCodingCase,
   [graphBfsExerciseId]: token => graphCodingCase(graphBfsExerciseId, token),

@@ -73,7 +73,14 @@ const roadmapFeatures=[
   ['command-line-tool','settings','我的第一个命令行工具','读入文件、汇总数据并写测试。'],
   ['research','flask','算法与科研探索','提交一份能复做的计算实验。'],
 ];
-const roadmapMilestones=['计算机基础','编程基础','记录结构','应用开发','本机服务','工程交付'];
+const roadmapMilestones=[
+  ['计算机基础','熟悉键盘与文件','keyboard'],
+  ['编程基础','写出第一个程序','code'],
+  ['记录结构','组织与查询数据','data'],
+  ['应用开发','把需求做成应用','project'],
+  ['本机服务','让程序持续运行','systems'],
+  ['工程交付','验证并发布作品','practice'],
+];
 const roadmapCoursePreview=['cs-computer-use','math-discrete','cs-algorithms'];
 const researchDirections=[
   ['research-algorithms','graph','交付正确性用例、配对计时与复跑命令。',['engineering','algorithms','research']],
@@ -171,11 +178,9 @@ function researchDirectionSection() {
 function pathOverview() {
   const selected=computerLearningPaths.find(path=>path.id===view.computerRoadmapTarget);
   const otherPaths=computerLearningPaths.filter(path=>!roadmapFeatures.some(([id])=>id===path.id));
-  return '<article class="cs-module-detail rp-active rp-overview"><h2>从零到独立开发</h2>'
-    +'<nav class="rp-milestones" aria-label="首次独立开发的学习顺序"><ol>'+computerPrimaryPath.map((id,index)=>
-      '<li>'+link(route(id),esc(roadmapMilestones[index]))+'</li>').join('')+'</ol></nav>'
-    +'<section class="rp-outcomes" aria-labelledby="rp-outcome-title"><header><h3 id="rp-outcome-title">按成果选路线</h3>'
-    +link('#/computer/path',(state.goalPath?'继续目标路线':'按目标学')+' '+icon('arrow'),'button cs-secondary rp-goal-entry')
+  return '<article class="cs-module-detail rp-active rp-overview">'
+    +'<section class="rp-outcomes" aria-labelledby="rp-outcome-title"><header><h2 id="rp-outcome-title">按成果选路线</h2>'
+    +(state.goalPath?link('#/computer/path','继续目标路线 '+icon('arrow'),'button cs-secondary rp-goal-entry'):'')
     +'<select data-roadmap-path-select aria-label="选择更多学习路线" aria-controls="rp-outcome-detail">'
     +'<option value="">更多学习路线</option>'+otherPaths.map(path=>'<option value="'+path.id+'"'
       +(selected?.id===path.id?' selected':'')+'>'+esc(path.title)+'</option>').join('')+'</select></header>'
@@ -185,6 +190,16 @@ function pathOverview() {
     +'<section class="rp-outcome-detail" id="rp-outcome-detail" data-roadmap-outcome aria-live="polite"'+(selected?'':' hidden')+'>'
     +(selected?outcomeDetail(selected):'')+'</section></section>'
     +courseTable(roadmapCoursePreview.map(courseFor))+'</article>';
+}
+
+function mainline() {
+  return '<section id="rp-mainline" aria-labelledby="rp-mainline-title"><h2 id="rp-mainline-title">从零基础到独立开发</h2>'
+    +'<nav class="rp-milestones" aria-label="首次独立开发的学习顺序"><ol>'+computerPrimaryPath.map((id,index)=>{
+      const [label,description,glyph]=roadmapMilestones[index];
+      return '<li>'+link(route(id),'<strong>'+esc(label)+'</strong>'
+        +(glyph==='keyboard'?homeIcon(glyph):illustratedIcon(glyph))
+        +'<span class="rp-milestone-task">'+esc(description)+'</span>')+'</li>';
+    }).join('')+'</ol></nav></section>';
 }
 
 function mountRoadmap(root,options) {
@@ -241,8 +256,13 @@ export function computerRoadmapPage(id) {
     research:module.id==='research'?researchDirectionSection():'',
   });
   return '<div class="page cs-main cs-roadmap" data-cs-module=""><header class="rp-hero">'
-    +'<div><h1>计算机课程路线</h1><p>选择学习目标，查看推荐路线和对应的先修要求。</p></div>'
-    +'<img src="assets/roadmap-observatory.webp" alt="" width="1500" height="500" fetchpriority="high"></header>'
+    +'<div><h1>计算机课程路线</h1><p>从基本操作到独立开发，循着先修关系做出可以交付的项目。</p>'
+    +'<nav class="rp-hero-actions" aria-label="开始学习">'
+    +link(route('foundations'),'从计算机基础开始 '+icon('arrow'),'button rp-start')
+    +link(route('path'),'按目标学 '+icon('arrow'),'button rp-goals')+'</nav></div>'
+    +'<picture><source media="(max-width: 800px)" srcset="assets/roadmap-observatory-mobile.webp" width="690" height="372">'
+    +'<img src="assets/roadmap-observatory.webp" alt="" width="1500" height="500" fetchpriority="high"></picture></header>'
+    +mainline()
     +'<div class="rp-workspace">'+subjectsIndex()+'<div class="rp-main">'
     +pathOverview()+curriculumReference()+'</div></div></div>';
 }

@@ -17,14 +17,14 @@ function sensorField(name,label,unit) {
     + '" required>' + (unit && unit !== 'mV' ? '<span class="sn-unit">' + unit + '</span>' : '') + '</label>';
 }
 
-export function sensorDashboardMarkup({art='', related='', online=false}={}) {
+export function sensorDashboardMarkup({art='', related='', online=false, projectNavigation=''}={}) {
   return '<header class="sn-hero"><div class="sn-hero-copy"><h1>传感器记录实作</h1>'
     + '<p>把原始 ADC 记录核对成可交付的电压报告。</p><div class="sn-actions">'
     + '<button type="button" class="sn-gold" data-sensor-import>导入 CSV</button>'
     + (online ? '<button type="button" class="sn-outline" data-sensor-project-download>下载离线实作</button>' : '')
     + '<input type="file" accept=".csv,text/csv,text/plain" data-sensor-file hidden></div></div>' + art
     + '<nav class="sn-stages" aria-label="记录核对步骤"><button type="button" data-sensor-jump="plan">采样计划</button>'
-    + '<button type="button" data-sensor-jump="raw">原始记录</button><button type="button" data-sensor-jump="voltage">校准电压</button></nav></header>'
+    + '<button type="button" data-sensor-jump="raw">原始记录</button><button type="button" data-sensor-jump="voltage">校准电压</button></nav></header>' + projectNavigation
     + '<div class="sn-workspace"><section class="sn-panel sn-settings"><h2 id="sensor-plan" tabindex="-1">采样与标定</h2>'
     + '<form id="sensor-audit-form" data-sensor-form novalidate><div class="sn-fields">' + sensorSettings.map(args=>sensorField(...args)).join('')
     + '</div><div class="sn-references">'

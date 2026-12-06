@@ -1,4 +1,5 @@
 import { esc, icon, link } from '../components/ui.js';
+import { projectIndex } from '../components/studio-project-index.js';
 import { compilerCodingHref } from '../tools/coding-lab-bridge.js';
 import { downloadCompilerProject } from '../tools/compiler-project-download.js';
 import {
@@ -51,6 +52,7 @@ export function compilerProjectPage(token) {
       <span aria-current="page">表达式编译器实作</span>
       ${link(lessonHref, '编译原理', 'compp-mobile-lesson')}
     </nav>
+    ${projectIndex('compiler')}
     <div class="compiler-project-grid">
       <nav class="compiler-project-stages" aria-label="编译步骤">
         <h2>编译步骤</h2>

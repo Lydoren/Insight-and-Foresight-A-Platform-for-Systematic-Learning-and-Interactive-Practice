@@ -1,7 +1,5 @@
 import { esc, icon, link } from '../components/ui.js';
-import { illustratedIcon } from '../components/illustrated-icon.js';
-import { projects } from '../content/index.js';
-import { computerProjectIds } from '../content/computer-roadmap.js';
+import { projectIndex } from '../components/studio-project-index.js';
 import {
   addTypingResult, measureTyping, nextTypingDrill, normalizeStudioState,
   projectAcceptanceText, projectChecks, projectSteps, typingDrills,
@@ -20,13 +18,6 @@ const observations = {
   javascript: ['const tasks = ["read", "build"];\nconsole.log(tasks.length);\n\n输出\n2', '数组保存两项任务。length 读取当前条目数，添加第三项后这里会变成 3。'],
 };
 const sourceTabs = [['html', 'HTML'], ['css', 'CSS'], ['js', 'JavaScript']];
-const projectDirections = {
-  'learning-web': '网页、状态和无障碍',
-  'image-tool': '图形处理和交互',
-  schedule: '算法、约束和验证',
-  dashboard: '数据处理和界面',
-};
-
 function readState() {
   try {
     return normalizeStudioState(JSON.parse(window.localStorage.getItem(storageKey)));
@@ -53,6 +44,7 @@ function reaction(root, correct) {
 function typingHero() {
   return '<header class="studio-hero"><div class="studio-hero-copy"><h1>打字训练</h1><p>从基本键位练到第一段代码。</p>'
     + '<nav class="studio-tabs" aria-label="动手工作室"><a href="#/computer-studio/typing" aria-current="page">打字训练</a>'
+    + '<a href="#/experiments/terminalFiles/from/n-cs-computer-use-terminal">终端找文件</a>'
     + '<a href="#/experiments/studyMinutes">第一段程序</a><a href="#/computer-studio/project">项目开发</a></nav></div>'
     + '<div class="studio-hero-art" aria-hidden="true">'
     + '<img class="studio-typing-mascot" src="assets/shiji-stickers/typing.webp" width="360" height="360" alt="">'
@@ -61,28 +53,19 @@ function typingHero() {
 }
 
 function projectHero(track) {
-  const choices = [
-    ['browser', '浏览器任务看板', '实现任务创建、查看与状态更新。'],
-    ['service', '学习记录服务', '实现可重试、可持久保存的学习记录接口。'],
-    ['sensor', '传感器记录实作', '导入 ADC 记录，核对缺样并导出报告。'],
-    ['compiler', '表达式编译器实作', '读懂源码，生成指令并测试。'],
-  ];
-  return '<header class="studio-delivery-hero" data-shiji="deploy"><div><h1>项目开发</h1>'
-    + '<p>练习浏览器开发、接口服务、传感器记录和表达式编译。</p></div>'
+  const copy = {
+    browser: ['浏览器任务看板','创建任务、更新状态，再用验收清单核对实际结果。'],
+    service: ['学习记录服务','运行可重试的接口，并核对记录能否在重启后保留。'],
+  };
+  const [title, description] = copy[track] ?? ['项目开发','打开现成项目，或从自己的方案开始。'];
+  return '<header class="studio-delivery-hero" data-shiji="deploy"><div><h1>' + title + '</h1>'
+    + '<p>' + description + '</p></div>'
     + '<picture><source media="(max-width: 660px)" srcset="assets/studio-delivery-observatory-mobile.webp">'
     + '<img src="assets/studio-delivery-observatory.webp" alt="" width="1050" height="328" fetchpriority="high"></picture>'
     + '<img class="studio-delivery-mascot" data-shiji-still src="assets/shiji-stickers/' + (track === 'service' ? 'match' : 'try')
     + '.webp" width="360" height="360" alt="' + (track === 'service' ? '拾迹检查交付清单' : '拾迹操作检测探针') + '">'
     + '<img class="shiji-motion-art studio-delivery-mascot studio-delivery-reaction" src="assets/shiji-stickers/celebrate.webp" width="360" height="360" alt="" hidden>'
-    + '<span class="sr-only" role="status"></span></header><nav class="studio-project-choices" aria-label="选择练习项目">'
-    + choices.map(([id, title, description]) => '<a href="#/computer-studio/project' + (id === 'browser' ? '' : '/' + id) + '"'
-      + (id === track ? ' aria-current="page"' : '') + '>'
-      + (id === 'browser'
-        ? '<img src="assets/learning-icons/home-code.webp" width="208" height="208" alt="">'
-        : id === 'compiler' ? '<img src="assets/learning-icons/home-code.webp" width="208" height="208" alt="">'
-          : illustratedIcon(id === 'sensor' ? 'data' : 'systems'))
-      + '<div><strong>' + title + '</strong><span>' + description + '</span></div>' + icon('arrow') + '</a>').join('')
-    + '</nav>';
+    + '<span class="sr-only" role="status"></span></header>';
 }
 
 function drillItem(drill, index, active, state) {
@@ -144,25 +127,18 @@ function projectLayout(state) {
 export function computerStudioPage(mode = 'typing', track, token) {
   if (mode === 'project' && track === 'sensor') return sensorProjectPage(token);
   if (mode === 'project' && track === 'compiler') return compilerProjectPage(token);
-  if ((mode !== 'typing' && mode !== 'project') || (track && (mode !== 'project' || track !== 'service'))) {
+  if ((mode !== 'typing' && mode !== 'project') || (track && (mode !== 'project' || !['browser','service'].includes(track)))) {
     return '<div class="page computer-studio"><h1>找不到这个页面</h1>'
       + link('#/computer-studio/typing', '返回打字训练', 'studio-secondary') + '</div>';
   }
   const state = readState();
   const training = mode === 'typing';
   const service = track === 'service';
-  const extensions = training ? '' : '<section class="studio-project-extensions" aria-labelledby="studio-extensions-title">'
-    + '<h2 id="studio-extensions-title">选一个方向做自己的项目</h2><div>'
-    + [...computerProjectIds].map(id => {
-      const project = projects.find(item => item.id === id);
-      if (!project) return '';
-      return '<a href="#/project/' + esc(id) + '"><span>' + esc(projectDirections[id] || '项目实践')
-        + '</span><strong>' + esc(project.title) + ' ' + icon('arrow') + '</strong><p>' + esc(project.summary) + '</p></a>';
-    }).join('') + '</div></section>';
   return '<div class="page computer-studio" data-computer-studio="' + mode + '"'
-    + (service ? ' data-studio-track="service"' : '') + '>'
-    + (training ? typingHero() + typingLayout(state) : projectHero(service ? 'service' : 'browser')
-      + (service ? studyServiceProject() : projectLayout(state))) + extensions + '</div>';
+    + (track ? ' data-studio-track="' + track + '"' : '') + '>'
+    + (training ? typingHero() + typingLayout(state) : projectHero(track)
+      + projectIndex(track,{ gallery: !track })
+      + (service ? studyServiceProject() : projectLayout(state))) + '</div>';
 }
 
 function mountTyping(root, initial, signal) {

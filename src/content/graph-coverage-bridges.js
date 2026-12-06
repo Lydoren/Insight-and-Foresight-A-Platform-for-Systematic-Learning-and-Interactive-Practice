@@ -13,6 +13,7 @@ export const graphChapterTransitions = [
   ["a-network-layers","a-network-dns","应用","把名称查询放回分层路径，区分名称解析、建立连接和随后发出的应用请求。"],
   ["a-network-dns","a-network-http","应用","访问域名时先取得可连接的地址。DNS 缓存与 HTTP 响应缓存各有独立的有效期。"],
   ["a-network-dns-cutover","n-cs-api-delivery-release","应用","站点换址时，按解析器保留变更前后的记录，再单独核对应用版本与响应，形成发布和回退证据。"],
+  ["n-cs-file-systems-cache-and-flush","n-cs-embedded-greenhouse-logger-case","应用","在温室采样交付中分别核对报告内容和目录名称，记录何时可以向调用方确认新文件已保存。"],
   ["n-cs-distributed-read-guarantees","n-cs-distributed-failure-replay","应用","在落后和离线的日志回放中保存会话读下限，检查切换副本或恢复可用后返回的版本。"],
   ["n-cs-graphics-exhibit-visibility-case","n-cs-graphics-evaluation-reference-scenes","应用","用重叠图元构造独立参照，逐格记录覆盖位置与可见面。交叉深度能让相同覆盖的像素选中不同图元。"],
   ["k-vector-dot","n-cs-graphics-diffuse-lighting","前置","把向量归一化后，用对应分量的点积求出法线与光向量的夹角余弦。"],

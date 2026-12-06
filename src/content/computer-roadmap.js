@@ -31,13 +31,14 @@ const onboarding = [
     '相对路径从当前目录开始。命令行执行前，可以先看当前目录和文件列表。网页中的相对链接则从包含该链接的文件位置解析。',
     '当前在 project/src，数据文件位于 project/data/tasks.json。向上一层再进入 data，应输入哪个相对路径？',
     ['data/tasks.json', '../data/tasks.json', '../src/data/tasks.json'], 1,
-    '../ 回到 project，再进入 data。PowerShell 可以先用 Get-Location 确认当前位置，再用 Get-ChildItem 查看目录。不同系统的同类工具名字可能不同。'),
+    '../ 回到 project，再进入 data。PowerShell 可以先用 Get-Location 确认当前位置，再用 Get-ChildItem 查看目录。不同系统的同类工具名字可能不同。',
+    start('cs-computer-use','cs-computer-use-paths')),
 ];
 
 export const computerModules = [
   {
     id:'foundations', title:'计算机基础', category:'入门', goal:'熟悉键盘、文件和目录，能从正确的位置找到自己的代码。',
-    prerequisites:[], courseIds:['cs-computer-use','math-basics'], start:start('cs-computer-use','cs-computer-use-keyboard'), startHref:'#/computer-studio/typing', labId:'textBytes', projectId:null,
+    prerequisites:[], courseIds:['cs-computer-use','math-basics'], start:start('cs-computer-use','cs-computer-use-keyboard'), startHref:'#/computer-studio/typing', labId:'terminalFiles', projectId:null,
     bridges:onboarding, support:[],
   },
   {
@@ -238,8 +239,9 @@ export const computerModules = [
   {
     id:'systems-advanced', title:'并发、存储与分布式', category:'进阶方向', goal:'复现并行任务的性能变化，以及冲突、断电或重试时的一致性处理。',
     prerequisites:['systems','networks','data'], courseIds:['cs-file-systems','cs-concurrent','cs-parallel','cs-distributed'],
-    start:start('cs-file-systems','cs-file-systems-disk-layout'), labId:'deadlockBench', projectId:null, bridges:[],
+    start:start('cs-file-systems','cs-file-systems-disk-layout'), labId:'reportSave', projectId:null, bridges:[],
     support:[
+      support('cs-file-systems','cs-file-systems-cache-and-flush','比较覆盖与临时文件替换，逐步核对采集报告在中断后的可恢复版本。','reportSave'),
       support('cs-parallel','cs-parallel-worker-utilization','沿归约树核对数值，再比较同一输入在不同工人数下的空闲槽。','parallelReduction'),
       support('cs-distributed','cs-distributed-read-guarantees','对照两台副本的应用进度，比较读己之写和单调读。','replicaRead'),
     ],

@@ -3,10 +3,12 @@ import { courseArt } from '../components/course-art.js';
 import { illustratedIcon } from '../components/illustrated-icon.js';
 import { exerciseSticker } from '../components/exercise-sticker.js';
 import { chapterActionLinks } from '../tools/chapter-actions.js';
-import { catalogueDirections,catalogueDirection,findCatalogueCourses,chooseCatalogueChapter } from '../tools/course-catalogue.js';
+import {
+  catalogueDirections,catalogueDirection,chooseCatalogueChapter,courseCatalogueQueryLimit,
+  findCatalogueCourses,normalizeCourseCatalogueBrowse,
+} from '../tools/course-catalogue.js';
 
 const pageSize = 9;
-const browse = { direction:'all',query:'',page:0 };
 const lesson = (courseId,chapterId) => '#/learn/'+courseId+'/'+chapterId;
 
 function progressLabel(entry, done) {
@@ -55,50 +57,61 @@ function courseCard({entry,matchingChapters},completed,lastLesson) {
     +'</details></div></article>';
 }
 
-function renderResults(results,progress) {
+function renderResults(results,progress,page) {
   if(!results.length) return '<div class="cc-empty"><p>没有符合条件的课程。</p>'
     +'<button type="button" class="cc-primary" data-cc-reset>清除筛选</button></div>';
   const completed=new Set(progress.completed ?? []);
-  return results.slice(browse.page*pageSize,(browse.page+1)*pageSize)
+  return results.slice(page*pageSize,(page+1)*pageSize)
     .map(result=>courseCard(result,completed,progress.lastLesson)).join('');
 }
 
-function resultSummary(count) {
-  const context=browse.query.trim()?'“'+browse.query.trim()+'” · ':'';
+function resultSummary(count,browse) {
+  const context=browse.query?'“'+browse.query+'” · ':'';
   if(count<=pageSize) return context+count+' 门课程';
   const start=browse.page*pageSize+1;
   return context+count+' 门课程 · 显示 '+start+'–'+Math.min(count,start+pageSize-1);
 }
 
-const resultsTitle = () => browse.query.trim()?'搜索结果':catalogueDirection(browse.direction).label;
+const resultsTitle = browse => browse.query?'搜索结果':catalogueDirection(browse.direction).label;
 
-export function courseCataloguePage(progress={}) {
+function limitPage(browse,count) {
+  const pageCount=Math.max(1,Math.ceil(count/pageSize));
+  browse.page=Math.min(browse.page,pageCount-1);
+  return pageCount;
+}
+
+export function courseCataloguePage(progress={},initial={}) {
+  const browse=normalizeCourseCatalogueBrowse(initial);
   const direction = catalogueDirection(browse.direction);
   const results=findCatalogueCourses(direction.id,browse.query);
+  limitPage(browse,results.length);
   return '<div class="page cc-page" data-course-catalogue>'
     +'<header class="cc-hero" data-shiji="map-open"><div class="cc-hero-copy"><h1>课程总览</h1>'
-    +'<p>按方向浏览，从先修课学到实验和项目。</p>'
+    +'<p><span class="cc-intro-desktop">按方向浏览，从先修课学到实验和项目。</span>'
+    +'<span class="cc-intro-mobile">按方向浏览课程。</span></p>'
     +link('#/computer','‹ 返回课程路线','cc-return')+'</div>'
-    +'<img class="cc-hero-scene" src="assets/course-catalogue-observatory.webp" alt="" width="1680" height="560" fetchpriority="high">'
+    +'<picture class="cc-hero-picture"><source media="(max-width: 560px)" srcset="assets/course-catalogue-observatory-mobile.webp" width="750" height="250">'
+    +'<img class="cc-hero-scene" src="assets/course-catalogue-observatory.webp" alt="" width="1680" height="560" fetchpriority="high"></picture>'
     +exerciseSticker('map-open','cc-hero-mascot')+'</header>'
-    +'<div class="cc-layout"><form class="cc-search" data-cc-search>'+icon('search')
+    +'<div class="cc-layout"><form class="cc-search" data-cc-search role="search" aria-label="课程检索"><div class="cc-search-field">'+icon('search')
     +'<label class="sr-only" for="course-catalogue-query">搜索课程或章节</label>'
-    +'<input id="course-catalogue-query" type="search" maxlength="100" placeholder="搜索课程或章节" value="'+esc(browse.query)+'">'
+    +'<input id="course-catalogue-query" type="search" maxlength="'+courseCatalogueQueryLimit+'" placeholder="搜索课程或章节" value="'+esc(browse.query)+'"></div>'
     +'<button class="cc-primary" type="submit">搜索</button></form>'
     +'<aside class="cc-facets" aria-labelledby="cc-direction-title"><h2 id="cc-direction-title">学习方向</h2>'
     +'<div role="group" aria-label="按学习方向筛选">'+catalogueDirections.map(({id,label,icon:name})=>'<button type="button" data-cc-direction="'
       +id+'" aria-pressed="'+(direction.id===id)+'">'+illustratedIcon(name)+'<span>'+esc(label)+'</span></button>').join('')+'</div></aside>'
     +'<section class="cc-result-section" aria-labelledby="cc-result-heading"><header class="cc-result-heading">'
-    +'<h2 id="cc-result-heading" tabindex="-1">'+esc(resultsTitle())+'</h2>'
-    +'<p role="status" data-cc-count>'+esc(resultSummary(results.length))+'</p></header>'
-    +'<div class="cc-results" data-cc-results>'+renderResults(results,progress)+'</div>'
+    +'<h2 id="cc-result-heading" tabindex="-1">'+esc(resultsTitle(browse))+'</h2>'
+    +'<p role="status" data-cc-count>'+esc(resultSummary(results.length,browse))+'</p></header>'
+    +'<div class="cc-results" data-cc-results>'+renderResults(results,progress,browse.page)+'</div>'
     +'<nav class="cc-pager" aria-label="课程分页"'+(results.length>pageSize?'':' hidden')+'>'
     +'<button type="button" class="cc-secondary" data-cc-page="-1">上一页</button>'
     +'<span data-cc-page-number></span><button type="button" class="cc-secondary" data-cc-page="1">下一页</button>'
     +'</nav></section></div></div>';
 }
 
-export function mountCourseCatalogue(root,progress) {
+export function mountCourseCatalogue(root,progress={},initial={},onBrowseChange) {
+  const browse=normalizeCourseCatalogueBrowse(initial);
   const controller=new AbortController();
   const options={signal:controller.signal};
   const form=root.querySelector('[data-cc-search]');
@@ -114,11 +127,10 @@ export function mountCourseCatalogue(root,progress) {
 
   function update(renderCards=true) {
     const results=findCatalogueCourses(browse.direction,browse.query);
-    const pageCount=Math.max(1,Math.ceil(results.length/pageSize));
-    browse.page=Math.max(0,Math.min(browse.page,pageCount-1));
-    heading.textContent=resultsTitle();
-    count.textContent=resultSummary(results.length);
-    if(renderCards) cards.innerHTML=renderResults(results,progress);
+    const pageCount=limitPage(browse,results.length);
+    heading.textContent=resultsTitle(browse);
+    count.textContent=resultSummary(results.length,browse);
+    if(renderCards) cards.innerHTML=renderResults(results,progress,browse.page);
     pager.hidden=pageCount===1;
     previous.disabled=browse.page===0;
     next.disabled=browse.page===pageCount-1;
@@ -131,34 +143,34 @@ export function mountCourseCatalogue(root,progress) {
     heading.focus({preventScroll:true});
   }
 
+  function changeFilters(direction=browse.direction,query=input.value) {
+    Object.assign(browse,normalizeCourseCatalogueBrowse({direction,query}));
+    input.value=browse.query;
+    update();
+    onBrowseChange?.(browse);
+  }
+
   form.addEventListener('submit',event=>{
     event.preventDefault();
-    browse.query=input.value.slice(0,100);
-    browse.page=0;
-    update();
+    changeFilters();
     focusResults();
   },options);
-  input.addEventListener('search',()=>{
+  input.addEventListener('input',()=>{
     if(input.value || !browse.query) return;
-    browse.query='';
-    browse.page=0;
-    update();
+    changeFilters();
   },options);
   root.addEventListener('click',event=>{
     const direction=event.target.closest('[data-cc-direction]');
     const turn=event.target.closest('[data-cc-page]');
     if(direction) {
-      browse.direction=direction.dataset.ccDirection;
-      browse.page=0;
-      update();
+      changeFilters(direction.dataset.ccDirection);
     } else if(turn) {
-      browse.page+=Number(turn.dataset.ccPage);
+      browse.page=Math.max(0,browse.page+Number(turn.dataset.ccPage));
       update();
+      onBrowseChange?.(browse);
       focusResults();
     } else if(event.target.closest('[data-cc-reset]')) {
-      Object.assign(browse,{direction:'all',query:'',page:0});
-      input.value='';
-      update();
+      changeFilters('all','');
       input.focus();
     }
   },options);

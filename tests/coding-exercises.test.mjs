@@ -26,6 +26,9 @@ import {
 } from '../src/tools/coding-lab-bridge.js';
 import { algorithmTraces, readTraceInput, readTraceLink, traceModes } from '../src/tools/algorithm-workbench.js';
 import { analyzeExpression } from '../src/tools/expression-compiler.js';
+import { dependencyOrderExerciseId, dependencyOrderPresets, dependencyOrderResult } from '../src/tools/dependency-order.js';
+import { pipelinePracticeExerciseId, pipelinePracticeResult } from '../src/tools/pipeline-practice.js';
+import { eliminationExerciseId, eliminationResult } from '../src/tools/elimination-workbench.js';
 import { pcaCodingExpected } from '../src/tools/pca-reconstruction.js';
 import { decodeHashIndex, encodeHashIndex } from '../src/tools/hash-index.js';
 import { decodePriorityQueue, encodePriorityQueue } from '../src/tools/priority-queue.js';
@@ -396,10 +399,10 @@ test('入门题保留整数签名，支持的结构化练习共用五种语言�
     ['first-sensor-reading', ['readings', 'target']],
   ]);
   const structuredIds = new Set(['stable-work-order', 'campus-route-costs', 'service-queue',
-    'graph-route-bfs', 'graph-route-traversal', 'stable-dispatch-queue', 'parcel-hash-index', 'knapsack-capacity-limit',
+    'graph-route-bfs', 'graph-route-traversal', 'project-dependency-order', 'stable-dispatch-queue', 'parcel-hash-index', 'knapsack-capacity-limit',
     'affine-transform-replay', 'camera-grid-projection', 'raster-coverage-audit', 'depth-buffer-replay', 'diffuse-lighting',
-    'device-occupancy-intervals', 'logic-gate-trace', 'direct-cache-trace', 'page-fault-counter', 'scheduler-log-metrics',
-    'group-split-audit', 'sensor-pca-reconstruction', 'report-save-recovery']);
+    'device-occupancy-intervals', 'logic-gate-trace', 'audit-cpu-pipeline', 'direct-cache-trace', 'page-fault-counter', 'scheduler-log-metrics',
+    'group-split-audit', 'pivot-linear-system', 'sensor-pca-reconstruction', 'report-save-recovery']);
   for (const exercise of codingExercises) {
     const argumentsForTask = parameters.get(exercise.id);
     const structured = structuredIds.has(exercise.id);
@@ -464,6 +467,56 @@ test('算法判题接收 Unicode 和空值，拒绝题意之外的值与不安�
   }), null);
 });
 
+test('项目依赖题复用两张实验图，原生判题接受自环并拒绝重复或越界的有向边', () => {
+  const exercise = codingExercises.find(item => item.id === dependencyOrderExerciseId);
+  assert.deepEqual(exercise.links, {
+    lesson: '#/learn/cs-graphs/cs-graphs-4',
+    graph: '#/map/node/n-cs-graphs-4',
+    lab: '#/experiments/dependencyOrder',
+  });
+  assert.deepEqual(exercise.cases.filter(item => item.example).map(item => item.input),
+    dependencyOrderPresets.slice(0, 2).map(preset => preset.input));
+  for (const { input, expected, label } of exercise.cases) {
+    assert.deepEqual(dependencyOrderResult(input), expected, label);
+    assert.deepEqual(JSON.parse(encodeNativeCaseInput(exercise.id, input)), input, label);
+  }
+  assert.equal(encodeNativeCaseInput(exercise.id, { count:1, edges:[[0,0]] }), '{"count":1,"edges":[[0,0]]}\n');
+  for (const input of [
+    { count:0, edges:[] }, { count:9, edges:[] }, { count:'3', edges:[] },
+    { count:3, edges:[[0,2],[0,2]] }, { count:3, edges:[[0,3]] },
+    { count:3, edges:[[0,-1]] }, { count:3, edges:[[0]] }, { count:3, edges:[[0,'2']] },
+  ]) {
+    assert.equal(encodeNativeCaseInput(exercise.id, input), null);
+    assert.equal(dependencyOrderResult(input), null);
+  }
+});
+
+test('流水线题的公开和改写程序用同一时序判分，原生运行保留布尔与空值', () => {
+  const exercise = codingExercises.find(item => item.id === pipelinePracticeExerciseId);
+  assert.deepEqual(exercise.links, {
+    lesson: '#/learn/cs-architecture/cs-architecture-5',
+    graph: '#/map/node/n-cs-architecture-5',
+    lab: '#/experiments/pipelineCycle',
+  });
+  for (const { input, expected, label } of exercise.cases) {
+    assert.deepEqual(pipelinePracticeResult(input), expected, label);
+    assert.deepEqual(JSON.parse(encodeNativeCaseInput(exercise.id, input)), input, label);
+  }
+  assert.match(exercise.starters.java,/input\.get\("forward"\)\.asBoolean\(\)/u);
+  assert.match(exercise.starters.c,/json_boolean_value\(json_get\(input, "forward"\)\)/u);
+  assert.match(exercise.starters.cpp,/json_boolean_value\(json_get\(input, "singlePort"\)\)/u);
+
+  const input = exercise.cases[1].input;
+  const change = (at, fields) => ({ ...input, program:input.program.map((row,index)=>index===at ? {...row,...fields} : row) });
+  for (const invalid of [
+    { ...input, forward:1 }, { ...input, singlePort:'false' },
+    { ...input, program:[] }, { ...input, program:Array(9).fill(input.program[0]) },
+    change(0,{kind:'other'}), change(0,{reads:[16]}), change(0,{reads:[1,2,3]}),
+    change(0,{write:null}), change(0,{target:4}), change(1,{write:0}), change(1,{target:2}),
+    change(1,{target:6}), change(2,{target:5}), change(2,{write:0}),
+  ]) assert.equal(encodeNativeCaseInput(exercise.id, invalid), null);
+});
+
 test('报告落盘题逐步覆盖两种写入方式，原生输入拒绝无效方法和中断点', () => {
   const id = 'report-save-recovery';
   const exercise = codingExercises.find(item => item.id === id);
@@ -492,6 +545,27 @@ test('报告落盘题逐步覆盖两种写入方式，原生输入拒绝无效�
     {}, { method: 'overwrite', stop: 6 }, { method: 'replace', stop: 7 }, { method: 'replace', stop: -1 },
     { method: 'replace', stop: '4' }, { method: 'overwrite', stop: 1.5 }, { method: '__proto__', stop: 0 },
   ]) assert.equal(encodeNativeCaseInput(id, invalid), null);
+});
+
+test('部分主元题判分覆盖正负数舍入、退化和各阶段的数值上限', () => {
+  const exercise = codingExercises.find(item => item.id === eliminationExerciseId);
+  assert.deepEqual(exercise.links, {
+    lesson: '#/learn/math-numerical-linear/math-numerical-linear-pivoted-elimination',
+    graph: '#/map/node/n-math-numerical-linear-pivoted-elimination',
+    lab: '#/experiments/gaussianElimination',
+  });
+  for (const { input, expected, label } of exercise.cases) {
+    assert.deepEqual(eliminationResult(input), expected, label);
+    assert.deepEqual(JSON.parse(encodeNativeCaseInput(eliminationExerciseId, input)), input, label);
+  }
+  const input = exercise.cases[0].input;
+  for (const invalid of [
+    { ...input, strategy:'pivot' }, { ...input, digits:4 }, { ...input, digits:'2' },
+    { ...input, rows:[] }, { ...input, rows:[[1,2,3]] },
+    { ...input, rows:[[0,1,4],[0,2]] }, { ...input, rows:[[0,1,4],[0,2,1,3]] },
+    { ...input, rows:[[24001,1,4],[0,2,3]] }, { ...input, rows:[[-24001,1,4],[0,2,3]] },
+    { ...input, rows:[['1000',1,4],[0,2,3]] }, { ...input, rows:[[1.2,1,4],[0,2,3]] },
+  ]) assert.equal(encodeNativeCaseInput(eliminationExerciseId, invalid), null);
 });
 
 test('主成分题按约定核对六种重建及原生输入的边界', () => {

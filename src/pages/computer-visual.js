@@ -8,10 +8,12 @@ import { taylor } from '../labs/inquiry-models.js';
 import { algorithmTraces, readTraceInput } from '../tools/algorithm-workbench.js';
 import { normalizeComputerVisualQuery } from '../tools/computer-visual-route.js';
 import { mountTraversalComparison, traversalComparison } from '../components/traversal-comparison.js';
+import { researchExperimentIndex } from '../components/research-experiment-index.js';
 
 const topicName = id => computerVisualTopics.find(topic=>topic.id===id)?.label;
-const initialState = (topic,query,codeOnly=false) => ({
-  topic:topicName(topic)?topic:'all',query:normalizeComputerVisualQuery(query),codeOnly,page:0,
+const directoryTitle = id => id==='all'?'全部实验':topicName(id);
+const initialState = (topic,query,codeOnly=false,page=0) => ({
+  topic:topicName(topic)?topic:'all',query:normalizeComputerVisualQuery(query),codeOnly,page,
 });
 const landingState=initialState();
 const previewFrames=new Map();
@@ -24,13 +26,27 @@ const topicArt={
   all:'lab',start:'home-keyboard',algorithm:'home-algorithm',spatial:'home-spatial',
   systems:'systems',build:'home-code',math:'data',research:'research',
 };
-const researchArt={
-  searchBenchmark:['catalogue-search-benchmark',204,134],
-  thresholdEvaluation:['catalogue-threshold-evaluation',199,165],
-  replicaRead:['shiji-stickers/compare-replica-logs',540,360],
-  pca:['pca-shiji-workbench-mobile',690,365],
-  reportSave:['report-save-shiji-mobile',690,368],
-  terminalFiles:['terminal-files-shiji-mobile',690,370],
+const shortTopic={
+  all:'全部实验',start:'入门操作',algorithm:'算法结构',spatial:'二维三维',
+  systems:'系统硬件',build:'开发数据',math:'数学基础',research:'科研复现',
+};
+const resultScenes={
+  searchBenchmark:'catalogue-search-benchmark',thresholdEvaluation:'catalogue-threshold-evaluation',
+  replicaRead:'catalogue-replica-read',pca:'catalogue-pca',
+  reportSave:'report-save-shiji-mobile',terminalFiles:'terminal-files-shiji-mobile',
+  studyMinutes:'study-minutes-shiji-mobile',diffuseLighting:'diffuse-lighting-shiji',
+  kmeans:'kmeans-shiji-mobile',cableEcho:'cable-echo-shiji-mobile',
+  pipelineCycle:'series-pipeline',dependencyOrder:'series-dependencies',
+  gaussianElimination:'elimination-shiji-mobile',
+  groupedValidation:'catalogue-grouped-validation',cacheAddress:'series-cache-address',
+  gates:'series-logic-gates',scheduler:'scheduling-observatory-mobile',
+  virtualMemoryTrace:'virtual-memory-observatory-mobile',sqlWorkbench:'sql-observatory-mobile',
+  transactionReplay:'transaction-observatory-mobile',compilerTrace:'compiler-observatory-mobile',
+  dnsCache:'dns-cache-observatory',affine2D:'series-transform',
+  'spatial-computing':'series-projection',
+  depthBuffer:'catalogue-depth-buffer',triangleRaster:'series-raster',intervalMerge:'interval-merge-shiji-mobile',
+  ruleInference:'rule-inference-observatory',switchLearning:'switch-learning-observatory-mobile',
+  binary:'series-search',sort:'series-sort',bfs:'series-traversal',routingDijkstra:'series-weighted',
 };
 const cacheResult={hit:'命中',fill:'调入',replace:'替换'};
 
@@ -115,23 +131,19 @@ function resultCards(entries, standalone) {
   if(!entries.length)return '<div class="cv-empty"><p>没有符合条件的实验。试试更短的关键词。</p>'
     +'<button type="button" data-cv-reset class="button">查看全部实验</button></div>';
   return entries.map(item=>{
-    const research=researchArt[item.id];
-    let art=icon(cardIcons[item.topic]);
-    if(standalone) {
-      art=item.id==='studyMinutes'?'<img class="cv-result-art" src="assets/study-minutes-shiji.webp" width="595" height="292" alt="" decoding="async">'
-        :item.id==='diffuseLighting'?'<img class="cv-result-art" src="assets/diffuse-lighting-shiji.webp" width="450" height="304" alt="" decoding="async">'
-        :item.id==='kmeans'?'<img class="cv-result-art" src="assets/kmeans-shiji-mobile.webp" width="490" height="270" alt="" decoding="async">'
-        :item.id==='cableEcho'?'<img class="cv-result-art" src="assets/cable-echo-shiji-mobile.webp" width="587" height="263" alt="" decoding="async">'
-        :research?'<img class="cv-result-art cv-research-art" src="assets/'+research[0]+'.webp" width="'
-        +research[1]+'" height="'+research[2]+'" alt="" decoding="async">'
-        :catalogueArt(['spatial-computing','depthBuffer'].includes(item.id)?topicArt.spatial:topicArt[item.topic],'cv-result-art');
-    }
+    const scene=resultScenes[item.id];
+    const art=!standalone?icon(cardIcons[item.topic]):scene
+      ?'<img class="cv-result-art cv-result-scene'+(scene.startsWith('catalogue-')?' cv-research-scene':'')
+        +'" src="assets/'+scene+'.webp" width="144" height="102" alt="" loading="lazy" decoding="async">'
+      :catalogueArt(topicArt[item.topic],'cv-result-art');
     const courseLine=esc(item.course)+(item.course!==item.title&&item.title?' · '+esc(item.title):'');
     const actions='<div class="cv-result-actions">'
       +link(item.observation,standalone?icon('play')+'打开实验':'打开实验 '+icon('arrow'),'cv-open')
       +(item.chapter?link(item.chapter,(standalone?icon('book'):'')+'看配套课','cv-minor'):'')
       +(item.code?link(item.code,icon('code')+'写代码','cv-minor cv-code-action'):'')
       +(item.practice&&(!standalone||!item.code)?link(item.practice,'做配套题','cv-minor'):'')
+      +(standalone&&item.graph?'<a class="cv-minor cv-result-graph" href="'+esc(item.graph)
+        +'" aria-label="查看'+esc(item.label)+'的知识点">'+icon('graph')+'图谱</a>':'')
       +'</div>';
     return '<article class="cv-list-card cv-'+item.topic+'" data-cv-lab="'+item.id+'">'
       +'<div class="cv-list-heading">'+art+'<div><h3>'+esc(item.label)+'</h3>'
@@ -190,35 +202,42 @@ function visualLaunches() {
 
 function directory(entries, state, standalone=false) {
   const results=filterComputerExperiments(entries,state.topic,state.query,state.codeOnly);
+  const page=boundedPage(state.page,results.length);
   const topics=computerVisualTopics.map(({id,label})=>'<button type="button" data-cv-topic="'+id+'" aria-pressed="'
-    +(id===state.topic)+'">'+(standalone?catalogueArt(topicArt[id],'cv-topic-art'):icon(cardIcons[id]??'layers'))+'<span>'+esc(label)+'</span></button>').join('');
-  const title=standalone?topicName(state.topic):'实验目录';
+    +(id===state.topic)+'"'+(standalone?' aria-label="'+esc(label)+'"':'')+'>'
+    +(standalone?catalogueArt(topicArt[id],'cv-topic-art')+'<span class="cv-topic-long">'+esc(label)+'</span>'
+      +'<span class="cv-topic-short" aria-hidden="true">'+esc(shortTopic[id])+'</span>':icon(cardIcons[id]??'layers')+'<span>'+esc(label)+'</span>')
+    +'</button>').join('');
+  const title=standalone?directoryTitle(state.topic):'实验目录';
   const codeSwitch=standalone?'<label class="cv-code-switch">有编程练习'
     +'<input type="checkbox" data-cv-code-only'+(state.codeOnly?' checked':'')+'></label>':'';
   const resultHeader='<header><h2 id="cv-dir-heading" tabindex="-1">'+title+'</h2><p data-cv-count role="status">'
-    +countText(results.length,state.page)+'</p></header>';
+    +countText(results.length,page)+'</p></header>';
   return '<div class="cv-directory-layout"><form class="cv-search-form" role="search">'+icon('search')+'<label for="cv-search" class="sr-only">搜索实验</label>'
     +'<input id="cv-search" type="search" maxlength="120" value="'+esc(state.query)+'" placeholder="搜索实验、知识点或编程题">'
     +'<button class="button primary" type="submit">搜索</button></form>'
     +'<aside class="cv-topic-sidebar"><h2>实验主题</h2>'
     +'<div class="cv-filters" role="group" aria-label="按实验主题筛选">'+topics+'</div></aside>'
-    +'<section class="cv-directory" aria-labelledby="cv-dir-heading">'
-    +(standalone?'<div class="cv-directory-bar">'+codeSwitch+resultHeader+'</div>':resultHeader)
+    +'<section class="cv-directory" aria-labelledby="cv-dir-heading"'+(standalone?' data-cv-for-topic="'+state.topic+'"':'')+'>'
+    +(standalone?'<div class="cv-directory-bar">'+resultHeader+codeSwitch+'</div>':resultHeader)
+    +(standalone?'<div class="cv-research-index" data-cv-research-index'+(state.topic==='research'?'':' hidden')+'>'
+      +researchExperimentIndex()+'</div>':'')
     +'<div data-cv-results class="cv-list">'
-    +resultCards(results.slice(state.page*pageSize,(state.page+1)*pageSize),standalone)+'</div>'
+    +resultCards(results.slice(page*pageSize,(page+1)*pageSize),standalone)+'</div>'
     +'<nav class="cv-pages" aria-label="实验目录分页"><button class="button secondary" type="button" data-cv-page="-1">上一页</button>'
     +'<span data-cv-page-label></span><button class="button secondary" type="button" data-cv-page="1">下一页</button></nav></section></div>';
 }
 
-export function computerVisualPage({ catalogue=false, topic, query, codeOnly }={}) {
+export function computerVisualPage({ catalogue=false, topic, query, codeOnly, page }={}) {
   const entries=availableComputerExperiments();
   if(catalogue) {
     return '<div class="page computer-visual cv-standalone" data-computer-visual>'
       +'<header class="cv-catalogue-hero"><div>'
-      +link('#/computer-visual','‹ 可视化实验','cv-catalogue-return')
-      +'<h1>实验目录</h1><p>按主题和关键词找实验。</p></div>'
-      +exerciseSticker('map-open','cv-catalogue-shiji')+'</header>'
-      +directory(entries,initialState(topic,query,codeOnly),true)+'</div>';
+      +'<h1>实验目录</h1><p>选主题，动手做实验。</p>'
+      +link('#/computer-visual','‹ 返回实验首页','cv-catalogue-return')+'</div>'
+      +'<picture><source media="(max-width:650px)" srcset="assets/experiment-catalogue-shiji-mobile.webp" width="545" height="308">'
+      +'<img src="assets/experiment-catalogue-shiji.webp" width="1350" height="450" alt="" fetchpriority="high"></picture></header>'
+      +directory(entries,initialState(topic,query,codeOnly,page),true)+'</div>';
   }
   return '<div class="page computer-visual" data-computer-visual>'
     +'<header class="cv-hero"><div class="cv-hero-copy"><h1>可视化实验</h1><p>从一次预测开始，逐帧看见计算。</p></div>'
@@ -243,16 +262,21 @@ export function computerVisualPage({ catalogue=false, topic, query, codeOnly }={
     +directory(entries,landingState)+'</div></div></div>';
 }
 
-export function mountComputerVisual(host,{ scenarioId, scenarioStep, catalogue=false, topic, query, codeOnly, onCatalogueChange }={}) {
+function boundedPage(page,total) {
+  return Number.isSafeInteger(page) ? Math.max(0,Math.min(page,Math.ceil(total/pageSize)-1)) : 0;
+}
+
+export function mountComputerVisual(host,{ scenarioId, scenarioStep, catalogue=false, topic, query, codeOnly, page, onCatalogueChange }={}) {
   const root=host.matches?.('[data-computer-visual]') ? host : host.querySelector?.('[data-computer-visual]');
   if(!root)return ()=>{};
-  const catalogueState=catalogue?initialState(topic,query,codeOnly):landingState;
+  const catalogueState=catalogue?initialState(topic,query,codeOnly,page):landingState;
   const entries=availableComputerExperiments();
   const toolbar=Array.from(root.querySelectorAll('[data-cv-topic]'));
   const input=root.querySelector('#cv-search');
   const form=root.querySelector('.cv-search-form');
   const filterCode=root.querySelector('[data-cv-code-only]');
   const directoryHeading=root.querySelector('#cv-dir-heading');
+  const researchIndex=root.querySelector('[data-cv-research-index]');
   const list=root.querySelector('[data-cv-results]');
   const count=root.querySelector('[data-cv-count]');
   const featured=root.querySelector('[data-cv-featured]');
@@ -287,11 +311,15 @@ export function mountComputerVisual(host,{ scenarioId, scenarioStep, catalogue=f
   function updateResults() {
     const results=filterComputerExperiments(entries,catalogueState.topic,catalogueState.query,catalogueState.codeOnly);
     const pages=Math.max(1,Math.ceil(results.length/pageSize));
-    catalogueState.page=Math.max(0,Math.min(catalogueState.page,pages-1));
+    catalogueState.page=boundedPage(catalogueState.page,results.length);
     const page=catalogueState.page;
     list.innerHTML=resultCards(results.slice(page*pageSize,(page+1)*pageSize),catalogue);
     count.textContent=countText(results.length,page);
-    if(catalogue)directoryHeading.textContent=topicName(catalogueState.topic);
+    if(catalogue) {
+      directoryHeading.textContent=directoryTitle(catalogueState.topic);
+      directoryHeading.closest('[data-cv-for-topic]').dataset.cvForTopic=catalogueState.topic;
+      researchIndex.hidden=catalogueState.topic!=='research';
+    }
     pager.hidden=pages===1;
     previous.disabled=page===0;
     next.disabled=page===pages-1;
@@ -359,6 +387,7 @@ export function mountComputerVisual(host,{ scenarioId, scenarioStep, catalogue=f
     if(turn){
       catalogueState.page+=Number(turn.dataset.cvPage);
       updateResults();
+      onCatalogueChange?.(catalogueState);
       focusHeading(directoryHeading);
       return;
     }
@@ -382,7 +411,9 @@ export function mountComputerVisual(host,{ scenarioId, scenarioStep, catalogue=f
   input.addEventListener('input',search);
   input.addEventListener('compositionend',search);
   filterCode?.addEventListener('change',selectCode);
+  const requestedPage=catalogueState.page;
   updateResults();
+  if(catalogueState.page!==requestedPage) onCatalogueChange?.(catalogueState);
   return ()=>{
     root.removeEventListener('click',selectTopic);
     form.removeEventListener('submit',search);

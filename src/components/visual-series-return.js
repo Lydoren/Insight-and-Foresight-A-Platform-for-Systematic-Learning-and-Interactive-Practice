@@ -23,9 +23,9 @@ const seriesByExperiment = new Map(Object.entries(visualExperimentSeries).flatMa
   ]).filter(([route]) => route !== null),
 ));
 
-export function visualSeriesReturnLink(experimentHref) {
+export function visualSeriesReturnLink(experimentHref, label) {
   const entry = seriesByExperiment.get(experimentRoute(experimentHref));
   if (!entry) return '';
   return '<a class="text-link" data-series-return href="' + esc(entry.href) + '">'
-    + '<span aria-hidden="true">‹</span><span>' + esc(entry.title) + '</span></a>';
+    + '<span aria-hidden="true">‹</span><span>' + esc(label ?? entry.title) + '</span></a>';
 }

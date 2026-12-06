@@ -2,7 +2,7 @@ import { esc, icon, link } from '../components/ui.js';
 import { projectIndex } from '../components/studio-project-index.js';
 import {
   addTypingResult, measureTyping, nextTypingDrill, normalizeStudioState,
-  projectAcceptanceText, projectChecks, projectSteps, typingDrills,
+  projectAcceptanceText, projectChecks, projectSteps, typingDrills, typingKeyGuidance, typingKeyRows,
 } from '../tools/computer-studio.js';
 import { downloadText } from '../core/storage.js';
 import { mountStudyServiceProject, studyServiceProject } from './study-service-project.js';
@@ -42,14 +42,11 @@ function reaction(root, correct) {
 }
 
 function typingHero() {
-  return '<header class="studio-hero"><div class="studio-hero-copy"><h1>打字训练</h1><p>从基本键位练到第一段代码。</p>'
-    + '<nav class="studio-tabs" aria-label="动手工作室"><a href="#/computer-studio/typing" aria-current="page">打字训练</a>'
-    + '<a href="#/experiments/terminalFiles/from/n-cs-computer-use-terminal">终端找文件</a>'
-    + '<a href="#/experiments/studyMinutes">第一段程序</a><a href="#/computer-studio/project">项目开发</a></nav></div>'
-    + '<div class="studio-hero-art" aria-hidden="true">'
-    + '<img class="studio-typing-mascot" src="assets/shiji-stickers/typing.webp" width="360" height="360" alt="">'
-    + '<img class="studio-typing-keyboard" src="assets/learning-icons/home-keyboard.webp" width="208" height="208" alt="">'
-    + '</div></header>';
+  return '<header class="studio-hero"><div class="studio-hero-copy"><h1>打字训练</h1><p>从键位练到代码。</p>'
+    + '<button type="button" class="studio-primary studio-typing-start" data-studio-start aria-controls="studio-typing-input">'
+    + '<span data-studio-start-label>开始输入</span>' + icon('arrow') + '</button></div>'
+    + '<picture class="studio-hero-art"><source media="(max-width:680px)" srcset="assets/studio-typing-shiji-mobile.webp" width="530" height="392">'
+    + '<img src="assets/studio-typing-shiji.webp" width="1350" height="450" alt="" fetchpriority="high"></picture></header>';
 }
 
 function projectHero(track) {
@@ -71,27 +68,56 @@ function projectHero(track) {
 function drillItem(drill, index, active, state) {
   const record = state.typing[drill.id];
   const score = record ? '最好 ' + record.best + '%' : '待练习';
+  const label = drill.id === 'javascript'
+    ? '<span><span class="studio-drill-wide">一段 JavaScript</span><span class="studio-drill-short">一段代码</span></span>'
+    : '<span>' + drill.title + '</span>';
   return '<button class="studio-picker" type="button" data-studio-drill="' + drill.id + '" aria-pressed="'
     + (drill.id === active) + '"><span class="studio-item-number" aria-hidden="true">' + (index + 1)
-    + '</span><span>' + drill.title + '</span><span class="studio-item-meta">' + score + '</span></button>';
+    + '</span>' + label + '<span class="studio-item-meta"' + (record ? '' : ' data-untried')
+    + '>' + score + '</span></button>';
+}
+
+function typingKeyboard() {
+  const labels = { Enter:'↵', ShiftLeft:'⇧', ShiftRight:'⇧', Space:'空格' };
+  return '<div class="studio-keyboard" aria-hidden="true" data-studio-keyboard>'
+    + typingKeyRows.map(row => '<div>' + row.map(key => '<kbd data-studio-key="' + esc(key) + '"'
+      + (key === 'f' || key === 'j' ? ' class="studio-home-key"' : '') + '>'
+      + esc(labels[key] ?? key.toUpperCase()) + '</kbd>').join('') + '</div>').join('') + '</div>';
+}
+
+function typingFollowup() {
+  return '<nav class="studio-typing-followup" aria-label="继续学习"><h2>' + icon('layers') + '继续学习</h2>'
+    + '<a data-studio-terminal href="#/experiments/terminalFiles/from/n-cs-computer-use-terminal">'
+    + icon('file') + '终端找文件' + icon('arrow') + '</a>'
+    + '<a data-studio-first-program href="#/experiments/studyMinutes">'
+    + icon('code') + '第一段程序' + icon('arrow') + '</a></nav>';
 }
 
 function typingLayout(state) {
   const active = nextTypingDrill(state);
-  return '<div class="studio-grid studio-typing-grid"><aside class="studio-directory"><h2>学习序列</h2><div data-studio-drills>'
-    + typingDrills.map((drill, i) => drillItem(drill, i, active, state)).join('') + '</div></aside>'
-    + '<section class="studio-training" aria-labelledby="studio-drill-title"><div class="studio-training-head">'
-    + '<h2 id="studio-drill-title"></h2><dl class="studio-metrics"><div><dt>正确率</dt><dd data-studio-accuracy>未开始</dd></div>'
-    + '<div><dt>已输入</dt><dd data-studio-count></dd></div><div><dt>正确字符 / 分钟</dt><dd data-studio-pace>—</dd></div></dl></div>'
+  return '<div class="studio-grid studio-typing-grid"><nav class="studio-directory" aria-label="打字练习顺序">'
+    + '<h2>' + icon('layers') + '选一练</h2><div data-studio-drills>'
+    + typingDrills.map((drill, i) => drillItem(drill, i, active, state)).join('') + '</div></nav>'
+    + '<section class="studio-training" aria-labelledby="studio-drill-title">'
+    + '<h2>' + icon('code') + '<span id="studio-drill-title"></span></h2>'
     + '<p data-studio-tip></p><pre class="studio-target" data-studio-target role="group" aria-label="要输入的内容"></pre>'
-    + '<label class="studio-field" for="studio-typing-input">输入框</label><textarea rows="3" id="studio-typing-input" data-studio-typing-input '
-    + 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="studio-typing-message"></textarea>'
+    + '<label class="sr-only" for="studio-typing-input">输入目标内容</label><textarea rows="2" id="studio-typing-input" data-studio-typing-input '
+    + 'placeholder="在这里键入…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" '
+    + 'aria-describedby="studio-typing-keyhint studio-typing-message"></textarea>'
+    + '<p id="studio-typing-keyhint" class="studio-keyhint" data-studio-keyhint></p>'
+    + '<dl class="studio-metrics"><div><dt>正确率</dt><dd data-studio-accuracy>—</dd></div>'
+    + '<div><dt>已输入</dt><dd data-studio-count></dd></div><div><dt>用时</dt><dd data-studio-elapsed>0:00</dd></div>'
+    + '<div><dt>正确字/分</dt><dd data-studio-pace>—</dd></div></dl>'
     + '<p class="studio-message" id="studio-typing-message" data-studio-typing-message role="status"></p>'
-    + '<div class="studio-actions"><button class="studio-secondary" type="button" data-studio-reset>重来</button>'
-    + '<button class="studio-primary" type="button" data-studio-next>下一练</button>'
-    + '<a class="studio-secondary" data-studio-first-program href="#/experiments/studyMinutes">逐步观察第一个循环</a></div></section>'
-    + '<aside class="studio-observation"><h2>代码观察</h2><pre class="studio-code" data-studio-observation></pre><p data-studio-context></p>'
-    + link('#/computer/foundations', '回到计算机基础', 'studio-related') + '</aside></div>';
+    + '<div class="studio-actions"><button class="studio-secondary" type="button" data-studio-reset>' + icon('refresh') + '重来</button>'
+    + '<button class="studio-primary" type="button" data-studio-next><span data-studio-next-label>下一练</span>' + icon('arrow') + '</button>'
+    + '</div></section>' + typingFollowup()
+    + '<aside class="studio-observation" data-shiji="type"><h2>' + icon('table') + '键位提示</h2>'
+    + typingKeyboard() + '<p>F 和 J 上的凸点能帮双手定位。按键高亮会随着输入移动。</p>'
+    + '<details><summary>观察这组字符的用途</summary><pre class="studio-code" data-studio-observation></pre>'
+    + '<p data-studio-context></p>' + link('#/computer/foundations', '学习计算机基础', 'studio-related') + '</details>'
+    + '<img class="shiji-motion-art studio-typing-reaction" src="assets/shiji-stickers/match.webp" width="360" height="360" alt="" hidden>'
+    + '<span class="sr-only" role="status"></span></aside></div>';
 }
 
 function projectLayout(state) {
@@ -143,34 +169,77 @@ export function computerStudioPage(mode = 'typing', track, token) {
 
 function mountTyping(root, initial, signal) {
   let state = initial, current = nextTypingDrill(state), start = null, finished = false, composing = false;
+  let timer = null;
   const by = selector => root.querySelector(selector);
   const input = by('[data-studio-typing-input]');
   const target = by('[data-studio-target]');
   const status = by('[data-studio-typing-message]');
-  const next = by('[data-studio-next]');
+  const next = by('[data-studio-next-label]');
+  const startLabel = by('[data-studio-start-label]');
+  const timerDisplay = by('[data-studio-elapsed]');
+  const hint = by('[data-studio-keyhint]');
+  const keyboard = by('[data-studio-keyboard]');
+  const keys = [...keyboard.querySelectorAll('[data-studio-key]')];
+  const reactionArt = by('.studio-typing-reaction');
   const drill = () => typingDrills.find(item => item.id === current);
   let characters = [];
+
+  function paintTimer(elapsed) {
+    const seconds = Math.floor(elapsed / 1000);
+    timerDisplay.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0');
+  }
+
+  function stopTimer() {
+    if (timer !== null) clearInterval(timer);
+    timer = null;
+  }
+
+  function focusInput() {
+    input.focus({preventScroll:true});
+    const { top, bottom } = input.getBoundingClientRect();
+    if (top < 116 || bottom > window.innerHeight) input.scrollIntoView({block:'center'});
+  }
+
+  function markKey(symbol) {
+    const guidance = typingKeyGuidance(symbol);
+    for (const key of keys) {
+      key.toggleAttribute('data-typing-next',key.dataset.studioKey === guidance?.key);
+      key.toggleAttribute('data-typing-shift',key.dataset.studioKey === guidance?.modifier);
+    }
+    if (!guidance) {
+      hint.textContent = '本轮完成';
+      return;
+    }
+    const shift = guidance.modifier === 'ShiftLeft' ? '左 Shift + '
+      : guidance.modifier === 'ShiftRight' ? '右 Shift + ' : '';
+    hint.innerHTML = '下一键 <kbd>' + shift + esc(guidance.label) + '</kbd> <span>' + guidance.finger + '</span>';
+  }
 
   function displaySequence() {
     for (const button of root.querySelectorAll('[data-studio-drill]')) {
       button.setAttribute('aria-pressed', String(button.dataset.studioDrill === current));
       const record = state.typing[button.dataset.studioDrill];
-      button.querySelector('.studio-item-meta').textContent = record ? '最好 ' + record.best + '%' : '待练习';
+      const score = button.querySelector('.studio-item-meta');
+      score.toggleAttribute('data-untried',!record);
+      score.textContent = record ? '最好 ' + record.best + '%' : '待练习';
     }
   }
 
   function showFeedback(stats, entered) {
-    by('[data-studio-accuracy]').textContent = stats.accuracy === null ? '未开始' : stats.accuracy + '%';
+    by('[data-studio-accuracy]').textContent = stats.accuracy === null ? '—' : stats.accuracy + '%';
     by('[data-studio-count]').textContent = stats.entered + ' / ' + stats.total;
     by('[data-studio-pace]').textContent = stats.pace ?? '—';
     [...drill().target].forEach((char, index) => {
       const kind = index < entered.length ? (entered[index] === char ? 'correct' : 'wrong') : index === entered.length ? 'current' : '';
       characters[index].className = kind ? 'studio-char is-' + kind : 'studio-char';
     });
+    markKey([...drill().target][entered.length]);
   }
 
   function switchDrill(id, focus = true) {
     current = id;
+    stopTimer();
+    paintTimer(0);
     start = null;
     finished = false;
     composing = false;
@@ -184,6 +253,9 @@ function mountTyping(root, initial, signal) {
     by('[data-studio-observation]').textContent = sample;
     by('[data-studio-context]').textContent = note;
     status.textContent = '';
+    startLabel.textContent = '开始输入';
+    reactionArt.hidden = true;
+    reactionArt.nextElementSibling.textContent = '';
     next.textContent = id === typingDrills.at(-1).id ? '再练一次' : '下一练';
     const parts = root.ownerDocument.createDocumentFragment();
     target.setAttribute('aria-label', '要输入的内容 ' + targetText);
@@ -198,18 +270,25 @@ function mountTyping(root, initial, signal) {
     target.replaceChildren(parts);
     displaySequence();
     showFeedback(measureTyping(targetText, '', 0), []);
-    if (focus) input.focus({ preventScroll: true });
+    if (focus) focusInput();
   }
 
   function settleInput(event) {
     if (composing || event?.isComposing || finished) return;
     const value = input.value;
-    if (value.length && start === null) start = performance.now();
-    const stats = measureTyping(drill().target, value, start === null ? 0 : performance.now() - start);
+    if (value.length && start === null) {
+      start = performance.now();
+      timer = setInterval(() => paintTimer(performance.now() - start),250);
+    }
+    const elapsed = start === null ? 0 : performance.now() - start;
+    const stats = measureTyping(drill().target, value, elapsed);
     showFeedback(stats, [...value]);
     if (!stats.complete) return;
     finished = true;
+    stopTimer();
+    paintTimer(elapsed);
     input.readOnly = true;
+    startLabel.textContent = '再练一遍';
     state = addTypingResult(state, current, stats);
     const saved = saveState(state);
     status.textContent = '本轮正确率 ' + stats.accuracy + '%。'
@@ -227,6 +306,10 @@ function mountTyping(root, initial, signal) {
   root.addEventListener('click', event => {
     const choose = event.target.closest('[data-studio-drill]');
     if (choose) switchDrill(choose.dataset.studioDrill);
+    else if (event.target.closest('[data-studio-start]')) {
+      if (finished) switchDrill(current);
+      else focusInput();
+    }
     else if (event.target.closest('[data-studio-reset]')) switchDrill(current);
     else if (event.target.closest('[data-studio-next]')) switchDrill(typingDrills[typingDrills.findIndex(item => item.id === current) + 1]?.id ?? current);
   }, { signal });
@@ -235,6 +318,7 @@ function mountTyping(root, initial, signal) {
   input.addEventListener('input', settleInput, { signal });
   input.addEventListener('paste', blockPaste, { signal });
   input.addEventListener('drop', blockPaste, { signal });
+  signal.addEventListener('abort',stopTimer,{ once:true });
   switchDrill(current, false);
 }
 

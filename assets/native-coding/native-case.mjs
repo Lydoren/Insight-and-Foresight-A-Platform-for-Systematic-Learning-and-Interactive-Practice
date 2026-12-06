@@ -4,6 +4,7 @@ export const nativeJsonExerciseIds = Object.freeze([
   'campus-route-costs',
   'graph-route-bfs',
   'graph-route-traversal',
+  'project-dependency-order',
   'service-queue',
   'stable-dispatch-queue',
   'parcel-hash-index',
@@ -15,10 +16,12 @@ export const nativeJsonExerciseIds = Object.freeze([
   'affine-transform-replay',
   'device-occupancy-intervals',
   'logic-gate-trace',
+  'audit-cpu-pipeline',
   'direct-cache-trace',
   'page-fault-counter',
   'scheduler-log-metrics',
   'group-split-audit',
+  'pivot-linear-system',
   'sensor-pca-reconstruction',
   'report-save-recovery',
 ]);
@@ -117,6 +120,24 @@ function graphRouteInput({ edges, start, target }) {
     && new Set(edges.map(([a, b]) => a < b ? a + b : b + a)).size === edges.length;
 }
 
+function dependencyOrderInput({ count, edges }) {
+  const isTask = value => integerIn(value, 0, count - 1);
+  return integerIn(count, 1, 8) && entries(edges, edge => entries(edge, isTask, 2, 2), 0, count * count)
+    && new Set(edges.map(([from, to]) => from * count + to)).size === edges.length;
+}
+
+function pipelineInput({ forward, singlePort, program }) {
+  const register = value => integerIn(value, 0, 15);
+  return typeof forward === 'boolean' && typeof singlePort === 'boolean'
+    && entries(program, (instruction, index) => {
+      if (!plainObject(instruction)) return false;
+      const { kind, reads, write, target } = instruction;
+      if (!['alu','load','store','branch'].includes(kind) || !entries(reads, register, 0, 2)) return false;
+      if (kind === 'alu' || kind === 'load') return register(write) && target === null;
+      return write === null && (target === null || kind === 'branch' && integerIn(target, index+2, program.length-1));
+    }, 1, 8);
+}
+
 function dispatchInput(operations) {
   const waiting = new Map();
   return entries(operations, item => {
@@ -181,6 +202,7 @@ const jsonInputs = {
     && new Set(edges.map(({ a, b }) => a < b ? a + b : b + a)).size === edges.length,
   'graph-route-bfs': graphRouteInput,
   'graph-route-traversal': graphRouteInput,
+  'project-dependency-order': dependencyOrderInput,
   'service-queue': ({ commands }) => entries(commands, command => Array.isArray(command)
     && (command[0] === 'join' && command.length === 2 && jsonText(command[1])
       || command[0] === 'serve' && command.length === 1)),
@@ -202,12 +224,15 @@ const jsonInputs = {
     entries(interval, value => integerIn(value, 0, 1440), 2, 2) && interval[0] < interval[1], 0, 48),
   'logic-gate-trace': ({ gate, inputs }) => ['AND', 'OR', 'XOR'].includes(gate)
     && entries(inputs, row => entries(row, bit => bit === 0 || bit === 1, 3, 3), 0, 24),
+  'audit-cpu-pipeline': pipelineInput,
   'direct-cache-trace': ({ lineBytes, addresses }) => [2, 4, 8].includes(lineBytes)
     && entries(addresses, value => integerIn(value, 0, 63), 0, 64),
   'page-fault-counter': ({ capacity, pages }) => integerIn(capacity, 1, 8)
     && entries(pages, value => integerIn(value, 0, 31), 0, 60),
   'scheduler-log-metrics': schedulerLogInput,
   'group-split-audit': groupSplitInput,
+  'pivot-linear-system': ({ rows, strategy, digits }) => ['first','largest'].includes(strategy) && (digits === 2 || digits === 3)
+    && entries(rows, row => entries(row, value => integerIn(value,-24000,24000), rows.length+1, rows.length+1), 2, 3),
   'sensor-pca-reconstruction': ({ points, probe, components, ddof }) => entries(points, sensorPoint, 2, 12)
     && sensorPoint(probe) && (components === 1 || components === 2) && (ddof === 0 || ddof === 1),
   'report-save-recovery': ({ method, stop }) => (method === 'overwrite' && integerIn(stop, 0, 5))

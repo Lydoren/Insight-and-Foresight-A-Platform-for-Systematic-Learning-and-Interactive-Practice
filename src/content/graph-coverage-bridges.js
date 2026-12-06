@@ -1,5 +1,6 @@
 export const graphChapterTransitions = [
   ["k-matrix-product","k-linear-system","前置","理解逐行乘积如何给出方程左边的值，才能把所有方程写成 Ax=b 并代回验证。"],
+  ["n-math-numerical-linear-pivoted-elimination","n-math-numerical-linear-temperature-model-verification","应用","将稳态温度的约束写成方程组，先用直接消元给出独立参照，再把迭代近似代回原方程验收。"],
   ["k-discrete-counting","k-discrete-optimization","应用","先算候选组合的规模，再判断逐一比较是否足够快，并从中筛掉违反约束的集合。"],
   ["k-probability-conditional","k-statistics-summary","关联","按条件分组后记录的对象范围改变。汇总均值或比例时先确认自己正在比较哪一组。"],
   ["x-numerical-error","x-bisection-method","前置","把希望达到的坐标误差换成区间半宽，按误差尺度设定二分求根的停止条件。"],
@@ -7,8 +8,10 @@ export const graphChapterTransitions = [
   ["k-algorithms-cost","x-cs-algorithms-application","应用","按已扫描字符计算检查器的工作量，并用仍未配对的括号数估计栈空间。"],
   ["n-cs-sequences-6","n-cs-graphs-2","应用","按先进先出的规则扩展候选站点。首次入队时就标记，让同一个站点只排队一次。"],
   ["n-cs-sequences-5","n-cs-graphs-3","应用","递归栈保留当前分支和回退位置。遇到走不通的分支时，从最近的调用开始回退。"],
+  ["x-math-discrete-application","n-cs-graphs-4","前置","先把每条依赖画成从前置任务指向后续任务的有向边，再用剩余入度判断哪项可以执行。"],
   ["n-cs-graphs-2","n-cs-graphs-5","应用","沿用邻接关系和前驱记录。道路耗时不同后，改按累计代价选择暂定距离最小的候选。"],
   ["a-digital-binary","a-digital-logic","前置","先认识二进制比特的两种取值，再用每组输入列出逻辑门的输出。"],
+  ["n-cs-architecture-5","n-cs-memory-4","应用","流水线实验固定访存一拍。再观察缓存行命中和替换，说明访存耗时改变后哪条指令要重新计算转发时点。"],
   ["a-network-layers","a-network-packets","前置","先区分应用数据与链路传送的单位，再根据包长和链路速率算串行传输时间。"],
   ["a-network-layers","a-network-dns","应用","把名称查询放回分层路径，区分名称解析、建立连接和随后发出的应用请求。"],
   ["a-network-dns","a-network-http","应用","访问域名时先取得可连接的地址。DNS 缓存与 HTTP 响应缓存各有独立的有效期。"],

@@ -693,7 +693,7 @@ export function newCurriculumQuestions(){return definitions.flatMap(c=>c.topics.
  return sets.map((q,j)=>{const r=(i+j)%4;return {...q,prompt:questionContexts[c.id][i]+'\n'+q.prompt,id:'qn-'+c.id+'-'+(i+1)+'-'+j,subject:c.subject,courseId:c.id,chapterId:c.id+'-'+(i+1),concept:'n-'+c.id+'-'+(i+1),choices:[...q.choices.slice(r),...q.choices.slice(0,r)],answer:(4-r)%4,hints:[t[1],t[2]],reasoning:[q.explanation,t[5]],source:'平台原创教学练习'};});
 }));}
 
-const bindings={'math-complex-1':'complex','math-complex-4':'series','math-optimization-5':'leastSquares','math-optimization-3':'linearProgram','cs-sequences-3':'linkedList','cs-trees-4':'heap','cs-trees-5':'priorityQueue','cs-architecture-2':'instruction','cs-memory-2':'paging','cs-memory-3':'virtualMemoryTrace','cs-compilers-1':'compilerTrace','cs-compilers-2':'compilerTrace','cs-compilers-4':'compilerTrace','cs-compilers-5':'compilerTrace','physics-statics-3':'lever','physics-statics-6':'collision','physics-transport-2':'conduction','physics-transport-4':'refraction','data-evaluation-4':'roc','data-evaluation-5':'thresholdEvaluation','data-exploration-2':'histogram','data-exploration-5':'outlier'};
+const bindings={'math-complex-1':'complex','math-complex-4':'series','math-optimization-5':'leastSquares','math-optimization-3':'linearProgram','cs-sequences-3':'linkedList','cs-trees-4':'heap','cs-trees-5':'priorityQueue','cs-graphs-4':'dependencyOrder','cs-architecture-2':'instruction','cs-memory-2':'paging','cs-memory-3':'virtualMemoryTrace','cs-compilers-1':'compilerTrace','cs-compilers-2':'compilerTrace','cs-compilers-4':'compilerTrace','cs-compilers-5':'compilerTrace','physics-statics-3':'lever','physics-statics-6':'collision','physics-transport-2':'conduction','physics-transport-4':'refraction','data-evaluation-4':'roc','data-evaluation-5':'thresholdEvaluation','data-exploration-2':'histogram','data-exploration-5':'outlier'};
 for(const c of newCurriculumCourses)for(const ch of c.chapters)if(bindings[ch.id])ch.simulation=bindings[ch.id];
 
 const compilerAcceptance = newCurriculumCourses.find(course => course.id === 'cs-compilers')
@@ -702,6 +702,14 @@ compilerAcceptance.materials = [{ href: '#/computer-studio/project/compiler', la
 compilerAcceptance.body.push(
   '在实作台比较 x + 3 * 4 在 x=2 时的两组栈指令。常量折叠把中间乘积换成 12，仍从绑定中读取 x。两组结果都是 14，指令条数分别为 5 条和 3 条。',
   '下载项目后，用本机测试核对括号、执行结果和诊断。为 -(2 + 3) * 4 增加用例，先预测一元负号作用在哪棵子树上，再比较执行结果和出错位置。',
+);
+
+const pipelineChapter = newCurriculumCourses.find(course => course.id === 'cs-architecture')
+  .chapters.find(chapter => chapter.id === 'cs-architecture-5');
+pipelineChapter.body.push(
+  '本节实验采用顺序单发射的五级流水线，依次经过 IF 取指、ID 译码并读寄存器、EX 执行或算地址、MEM 访存、WB 写回。每级一拍，分支在 EX 末按指定结果决定下一条路径。这里把有效指令完成 WB 计为退休。',
+  '保持「计算 → 读取 → 使用」的程序设置，对比分别开启和关闭转发。四条有效指令分别在第 9 拍和第 12 拍完成。找出读取指令何时在 MEM 末拿到数据，以及使用该数据的指令何时才能进入 EX。',
+  '换为实际跳转的分支，记录在分支确认后作废的两条指令。统计总拍数时保留作废路径占过的周期，计算批次 CPI 时只把最终退休的四条有效指令计入分母。用同组输入交给代码练习，逐拍核对停顿和退休记录。',
 );
 
 const thresholdChapter = newCurriculumCourses.find(course => course.id === 'data-evaluation')

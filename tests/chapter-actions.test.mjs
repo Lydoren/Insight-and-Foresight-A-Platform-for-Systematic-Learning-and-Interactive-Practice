@@ -4,6 +4,7 @@ import { computerGraphCourses, computerLabIds } from '../src/content/computer-ro
 import { courses, knowledge } from '../src/content/index.js';
 import { labLessons, labsForChapter } from '../src/labs/course-labs.js';
 import { chapterActionLinks } from '../src/tools/chapter-actions.js';
+import { computerConceptFocus } from '../src/tools/computer-concept-graph.js';
 
 function findChapter(courseId, chapterId) {
   const course = courses.find(item => item.id === courseId);
@@ -39,6 +40,65 @@ test('报告保存从持久化课开实验和代码，日志恢复课仍优先�
   assert.deepEqual(journal.labs.map(item => item.id), ['journalingRecovery', 'reportSave']);
   const benchmark = chapterActionLinks(...findChapter(courseId, 'cs-file-systems-storage-benchmark'), { scope: 'computer' });
   assert.equal(benchmark.labs[0].href, '#/experiments/reportSave/from/n-cs-file-systems-storage-benchmark');
+});
+
+test('流水线的课程、性能补学和缓存图谱使用精确章节入口', () => {
+  const courseId = 'cs-architecture';
+  const chapterId = 'cs-architecture-5';
+  const [course, chapter] = findChapter(courseId, chapterId);
+  const focus = computerConceptFocus('n-' + chapterId);
+  assert.equal(chapter.simulation, 'pipelineCycle');
+  assert.ok(chapter.body.some(paragraph => /第 9 拍和第 12 拍/u.test(paragraph)));
+  assert.equal(focus.node.experiment, 'pipelineCycle');
+  assert.ok(focus.related.some(({ node, edge }) => node.id === 'n-cs-memory-4' && edge.type === '应用'));
+  const actions = chapterActionLinks(course, chapter, { scope: 'computer' });
+  assert.equal(actions.labs[0].href, '#/experiments/pipelineCycle/from/n-' + chapterId);
+  assert.equal(actions.code[0].href, '#/code/audit-cpu-pipeline');
+  assert.deepEqual(labLessons('pipelineCycle').map(({ chapter }) => chapter.id), [chapterId, 'cs-architecture-6']);
+  const performance = chapterActionLinks(...findChapter(courseId, 'cs-architecture-6'), { scope: 'computer' });
+  assert.ok(performance.labs.some(item => item.href === '#/experiments/pipelineCycle/from/n-cs-architecture-6'));
+});
+
+test('直接消元从方程组基础和残差章可达，并保留两种迭代实验', () => {
+  const courseId = 'math-numerical-linear';
+  const main = 'math-numerical-linear-pivoted-elimination';
+  const residual = 'math-numerical-linear-equations-and-residuals';
+  const [course, chapter] = findChapter(courseId, main);
+  assert.equal(chapter.simulation, 'gaussianElimination');
+  assert.ok(chapter.depth.steps.some(step => /\(0, −0\.01\).*\(0\.0001, 0\)/u.test(step)));
+  assert.match(chapter.depth.transfer, /0=0.*0=1/u);
+  assert.ok(chapter.body.some(paragraph => /Ax̂−b.*b−Ax̂.*符号相反/u.test(paragraph)));
+  const focus = computerConceptFocus('n-' + main);
+  assert.ok(focus.prerequisites.some(({ node }) => node.id === 'n-' + residual));
+  assert.ok(focus.related.some(({ node, edge }) => node.id === 'n-math-numerical-linear-temperature-model-verification'
+    && edge.type === '应用'));
+  assert.deepEqual(labLessons('gaussianElimination').map(({ chapter }) => chapter.id), [main, 'linear-system', residual]);
+  const primary = chapterActionLinks(course, chapter, { scope: 'computer' });
+  assert.equal(primary.code[0].href, '#/code/pivot-linear-system');
+  assert.equal(primary.labs[0].href, '#/experiments/gaussianElimination/from/n-' + main);
+  const base = chapterActionLinks(...findChapter('math-linear', 'linear-system'), { scope: 'computer' });
+  assert.ok(base.labs.some(item => item.href === '#/experiments/gaussianElimination/from/k-linear-system'));
+  const comparison = chapterActionLinks(...findChapter(courseId, residual), { scope: 'computer' });
+  assert.ok(comparison.labs.some(item => item.href === '#/experiments/gaussianElimination/from/n-' + residual));
+  assert.equal(findChapter(courseId, 'math-numerical-linear-jacobi-iteration')[1].simulation, 'iterativeLinear');
+  assert.equal(findChapter(courseId, 'math-numerical-linear-sequential-and-sparse-updates')[1].simulation, 'conjugateGradient');
+});
+
+test('任务依赖实验串联离散数学、拓扑排序和代码，并与最小生成森林区分', () => {
+  const discrete = 'math-discrete-application';
+  const topology = 'cs-graphs-4';
+  assert.deepEqual(labLessons('dependencyOrder').map(({ chapter }) => chapter.id), [topology, discrete]);
+  const prerequisiteId = 'x-' + discrete;
+  assert.ok(computerConceptFocus('n-' + topology).prerequisites.some(({ node }) => node.id === prerequisiteId));
+  assert.ok(computerConceptFocus(prerequisiteId).prerequisites.some(({ node }) => node.id === 'k-discrete-graphs'));
+  const lesson = findChapter('cs-graphs', topology);
+  assert.equal(lesson[1].simulation, 'dependencyOrder');
+  const { labs, code } = chapterActionLinks(...lesson, { scope: 'computer' });
+  assert.deepEqual(labs.map(item => item.href), ['#/experiments/dependencyOrder/from/n-' + topology]);
+  assert.ok(code.some(item => item.href === '#/code/project-dependency-order'));
+  const mathActions = chapterActionLinks(...findChapter('math-discrete', discrete), { scope: 'computer' });
+  assert.equal(mathActions.labs[0].href, '#/experiments/dependencyOrder/from/' + prerequisiteId);
+  assert.ok(labsForChapter('cs-graphs-6').includes('kruskalForest'));
 });
 
 test('终端主章可内嵌练习，路径课可从自己的知识点打开同一实验', () => {

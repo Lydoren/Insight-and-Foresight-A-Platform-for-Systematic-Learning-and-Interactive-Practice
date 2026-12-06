@@ -20,6 +20,9 @@ import { encodeThresholdReplay } from '../tools/threshold-evaluation.js';
 import { groupAuditReplayHref } from '../tools/grouped-validation-audit.js';
 import { pcaReplayHref } from '../tools/pca-reconstruction.js';
 import { reportSaveReplayHref } from '../tools/report-save-replay.js';
+import { dependencyOrderReplayHref } from '../tools/dependency-order.js';
+import { pipelinePracticeReplayHref } from '../tools/pipeline-practice.js';
+import { eliminationReplayHref } from '../tools/elimination-workbench.js';
 import { localDate, isDateOnly, weekDates, selectPlans, planStatistics, setPlanDone, removePlan, validatePlanDraft } from '../tools/planning.js';
 
 export const myLinks = [
@@ -232,6 +235,9 @@ const measurementReplayEncoders = { searchBenchmark:encodeSearchEvidence, thresh
 
 function recordedReplayHref(record) {
   if (record.type === 'reportSave') return reportSaveReplayHref(record.parameters?.input);
+  if (record.type === 'dependencyOrder') return dependencyOrderReplayHref(record.parameters?.input,record.result?.step);
+  if (record.type === 'pipelineCycle') return pipelinePracticeReplayHref(record.parameters?.input,record.result?.step);
+  if (record.type === 'gaussianElimination') return eliminationReplayHref(record.parameters?.input,record.result?.step);
   if (record.type === 'pca' && record.parameters?.input) {
     return pcaReplayHref(record.parameters.input,record.result?.step);
   }

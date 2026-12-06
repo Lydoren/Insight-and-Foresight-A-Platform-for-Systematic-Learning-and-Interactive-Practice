@@ -3,9 +3,9 @@ import { visualExperimentSeries } from '../content/visual-experiment-series.js';
 import { missing } from '../core/context.js';
 
 const indexIcons = {
-  search: 'search', sort: 'layers', traversal: 'graph', weighted: 'route', knapsack: 'table',
+  search: 'search', sort: 'layers', traversal: 'graph', dependencies: 'layers', weighted: 'route', knapsack: 'table',
   transform: 'graph', projection: 'cube', raster: 'table', depth: 'layers', lighting: 'sun',
-  'logic-gates': 'wave', 'stack-code': 'layers', 'cache-address': 'table', 'virtual-pages': 'route', 'cpu-scheduling': 'calendar',
+  'logic-gates': 'wave', 'stack-code': 'layers', pipeline: 'clock', 'cache-address': 'table', 'virtual-pages': 'route', 'cpu-scheduling': 'calendar',
 };
 
 const asset = name => 'assets/series-' + name + '.webp';

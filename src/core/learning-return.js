@@ -1,7 +1,22 @@
 // Transient navigation context, separate from saved learning records.
 const origins=new Map();
 const modules=new Set(['learn','experiments','reproduce','practice','code','repair','project','transfer','study','practicum','open-assignments','pathways','path-check','routes','walkthrough','specialty','compare','diagnose','validate','map','model-check','experiment-design','algorithm-workbench','computer','computer-visual','computer-studio','spatial-computing']);
-const routeOf=hash=>/^#\/[a-z-]+(?:\/(?:[\w-]|%[0-9a-f]{2})+)*$/i.test(hash||'')?hash.split('/')[1]:null;
+const routePattern = /^#\/[a-z-]+(?:\/(?:[\w-]|%[0-9a-f]{2})+)*$/i;
+const visualCatalogueQueryPattern = /^#\/computer-visual\/catalogue(?:\/[a-z0-9-]+)?(?:\/code)?(?:\/page\/[1-9]\d{0,15})?\/q\/((?:[\w.!~*'()-]|%[0-9a-fA-F]{2})+)(?:\/code)?(?:\/page\/[1-9]\d{0,15})?$/u;
+const invalidCatalogueQuery = /[\u0000-\u001f\u007f]|<\s*\/?\s*script\b/iu;
+
+function routeOf(hash) {
+  if (typeof hash !== 'string' || /[\u0000-\u001f\u007f]/u.test(hash)) return null;
+  const query = visualCatalogueQueryPattern.exec(hash)?.[1];
+  if (query) {
+    try {
+      return invalidCatalogueQuery.test(decodeURIComponent(query)) ? null : 'computer-visual';
+    } catch {
+      return null;
+    }
+  }
+  return routePattern.test(hash) ? hash.split('/')[1] : null;
+}
 const isGoalRoute=hash=>/^#\/computer\/path(?:\/[a-z0-9-]+)?$/.test(hash||'');
 export const isCodingCatalogueHash=hash=>hash==='#/code'||hash==='#/code/catalogue'||hash?.startsWith('#/code/catalogue/');
 

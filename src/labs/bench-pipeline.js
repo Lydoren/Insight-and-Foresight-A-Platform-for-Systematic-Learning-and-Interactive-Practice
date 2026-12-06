@@ -1,27 +1,9 @@
 import { benchScene, benchText } from './bench-scene.js';
+import { pipelinePracticeFrames, pipelinePracticePresets, pipelineStages } from '../tools/pipeline-practice.js';
 
-const instruction = (id, label, { reads=[], writes=null, memory=false, branch=false } = {}) =>
-  ({ id, label, reads, writes, memory, branch });
-const arithmetic = [
-  instruction('A','ADD r1',{reads:[2,3],writes:1}),
-  instruction('B','LD r4',{reads:[1],writes:4,memory:true}),
-  instruction('C','ADD r5',{reads:[4,6],writes:5}),
-  instruction('D','XOR r7',{reads:[8,9],writes:7}),
-];
-const conditional = [
-  instruction('L','LD r5',{reads:[1],writes:5,memory:true}),
-  instruction('B','BEQ r5',{reads:[5],branch:true}),
-  instruction('S','ST r8',{reads:[8],memory:true}),
-  instruction('U','ADD r9',{reads:[10,11],writes:9}),
-  instruction('T','XOR r3',{reads:[1,2],writes:3}),
-  instruction('V','ADD r6',{reads:[7,8],writes:6}),
-];
-const independent = [
-  instruction('A','LD r1',{reads:[2],writes:1,memory:true}),
-  instruction('B','ADD r3',{reads:[4,5],writes:3}),
-  instruction('C','XOR r6',{reads:[7,8],writes:6}),
-  instruction('D','ADD r10',{reads:[11,12],writes:10}),
-];
+const arithmetic = [['A','ADD r1'],['B','LD r4'],['C','ADD r5'],['D','XOR r7']];
+const conditional = [['L','LD r5'],['B','BEQ r5'],['S','ST r8'],['U','ADD r9'],['T','XOR r3'],['V','ADD r6']];
+const independent = [['A','LD r1'],['B','ADD r3'],['C','XOR r6'],['D','ADD r10']];
 
 const scenarios = [
   ['dependency','计算 → 读取 → 使用'],
@@ -43,59 +25,28 @@ export const pipelineDefinition = {
   guide:'先对比开启和关闭转发时的末拍。再比较分支的跳转与顺序路径，最后对照单、双端口，找出停顿发生的周期。',
 };
 
-const stages = ['IF','ID','EX','MEM','WB'];
-const empty = () => Object.fromEntries(stages.map(stage=>[stage,null]));
-
-function makeTrace(programKey, forward) {
-  const branchProgram = programKey === 'taken' || programKey === 'notTaken';
-  const rows = branchProgram ? conditional : programKey === 'dependency' ? arithmetic : independent;
-  const linear = branchProgram ? rows.slice(0,4) : rows;
-  const taken = programKey === 'taken';
-  const shared = programKey === 'singlePort';
-  let slots = empty(), waiting = false, pc = 0, stream = linear;
-  let retired = 0, stalls = 0, flushed = 0;
-  const trace = [{ slots, retired, stalls, flushed, stopped:null, clear:[], explanation:'从第 1 拍取入首条指令。' }];
-  do {
-    const wb = slots.MEM, mem = slots.EX;
-    const ex = waiting ? null : slots.ID;
-    const id = waiting ? slots.ID : slots.IF;
-    // Check the newest active producer of every source. At this cycle's end
-    // ALU EX and load MEM values are ready for the next EX when forwarding.
-    const conflict = id?.reads.find(register => {
-      const producer = [ex,mem].find(item=>item?.writes === register);
-      return producer && (!forward || (producer === ex && producer.memory));
-    });
-    waiting = conflict !== undefined;
-    const portBlocked = shared && mem?.memory && pc < stream.length;
-    const next = waiting || portBlocked ? null : stream[pc++] ?? null;
-    const redirect = taken && ex?.branch;
-    const clear = redirect ? [id,next].filter(Boolean).map(item=>item.id) : [];
-    slots = { IF:next, ID:id, EX:ex, MEM:mem, WB:wb };
-    if (wb) retired++;
-    if (redirect) {
-      stream = rows.slice(4);
-      pc = 0;
-      flushed += clear.length;
-      waiting = false;
-    } else if (waiting || portBlocked) stalls++;
-    const stopped = redirect ? 'redirect' : waiting ? 'data' : portBlocked ? 'port' : null;
-    const explanation = redirect ? '分支在 EX 确定跳转，本拍作废 ' + clear.join('、') + '。下一拍从目标取指。'
-      : waiting ? 'ID 等待 r' + conflict + '。冻结取指，在下一拍 EX 留空。'
-      : portBlocked ? 'MEM 优先使用共享端口，IF 在下一拍重试。'
-      : wb ? wb.id + ' 结束 WB。其余有效指令按阶段推进。' : '当前可进入的指令按阶段推进。';
-    trace.push({ slots, retired, stalls, flushed, stopped, clear, explanation });
-    if (redirect) slots = { ...slots, IF:null, ID:null };
-  } while (pc < stream.length || ['IF','ID','EX','MEM'].some(stage=>slots[stage]));
-  return { trace, rows };
-}
-
 export function pipelineCycle(parameters = {}, frame = 0) {
-  const key = scenarios.find(([value])=>parameters.program===value)?.[0] || 'dependency';
-  const forward = parameters.forward !== 0;
-  const { trace,rows } = makeTrace(key,forward);
+  const [defaultPreset,jumping] = pipelinePracticePresets;
+  const { id,input } = pipelinePracticePresets.find(preset => parameters.program === preset.id) ?? defaultPreset;
+  const branch = id === 'taken' || id === 'notTaken';
+  const names = branch ? conditional : id === 'dependency' ? arithmetic : independent;
+  const definitions = branch ? jumping.input.program : input.program;
+  const rows = names.map(([id,label],index) => {
+    const { reads,write,kind } = definitions[index];
+    return { id,label,reads,writes:write,memory:kind === 'load' || kind === 'store',branch:kind === 'branch' };
+  });
+  const trace = pipelinePracticeFrames({ ...input,forward:parameters.forward !== 0 });
   const totalSteps = trace.length - 1;
   const step = Number.isFinite(frame) ? Math.max(0,Math.min(totalSteps,Math.round(frame))) : 0;
-  return { step,totalSteps,rows,...trace[step] };
+  const { slots:indices,retired,stalls,flushed,stopped,waitingRegister,clear:discarded } = trace[step];
+  const slots = Object.fromEntries(pipelineStages.map(stage => [stage,rows[indices[stage]] ?? null]));
+  const clear = discarded.map(index => rows[index].id);
+  const explanation = step === 0 ? '从第 1 拍取入首条指令。'
+    : stopped === 'redirect' ? '分支在 EX 确定跳转，本拍作废 ' + clear.join('、') + '。下一拍从目标取指。'
+    : stopped === 'data' ? 'ID 等待 r' + waitingRegister + '。冻结取指，在下一拍 EX 留空。'
+    : stopped === 'port' ? 'MEM 优先使用共享端口，IF 在下一拍重试。'
+    : slots.WB ? slots.WB.id + ' 结束 WB。其余有效指令按阶段推进。' : '当前可进入的指令按阶段推进。';
+  return { step,totalSteps,rows,slots,retired,stalls,flushed,stopped,clear,explanation };
 }
 
 function present(_p, result) {
@@ -104,7 +55,7 @@ function present(_p, result) {
   const pill = (x,y,label,fill,animate=false) => '<g' + (animate ? ' class="pipeline-active-stage"' : '') + '>'
     + '<rect x="'+(x-23)+'" y="'+(y-23)+'" width="46" height="30" rx="5" fill="'+fill+'"/>'
     + benchText(x,y-2,label,'text-anchor="middle" font-size="15" font-weight="650"') + '</g>';
-  const columns = stages.map((stage,i)=>[stage,454+i*64]);
+  const columns = pipelineStages.map((stage,i)=>[stage,454+i*64]);
   let drawing = benchText(343,47,'五级流水线','font-size="23" font-weight="650"');
   for (const [stage,x] of columns) drawing += pill(x,103,stage,'#d8e8f3');
   rows.forEach((row,i)=>{
@@ -118,7 +69,7 @@ function present(_p, result) {
     }
   });
   if (stopped === 'port') drawing += benchText(348,432,'MEM 占用端口，IF 重试','font-size="17" fill="#7f4d23"');
-  const summary = stages.filter(stage=>slots[stage]).map(stage=>stage+' '+slots[stage].id
+  const summary = pipelineStages.filter(stage=>slots[stage]).map(stage=>stage+' '+slots[stage].id
     +(clear.includes(slots[stage].id)?' 作废':'')).join('，');
   return benchScene('pipelineCycle',{
     label:'流水线第 '+result.step+' 拍。'+summary+'。'+result.explanation,

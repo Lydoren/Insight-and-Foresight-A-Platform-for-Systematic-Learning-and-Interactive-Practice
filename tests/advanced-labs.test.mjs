@@ -61,8 +61,8 @@ test('更新后的并行实验可复核已有八项复现文件和当前奇数�
 });
 
 test('四科实验按类别完整注册，过程模型可显示参数边界',()=>{
- assert.equal(Object.keys(labDefinitions).length,176);
- for (const [subject,count] of Object.entries({math:38, cs:61, physics:38, data:39})) {
+ assert.equal(Object.keys(labDefinitions).length,178);
+ for (const [subject,count] of Object.entries({math:39, cs:62, physics:38, data:39})) {
    assert.equal(Object.values(labDefinitions).filter(d=>d.subject===subject).length,count,subject);
  }
  for(const [type,c] of Object.entries(configs)){const p=defaultParameters(c),cases=[p,...c.fields.flatMap(([key,,min,max])=>[{...p,[key]:min},{...p,[key]:max}])];for(const candidate of cases){const n=models[type](candidate,0).totalSteps;for(const step of [0,Math.floor(n/2),n]){const r=models[type](candidate,step);assert.ok(n>0&&r.step<=n);assert.doesNotMatch(advancedVisual(type,candidate,r),/NaN|Infinity|undefined/);const check=x=>{if(typeof x==='number')assert.ok(Number.isFinite(x));else if(x&&typeof x==='object')Object.values(x).forEach(check);};check(r);}}}

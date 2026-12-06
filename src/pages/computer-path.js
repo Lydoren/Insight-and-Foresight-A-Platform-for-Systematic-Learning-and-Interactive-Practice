@@ -1,6 +1,7 @@
 import { courses,esc,icon,learnHref,link,missing,state,view } from '../core/context.js';
 import { computerChapterIds,computerCurriculumSources,computerModuleById,computerPrimaryPath } from '../content/computer-roadmap.js';
 import { computerKnowledgeAreas,computerLearningPaths } from '../content/computer-learning-paths.js';
+import { computerResearchDirections } from '../content/computer-research-directions.js';
 import { courseDependencies } from '../content/course-system.js';
 import { illustratedIcon } from '../components/illustrated-icon.js';
 import { computerGroups,bridgeFeedback } from '../tools/computer-path.js';
@@ -82,15 +83,6 @@ const roadmapMilestones=[
   ['工程交付','验证并发布作品','practice'],
 ];
 const roadmapCoursePreview=['cs-computer-use','math-discrete','cs-algorithms'];
-const researchDirections=[
-  ['research-algorithms','graph','交付正确性用例、配对计时与复跑命令。',['engineering','algorithms','research']],
-  ['research-systems','systems','提交逐轮队长、交付量、丢弃量及稳定条件。',['engineering','networks','research']],
-  ['research-graphics','chart','提交覆盖差异、配对耗时与可复跑的图形评估。',['linear-algebra','graphics','research']],
-  ['research-software-reliability','code','复跑截止时间边界，找到失败轨迹首次偏离的事件。',['engineering','development','research']],
-  ['research-ai-data','data','交付包含分组划分、基线误差和失败组别的报告。',['ai','discrete','research']],
-];
-const researchActionLabels=['学先修','做实验','写报告'];
-
 function subjectsIndex() {
   return '<aside class="rp-catalog" aria-labelledby="rp-catalog-title"><h2 id="rp-catalog-title">按方向选课</h2>'
     +link(route('catalogue'),illustratedIcon('search')+'<span>搜索课程与章节</span>'+icon('arrow'),'rp-catalogue-link')
@@ -160,14 +152,10 @@ function outcomeDetail(path) {
 }
 
 function researchDirectionSection() {
-  const selected=researchDirections.some(([id])=>id===view.computerRoadmapTarget)
-    ?computerLearningPaths.find(path=>path.id===view.computerRoadmapTarget):null;
-  return '<div class="rp-research-directions"><div class="rp-research-grid">'+researchDirections.map(([id,glyph,outcome,actionModules])=>{
-      const path=computerLearningPaths.find(item=>item.id===id);
+  const selected=computerResearchDirections.find(({id})=>id===view.computerRoadmapTarget)?.path;
+  return '<div class="rp-research-directions"><div class="rp-research-grid">'+computerResearchDirections.map(({id, icon:glyph, outcome, path, actions})=>{
       return '<article class="rp-research-card">'+illustratedIcon(glyph)+'<h3>'+esc(path.title)+'</h3>'
-        +'<p>'+esc(outcome)+'</p><ol class="rp-research-actions">'+actionModules.map((moduleId,index)=>{
-          const [label,href]=path.steps.find(step=>step.id===moduleId).action;
-          const caption=researchActionLabels[index];
+        +'<p>'+esc(outcome)+'</p><ol class="rp-research-actions">'+actions.map(({caption,label,href})=>{
           return '<li><a href="'+esc(href)+'" aria-label="'+esc(caption+' '+label)+'" title="'+esc(label)+'">'+caption+'</a></li>';
         }).join('')+'</ol><button type="button" data-roadmap-target="'+id+'" aria-controls="rp-outcome-detail" aria-pressed="'+(selected?.id===id)+'"'
         +' aria-label="查看学习路线 '+esc(path.title)+'">查看学习路线 '+icon('arrow')+'</button></article>';

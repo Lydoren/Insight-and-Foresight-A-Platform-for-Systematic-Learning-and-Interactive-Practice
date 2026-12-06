@@ -300,8 +300,9 @@ test('五个科研方向各有专项内容、能打开的实验与可复算的�
   }
 });
 
-test('算法路线从队列练习接到图遍历、加权选路和背包，算法研究保留同图证据', () => {
+test('算法路线从队列、图遍历接到任务依赖、加权选路和背包，算法研究保留同图证据', () => {
   const path = computerLearningPaths.find(item => item.id === 'algorithms');
+  assert.equal(path.steps.find(step => step.id === 'discrete').action[1], '#/learn/math-discrete/discrete-graphs');
   const checkpoint = path.steps.find(step => step.id === 'algorithms');
   const actionHrefs = checkpoint.resources.map(([, href]) => href);
   for (const action of checkpoint.resources) assertAction(path.id, action);
@@ -315,6 +316,9 @@ test('算法路线从队列练习接到图遍历、加权选路和背包，算�
     '#/learn/cs-graphs/cs-graphs-3',
     '#/computer-visual/traversal/shorter',
     '#/code/graph-route-traversal',
+    '#/learn/cs-graphs/cs-graphs-4',
+    '#/experiments/dependencyOrder/from/n-cs-graphs-4',
+    '#/code/project-dependency-order',
     '#/learn/cs-graphs/cs-graphs-5',
     '#/algorithm-workbench/path',
     '#/experiments/huffmanBuild/from/n-cs-information-coding-huffman-merge',
@@ -331,6 +335,39 @@ test('算法路线从队列练习接到图遍历、加权选路和背包，算�
     .steps.find(step => step.id === 'algorithms');
   assert.ok(research.resources.some(([, href]) => href === '#/code/campus-route-costs'));
   assert.match(research.checks.join(' '), /零成本可达、断开终点、并列最优/u);
+});
+
+test('硬件和系统目标路线按课程、流水线实验、编程核对组织实作', () => {
+  const expected = [
+    '#/learn/cs-architecture/cs-architecture-5',
+    '#/experiments/pipelineCycle/from/n-cs-architecture-5',
+    '#/code/audit-cpu-pipeline',
+  ];
+  for (const pathId of ['hardware','systems']) {
+    const path = computerLearningPaths.find(item => item.id === pathId);
+    const step = path.steps.find(item => item.id === 'hardware');
+    const resourceHrefs = step.resources.map(([, href]) => href);
+    assert.deepEqual(resourceHrefs.filter(href => expected.includes(href)), expected);
+    for (const resource of step.resources) assertAction(pathId, resource);
+  }
+});
+
+test('数学支撑和研究目标从解的分类接到消元实验与原方程残差核对', () => {
+  const links = [
+    '#/learn/math-numerical-linear/math-numerical-linear-equations-and-residuals',
+    '#/learn/math-numerical-linear/math-numerical-linear-pivoted-elimination',
+    '#/experiments/gaussianElimination/from/n-math-numerical-linear-pivoted-elimination',
+    '#/code/pivot-linear-system',
+  ];
+  const path = computerLearningPaths.find(item => item.id === 'research');
+  const step = path.steps.find(item => item.id === 'linear-algebra');
+  assert.equal(step.action[1], '#/learn/math-linear/linear-system');
+  assert.deepEqual(step.resources.map(([,href])=>href), links);
+  for (const resource of [step.action, ...step.resources]) assertAction(path.id, resource);
+  assert.ok(computerModuleById.get('linear-algebra').support.some(item =>
+    item.chapterId === 'linear-system' && item.labId === 'gaussianElimination'));
+  assert.ok(computerModuleById.get('scientific-computing').support.some(item =>
+    item.chapterId === 'math-numerical-linear-pivoted-elimination' && item.labId === 'gaussianElimination'));
 });
 
 test('科研目录和目标路线可直接打开新增研究的实验与代码', async () => {

@@ -91,14 +91,15 @@ export const computerLearningPaths = [
   },
   {
     id: 'algorithms', title: '算法与复杂度',
-    outcome: '对照查找、排序和图遍历后，独立完成校园选路和限重工具两项任务。保留实验同组输入、实现结果和至少一个边界反例。',
+    outcome: '对照查找、排序和图遍历后，独立实现任务依赖检查、校园选路和限重挑选。保留实验同组输入、实现结果和至少一个边界反例。',
     steps: [
       checkpoint('foundations', '在编辑器保存、运行并核对一份小程序。'),
       checkpoint('programming', '写出能处理空输入与边界条件的函数。'),
-      checkpoint('discrete', '用不变式和图描述状态及边。'),
+      checkpoint('discrete', '用有向边画出必须先做的任务和后续任务，逐条核对箭头方向。',
+        ['先学怎样用图表达关系', '#/learn/math-discrete/discrete-graphs']),
       {
         id: 'algorithms', title: '从算法对照到独立实现',
-        deliverable: '核对查找与稳定排序，再用队列和递归搜索同一张图。用实验输入检验无权图的访问顺序、校园图的选路指标和限重工具的最大价值。',
+        deliverable: '核对查找与稳定排序，再用队列和递归搜索同一张图。对照实验和代码复算图的访问顺序、任务依赖检查、带权路线和限重挑选。',
         action: ['逐帧对照查找', '#/algorithm-workbench/search'],
         resources: [
           ['逐帧对照插入排序与归并', '#/algorithm-workbench/sort'],
@@ -114,6 +115,9 @@ export const computerLearningPaths = [
           ['学习深度搜索怎样进入分支并回退', '#/learn/cs-graphs/cs-graphs-3'],
           ['观察两种图搜索的检查过程', '#/computer-visual/traversal/shorter'],
           ['对照实现两种图搜索', '#/code/graph-route-traversal'],
+          ['学习入度如何决定任务顺序', '#/learn/cs-graphs/cs-graphs-4'],
+          ['逐轮检查哪些任务可执行', '#/experiments/dependencyOrder/from/n-cs-graphs-4'],
+          ['编写项目依赖检查函数', '#/code/project-dependency-order'],
           ['学习带权路网中的暂定距离', '#/learn/cs-graphs/cs-graphs-5'],
           ['在同一张图上比较两种选路目标', '#/algorithm-workbench/path'],
           ['计算校园小车的两项指标', '#/code/campus-route-costs'],
@@ -129,6 +133,7 @@ export const computerLearningPaths = [
           '核对同优先级任务的出队次序，并指出取出堆顶后与哪个孩子交换。',
           '删除一个冲突键后仍能查找后项。写入同一个键时，核对是否更新了原槽。',
           '默认巡检图中，BFS 和 DFS 分别经过 2 条和 5 条边到达目标。断开目标后，两种实现都应保留检查顺序，并返回空路线。',
+          '逐条验算实验返回的任务顺序。换成有向环后，对照代码的完成顺序、阻塞任务和闭合环，检查下游任务是否被正确排除在环之外。',
           '默认校园图的最少道路为 2，最低成本为 7。断开终点时两项均为 null，有零成本路线时最低成本为 0。',
           '录入 4:7、3:6、2:4 和容量 5，穷举、状态表与代码均应得到 10。录入单件 2:5、容量 4，代码应返回 5。',
           '记录候选数和更新格数的口径，并说明容量 W 与其二进制位数的关系。',
@@ -174,7 +179,16 @@ export const computerLearningPaths = [
     steps: [
       checkpoint('foundations', '从目录找到文件，用浏览器或终端观察输出。'),
       checkpoint('programming', '追踪函数、参数与返回值。'),
-      checkpoint('hardware', '读懂二进制、寄存器与指令。'),
+      {
+        ...checkpoint('hardware', '读懂寄存器与指令，逐拍分开处理器内部的取指、执行与访存。',
+          ['学习程序计数器与指令执行', '#/learn/cs-architecture/cs-architecture-2']),
+        resources: [
+          ['阅读五级流水线与转发', '#/learn/cs-architecture/cs-architecture-5'],
+          ['逐拍核对指令流水线', '#/experiments/pipelineCycle/from/n-cs-architecture-5'],
+          ['编写指令流水线核对函数', '#/code/audit-cpu-pipeline'],
+        ],
+        checks: ['固定依赖程序，记录转发开启与关闭时的 9 拍、12 拍。标出等待发生在哪一级，再进入下一步观察操作系统如何调度任务。'],
+      },
       {
         id: 'systems', title: '追踪地址转换与调度',
         deliverable: '用访问日志解释地址转换与缺页，再用调度事件区分就绪等待和设备阻塞。',
@@ -220,15 +234,19 @@ export const computerLearningPaths = [
       checkpoint('programming', '写出输入、计算、输出三个阶段。'),
       {
         id: 'hardware',
-        deliverable: '沿一位加法追到定点存储。记录同一位串的两种解释、进位与溢出的差异，以及采样记录的边界样例。',
+        deliverable: '沿一位加法追到定点存储和指令执行。记录同一位串的两种解释、采样记录的边界值，以及读取指令把数值交给后续计算的周期。',
         action: ['学习机器整数与定点表示', '#/learn/cs-machine-numbers/cs-machine-numbers-interpret-bits'],
         resources: [
           ['选学计算机系统实验系列', '#/computer-visual/series/systems'],
           ['改变门电路输入', '#/experiments/gates/from/n-cs-machine-numbers-carry-and-overflow'],
           ['比较舍入边界', '#/experiments/floatRounding/from/n-cs-machine-numbers-fixed-point'],
           ['复跑定点编码', '#/code/quantize-sensor-reading'],
+          ['学习取指、访存和写回怎样重叠', '#/learn/cs-architecture/cs-architecture-5'],
+          ['对照分支冲刷与共享端口', '#/experiments/pipelineCycle/from/n-cs-architecture-5'],
+          ['用代码复算停顿与退休', '#/code/audit-cpu-pipeline'],
         ],
-        checks: ['四位 0111 + 0001 写回 1000，C=0 且 V=1。', '用相同 8 位、4 小数位格式比较恰好最低端点和越界后夹取的饱和标志。'],
+        checks: ['四位 0111 + 0001 写回 1000，C=0 且 V=1。', '用相同 8 位、4 小数位格式比较恰好最低端点和越界后夹取的饱和标志。',
+          '切到实际跳转的分支。核对 11 拍、一次数据停顿、两条错误路径指令作废，再用代码复算最终四条退休指令。'],
       },
       checkpoint('systems', '说明定时、缓冲和程序运行如何配合。'),
       {
@@ -498,7 +516,18 @@ export const computerLearningPaths = [
       checkpoint('programming', '写出可重跑的数据处理过程。'),
       checkpoint('discrete', '说明比较基线的状态结构与约束。'),
       checkpoint('algorithms', '选择一个可观察、可复查的技术问题。'),
-      checkpoint('linear-algebra', '读懂特征和测量向量。'),
+      {
+        ...checkpoint('linear-algebra', '用矩阵和向量表达两条观测关系，对同一输入比较两种消元策略，再代回原方程写下逐行偏差。',
+          ['从方程组的三种解情况开始', '#/learn/math-linear/linear-system']),
+        resources: [
+          ['学习怎样验算原方程残差', '#/learn/math-numerical-linear/math-numerical-linear-equations-and-residuals'],
+          ['理解主元的选择与回代', '#/learn/math-numerical-linear/math-numerical-linear-pivoted-elimination'],
+          ['逐步比较两种主元策略', '#/experiments/gaussianElimination/from/n-math-numerical-linear-pivoted-elimination'],
+          ['编写消元与残差核对函数', '#/code/pivot-linear-system'],
+        ],
+        checks: ['对同一组方程，保存两个候选解和原方程的最大绝对残差 0.01 与 0.0001。',
+          '复算一组重复约束和一组矛盾约束，在记录里区分无穷多解与无解。'],
+      },
       checkpoint('calculus', '辨认变化率和近似条件。'),
       checkpoint('probability', '为重复测量定义波动和统计口径。'),
       checkpoint('data', '记录观测单位与保存结构。'),

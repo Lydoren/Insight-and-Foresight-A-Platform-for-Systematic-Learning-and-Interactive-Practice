@@ -1,9 +1,26 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  addTypingResult, measureTyping, nextTypingDrill,
+  addTypingResult, measureTyping, nextTypingDrill, typingKeyGuidance, typingKeyRows,
   normalizeStudioState, projectAcceptanceText, projectSteps, typingDrills,
 } from '../src/tools/computer-studio.js';
+
+test('四练所用字符都能定位，Shift 按既有键位选择另一只手', () => {
+  for (const { target } of typingDrills) {
+    for (const char of target) {
+      const guide = typingKeyGuidance(char);
+      assert.ok(guide, char);
+      assert.ok(typingKeyRows.flat().includes(guide.key), char);
+    }
+  }
+  assert.deepEqual(typingKeyGuidance('F'),{key:'f',label:'F',finger:'左手食指',modifier:'ShiftRight'});
+  assert.deepEqual(typingKeyGuidance('J'),{key:'j',label:'J',finger:'右手食指',modifier:'ShiftLeft'});
+  assert.equal(typingKeyGuidance('{').key,'[');
+  assert.equal(typingKeyGuidance('"').key,"'");
+  assert.equal(typingKeyGuidance('\n').key,'Enter');
+  assert.equal(typingKeyGuidance(' ').key,'Space');
+  assert.equal(typingKeyGuidance('中'),null);
+});
 
 test('打字准确率逐字符比较，保留空白、大小写和标点', () => {
   assert.deepEqual(measureTyping('a;\n终', 'A;\n终', 6000),

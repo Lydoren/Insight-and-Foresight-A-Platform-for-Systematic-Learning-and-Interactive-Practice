@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { computerVisualCatalogueHref, normalizeComputerVisualQuery, readComputerVisualCatalogue } from '../src/tools/computer-visual-route.js';
 
 const base = '#/computer-visual/catalogue';
-const defaultState = { topic: 'all', query: '', codeOnly: false };
+const defaultState = { topic: 'all', query: '', codeOnly: false, page: 0 };
 const readHref = href => readComputerVisualCatalogue(href.slice(base.length).split('/').filter(Boolean));
 
 test('实验目录旧分类书签保留，默认目录省略 all', () => {
@@ -18,7 +18,7 @@ test('实验目录旧分类书签保留，默认目录省略 all', () => {
 });
 
 test('带代码与查询合用时按固定顺序编码，支持中文、空格和路径保留字符', () => {
-  const state = { topic: 'algorithm', query: '排序 / 3D? # + 50%', codeOnly: true };
+  const state = { topic: 'algorithm', query: '排序 / 3D? # + 50%', codeOnly: true, page: 0 };
   const keyword = encodeURIComponent(state.query);
   const href = base + '/algorithm/code/q/' + keyword;
   assert.equal(computerVisualCatalogueHref(state), href);
@@ -36,13 +36,38 @@ test('带代码与查询合用时按固定顺序编码，支持中文、空格�
 test('未知专题、无效转义和截断的查询不会阻止打开目录', () => {
   assert.deepEqual(readComputerVisualCatalogue(['unknown']), defaultState);
   assert.deepEqual(readComputerVisualCatalogue(['algorithm', 'code', 'q', '%E4%B8']), {
-    topic: 'algorithm', query: '', codeOnly: true,
+    topic: 'algorithm', query: '', codeOnly: true, page: 0,
   });
   assert.deepEqual(readComputerVisualCatalogue(['systems', 'q']), {
-    topic: 'systems', query: '', codeOnly: false,
+    topic: 'systems', query: '', codeOnly: false, page: 0,
   });
   assert.deepEqual(readComputerVisualCatalogue(null), defaultState);
   assert.equal(computerVisualCatalogueHref({ topic: 'topic/../code', codeOnly: 'false' }), base);
+});
+
+test('翻页地址携带全部已启用条件并与第一页旧地址兼容', () => {
+  const state = { topic:'algorithm', query:'排序 / 3D? # + 50%', codeOnly:true, page:1 };
+  const keyword = encodeURIComponent(state.query);
+  const firstPage = base + '/algorithm/code/q/' + keyword;
+  assert.equal(computerVisualCatalogueHref(state), firstPage + '/page/2');
+  assert.deepEqual(readHref(firstPage + '/page/2'),state);
+  assert.deepEqual(readHref(base + '/algorithm/page/2/q/' + keyword + '/code'),state);
+  assert.equal(computerVisualCatalogueHref({...state,page:0}),firstPage);
+  assert.deepEqual(readHref(firstPage + '/page/1'),{...state,page:0});
+  assert.equal(computerVisualCatalogueHref({page:1}),base + '/all/page/2');
+  assert.deepEqual(readHref(base + '/page/2'),{...defaultState,page:1});
+  assert.deepEqual(readHref(base + '/q/page/page/3'),{...defaultState,query:'page',page:2});
+});
+
+test('无效页码按第一页处理，保留原专题、检索词和代码过滤', () => {
+  const state = { ...defaultState,topic:'systems',query:'缓存',codeOnly:true };
+  for (const page of ['0','02','-2','2.5','2e0','%32','9007199254740992','NaN','2\n']) {
+    assert.deepEqual(readComputerVisualCatalogue(['systems','page',page,'q',encodeURIComponent(state.query),'code']),state);
+  }
+  assert.deepEqual(readComputerVisualCatalogue(['systems','page','q',encodeURIComponent(state.query),'code']),state);
+  for (const page of [-1,0.25,'2',Infinity,Number.MAX_SAFE_INTEGER]) {
+    assert.equal(computerVisualCatalogueHref({...state,page}),computerVisualCatalogueHref(state));
+  }
 });
 
 test('查询上限与浏览器字段一致，截断后不会留下半个 Unicode 字符', () => {

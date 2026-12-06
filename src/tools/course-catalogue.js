@@ -15,6 +15,8 @@ const directionDesign = [
 ];
 
 export const catalogueDirections = [all,...directionDesign];
+export const courseCatalogueQueryLimit = 100;
+const catalogueHref = '#/computer/catalogue';
 const subjects = { cs:'', math:'数学支撑', physics:'硬件支撑', data:'数据与模型支撑' };
 const subjectDirection = { math:'math', physics:'core', data:'research' };
 const coursesById = new Map(computerGraphCourses.map(course => [course.id,course]));
@@ -93,6 +95,47 @@ export const courseCatalogueEntries = orderedCourses().map(course => {
 
 export function catalogueDirection(value) {
   return directionById.get(value) ?? all;
+}
+
+export function normalizeCourseCatalogueBrowse(raw = {}) {
+  const {direction,query,page} = raw ?? {};
+  const cleaned = typeof query === 'string' ? query.replace(/[\u0000-\u001f\u007f\uD800-\uDFFF]/gu,' ').trim() : '';
+  return {
+    direction:catalogueDirection(direction).id,
+    query:cleaned.slice(0,courseCatalogueQueryLimit).replace(/[\uD800-\uDBFF]$/u,'').trimEnd(),
+    page:Number.isSafeInteger(page) && page >= 0 && page < Number.MAX_SAFE_INTEGER ? page : 0,
+  };
+}
+
+export function courseCatalogueHref(raw = {}) {
+  const {direction,query,page} = normalizeCourseCatalogueBrowse(raw);
+  if (direction === 'all' && !query && page === 0) return catalogueHref;
+  return catalogueHref + '/' + direction + (query ? '/q/' + encodeURIComponent(query) : '')
+    + (page ? '/page/' + (page+1) : '');
+}
+
+export function readCourseCatalogue(segments = []) {
+  if (!Array.isArray(segments)) return normalizeCourseCatalogueBrowse();
+  const firstIsOption = segments[0] === 'q' || segments[0] === 'page';
+  const raw = { direction:firstIsOption ? 'all' : segments[0] };
+  const options = firstIsOption ? segments : segments.slice(1);
+  const seen = new Set();
+  for (let index=0;index<options.length;index+=2) {
+    const key = options[index];
+    const value = options[index+1];
+    if (seen.has(key) || typeof value !== 'string' || value.includes('/')) return normalizeCourseCatalogueBrowse();
+    seen.add(key);
+    if (key === 'q') {
+      if (value.length > courseCatalogueQueryLimit*12) continue;
+      try { raw.query = decodeURIComponent(value); } catch { raw.query = ''; }
+    } else if (key === 'page') {
+      if (/^[1-9]\d*$/u.test(value)) {
+        const number = Number(value);
+        if (Number.isSafeInteger(number)) raw.page = number-1;
+      }
+    } else return normalizeCourseCatalogueBrowse();
+  }
+  return normalizeCourseCatalogueBrowse(raw);
 }
 
 export function findCatalogueCourses(directionId='all', query='') {

@@ -20,7 +20,7 @@ const curatedTopics = {
   spatial:['affine2D','spatial-computing','vector','matrix','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'],
   research:['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','pca','trainingImputer','bootstrap','confidence','priorShift'],
 };
-const catalogueChapters = {groupedValidation:'validation-folds'};
+const catalogueChapters = {groupedValidation:'validation-folds', gaussianElimination:'math-numerical-linear-pivoted-elimination'};
 const topicSearchTerms = {
   algorithm:'算法可视化',
   research:'科研实验 科研向',
@@ -29,7 +29,7 @@ const topicSearchTerms = {
 const supportingExperiments = {
   circuit:'systems', rc:'systems', twoPointCalibration:'systems', windowSpectrum:'systems', lineReflection:'systems', cableEcho:'systems',
   countingProducts:'math', matrix:'math', derivative:'math', function:'math', projection:'math',
-  taylor:'math', descent:'math', leastSquares:'math', surfaceGradient:'math', nodeInterpolation:'math',
+  taylor:'math', descent:'math', leastSquares:'math', surfaceGradient:'math', nodeInterpolation:'math', gaussianElimination:'math',
   onlineVariance:'build', groupedValidation:'build',
 };
 const startLabs = new Set(['textBytes','terminalFiles','studyMinutes','sliding']);
@@ -37,7 +37,7 @@ const systemLabs = new Set(['cacheAddress','gates','instruction','paging','pipel
   'deadlockBench','embeddedSampling','prefixForwarding','queueFeedback','lostUpdate','parallelReduction',
   'distributedQuorum','replicaRead','reportSave','journalingRecovery','floatRounding']);
 const buildLabs = new Set(['pointingTargets','queryPlan','externalMerge','stateWorkflow','imageConvolution','affine2D','triangleRaster','depthBuffer','diffuseLighting','hash','eventDeduplication','compilerTrace','transactionReplay','sqlWorkbench','gitMerge']);
-const starterOrder = ['textBytes','terminalFiles','studyMinutes','binary','gates','cacheAddress','matrix','ruleInference','stateWorkflow','switchLearning','dnsCache','instruction','scheduler','virtualMemoryTrace','reportSave','sqlWorkbench','transactionReplay','gitMerge','compilerTrace','sort','intervalMerge','searchBenchmark','priorityQueue','hash','hashIndex','kmeans','thresholdEvaluation','circuit','queryPlan','taylor'];
+const starterOrder = ['textBytes','terminalFiles','studyMinutes','binary','gates','pipelineCycle','cacheAddress','matrix','gaussianElimination','ruleInference','stateWorkflow','switchLearning','dnsCache','instruction','scheduler','virtualMemoryTrace','reportSave','sqlWorkbench','transactionReplay','gitMerge','compilerTrace','sort','dependencyOrder','intervalMerge','searchBenchmark','priorityQueue','hash','hashIndex','kmeans','thresholdEvaluation','circuit','queryPlan','taylor'];
 const labRoute = href => href?.split('/').slice(0,3).join('/');
 
 function linkedCodingExercise(observation) {
@@ -70,6 +70,7 @@ export const spatialExperiment = Object.freeze({
   description:'空间计算实验室 计算机图形学基础 沿坐标空间追踪一个顶点 二维／三维空间 空间三维 3D 2D 坐标 透视 正交 投影 矩阵 相机 '+(spatialCode?.title??''),
   observation:'#/spatial-computing',
   chapter:'#/learn/cs-graphics/cs-graphics-coordinate-spaces',
+  graph:'#/map/node/n-cs-graphics-coordinate-spaces',
   practice:'#/practice/concept/n-cs-graphics-coordinate-spaces',
   code:spatialCode?'#/code/'+spatialCode.id:null,
 });
@@ -89,6 +90,7 @@ const aliases = {
   terminalFiles:'终端 命令行 文件列表 工作目录 文件后缀 相对路径 绝对路径 引号 学习记录 PowerShell Bash Get-Location Get-ChildItem Set-Location Get-Content pwd ls cd cat',
   studyMinutes:'第一段代码 零基础 入门 逐行执行 变量 循环 条件 分支 累计 求和 学习用时 伪代码 JavaScript Python',
   intervalMerge:'区间合并 半开区间 设备预约 累计占用 重叠分钟 时间轴 排序 扫描 interval merge',
+  dependencyOrder:'拓扑排序 拓扑序 任务依赖 有向无环图 DAG 入度 零入度 环路 环见证 循环依赖 阻塞 Kahn topological sort',
   cableEcho:'TDR 时域反射 传输线 电缆 同轴 线缆 回波 开路 短路 端接 匹配 反射系数 示波器 电压 时延 线速 GPIO 传感器验收',
   kmeans:'K-means kmeans 无监督学习 聚类迭代 最近质心 簇内平方和 SSE 初始质心 分配 更新 空簇',
   binary:'binary search 有序数组 查找首个位置', sort:'sorting 排序稳定性 比较次数',
@@ -103,10 +105,12 @@ const aliases = {
   bfs:'BFS 广搜 图搜索 无权最短路径 FIFO', dfs:'DFS 深搜 图搜索 回溯 LIFO',
   dfsTimeline:'DFS 图搜索 回溯 时间戳', routingDijkstra:'Dijkstra 图搜索 最短路',
   cacheAddress:'CPU cache 地址分解 缓存命中 缓存替换',
+  pipelineCycle:'CPU instruction pipeline forwarding CPU流水线 指令流水线 五级流水线 取指译码 转发 数据冒险 RAW 读后即用 load-use 端口冲突 分支冲刷 退休 CPI IF ID EX MEM WB',
   paging:'virtual memory 页表 虚拟内存',
   scheduler:'CPU scheduling 进程调度 事件回放 时间片 轮转 RR FCFS 先来先服务 甘特图 就绪队列 就绪等待 I/O IO 阻塞 唤醒 首次响应 周转 操作系统',
   gates:'logic gates 数字电路 逻辑运算', queryPlan:'SQL explain 索引 执行计划',
   matrix:'linear algebra 线性代数 图形变换', affine2D:'affine 仿射 齐次坐标 旋转 缩放 平移 矩阵 顺序',
+  gaussianElimination:'Gaussian elimination partial pivoting linear system 高斯消元 部分主元 换行 增广矩阵 消元倍数 回代 方程组 原方程残差 前向误差 有限精度 多解 无解',
   triangleRaster:'rasterization 栅格化 光栅化 图形渲染 三角形 像素覆盖',
   depthBuffer:'depth buffer Z-buffer 深度缓冲 深度测试 三维遮挡 绘制顺序 片元 等深 光栅化 可见性 正交相机',
   diffuseLighting:'Lambert diffuse lighting Lambertian 漫反射 朗伯 光源 法线 点积 余弦 线性光量 sRGB 三维光照',
@@ -151,6 +155,7 @@ export function availableComputerExperiments() {
       return {
         id, label:item.label, topic, extraTopics, title, course, intro, concept, description, observation,
         chapter:anchor?'#/learn/'+anchor.course.id+'/'+anchor.chapter.id:null,
+        graph:concept&&computerKnowledgeIds.has(concept)?'#/map/node/'+concept:null,
         practice:concept?'#/practice/concept/'+concept:null,
         code:exercise?'#/code/'+exercise.id:null,
       };

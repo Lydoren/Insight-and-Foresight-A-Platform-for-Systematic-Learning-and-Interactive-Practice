@@ -1,0 +1,110 @@
+.research-experiment-index {
+  --rei-ink: #17344b;
+  --rei-rule: #dfc495;
+  --rei-paper: #fff9ee;
+  margin-block: 10px 14px;
+  min-width: 0;
+  border: 1px solid var(--rei-rule);
+  border-radius: 12px;
+  background: var(--rei-paper);
+  color: var(--rei-ink);
+}
+
+.research-experiment-index > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 6px 13px;
+  border-radius: inherit;
+  background: linear-gradient(115deg, #fdf2dc, #fffaf1 57%);
+  font-size: clamp(16px, 1.4vw, 19px);
+  cursor: pointer;
+  list-style: none;
+}
+
+.research-experiment-index > summary::-webkit-details-marker { display: none; }
+.research-experiment-index > summary:hover { background: #f8e8c9; }
+.research-experiment-index[open] > summary { border-radius: 11px 11px 0 0; }
+.research-experiment-index > summary .illustrated-icon { width: 30px; height: 30px; flex: none; }
+.research-experiment-index .rei-summary-directions {
+  display: flex;
+  margin-inline-start: auto;
+  color: #34536a;
+  font-size: 15px;
+}
+.research-experiment-index .rei-summary-directions > span { padding-inline: 10px; }
+.research-experiment-index .rei-summary-directions > span + span { border-inline-start: 1px solid #dcc9a9; }
+.research-experiment-index > summary .rei-arrow {
+  width: 18px;
+  height: 18px;
+  margin-inline-start: 4px;
+  transform: rotate(90deg);
+  flex: none;
+}
+.research-experiment-index[open] > summary .rei-arrow { transform: rotate(-90deg); }
+
+.research-experiment-index .rei-panel { padding: 10px; border-top: 1px solid var(--rei-rule); }
+.research-experiment-index .rei-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.research-experiment-index .rei-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #ebd8b8;
+  border-radius: 10px;
+  background: #fffdf7;
+}
+.research-experiment-index .rei-card > header { display: flex; align-items: center; gap: 7px; }
+.research-experiment-index .rei-card .illustrated-icon { width: 29px; height: 29px; flex: none; }
+.research-experiment-index .rei-card h3 { margin: 0; font-size: 17px; line-height: 1.4; }
+.research-experiment-index .rei-card p { margin: 0 0 auto; color: #3e5261; font-size: 15px; line-height: 1.55; }
+.research-experiment-index .rei-card nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.research-experiment-index .rei-card nav a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 3px 2px;
+  border: 1px solid #dfc495;
+  border-radius: 7px;
+  background: #fff5df;
+  color: var(--rei-ink);
+  text-align: center;
+  font-size: 15px;
+  font-weight: 670;
+}
+.research-experiment-index .rei-card nav a:hover { background: #f8dfad; }
+.research-experiment-index :is(.rei-route,.rei-template) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  color: #214f6c;
+  font-size: 15px;
+  font-weight: 650;
+}
+.research-experiment-index :is(.rei-route,.rei-template):hover { text-decoration: underline; text-underline-offset: 3px; }
+.research-experiment-index .rei-route { align-self: flex-start; }
+.research-experiment-index .rei-template { margin: 4px 2px 0; }
+.research-experiment-index :is(.rei-route,.rei-template) .icon { width: 16px; height: 16px; margin: 0; flex: none; }
+.research-experiment-index :is(summary,a):focus-visible { outline: 2px solid #96520c; outline-offset: 2px; }
+
+@media (min-width: 1200px) {
+  .research-experiment-index .rei-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 1000px) {
+  .research-experiment-index .rei-summary-directions { display: none; }
+  .research-experiment-index > summary .rei-arrow { margin-inline-start: auto; }
+}
+@media (max-width: 760px) {
+  .research-experiment-index .rei-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .research-experiment-index .rei-grid { grid-template-columns: minmax(0, 1fr); }
+}

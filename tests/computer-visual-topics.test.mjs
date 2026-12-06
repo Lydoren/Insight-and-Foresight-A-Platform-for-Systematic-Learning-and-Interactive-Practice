@@ -71,7 +71,17 @@ test('实验代码链接指向实际题目，筛选与专题、搜索可共同�
   assert.deepEqual(matching('research','PCA 协方差 重建误差'),[['pca','#/code/sensor-pca-reconstruction']]);
   assert.deepEqual(matching('systems','fsync 目录同步'),[['reportSave','#/code/report-save-recovery']]);
   assert.equal(entries.find(entry=>entry.id==='reportSave').observation,'#/experiments/reportSave/from/n-cs-file-systems-cache-and-flush');
+  assert.deepEqual(matching('systems','流水线 读后即用'),[['pipelineCycle','#/code/audit-cpu-pipeline']]);
+  assert.equal(entries.find(entry=>entry.id==='pipelineCycle').observation,'#/experiments/pipelineCycle/from/n-cs-architecture-5');
+  assert.deepEqual(matching('math','部分主元 原方程残差'),[['gaussianElimination','#/code/pivot-linear-system']]);
+  const elimination = entries.find(entry=>entry.id==='gaussianElimination');
+  assert.equal(elimination.observation,'#/experiments/gaussianElimination/from/n-math-numerical-linear-pivoted-elimination');
+  assert.equal(elimination.chapter,'#/learn/math-numerical-linear/math-numerical-linear-pivoted-elimination');
   assert.deepEqual(matching('algorithm','稳定性'),[['sort','#/code/stable-work-order']]);
+  assert.deepEqual(matching('algorithm','拓扑排序 环见证'),[['dependencyOrder','#/code/project-dependency-order']]);
+  const dependency = entries.find(entry=>entry.id==='dependencyOrder');
+  assert.equal(dependency.observation,'#/experiments/dependencyOrder/from/n-cs-graphs-4');
+  assert.equal(dependency.chapter,'#/learn/cs-graphs/cs-graphs-4');
   assert.deepEqual(matching('algorithm','有序数组'),[['binary','#/code/first-sensor-reading']]);
   assert.deepEqual(matching('start','UTF8'),[['textBytes','#/code/utf8-byte-budget']]);
   const [terminal] = filterComputerExperiments(entries,'start','PowerShell 引号');

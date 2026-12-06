@@ -21,25 +21,38 @@ function decodeQuery(value) {
   }
 }
 
+function decodePage(value) {
+  const number = typeof value === 'string' && value.length <= 16 ? Number(value) : 0;
+  return Number.isSafeInteger(number) && number > 0 && String(number) === value ? number-1 : null;
+}
+
 export function readComputerVisualCatalogue(segments = []) {
   const [leading, ...rest] = Array.isArray(segments) ? segments : [];
-  const options = leading === 'code' || leading === 'q' ? [leading, ...rest] : rest;
-  const state = { topic: catalogueTopic(leading), query: '', codeOnly: false };
+  const options = ['code','q','page'].includes(leading) ? [leading, ...rest] : rest;
+  const state = { topic: catalogueTopic(leading), query: '', codeOnly: false, page: 0 };
   for (let index = 0; index < options.length; index += 1) {
-    if (options[index] === 'code') state.codeOnly = true;
-    if (options[index] === 'q') {
+    const option = options[index];
+    if (option === 'code') {
+      state.codeOnly = true;
+    } else if (option === 'q') {
       state.query = decodeQuery(options[index + 1]);
       index += 1;
+    } else if (option === 'page') {
+      const page = decodePage(options[index + 1]);
+      state.page = page ?? 0;
+      if (page !== null) index += 1;
     }
   }
   return state;
 }
 
-export function computerVisualCatalogueHref({ topic, query, codeOnly } = {}) {
+export function computerVisualCatalogueHref({ topic, query, codeOnly, page } = {}) {
   const selected = catalogueTopic(topic);
   const keyword = normalizeComputerVisualQuery(query);
   const withCode = codeOnly === true;
-  if (selected === 'all' && !keyword && !withCode) return catalogueHref;
+  const hasPage = Number.isSafeInteger(page) && page > 0 && page < Number.MAX_SAFE_INTEGER;
+  if (selected === 'all' && !keyword && !withCode && !hasPage) return catalogueHref;
   return catalogueHref + '/' + selected + (withCode ? '/code' : '')
-    + (keyword ? '/q/' + encodeURIComponent(keyword) : '');
+    + (keyword ? '/q/' + encodeURIComponent(keyword) : '')
+    + (hasPage ? '/page/' + (page+1) : '');
 }

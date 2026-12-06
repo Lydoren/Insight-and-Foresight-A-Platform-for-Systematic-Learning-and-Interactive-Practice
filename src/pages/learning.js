@@ -3,7 +3,7 @@ import {
   learnHref, button, title, pills, crumb, persist, missing, subjectList, getSubject,
 } from '../core/context.js';
 import { chapterConsolidations, coursePaths, courseRouteEntry, stageCourseIds } from '../content/course-paths.js';
-import { courseArt } from '../components/course-art.js';
+import { courseArt, courseObservatoryArt } from '../components/course-art.js';
 import { exerciseSticker } from '../components/exercise-sticker.js';
 import { studiesForCourse } from '../content/studies.js';
 import { extensionForLesson } from '../content/lesson-extensions.js';
@@ -30,6 +30,29 @@ const graphicsNav = {
   'cs-graphics-triangle-rasterization': ['光栅化', 'table'],
   'cs-graphics-depth-and-color': ['深度与颜色', 'layers'],
 };
+
+function readingHeroArt(courseId) {
+  const scene = Object.hasOwn(courseObservatoryArt,courseId) ? courseObservatoryArt[courseId] : null;
+  if (scene) {
+    const [file,width,height] = scene;
+    const network = courseId === 'cs-local-networks';
+    return '<div class="lesson-reading-hero-art lesson-reading-topic-art" aria-hidden="true"><picture>'
+      + (network ? '<source media="(max-width:660px)" srcset="assets/course-switch-observatory-mobile.webp">' : '')
+      + '<img class="lesson-reading-topic-scene" src="assets/' + file + '" width="' + width + '" height="' + height
+      + '" alt="" fetchpriority="high"></picture>'
+      + exerciseSticker(network ? 'try' : 'think','lesson-reading-topic-shiji') + '</div>';
+  }
+  return '<picture class="lesson-reading-hero-art"><source media="(max-width: 660px)" srcset="assets/course-reading-shiji-mobile.webp" width="644" height="414">'
+    + '<img src="assets/course-reading-shiji.webp" width="1440" height="480" alt="" fetchpriority="high"></picture>';
+}
+
+function readingHeroTitle(title) {
+  const [main,detail] = title.split(/：(.+)/u);
+  const segments = main.split(/(?<=、)/u);
+  const heading = segments.map(part => segments.length > 1 && part.length <= 6
+    ? '<span class="lesson-title-segment">' + esc(part) + '</span>' : esc(part)).join('<wbr>');
+  return heading + (detail ? '：<span class="lesson-title-detail">' + esc(detail) + '</span>' : '');
+}
 
 function lessonExtension(unit) {
   if (!unit) return '';
@@ -143,6 +166,7 @@ export function lesson(courseId, chapterId, { recordVisit = false, goalReturn = 
     traceModes[id].chapter === chapter.id || traceModes[id].companionChapters?.includes(chapter.id));
   const isProjection = chapter.id === 'cs-graphics-projection';
   const isSwitchLesson = chapter.id === 'cs-local-networks-switch-learning' && chapter.simulation === 'switchLearning';
+  const standardPage = !isProjection && !isSwitchLesson;
   const graphSearchLink = graphSearchChapters.has(chapter.id)
     ? link('#/computer-visual/traversal/shorter', '并排比较 BFS 与 DFS ' + icon('arrow'), 'text-link') : '';
   const weightedSearchLink = chapter.id === 'cs-graphs-5'
@@ -152,22 +176,41 @@ export function lesson(courseId, chapterId, { recordVisit = false, goalReturn = 
   const chapterMaterials = (chapter.materials || []).filter(({ href, label }) =>
     label && typeof href === 'string' && href.startsWith('#/'));
   const [primaryMaterial] = chapterMaterials;
+  const materialJump = primaryMaterial ? link(primaryMaterial.href, esc(primaryMaterial.label) + ' ' + icon('arrow')) : '';
+  const codeJump = code[0] ? link(code[0].href, '编写本节代码 ' + icon('code','lesson-entry-icon')) : '';
+  const readingJump = '<button type="button" data-lesson-jump="lesson-reading">课程内容</button>';
+  const topicJump = chapter.topics?.length ? '<button type="button" data-lesson-jump="lesson-topics">深入推导</button>' : '';
+  const assignmentJump = assignment ? '<button type="button" data-lesson-jump="lesson-assignment">跨课作业</button>' : '';
+  const workbenchJumps = [
+    modelCase?.chapterId === chapter.id ? link('#/model-check/'+course.subject, '检验本章模型 ' + icon('arrow')) : '',
+    designCase?.chapterId === chapter.id ? link('#/experiment-design/'+course.subject, '比较参数组合 ' + icon('arrow')) : '',
+    traceMode ? link('#/algorithm-workbench/'+traceMode, '逐步对照算法 ' + icon('arrow')) : '',
+    course.id === 'cs-api-delivery' ? link('#/computer-studio/project/service', '操作学习记录接口 ' + icon('arrow')) : '',
+    graphSearchLink, weightedSearchLink, spatialLink,
+  ].join('');
   const lessonJump = '<nav class="lesson-jumps" aria-label="本节导航">'
     + (isProjection ? '<button type="button" data-lesson-jump="lesson-projection">透视推演</button>' : '')
-    + '<button type="button" data-lesson-jump="lesson-reading">课程内容</button>'
+    + readingJump
     + (chapter.simulation ? '<button type="button" data-lesson-jump="lesson-demonstration"'
       + (isSwitchLesson ? ' aria-current="location"' : '') + '>课内推演</button>' : '')
     + (!chapter.simulation && primaryLab ? link(primaryLab.href, '打开关联实验 ' + icon('arrow')) : '')
-    + (primaryMaterial ? link(primaryMaterial.href, esc(primaryMaterial.label) + ' ' + icon('arrow')) : '')
-    + (code.length ? link(code[0].href, '编写本节代码 ' + icon('arrow')) : '')
-    + (chapter.topics?.length ? '<button type="button" data-lesson-jump="lesson-topics">深入推导</button>' : '')
-    + (assignment ? '<button type="button" data-lesson-jump="lesson-assignment">跨课作业</button>' : '')
-    + (modelCase?.chapterId === chapter.id ? link('#/model-check/'+course.subject, '检验本章模型 ' + icon('arrow')) : '')
-    + (designCase?.chapterId === chapter.id ? link('#/experiment-design/'+course.subject, '比较参数组合 ' + icon('arrow')) : '')
-    + (traceMode ? link('#/algorithm-workbench/'+traceMode, '逐步对照算法 ' + icon('arrow')) : '')
-    + (course.id === 'cs-api-delivery' ? link('#/computer-studio/project/service', '操作学习记录接口 ' + icon('arrow')) : '')
-    + graphSearchLink + weightedSearchLink + spatialLink
+    + materialJump + codeJump + topicJump + assignmentJump + workbenchJumps
     + link(practiceHref, '本节练习 ' + icon('arrow')) + '</nav>';
+  const primaryExperiment = chapter.simulation
+    ? '<button type="button" data-lesson-jump="lesson-demonstration">做本章实验 ' + icon('flask','lesson-entry-icon') + '</button>'
+    : primaryLab ? link(primaryLab.href, '打开关联实验 ' + icon('flask','lesson-entry-icon')) : '';
+  const chapterPractice = chapterQuestion ? link(practiceHref, '做本章习题 ' + icon('arrow')) : '';
+  const primaryJump = materialJump || primaryExperiment || chapterPractice || codeJump;
+  const graphJump = concepts.length ? link('#/map/node/' + concepts[0].id, '查看知识图谱 ' + icon('graph','lesson-entry-icon')) : '';
+  const moreJumps = (primaryJump === primaryExperiment ? '' : primaryExperiment) + topicJump + assignmentJump + workbenchJumps
+    + (primaryJump === chapterPractice ? '' : chapterPractice)
+    + (chapter.simulation && primaryLab ? link(primaryLab.href, '单独打开实验 ' + icon('arrow')) : '')
+    + additionalLabs.map(({ href, label }) => link(href, esc(label) + ' ' + icon('arrow'))).join('')
+    + code.slice(1).map(({ href, label }) => link(href, esc(label) + ' ' + icon('arrow'))).join('');
+  const quickJumps = primaryJump || graphJump ? '<nav class="lesson-jumps" aria-label="本节动手入口">'
+    + '<div class="lesson-quick-actions"><h2>动手学习</h2>' + primaryJump + (primaryJump === codeJump ? '' : codeJump) + graphJump + '</div>'
+    + (moreJumps ? '<details class="lesson-more-jumps"><summary>更多本节资源</summary><div>'
+      + readingJump + moreJumps + '</div></details>' : '') + '</nav>' : '';
   const demonstration = chapter.simulation ? '<section class="lesson-demonstration" aria-labelledby="lesson-demonstration">'
     + '<header><h2 id="lesson-demonstration" tabindex="-1">课内推演</h2>'
     + '<div class="lesson-demo-actions">'
@@ -190,10 +233,10 @@ export function lesson(courseId, chapterId, { recordVisit = false, goalReturn = 
       + '<div class="button-row">' + materialLinks.join('') + '</div></section>'
     : '';
   const readingBlock = '<div class="lesson-reading" id="lesson-reading" tabindex="-1" aria-label="课程内容">'
-    + (isSwitchLesson ? '<h2>课程内容</h2>' : '')
+    + (isProjection ? '' : '<h2>课程内容</h2>')
     + (isProjection ? '<h2>透视除法</h2><div class="projection-reading-layout"><div>' + reading + '</div>' + formula + '</div>'
       : (hasInstrument ? formula : '') + reading) + materials + '</div>';
-  const closeOutline = isSwitchLesson && globalThis.matchMedia?.('(max-width: 820px)').matches;
+  const closeOutline = !isProjection && globalThis.matchMedia?.(standardPage ? '(max-width: 900px)' : '(max-width: 820px)').matches;
   const outline = '<aside class="outline"><details class="lesson-chapter-menu"' + (closeOutline ? '' : ' open') + '>'
     + '<summary class="lesson-series"><span><span class="lesson-series-title">' + esc(course.title) + '</span>'
     + (isSwitchLesson ? '<span class="lesson-switch-outline-label"> · 课程目录</span>' : '')
@@ -221,15 +264,16 @@ export function lesson(courseId, chapterId, { recordVisit = false, goalReturn = 
   const notes = '<label for="lesson-note">记录自己的理解</label><textarea class="note-field" id="lesson-note" '
     + 'placeholder="写下理解、疑问或一个新的例子…">' + esc(state.notes[key] || '') + '</textarea>'
     + button('save-note', icon('save') + '保存笔记', 'primary', 'data-key="' + esc(key) + '"');
-  const hero = '<header class="lesson-observatory-hero' + (isProjection ? ' lesson-observatory-projection-hero' : '') + '">'
+  const heading = standardPage ? readingHeroTitle(chapter.title) : esc(chapter.title);
+  const hero = '<header class="lesson-observatory-hero ' + (isProjection ? 'lesson-observatory-projection-hero' : 'lesson-reading-hero') + '">'
     + '<div class="lesson-observatory-heading">'
     + crumb([['课程路线', '#/computer'], [course.title, learnHref(course.id, chapters[0].id)]])
-    + '<h1>' + esc(chapter.title) + '</h1>'
+    + '<h1>' + heading + '</h1>'
     + (isProjection ? '<p>同一个横向坐标，离相机越远，投影越靠近中心。</p>' : '')
     + '</div>' + (isProjection ? '<div class="lesson-projection-visual" aria-hidden="true">'
       + '<img src="assets/shiji-projection-observatory.webp" class="lesson-observatory-art" width="766" height="318" alt="">'
       + exerciseSticker('think', 'lesson-projection-mascot') + '</div>'
-      : '<div class="lesson-observatory-course-art" aria-hidden="true">' + courseArt(course.id) + '</div>') + '</header>';
+      : readingHeroArt(course.id)) + '</header>';
   const switchBreadcrumb = isSwitchLesson ? crumb([['课程路线', '#/computer'], ['计算机网络', '#/computer/networks'],
     [course.title, learnHref(course.id, chapters[0].id)]]) : '';
   const switchHero = isSwitchLesson ? '<header class="lesson-switch-hero"><div><h1>' + esc(chapter.title)
@@ -249,11 +293,13 @@ export function lesson(courseId, chapterId, { recordVisit = false, goalReturn = 
     + '</section>' + (isProjection ? projectionFeedback() : '');
   return '<div class="page wide learning-v2 lesson-page lesson-observatory' + (isProjection ? ' lesson-projection' : '')
     + (hasInstrument ? ' lesson-instrument' : '') + (isSwitchLesson ? ' lesson-switch-page' : '')
+    + (standardPage ? ' lesson-standard-page' : '')
     + ' subject-' + esc(course.subject) + '" ' + subjectTheme(course.subject) + '>'
-    + (isSwitchLesson ? switchBreadcrumb : hero)
+    + (isSwitchLesson ? switchBreadcrumb : isProjection ? hero : '')
     + '<div class="learning-layout' + (isSwitchLesson ? ' lesson-switch-workspace' : '') + '">' + outline
+    + (standardPage ? '<div class="lesson-opening">' + hero + quickJumps + '</div>' : '')
     + switchHero + '<article class="lesson-main"' + (isProjection ? ' data-projection-lesson' : '') + '>'
-    + (isProjection ? projectionLesson() : lessonJump)
+    + (isProjection ? projectionLesson() : isSwitchLesson ? lessonJump : '')
     + (isSwitchLesson ? '<p class="lesson-switch-statement">交换机先把帧的源地址和入口端口记入转发表，再查找目的地址，决定把帧从哪个端口送出。</p>' : '')
     + (hasInstrument || isSwitchLesson ? '' : readingBlock)
     + (hasInstrument || isProjection || isSwitchLesson ? '' : formula)
@@ -261,7 +307,8 @@ export function lesson(courseId, chapterId, { recordVisit = false, goalReturn = 
     + (chapter.simulation === 'sliding' ? '<p class="lesson-simulation-context">切换窗口时，检查当前和是否始终等于窗口内数值的总和。</p>' : '')
     + (chapter.simulation === 'split' ? '<p class="lesson-simulation-context">此实验比较随机留出与按时间留出。完整交叉验证需要轮换并重新训练。</p>' : chapter.simulation === 'spring' ? '<p class="lesson-simulation-context">在无阻尼、无驱动的水平弹簧模型中观察周期和能量变化。</p>' : chapter.simulation === 'dfs' ? '<p class="lesson-simulation-context">此实验展示深度优先的访问与回退。比较它与本节的广度优先搜索。</p>' : '')
     + demonstration + (hasInstrument || isSwitchLesson ? readingBlock : '') + (isSwitchLesson ? formula : '')
-    + additionalLabs.map(({ href, label }) => '<p class="lesson-simulation-entry">' + link(href, esc(label) + ' ' + icon('arrow'), 'text-link') + '</p>').join('')
+    + (standardPage ? '' : additionalLabs.map(({ href, label }) => '<p class="lesson-simulation-entry">'
+      + link(href, esc(label) + ' ' + icon('arrow'), 'text-link') + '</p>').join(''))
     + (chapter.caseStudy ? (chapter.caseStudy.steps === chapter.depth?.steps ? '' : '<details class="lesson-foundation"><summary>回顾基础推演</summary>' + reasoningSection(chapter, course.subject) + '</details>') + caseStudySection(chapter,course) : reasoningSection(chapter, course.subject))
     + keyPointsSection(chapter) + lessonExtension(extensionForLesson(key))
     + coreTopicSection(chapter) + assignment
@@ -280,7 +327,7 @@ export function lesson(courseId, chapterId, { recordVisit = false, goalReturn = 
         : nextCourse ? link(learnHref(nextCourse.id, nextCourse.chapters[0]?.id),'建议下一课：'+esc(nextCourse.title)+' '+icon('arrow'),'text-link')
           : navigation ? link(moduleHref, navigation.module ? '返回' + esc(navigation.module.title) : '返回课程总览', 'text-link')
             : link('#/series/' + course.subject, '返回课程体系', 'text-link'))
-    + '</div></article><aside class="lesson-aside">' + switchTable + nextSteps + '<div class="tabs">'
+    + '</div></article><aside class="lesson-aside">' + switchTable + (standardPage ? '' : nextSteps) + '<div class="tabs">'
     + button('note-tab', '相关知识', !view.noteTab ? 'active' : '', 'data-value="false" aria-pressed="' + !view.noteTab + '"')
     + button('note-tab', icon('notes') + '我的笔记', view.noteTab ? 'active' : '', 'data-value="true" aria-pressed="' + !!view.noteTab + '"')
     + '</div>' + (view.noteTab ? notes : related) + '</aside></div></div>';
@@ -288,14 +335,22 @@ export function lesson(courseId, chapterId, { recordVisit = false, goalReturn = 
 
 export function revealActiveLessonChapter(root) {
   const outline = root.querySelector('.lesson-observatory .outline');
-  const links = outline?.querySelector('.lesson-chapter-menu[open] .lesson-chapter-links');
+  const menu = outline?.querySelector('.lesson-chapter-menu');
+  const links = menu?.querySelector('.lesson-chapter-links');
   const active = links?.querySelector('[aria-current="page"]');
-  if (!active || getComputedStyle(outline).position !== 'sticky') return;
+  if (!active) return;
 
-  const scroller = links.scrollHeight > links.clientHeight ? links : outline;
-  const top = scroller.getBoundingClientRect().top + scroller.clientTop;
-  const bottom = top + scroller.clientHeight;
-  const current = active.getBoundingClientRect();
-  if (current.top < top) scroller.scrollTop += current.top - top;
-  else if (current.bottom > bottom) scroller.scrollTop += current.bottom - bottom;
+  const reveal = () => {
+    if (!menu.open) return;
+    const scroller = links.scrollHeight > links.clientHeight ? links
+      : getComputedStyle(outline).position === 'sticky' ? outline : null;
+    if (!scroller) return;
+    const top = scroller.getBoundingClientRect().top + scroller.clientTop;
+    const bottom = top + scroller.clientHeight;
+    const current = active.getBoundingClientRect();
+    if (current.top < top) scroller.scrollTop += current.top - top;
+    else if (current.bottom > bottom) scroller.scrollTop += current.bottom - bottom;
+  };
+  if (outline.closest('.lesson-standard-page')) menu.addEventListener('toggle', reveal);
+  reveal();
 }

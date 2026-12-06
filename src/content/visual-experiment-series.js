@@ -3,7 +3,7 @@ export const visualSeriesHref = id => '#/computer-visual/series/' + id;
 export const visualExperimentSeries = {
   algorithms: {
     title: '算法可视化系列',
-    description: '从有序查找到图上选路和动态规划。',
+    description: '从查找和排序进入图遍历、任务依赖、带权选路和动态规划。',
     catalogue: '#/computer-visual/catalogue/algorithm',
     steps: [
       {
@@ -29,6 +29,15 @@ export const visualExperimentSeries = {
         experiment: '#/computer-visual/traversal/shorter',
         lesson: '#/learn/cs-graphs/cs-graphs-2',
         code: '#/code/graph-route-traversal',
+      },
+      {
+        id: 'dependencies',
+        title: '按依赖安排任务',
+        indexTitle: '任务依赖',
+        description: '逐轮清点零入度任务，核对完整顺序。加入循环后，找出实际的环和被阻塞的后续任务。',
+        experiment: '#/experiments/dependencyOrder/from/n-cs-graphs-4',
+        lesson: '#/learn/cs-graphs/cs-graphs-4',
+        code: '#/code/project-dependency-order',
       },
       {
         id: 'weighted',
@@ -97,7 +106,7 @@ export const visualExperimentSeries = {
   },
   systems: {
     title: '计算机系统实验系列',
-    description: '从逻辑门和栈指令，走到缓存、缺页与 CPU 调度。',
+    description: '从逻辑门和栈指令进入流水线，再理解缓存、缺页与 CPU 调度。',
     catalogue: '#/computer-visual/catalogue/systems',
     steps: [
       {
@@ -117,6 +126,15 @@ export const visualExperimentSeries = {
         experiment: '#/experiments/compilerTrace/from/n-cs-compilers-4',
         lesson: '#/learn/cs-compilers/cs-compilers-4',
         code: '#/code/expression-stack-machine',
+      },
+      {
+        id: 'pipeline',
+        title: '逐拍核对指令流水线',
+        indexTitle: '指令流水线',
+        description: '比较转发开关、分支结果和访存端口，复算每拍停顿、作废和退休的指令。',
+        experiment: '#/experiments/pipelineCycle/from/n-cs-architecture-5',
+        lesson: '#/learn/cs-architecture/cs-architecture-5',
+        code: '#/code/audit-cpu-pipeline',
       },
       {
         id: 'cache-address',

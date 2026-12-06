@@ -169,6 +169,14 @@ double json_real(const Json *value) {
     return !*end && isfinite(number) ? number : 0;
 }
 
+int json_boolean_value(const Json *value) {
+    return value && value->kind == BOOL_VALUE && value->data.boolean;
+}
+
+int json_is_null(const Json *value) {
+    return value && value->kind == NULL_VALUE;
+}
+
 const char *json_string(const Json *value) {
     return value && value->kind == STRING_VALUE ? value->data.text.bytes : NULL;
 }

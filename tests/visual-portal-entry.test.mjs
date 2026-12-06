@@ -5,6 +5,7 @@ import { computerVisualPage } from '../src/pages/computer-visual.js';
 import { visualSeriesReturnLink } from '../src/components/visual-series-return.js';
 import { visualExperimentSeries } from '../src/content/visual-experiment-series.js';
 import { codingExercises } from '../src/content/coding-exercises.js';
+import { availableComputerExperiments } from '../src/content/computer-visual-data.js';
 
 test('the first lab navigation links directly to four thematic workspaces', async()=>{
   const markup=computerVisualPage();
@@ -37,11 +38,43 @@ test('standalone catalogue selects its deep-linked topic without rendering featu
   assert.doesNotMatch(markup,/data-cv-lab="binary"|data-traversal/u);
 });
 
+test('实验目录在首绘恢复页码，科研面板只在科研主题露出', async () => {
+  const list = availableComputerExperiments();
+  const extract = source => [...source.matchAll(/data-cv-lab="([^"]+)"/gu)].map(match => match[1]);
+  const second = computerVisualPage({ catalogue:true,page:1 });
+  assert.deepEqual(extract(second),list.slice(12,24).map(item => item.id));
+  const final = list.length - (list.length % 12 || 12);
+  assert.deepEqual(extract(computerVisualPage({ catalogue:true,page:999 })),list.slice(final).map(item => item.id));
+  assert.match(second,/data-cv-research-index hidden/u);
+  const research = computerVisualPage({ catalogue:true,topic:'research' });
+  assert.match(research,/data-cv-research-index><details class="research-experiment-index" data-research-index/u);
+  assert.equal([...research.matchAll(/data-research-direction=/gu)].length,5);
+  assert.match(research,/class="cv-minor cv-result-graph" href="#\/map\/node\//u);
+  for (const asset of ['experiment-catalogue-shiji','experiment-catalogue-shiji-mobile']) {
+    assert.ok(second.includes('assets/'+asset+'.webp'));
+    await access(new URL('../assets/'+asset+'.webp',import.meta.url));
+  }
+});
+
+test('算法系列在图遍历后连接任务依赖的实验、课程与代码', async () => {
+  const { steps } = visualExperimentSeries.algorithms;
+  const index = steps.findIndex(step => step.id === 'dependencies');
+  assert.deepEqual(steps.slice(index - 1, index + 2).map(step => step.id),
+    ['traversal', 'dependencies', 'weighted']);
+  const step = steps[index];
+  assert.equal(step.experiment, '#/experiments/dependencyOrder/from/n-cs-graphs-4');
+  assert.equal(step.lesson, '#/learn/cs-graphs/cs-graphs-4');
+  assert.equal(step.code, '#/code/project-dependency-order');
+  assert.match(visualSeriesReturnLink(step.experiment), /#\/computer-visual\/series\/algorithms\/dependencies/u);
+  await access(new URL('../assets/series-dependencies.webp', import.meta.url));
+});
+
 test('系统系列按界面中的物理到软件顺序连接真实实验、课程和编程入口', async () => {
   const { steps, catalogue } = visualExperimentSeries.systems;
   const expected = [
     ['logic-gates', 'gates', 'logic-gate-trace'],
     ['stack-code', 'compilerTrace', 'expression-stack-machine'],
+    ['pipeline', 'pipelineCycle', 'audit-cpu-pipeline'],
     ['cache-address', 'cacheAddress', 'direct-cache-trace'],
     ['virtual-pages', 'virtualMemoryTrace', 'page-fault-counter'],
     ['cpu-scheduling', 'scheduler', 'scheduler-log-metrics'],

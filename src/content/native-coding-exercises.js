@@ -44,11 +44,13 @@ function arrayStarters(values, bound, comment, placeholder) {
 function jsonStarters(fields, hint, result) {
   const javaFields = fields.map(([name, type]) => type === 'number'
     ? '        long ' + name + ' = input.get("' + name + '").asLong();'
+    : type === 'boolean' ? '        boolean ' + name + ' = input.get("' + name + '").asBoolean();'
     : type === 'real' ? '        double ' + name + ' = input.get("' + name + '").asDouble();'
     : type === 'text' ? '        String ' + name + ' = input.get("' + name + '").asString();'
     : '        Json ' + name + ' = input.get("' + name + '");');
   const cFields = fields.map(([name, type]) => type === 'number'
     ? '    int64_t ' + name + ' = json_integer(json_get(input, "' + name + '"));'
+    : type === 'boolean' ? '    int ' + name + ' = json_boolean_value(json_get(input, "' + name + '"));'
     : type === 'real' ? '    double ' + name + ' = json_real(json_get(input, "' + name + '"));'
     : type === 'text' ? '    const char *' + name + ' = json_string(json_get(input, "' + name + '"));'
     : '    const Json *' + name + ' = json_get(input, "' + name + '");');
@@ -93,6 +95,8 @@ export const nativeCodingStarters = Object.freeze({
   'campus-route-costs': jsonStarters([['edges']], '分别求出最少道路条数和最低成本。', objectResult),
   'graph-route-bfs': jsonStarters(traversalFields, '在入队时记下父节点，在出队时记录访问顺序。', objectResult),
   'graph-route-traversal': jsonStarters(traversalFields, '分别返回 BFS 与 DFS 的访问顺序和路线。', objectResult),
+  'project-dependency-order': jsonStarters([['count', 'number'], ['edges']],
+    '先按入度选择任务，再从剩余任务找闭合依赖链。', objectResult),
   'service-queue': jsonStarters([['commands']], '按顺序处理到达和领取，保留 served 与 waiting。', objectResult),
   'stable-dispatch-queue': jsonStarters([['operations']], '按优先级与到达顺序选择任务，空队列领取返回 null。', arrayResult),
   'parcel-hash-index': jsonStarters([['capacity', 'number'], ['operations']], '为每次操作记录探查次数和实际结果。', arrayResult),
@@ -109,6 +113,8 @@ export const nativeCodingStarters = Object.freeze({
     '保留原预约顺序，返回合并区间、占用分钟和有冲突的分钟。', objectResult),
   'logic-gate-trace': jsonStarters([['gate', 'text'], ['inputs']],
     '按行计算 first 和 output。输出整数 0 或 1，保留原有顺序与重复行。', arrayResult),
+  'audit-cpu-pipeline': jsonStarters([['forward','boolean'], ['singlePort','boolean'], ['program']],
+    '先形成这一拍的四个后续阶段，再决定是否取指、等待或冲刷。', objectResult),
   'direct-cache-trace': jsonStarters([['lineBytes', 'number'], ['addresses']],
     '先读取行内的旧标签，再记录命中、调入或替换。', objectResult),
   'page-fault-counter': jsonStarters([['capacity', 'number'], ['pages']],
@@ -117,6 +123,8 @@ export const nativeCodingStarters = Object.freeze({
     '保留任务原顺序。累计运行时长，并记录首次开始与末次结束。', arrayResult),
   'group-split-audit': jsonStarters([['records'], ['train'], ['test'], ['fallback', 'number']],
     '只用训练记录记住对象标签，按测试顺序核对预测和共享对象。', objectResult),
+  'pivot-linear-system': jsonStarters([['rows'], ['strategy', 'text'], ['digits', 'number']],
+    '保留原始矩阵。工作矩阵逐列消元并量化，唯一解回代后用原始值计算残差。', objectResult),
   'sensor-pca-reconstruction': jsonStarters([['points'], ['probe'], ['components', 'number'], ['ddof', 'number']],
     '用训练点求主轴，重建训练点和探针。输出前才将结果转换成整数。', objectResult),
   'report-save-recovery': jsonStarters([['method', 'text'], ['stop', 'number']],

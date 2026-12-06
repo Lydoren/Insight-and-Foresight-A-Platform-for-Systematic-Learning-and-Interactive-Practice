@@ -65,6 +65,36 @@ test('传感器综合课首屏导航直达实作和编码，材料区链接两�
   assert.doesNotMatch(materials, /download/u);
 });
 
+test('常规章节首屏在正文之前提供真实的实验、代码和知识图谱入口', () => {
+  const markup = lesson('cs-programming', 'programming-control');
+  const header = markup.match(/<div class="lesson-opening">([\s\S]*?)<article class="lesson-main"/u)?.[1];
+  assert.ok(header);
+  assert.match(header, /course-reading-shiji-mobile\.webp/u);
+  assert.match(header, /course-reading-shiji\.webp/u);
+  assert.match(header, /<h1>条件与循环<\/h1>/u);
+  const quick = header.match(/<div class="lesson-quick-actions">([\s\S]*?)<\/div>/u)?.[1];
+  assert.match(quick, /data-lesson-jump="lesson-demonstration"/u);
+  assert.match(quick, /href="#\/code\/study-minutes"/u);
+  assert.match(quick, /href="#\/map\/node\/k-programming-control"/u);
+  const more = header.match(/<details class="lesson-more-jumps">([\s\S]*?)<\/details>/u)?.[1];
+  assert.match(more, /href="#\/experiments\/studyMinutes\/from\/k-programming-control"/u);
+  assert.match(more, /href="#\/code\/filtered-study-minutes"/u);
+  assert.doesNotMatch(markup, /学完去哪里/u);
+
+  const keyboard = lesson('cs-computer-use', 'cs-computer-use-keyboard');
+  assert.match(keyboard, /键盘、<\/span><wbr><span class="lesson-title-segment">焦点与输入/u);
+  assert.match(keyboard, /class="lesson-quick-actions">[^]*?href="#\/computer-studio\/typing"/u);
+  assert.doesNotMatch(keyboard, /编写本节代码|data-lesson-jump="lesson-demonstration"/u);
+  const projection = lesson('cs-graphics', 'cs-graphics-projection');
+  assert.match(projection, /shiji-projection-observatory\.webp/u);
+  assert.doesNotMatch(projection, /course-reading-shiji/u);
+  const network = lesson('cs-local-networks','cs-local-networks-link-scope');
+  assert.match(network, /lesson-reading-topic-scene" src="assets\/course-switch-observatory\.webp/u);
+  assert.match(network, /srcset="assets\/course-switch-observatory-mobile\.webp/u);
+  assert.match(network, /lesson-reading-topic-shiji/u);
+  assert.match(lesson('cs-knowledge-reasoning'), /lesson-reading-topic-scene" src="assets\/course-rule-observatory\.webp/u);
+});
+
 test('计算机主干优先延续同方向课程，并保留目标路线的显式返回',async()=>{
   const { courses }=await import('../src/content/index.js');
   const systems=courses.find(course=>course.id==='cs-systems');

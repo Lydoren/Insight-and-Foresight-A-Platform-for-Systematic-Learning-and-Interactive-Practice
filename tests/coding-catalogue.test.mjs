@@ -38,8 +38,8 @@ test('目录从真实任务读取名称、章、语言、原始编辑地址与�
 });
 
 test('图形、数据、硬件和软件任务按真实主题归类，学习阶段独立',()=>{
-  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[43,5,9,5,13,7,4]);
-  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[43,6,14,14,9]);
+  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[46,5,10,5,14,8,4]);
+  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[46,6,15,15,10]);
   assert.deepEqual(ids(findCodingCatalogueEntries({topic:'graphics'})),
     ['affine-transform-replay','camera-grid-projection','depth-buffer-replay','diffuse-lighting','raster-coverage-audit']);
   assert.equal(entryById('sensor-log-audit').topic,'systems');
@@ -48,6 +48,10 @@ test('图形、数据、硬件和软件任务按真实主题归类，学习阶�
   assert.equal(entryById('direct-cache-trace').topic,'systems');
   assert.equal(entryById('logic-gate-trace').topic,'systems');
   assert.equal(entryById('logic-gate-trace').module.id,'hardware');
+  assert.equal(entryById('audit-cpu-pipeline').stage,'systems');
+  assert.equal(entryById('audit-cpu-pipeline').module.id,'hardware');
+  assert.equal(entryById('project-dependency-order').topic,'algorithms');
+  assert.equal(entryById('project-dependency-order').module.id,'algorithms');
   assert.equal(entryById('device-occupancy-intervals').topic,'foundation');
   assert.equal(entryById('device-occupancy-intervals').module.id,'programming');
   assert.equal(entryById('three-way-config-merge').topic,'development');
@@ -59,6 +63,9 @@ test('图形、数据、硬件和软件任务按真实主题归类，学习阶�
   assert.equal(entryById('sensor-pca-reconstruction').topic,'data');
   assert.equal(entryById('sensor-pca-reconstruction').module.id,'ai');
   assert.equal(entryById('sensor-pca-reconstruction').stage,'research');
+  assert.equal(entryById('pivot-linear-system').topic,'data');
+  assert.equal(entryById('pivot-linear-system').module.id,'scientific-computing');
+  assert.equal(entryById('pivot-linear-system').stage,'research');
   assert.equal(entryById('report-save-recovery').stage,'systems');
   assert.equal(entryById('report-save-recovery').topic,'systems');
   assert.equal(entryById('report-save-recovery').module.id,'systems-advanced');
@@ -96,14 +103,17 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
     ['光照sRGB','diffuse-lighting'],
     ['软件工程 Git 合并','three-way-config-merge'],
     ['图上选路 Dijkstra','campus-route-costs'],
+    ['拓扑排序 Java','project-dependency-order'],
     ['域名 DNS','dns-cache-replay'],
     ['电缆 TDR','cable-echo-check'],
     ['事务 SQL','snapshot-visible-value'],
     ['配对计时','paired-timing'],
     ['真值表 XOR','logic-gate-trace'],
+    ['流水线 Java','audit-cpu-pipeline'],
     ['设备预约 半开区间','device-occupancy-intervals'],
     ['分组划分 同组泄漏','group-split-audit'],
     ['主成分 PCA','sensor-pca-reconstruction'],
+    ['部分主元 Java','pivot-linear-system'],
     ['报告落盘 目录同步','report-save-recovery'],
     ['Ｋ－ＭＥＡＮＳ','kmeans-iteration'],
     ['KMeans','kmeans-iteration'],
@@ -118,9 +128,9 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
   for (const query of ['Java','C','C++','本机编译']) {
     assert.deepEqual(ids(findCodingCatalogueEntries({query})),[
       'study-minutes','filtered-study-minutes','device-occupancy-intervals','logic-gate-trace','first-sensor-reading','service-queue','stable-dispatch-queue',
-      'parcel-hash-index','graph-route-bfs','graph-route-traversal','campus-route-costs','stable-work-order','knapsack-capacity-limit',
+      'parcel-hash-index','graph-route-bfs','graph-route-traversal','project-dependency-order','campus-route-costs','stable-work-order','knapsack-capacity-limit',
       'affine-transform-replay','camera-grid-projection','depth-buffer-replay','diffuse-lighting',
-      'direct-cache-trace','scheduler-log-metrics','page-fault-counter','report-save-recovery','raster-coverage-audit','sensor-pca-reconstruction','group-split-audit',
+      'audit-cpu-pipeline','direct-cache-trace','scheduler-log-metrics','page-fault-counter','report-save-recovery','raster-coverage-audit','pivot-linear-system','sensor-pca-reconstruction','group-split-audit',
     ],query);
   }
 });

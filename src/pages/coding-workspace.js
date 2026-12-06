@@ -19,6 +19,9 @@ import { intervalCodingCase, intervalExerciseId } from '../tools/interval-merge.
 import { groupAuditCodingCase, groupAuditExerciseId } from '../tools/grouped-validation-audit.js';
 import { pcaCodingCase, pcaExerciseId } from '../tools/pca-reconstruction.js';
 import { reportSaveCodingCase, reportSaveExerciseId } from '../tools/report-save-replay.js';
+import { dependencyOrderCodingCase, dependencyOrderExerciseId } from '../tools/dependency-order.js';
+import { pipelinePracticeCodingCase, pipelinePracticeExerciseId } from '../tools/pipeline-practice.js';
+import { eliminationCodingCase, eliminationExerciseId } from '../tools/elimination-workbench.js';
 import {
   cableEchoCodingCase, cableEchoExerciseId,
   compilerCodingCase, compilerExerciseId,
@@ -88,6 +91,7 @@ const labInputLabels = {
   [groupAuditExerciseId]:'本次划分记录',
   [pcaExerciseId]:'本次传感器读数',
   [reportSaveExerciseId]:'本次保存方案与中断点',
+  [eliminationExerciseId]:'本次增广矩阵与舍入规则',
   [compilerExerciseId]:'本次编译指令',
   'snapshot-visible-value':'本次事务快照',
 };
@@ -114,6 +118,9 @@ const linkLabCases = {
   [groupAuditExerciseId]: groupAuditCodingCase,
   [pcaExerciseId]: pcaCodingCase,
   [reportSaveExerciseId]: reportSaveCodingCase,
+  [dependencyOrderExerciseId]: dependencyOrderCodingCase,
+  [pipelinePracticeExerciseId]: pipelinePracticeCodingCase,
+  [eliminationExerciseId]: eliminationCodingCase,
   [stableSortExerciseId]: stableSortCodingCase,
   [pathExerciseId]: pathCodingCase,
   [graphBfsExerciseId]: token => graphCodingCase(graphBfsExerciseId, token),
@@ -204,11 +211,13 @@ const jsonReference = '<h3>Java、C 与 C++ 的 JSON 接口</h3>'
   +'<p>起始代码已经读取题目字段。按题目要求返回数组、对象或数值，平台会逐项核对。</p>'
   +'<details><summary>Java 接口</summary><pre>'+esc([
     'list.at(i), list.size()', 'value.asLong(), value.asDouble(), value.asString()',
+    'value.asBoolean(), value.isNull()',
     'Json.array().add(Json.text("A"))', 'Json.object().put("count", Json.number(1))',
     'Json.bool(true), Json.nil()',
   ].join('\n'))+'</pre></details>'
   +'<details><summary>C 和 C++ 接口</summary><pre>'+esc([
     'json_at(list, i), json_size(list)', 'json_integer(value), json_real(value)', 'json_string(value)',
+    'json_boolean_value(value), json_is_null(value)',
     'Json *list = json_array();', 'json_add(list, json_text("A"));',
     'Json *result = json_object();', 'json_set(result, "count", json_number(1));',
     'json_boolean(1), json_null()',

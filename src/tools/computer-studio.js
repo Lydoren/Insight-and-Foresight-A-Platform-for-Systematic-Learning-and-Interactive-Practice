@@ -3,7 +3,7 @@ export const typingDrills = [
     id: 'home-keys',
     title: '基准键位',
     target: 'asdf jkl; asdf jkl;',
-    instruction: '食指从 F 和 J 的凸点起步。打完一组回到基准键。',
+    instruction: '先用 F 和 J 的凸点定位食指。',
   },
   {
     id: 'english-line',
@@ -24,6 +24,35 @@ export const typingDrills = [
     instruction: '输入完分号后按 Enter。第二行会读取数组中的元素个数。',
   },
 ];
+
+export const typingKeyRows = [
+  [...'1234567890-='],
+  [...'qwertyuiop[]\\'],
+  [..."asdfghjkl;'", 'Enter'],
+  ['ShiftLeft', ...'zxcvbnm,./', 'ShiftRight'],
+  ['Space'],
+];
+
+const unshiftedSymbols = "1234567890-=[]\\;',./";
+const shiftedKeys = new Map([... '!@#$%^&*()_+{}|:"<>?'].map((key, index) =>
+  [key, unshiftedSymbols[index]]));
+const fingers = [
+  ['左手小指', '1qaz'], ['左手无名指', '2wsx'], ['左手中指', '3edc'],
+  ['左手食指', '45rtfgvb'], ['右手食指', '67yuhjnm'], ['右手中指', '8ik,'],
+  ['右手无名指', '9ol.'], ['右手小指', "0p;/-=[]\\'"],
+];
+
+export function typingKeyGuidance(symbol) {
+  if (symbol === '\n') return { key:'Enter', label:'Enter', finger:'右手小指', modifier:null };
+  if (symbol === ' ') return { key:'Space', label:'空格', finger:'拇指', modifier:null };
+  if (typeof symbol !== 'string' || symbol.length !== 1) return null;
+  const shifted = shiftedKeys.get(symbol) ?? (/^[A-Z]$/u.test(symbol) ? symbol.toLowerCase() : null);
+  const key = shifted ?? symbol;
+  const finger = fingers.find(([,keys]) => keys.includes(key))?.[0];
+  if (!finger) return null;
+  const modifier = shifted ? (finger.startsWith('左') ? 'ShiftRight' : 'ShiftLeft') : null;
+  return { key, label:key.toUpperCase(), finger, modifier };
+}
 
 export const projectSteps = [
   {

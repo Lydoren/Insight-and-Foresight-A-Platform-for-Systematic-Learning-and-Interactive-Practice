@@ -32,6 +32,31 @@ test('章节内跳转、全站目录、外部地址不成为任务来源',()=>{
     assert.equal(rememberLearningOrigin(from,to,'测试'),false);
 });
 
+test('实验目录返回保留筛选、页码和自然关键词中的标点',()=>{
+  const keyword=encodeURIComponent("A* (2.5) / 50% / O'Reilly! ~ / x < 0");
+  const source='#/computer-visual/catalogue/algorithm/code/q/'+keyword+'/page/2';
+  const target='#/experiments/catalogue-return-test';
+  assert.equal(rememberLearningOrigin(source,target,'实验目录'),true);
+  assert.deepEqual(learningOrigin(target),{hash:source,title:'实验目录'});
+  assert.equal(rememberLearningOrigin(target,source,'实验'),false);
+});
+
+test('目录查询容许的标点局限在关键词中，编码脚本标签与控制字符仍被拒绝',()=>{
+  const base='#/computer-visual/catalogue/algorithm';
+  const target='#/experiments/catalogue-return-invalid';
+  for (const source of [
+    base+'/q/'+encodeURIComponent('<script>alert(1)</script>')+'/page/2',
+    base+'/q/'+encodeURIComponent('A*(2)\n')+'/page/2',
+    base+'/q/'+encodeURIComponent('A\u0000')+'/page/2',
+    base+'/q/A.%FF/page/2',
+    base+'(2)/q/A*',
+    '#/learn/course/lesson(2)',
+    'javascript:alert(1)',
+    '//example.test/computer-visual/catalogue/q/A*',
+  ]) assert.equal(rememberLearningOrigin(source,target,'实验目录'),false,source);
+  assert.equal(learningOrigin(target),null);
+});
+
 test('新起点替换旧起点；读取结果不会修改已记录的来源',()=>{
   const target='#/experiments/navigation-test';
   rememberLearningOrigin('#/project/task-one',target,'实践一');

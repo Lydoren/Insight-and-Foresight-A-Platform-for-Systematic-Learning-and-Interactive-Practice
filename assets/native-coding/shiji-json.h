@@ -18,6 +18,10 @@ size_t json_size(const Json *value);
 int64_t json_integer(const Json *value);
 /* A finite JSON number as double, or 0 for an absent or incompatible value. */
 double json_real(const Json *value);
+/* A JSON true is 1. False, a missing value or a different type is 0. */
+int json_boolean_value(const Json *value);
+/* Only an explicit JSON null is 1. A missing value is 0. */
+int json_is_null(const Json *value);
 /* String views are UTF-8. Use the byte count to retain an embedded NUL. */
 const char *json_string(const Json *value);
 size_t json_string_size(const Json *value);

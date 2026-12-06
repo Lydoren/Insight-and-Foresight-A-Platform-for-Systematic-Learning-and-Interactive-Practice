@@ -30,7 +30,7 @@ async function entriesOf(archive) {
 test('each native exercise carries its original cases, selected source and exact compiler assets', async () => {
   const source = '// 注释和换行保留\r\n';
   assert.equal(nativeExerciseIds.filter(id => nativeCaseFormat(id) === 'integer').length, 3);
-  assert.equal(nativeExerciseIds.filter(id => nativeCaseFormat(id) === 'json').length, 21);
+  assert.equal(nativeExerciseIds.filter(id => nativeCaseFormat(id) === 'json').length, 24);
   for (const id of nativeExerciseIds) {
     const exercise = codingExercises.find(item => item.id === id);
     for (const language of Object.keys(nativeLanguageFiles)) {

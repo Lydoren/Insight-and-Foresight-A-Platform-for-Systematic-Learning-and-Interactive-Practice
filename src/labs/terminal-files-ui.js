@@ -37,7 +37,7 @@ export function terminalFilesPage(back, related) {
   return '<article class="page tf-page" data-lab="terminalFiles">'
     + '<nav class="tf-breadcrumb" aria-label="实验位置">'
     + link('#/computer-visual/catalogue/start',icon('flask')+'计算机入门实验','text-link')
-    + '<span aria-hidden="true">›</span><span aria-current="page">终端找文件</span>' + back + '</nav>'
+    + '<a class="text-link" data-return-typing href="#/computer-studio/typing">‹ 返回打字训练</a>' + back + '</nav>'
     + '<header class="tf-hero"><div class="tf-title"><h1>终端找文件</h1>'
     + '<p>看清当前位置，再打开正确的学习记录。</p></div>'
     + '<picture><source media="(max-width:680px)" srcset="assets/terminal-files-shiji-mobile.webp">'

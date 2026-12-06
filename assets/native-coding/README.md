@@ -38,7 +38,7 @@ node judge.mjs
 | C++ | `learner.cpp` | `Json *solve(const Json *input)`，包含 `shiji-json.h` |
 
 - Java 用 `get`、`at`、`size` 读取字段和数组，用 `asLong` 读取整数，用 `asDouble` 读取有限实数。字符串和布尔值可用 `asString`、`asBoolean` 读取。通过 `Json.object().put(...)`、`Json.array().add(...)` 构造结构。单个值用 `Json.number`、`Json.text`、`Json.bool`、`Json.nil()` 构造。
-- C 与 C++ 用 `json_get`、`json_at`、`json_size` 读取结构，用 `json_integer` 读取整数，用 `json_real` 读取有限实数。`json_real` 支持小数和指数记法，缺失或不兼容的值返回 0。`json_string` 和 `json_string_size` 提供 UTF-8 字符串及字节数。返回新建的 JSON 值。插入成功时，容器接管新值。输入及其子值由适配器管理。
+- C 与 C++ 用 `json_get`、`json_at`、`json_size` 读取结构，用 `json_integer` 读取整数，用 `json_real` 读取有限实数。`json_real` 支持小数和指数记法，缺失或不兼容的值返回 0。`json_boolean_value` 对 JSON 的 `true` 返回 1，其余返回 0。`json_is_null` 在值明确为 JSON 的 `null` 时返回 1，缺少字段时返回 0。`json_string` 和 `json_string_size` 提供 UTF-8 字符串及字节数。返回新建的 JSON 值。插入成功时，容器接管新值。输入及其子值由适配器管理。
 
 ## 查看报告
 

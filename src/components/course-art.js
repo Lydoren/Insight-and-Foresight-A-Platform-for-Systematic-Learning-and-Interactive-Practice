@@ -56,10 +56,10 @@ const advancedArtCourses = [
 ];
 
 const courseExperiment = Object.fromEntries(Object.entries(expansionDefinitions).map(([id, lab]) => [lab.courseId, id]));
-const observatoryArt = {
+export const courseObservatoryArt = Object.freeze({
   'cs-knowledge-reasoning': ['course-rule-observatory.webp', 632, 149],
   'cs-local-networks': ['course-switch-observatory.webp', 652, 153],
-};
+});
 
 let artworkInstance = 0;
 function boardArt(courseId, file, index, rows = 3) {
@@ -73,8 +73,8 @@ function boardArt(courseId, file, index, rows = 3) {
 }
 
 export function courseArt(courseId,{fallback}={}) {
-  if (Object.hasOwn(observatoryArt, courseId)) {
-    const [file, width, height] = observatoryArt[courseId];
+  if (Object.hasOwn(courseObservatoryArt, courseId)) {
+    const [file, width, height] = courseObservatoryArt[courseId];
     return '<svg class="cv-course-illustration" viewBox="0 0 ' + width + ' ' + height + '" aria-hidden="true" focusable="false">'
       + '<image href="assets/' + file + '" width="' + width + '" height="' + height + '"/></svg>';
   }

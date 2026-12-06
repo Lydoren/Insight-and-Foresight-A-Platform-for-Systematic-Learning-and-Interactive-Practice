@@ -12,6 +12,7 @@ import { computerHome,computerRoadmapPage,computerGraphPage,mountComputerPath } 
 import { computerGoalPage, mountComputerGoal } from './pages/computer-goal.js';
 import { siteName } from './core/brand.js';
 import { courseCataloguePage,mountCourseCatalogue } from './pages/course-catalogue.js';
+import { courseCatalogueHref,readCourseCatalogue } from './tools/course-catalogue.js';
 import { computerVisualPage,mountComputerVisual } from './pages/computer-visual.js';
 import { mountVisualExperimentSeries, revealVisualSeriesStep, visualExperimentSeriesPage } from './pages/visual-experiment-series.js';
 import { computerVisualCatalogueHref, readComputerVisualCatalogue } from './tools/computer-visual-route.js';
@@ -44,6 +45,9 @@ import { readIntervalReplay } from './tools/interval-merge.js';
 import { readGroupAuditReplay } from './tools/grouped-validation-audit.js';
 import { readPcaReplay } from './tools/pca-reconstruction.js';
 import { readReportSaveReplay } from './tools/report-save-replay.js';
+import { readDependencyOrderReplay } from './tools/dependency-order.js';
+import { readPipelinePracticeReplay } from './tools/pipeline-practice.js';
+import { readEliminationReplay } from './tools/elimination-workbench.js';
 import { decodeAffineConfig } from './tools/affine-transform.js';
 import { decodePriorityQueue } from './tools/priority-queue.js';
 import { decodeHashIndex } from './tools/hash-index.js';
@@ -187,6 +191,9 @@ const replayParameterReaders={
   groupedValidation:readGroupAuditReplay,
   pca:readPcaReplay,
   reportSave:readReportSaveReplay,
+  dependencyOrder:readDependencyOrderReplay,
+  pipelineCycle:readPipelinePracticeReplay,
+  gaussianElimination:readEliminationReplay,
   affine2D:decodeAffineConfig,
   compilerTrace(token) {
     const project = decodeCompilerProjectState(token);
@@ -197,7 +204,7 @@ const replayParameterReaders={
     return scenario ? {scenario} : null;
   },
 };
-const replayWithEmbeddedStep = new Set(['triangleRaster', 'cacheAddress', 'virtualMemoryTrace', 'scheduler', 'gates', 'intervalMerge', 'groupedValidation', 'pca', 'reportSave']);
+const replayWithEmbeddedStep = new Set(['triangleRaster', 'cacheAddress', 'virtualMemoryTrace', 'scheduler', 'gates', 'intervalMerge', 'groupedValidation', 'pca', 'reportSave', 'dependencyOrder', 'pipelineCycle', 'gaussianElimination']);
 function rememberExperiment(id, snapshot) {
   experimentSessions.delete(id);
   experimentSessions.set(id, snapshot);
@@ -220,7 +227,7 @@ function replaceCodingCatalogue(state) {
   renderedHash=location.hash;
 }
 
-function replaceSearchRoute(href) {
+function replacePageHash(href) {
   if (location.hash === href) return;
   history.replaceState(history.state, '', href);
   renderedHash = location.hash;
@@ -240,6 +247,7 @@ const hasCatalogue=route==='computer-visual'&&a==='catalogue';
 const graphReplay=route==='computer-visual'&&a==='traversal'&&!row
   ? readGraphTraversalReplay(b,c):null;
 const catalogueOptions=hasCatalogue?{catalogue:true,...readComputerVisualCatalogue(segments.slice(2))}:{catalogue:false};
+const courseBrowse=route==='computer'&&a==='catalogue'?readCourseCatalogue(segments.slice(2)):null;
 const codingCatalogue=route==='code'&&(!a||a==='catalogue');
 const codeCatalogueState=codingCatalogue?readCodingCatalogue(segments.slice(2)):null;
 const isDesignRun=route==='experiments'&&b==='design';
@@ -263,7 +271,7 @@ const legacyPca=route==='experiments'&&a==='pca'&&b==='classic';
 const expectedType=route==='learn'?displayedChapter?.simulation:route==='experiments'?(isLab(a)?a:view.lab):null;
 const nextKey=expectedType?[route,a,b,c,row,column,expectedType].join('/') : null;
 // 首屏动作和实验输入共享状态，局部重绘时一同重新绑定。
-const includesHeroControls=route==='experiments'&&!legacyPca&&['diffuseLighting','studyMinutes','groupedValidation','pca','reportSave','terminalFiles'].includes(expectedType);
+const includesHeroControls=route==='experiments'&&!legacyPca&&['diffuseLighting','studyMinutes','groupedValidation','pca','reportSave','terminalFiles','dependencyOrder','pipelineCycle','gaussianElimination'].includes(expectedType);
 const preserved=cleanup&&nextKey===simulationKey&&!includesHeroControls?document.querySelector('#simulation-host'):null;
 if(cleanup&&!preserved){cleanup();cleanup=null;simulationKey=null;}
 let section=route;
@@ -306,7 +314,7 @@ const experiments = () => {
 };
 const previousSeries={math:'calculus',physics:'hardware',data:'data'};
 const pages={home:computerHome,courses:()=>computerRoadmapPage(a),series:()=>computerRoadmapPage(previousSeries[a]),learn:()=>lesson(a,b,{recordVisit,goalReturn:goalLearningOrigin(location.hash)}),map:()=>a?graph():computerGraphPage(),experiments,practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>computerStudioPage('project'),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
-pages.computer=()=>a==='path'?computerGoalPage(b):a==='catalogue'?courseCataloguePage(state):computerRoadmapPage(a);
+pages.computer=()=>a==='path'?computerGoalPage(b):a==='catalogue'?courseCataloguePage(state,courseBrowse):computerRoadmapPage(a);
 pages['computer-visual']=()=>a==='series'?visualExperimentSeriesPage(b):computerVisualPage(catalogueOptions);
 pages['spatial-computing']=()=>spatialComputingPage(a==='replay'?(b||''):undefined);
 pages['computer-studio']=()=>computerStudioPage(a,b,c);
@@ -354,7 +362,7 @@ if(path)disposers.push(mountComputerPath(path));
 if(goal)disposers.push(mountComputerGoal(goal));
 if(visualSeries)disposers.push(mountVisualExperimentSeries(visualSeries));
 const catalogue=main.querySelector('[data-course-catalogue]');
-if(catalogue)disposers.push(mountCourseCatalogue(catalogue,state));
+if(catalogue)disposers.push(mountCourseCatalogue(catalogue,state,courseBrowse,browse=>replacePageHash(courseCatalogueHref(browse))));
 disposers.push(mountShiji(main,route==='projects'?'computer-studio':route,route==='projects'?'project':a));
 releaseWorkbench=()=>disposers.forEach(dispose=>dispose?.());
 showWorkbookSaveStatus();
@@ -413,7 +421,7 @@ if(handleDesignClick(event,render)||handleModelAction(event,render)||handleRepai
 if(event.target.closest('.skip-link')){event.preventDefault();main.focus();return;}const el=event.target.closest('[data-action]');if(!el)return;const action=el.dataset.action,value=el.dataset.value,key=el.dataset.key,id=el.dataset.id;
 if(handleWorkbookAction(action,el))return;
 if(action==='pathplan-export'){exportPathway();return;}
-if(handleProjectAction(action,el,render)||handleTransferAction(action,el,render)||handleToolsAction(action,el,render,replaceSearchRoute)||handleAccountAction(action,el,render))return;
+if(handleProjectAction(action,el,render)||handleTransferAction(action,el,render)||handleToolsAction(action,el,render,replacePageHash)||handleAccountAction(action,el,render))return;
 if(handlePracticeAction(action,el,render))return;
 if(handleValidationAction(action)||handleDiagnosticAction(action,el,render)||handleComparisonAction(action,el,render))return;
 if(handleStudyAction(action,el,render)||handleReviewAction(action,el,render)||handlePracticumAction(action)||handleWalkthroughAction(action,el,render)||handleSpecialtyAction(action,el,render))return;
@@ -479,7 +487,7 @@ if(el.dataset.setting){state.settings[el.dataset.setting]=el.checked;applySettin
 if(el.name==='strategy'){const r=saveProject('survey');r.strategy=el.value;persist();render();}
 if(el.id==='survey-fill'){const r=saveProject('survey');persist();render();}
 });
-document.addEventListener('submit',event=>{if(handleToolsSubmit(event,replaceSearchRoute)||handleDesignSubmit(event,render)||handleRepairSubmit(event,render)||handleWorkbookSubmit(event)||handlePathCheck(event,render)||handleSpecialtySubmit(event,render)||handlePracticumSubmit(event,render)||handleValidationSubmit(event,render)||handleDiagnosticSubmit(event,render)||handleComparisonSubmit(event,render))return;handleAccountSubmit(event,render);});
+document.addEventListener('submit',event=>{if(handleToolsSubmit(event,replacePageHash)||handleDesignSubmit(event,render)||handleRepairSubmit(event,render)||handleWorkbookSubmit(event)||handlePathCheck(event,render)||handleSpecialtySubmit(event,render)||handlePracticumSubmit(event,render)||handleValidationSubmit(event,render)||handleDiagnosticSubmit(event,render)||handleComparisonSubmit(event,render))return;handleAccountSubmit(event,render);});
 document.addEventListener('toggle',event=>{const element=event.target;if(!element.isConnected||!element.matches?.('details[data-tree-key]')||view.graphSearch)return;const opened=new Set(view.graphTreeOpen||[]);if(element.open)opened.add(element.dataset.treeKey);else opened.delete(element.dataset.treeKey);view.graphTreeOpen=[...opened];},true);
 let focusSearch=false;
 document.addEventListener('keydown',event=>{

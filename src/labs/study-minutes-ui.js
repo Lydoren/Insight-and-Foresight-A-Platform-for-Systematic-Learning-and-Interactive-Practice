@@ -24,7 +24,8 @@ function codeLink() {
 
 export function studyMinutesPage(back,related) {
   return '<div class="page study-trace-page" data-lab="studyMinutes"><header class="study-trace-hero"><div class="study-trace-copy">'
-    + '<nav aria-label="实验位置">' + link('#/computer-visual/catalogue/start','‹ 计算机入门','text-link') + back + '</nav>'
+    + '<nav aria-label="实验位置">' + link('#/computer-visual/catalogue/start','‹ 计算机入门','text-link')
+    + '<a class="text-link" data-return-typing href="#/computer-studio/typing">‹ 返回打字训练</a>' + back + '</nav>'
     + '<h1><span>第一段</span><wbr><span>程序推演台</span></h1><p>从一组学习记录开始，逐行看清变量怎样变化。</p><div class="study-trace-actions">'
     + codeLink() + link(controlLesson,icon('book')+'课堂讲解','study-trace-outline') + '</div></div>'
     + '<picture class="study-trace-hero-art"><source media="(max-width: 700px)" srcset="assets/study-minutes-shiji-mobile.webp" '

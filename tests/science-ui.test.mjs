@@ -129,7 +129,11 @@ test('a false save result reports failure and permits retry', async () => {
 });
 
 test('unified lab entry dispatches registered experiments across subjects', () => {
-  assert.equal(Object.keys(labDefinitions).length, 176);
+  assert.equal(Object.keys(labDefinitions).length, 178);
+  assert.equal(labDefinitions.gaussianElimination.subject, 'math');
+  assert.match(miniSVG('gaussianElimination'), /elimination-shiji-mobile\.webp/u);
+  assert.equal(labDefinitions.dependencyOrder.subject, 'cs');
+  assert.match(miniSVG('dependencyOrder'), /series-dependencies\.webp/u);
   assert.equal(labDefinitions.terminalFiles.subject, 'cs');
   assert.match(miniSVG('terminalFiles'), /terminal-files-shiji-mobile\.webp/u);
   assert.equal(labDefinitions.reportSave.subject, 'cs');

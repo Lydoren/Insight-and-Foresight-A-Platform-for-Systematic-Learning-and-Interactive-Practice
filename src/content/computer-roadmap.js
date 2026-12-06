@@ -48,7 +48,7 @@ export const computerModules = [
     support:[support('math-discrete','discrete-graphs','图的顶点和边将用于可达性、依赖和路线算法。')],
   },
   {
-    id:'linear-algebra', title:'线性代数', category:'数学支撑', goal:'从坐标和向量走到矩阵变换，理解一段图形代码怎样改变点的位置。',
+    id:'linear-algebra', title:'线性代数', category:'数学支撑', goal:'用向量和矩阵表达变换与观测关系，求解方程组并代回核对结果。',
     prerequisites:['foundations'], courseIds:['math-geometry','math-linear','math-spectral'],
     start:start('math-geometry','geometry-distance'), labId:'matrix', projectId:null,
     bridges:[bridge('matrix-coordinate', '用矩阵移动图形的比例', '矩阵向量积',
@@ -56,7 +56,10 @@ export const computerModules = [
       '矩阵的两个对角元素是 2 和 3，另外两项都是 0。点 (2, 1) 变换后坐标是多少？',
       ['(4, 3)','(4, 2)','(2, 3)'], 0, '第一行计算 2×2+0×1=4，第二行计算 0×2+3×1=3。把这个点放进矩阵实验，能看到横向和纵向独立伸缩。',
       start('math-linear','linear-transform'))],
-    support:[support('math-basics','relations-equations','计算矩阵乘积或解方程前，可补一元等式。')],
+    support:[
+      support('math-basics','relations-equations','计算矩阵乘积或解方程前，可补一元等式。'),
+      support('math-linear','linear-system','先辨认唯一解、多解和无解，再观察有限精度下的消元与残差。','gaussianElimination'),
+    ],
   },
   {
     id:'calculus', title:'微积分', category:'数学支撑', goal:'用变化率解释更新方向，用累积量解释数值计算和采样。',
@@ -263,6 +266,7 @@ export const computerModules = [
     support:[
       support('math-multivariable','math-multivariable-gradient-direction','计算优化方向时先理解某点梯度。','surfaceGradient'),
       support('math-numerical','math-numerical-transfer','用不同节点和取样范围复查数值误差。','nodeInterpolation'),
+      support('math-numerical-linear','math-numerical-linear-pivoted-elimination','比较同组方程的两种主元策略，用原方程的残差核对有限精度结果。','gaussianElimination'),
     ],
   },
   {

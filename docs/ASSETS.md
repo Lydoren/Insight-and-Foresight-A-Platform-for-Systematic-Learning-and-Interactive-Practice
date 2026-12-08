@@ -38,7 +38,7 @@
 | course-catalogue-observatory.webp / course-catalogue-observatory-mobile.webp | 132,418 / 26,662 | 桌面课程总览与手机专用的拾迹标注课程地图，来自 ImageGen 图版 |
 | course-reading-shiji.webp / course-reading-shiji-mobile.webp | 29,702 / 14,436 | 通用章节的工作台布景，由 ImageGen 绘制，拾迹使用独立透明贴纸 |
 | studio-first-typing*.webp / studio-typing-ready.webp、correct.webp、passed.webp | 5 张 | 打字训练桌面和手机参考图插画，拾迹在输入、纠错和完成状态下的动作 |
-| search-observatory.webp / search-observatory-mobile.webp / search-observatory-empty.webp | 67,060 / 52,804 / 32,774 | 搜索页桌面与手机首图、搜索无结果时的拾迹插画，来自 ImageGen 图版 |
+| search-nav-*.webp | 6 张 | 学习检索桌面和手机首图、AVL 题卡、关联资源、查找起点与无匹配状态的拾迹插画，提取自本轮 ImageGen 参考图 |
 | search-binary-lesson.webp / search-binary-experiment.webp / search-binary-exercise.webp | 7,712 / 7,240 / 9,244 | 二分查找的课程、实验和题目预览图 |
 | catalogue-{search-benchmark,threshold-evaluation,replica-read,depth-buffer,grouped-validation,pca}.webp | 6 张，共 63,024 | 六件科研复现装置，分别对应配对计时、分类阈值、副本日志、深度遮挡、对象分组和主成分投影，来自 ImageGen 图版 |
 | git-merge-observatory.webp | 33,734 | 沿提交分支查看共同祖先的拾迹，取自 ImageGen「版本合并推演台-桌面与手机.png」。源图和导出记录在「拾迹版本合并推演」准备目录 |

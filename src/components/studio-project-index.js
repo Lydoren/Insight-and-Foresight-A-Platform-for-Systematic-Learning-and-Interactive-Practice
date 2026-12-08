@@ -8,11 +8,12 @@ export const runnableProjects = [
   { id:'image-tool', title:'图片尺寸工具', deliverable:'裁切、留边或拉伸，批量输出 PNG。' },
   { id:'sensor', title:'传感器采集', deliverable:'采集读数，检查异常并交付记录。' },
   { id:'compiler', title:'表达式编译器实作', deliverable:'解析并运行表达式，验证优化结果。' },
+  { id:'planner', title:'任务取舍实作', deliverable:'比较不同任务组合，交付能复算的方案。', cardArt:'assets/studio-planner-hero-mobile.jpg' },
 ].map(project => ({ ...project, href: '#/computer-studio/project/' + project.id }));
 
 const independentLabels = {
   'learning-web': '答题页工作簿',
-  schedule: '任务排程',
+  schedule: '任务排程工作簿',
   dashboard: '数据筛选看板',
 };
 

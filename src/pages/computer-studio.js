@@ -9,6 +9,7 @@ import { mountStudyServiceProject, studyServiceHero, studyServiceProject } from 
 import { mountSensorProject, sensorProjectPage } from './sensor-project.js';
 import { compilerProjectPage, mountCompilerProject } from './compiler-project.js';
 import { quizProjectHero, quizProjectLayout, mountQuizProject } from './quiz-project.js';
+import { plannerProjectHero, plannerProjectLayout, mountPlannerProject } from './planner-project.js';
 
 const storageKey = 'zhiwei-computer-studio-v1';
 function readState() {
@@ -52,6 +53,10 @@ export function computerStudioPage(mode = 'typing', track, token) {
     return '<div class="page computer-studio quiz-project" data-computer-studio="project" data-studio-track="quiz">'
       + quizProjectHero() + projectIndex('quiz') + quizProjectLayout() + '</div>';
   }
+  if (mode === 'project' && track === 'planner') {
+    return '<div class="page computer-studio planner-project" data-computer-studio="project" data-studio-track="planner">'
+      + plannerProjectHero() + projectIndex('planner') + plannerProjectLayout() + '</div>';
+  }
   if (mode === 'project' && track === 'image-tool') return imageResizePage();
   if (mode === 'project' && track === 'sensor') return sensorProjectPage(token);
   if (mode === 'project' && track === 'compiler') return compilerProjectPage(token);
@@ -80,7 +85,8 @@ export function mountComputerStudio(root) {
     return () => controller.abort();
   }
   const controller = new AbortController();
-  if (root.dataset.studioTrack === 'quiz') mountQuizProject(root, controller.signal);
+  if (root.dataset.studioTrack === 'planner') mountPlannerProject(root, controller.signal);
+  else if (root.dataset.studioTrack === 'quiz') mountQuizProject(root, controller.signal);
   else if (root.dataset.studioTrack === 'image-tool') mountImageResize(root, controller.signal);
   else if (root.dataset.studioTrack === 'service') mountStudyServiceProject(root, controller.signal);
   else if (root.dataset.studioTrack === 'browser') mountBrowserBoard(root, readState(), {signal:controller.signal,saveState,onComplete:()=>reaction(root,true)});

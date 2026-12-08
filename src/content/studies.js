@@ -68,7 +68,7 @@ export const studies = [
   },
   {
     id:'structure-cost',subject:'cs',title:'数据结构如何影响程序性能',summary:'从操作次数，理解结构的选择',
-    courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-amortized-structures','cs-graphs','cs-graph-algorithms','cs-algorithm-design','cs-complexity','cs-ai-foundations','cs-knowledge-reasoning','cs-data','cs-database','cs-db-internals','cs-file-systems','cs-distributed','cs-software-design','cs-engineering','cs-professional-practice','cs-research-methods','cs-graphics-evaluation','cs-image-verification'],
+    courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-amortized-structures','cs-graphs','cs-graph-algorithms','cs-algorithm-design','cs-structure-verification','cs-complexity','cs-ai-foundations','cs-knowledge-reasoning','cs-data','cs-database','cs-db-internals','cs-file-systems','cs-distributed','cs-software-design','cs-engineering','cs-professional-practice','cs-research-methods','cs-graphics-evaluation','cs-image-verification'],
     goal:'说明操作、规模和结构的关系，并用边界用例检验实现。',
     steps:[
       step('sequence','数组与链表','cs-sequences','cs-sequences-3','linkedList',

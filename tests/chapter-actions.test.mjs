@@ -234,7 +234,8 @@ test('堆的上浮先练插入，再进入优先队列核对同级顺序与下�
   const dispatch = findChapter('cs-trees', 'cs-trees-5');
   assert.equal(insertion[1].simulation, 'heap');
   assert.equal(dispatch[1].simulation, 'priorityQueue');
-  assert.deepEqual(labLessons('priorityQueue').map(({ chapter }) => chapter.id), ['cs-trees-5', 'cs-trees-4']);
+  assert.deepEqual(labLessons('priorityQueue').map(({ chapter }) => chapter.id),
+    ['cs-trees-5', 'cs-structure-verification-queue-reference', 'cs-structure-verification-check-heap-steps', 'cs-trees-4']);
   const first = chapterActionLinks(...insertion, { scope: 'computer' });
   assert.equal(first.labs[0].href, '#/experiments/heap/from/n-cs-trees-4');
   assert.ok(first.labs.some(lab => lab.href === '#/experiments/priorityQueue/from/n-cs-trees-4'));

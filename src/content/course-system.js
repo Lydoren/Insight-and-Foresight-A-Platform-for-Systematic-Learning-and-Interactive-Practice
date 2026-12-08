@@ -10,7 +10,7 @@ export const learningSystems = {
   ] },
   cs: { title: '从可执行步骤到可靠系统', description: '先写出可检查的程序，再理解数据、运行与通信，最后实现可以测试和维护的应用。', entry: ['能够使用浏览器与文本编辑器', '能把一个任务拆成清楚的步骤'], outcome: '完成一个有输入约定、数据结构、异常处理和回归用例的小应用。', stages: [
     stage('software','软件基础','从实际收到的文件进入分列、检验和程序运行，再进入数据抽象、递归、源码转换与类型检查。',['cs-computer-use', 'cs-programming', 'cs-first-records', 'cs-cli-project', 'cs-program-design', 'cs-compilers', 'cs-language-types']),
-    stage('structures','数据结构与算法','从线性结构、树堆进入遍历与选路，推导搜索和优化策略，再判断求解与验证的条件。',['cs-algorithms', 'cs-sequences', 'cs-trees', 'cs-amortized-structures', 'cs-graphs', 'cs-graph-algorithms', 'cs-algorithm-design', 'cs-computability', 'cs-complexity']),
+    stage('structures','数据结构与算法','从线性结构、树堆进入遍历与选路，推导搜索和优化策略，再用参照和不变量判断实现是否通过。',['cs-algorithms', 'cs-sequences', 'cs-trees', 'cs-amortized-structures', 'cs-graphs', 'cs-graph-algorithms', 'cs-algorithm-design', 'cs-structure-verification', 'cs-computability', 'cs-complexity']),
     stage('hardware','硬件与运行','从数字表示和编码进入指令与操作系统，再核对设备 I/O、链路转发、网络拥塞、嵌入式采样与并行计算。',['cs-digital', 'cs-machine-numbers', 'cs-architecture', 'cs-floating-point', 'cs-information-coding', 'cs-memory', 'cs-systems', 'cs-protocols', 'cs-local-networks', 'cs-address-routing', 'cs-network-performance', 'cs-os', 'cs-io-systems', 'cs-embedded', 'cs-embedded-interfaces', 'cs-concurrent', 'cs-parallel']),
     stage('applications','应用开发','从存储、恢复和交互出发，用状态与契约写明操作条件，再验证应用行为。',['cs-data', 'cs-database', 'cs-db-internals', 'cs-file-systems', 'cs-distributed', 'cs-web', 'cs-hci', 'cs-hci-evaluation', 'cs-graphics', 'cs-image-processing', 'cs-graphics-evaluation', 'cs-image-verification', 'cs-security', 'cs-ai-foundations', 'cs-knowledge-reasoning', 'cs-software-design', 'cs-api-delivery', 'cs-progressive-apps', 'cs-engineering', 'cs-professional-practice', 'cs-research-methods']),
 
@@ -45,6 +45,7 @@ export const courseDependencies = {
   'math-combinatorics': ['math-discrete', 'math-proof'],
   'cs-graph-algorithms': ['cs-graphs'],
   'cs-algorithm-design': ['cs-algorithms'],
+  'cs-structure-verification': ['cs-program-design', 'cs-trees', 'cs-algorithm-design'],
   'physics-wave-optics': ['physics-waves', 'physics-optics'],
   'data-survey-estimation': ['data-collection', 'data-inference'],
   'math-curves': ['math-geometry', 'math-multivariable'],

@@ -124,6 +124,36 @@ export const computerLearningPaths = [
     ],
   },
   {
+    id: 'verify-data-structure', title: '验收一个优先队列',
+    outcome: '提交可复跑的入队取出操作，核对候选的返回与堆状态，保存缩短后的反例和修复结果。',
+    steps: [
+      checkpoint('foundations', '在项目中分开保存操作清单、候选日志和回归报告。', ['把文本保存到项目目录', '#/learn/cs-computer-use/cs-computer-use-editor']),
+      checkpoint('programming', '用字段表达操作类型、任务编号与整数优先级。用函数接收操作并返回本次结果。', ['复习函数与返回值', '#/learn/cs-programming/programming-functions']),
+      checkpoint('discrete', '用二元顺序描述优先级和入队先后，再分别核对空集合、单元素和重复编号。', ['用集合跟踪等待成员', '#/learn/math-discrete/logic-sets']),
+      {
+        id: 'algorithms', title: '用列表参照和堆不变量验收候选',
+        deliverable: '运行同一组优先队列操作。按步核对结果、成员和父子顺序，并定位第一个不合格的步骤。',
+        action: ['逐步验收优先队列', '#/code/priority-queue-audit'],
+        resources: [
+          ['用扫描列表建立预期值', '#/learn/cs-structure-verification/cs-structure-verification-queue-reference'],
+          ['在实验中回放入队与取出', '#/experiments/priorityQueue/from/n-cs-structure-verification-queue-reference'],
+          ['学习三项检查与操作完成边界', '#/learn/cs-structure-verification/cs-structure-verification-check-heap-steps'],
+          ['学习稳定派单队列的原任务', '#/code/stable-dispatch-queue'],
+        ],
+        checks: ['同优先级实验返回 C、A、B、D、null。两个兄弟节点可以交换，遗漏下沉则违反堆序。'],
+      },
+      checkpoint('data', '为每步记录操作、返回值和完成后的编号数组，确保记录和操作一一对应。', ['设计日志字段', '#/learn/cs-data/data-structures']),
+      checkpoint('development', '将检查函数用于导入派单报告，从日志定位用户指明的失败操作。'),
+      {
+        id: 'engineering', title: '缩短反例并保存修复的验收记录',
+        deliverable: '从空队列复跑短反例和同优先级对照，提交修复前后的返回、剩余成员与堆序。',
+        action: ['学习怎样缩短复现序列', '#/learn/cs-structure-verification/cs-structure-verification-shrink-and-replay'],
+        resources: [['写可复做的失败记录', '#/learn/cs-engineering/testing-reproduction']],
+        checks: ['去掉无关的空取出后，仍能用三次入队、一次取出暴露漏做下沉。修复后同一输入返回 A，并保留堆 [B,C]。'],
+      },
+    ],
+  },
+  {
     id: 'command-line-tool', title: '我的第一个命令行工具',
     outcome: '交付一个可以读取学习记录、筛选汇总、报告错误和独立运行测试的命令行程序。',
     steps: [
@@ -153,6 +183,7 @@ export const computerLearningPaths = [
           ['观察最小堆的上浮', '#/experiments/heap/from/n-cs-trees-4'],
           ['用堆按优先级排任务', '#/experiments/priorityQueue/from/n-cs-trees-5'],
           ['编写稳定派单队列', '#/code/stable-dispatch-queue'],
+          ['逐步验收派单队列的返回值、成员与堆序', '#/learn/cs-structure-verification/cs-structure-verification-check-heap-steps'],
           ['观察哈希冲突与删除标记', '#/experiments/hashIndex/from/n-cs-trees-hash-tombstones'],
           ['实现快递柜取件码索引', '#/code/parcel-hash-index'],
           ['逐步计算扩容的复制次数', '#/learn/cs-amortized-structures/cs-amortized-structures-count-appends'],

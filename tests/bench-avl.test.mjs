@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {definitions,models,visuals} from '../src/labs/bench-avl.js';
+import {
+  definitions,models,visuals,avlNodeReadings,avlPresets,avlReplayHref,parseAvlSequence,readAvlReplay,traceAvlSequence,
+} from '../src/labs/bench-avl.js';
 
 const calculate=models.avlRotation;
 function inspect(node,low=-Infinity,high=Infinity){
@@ -96,5 +98,68 @@ test('每帧图形只展示当前真实节点、步骤与旋转，图像具有�
       assert.deepEqual(shown,r.inorder);
       if(r.rotation?.middle.length)assert(svg.includes('中间子树 [30] 接回旧根左侧'));
     }
+  }
+});
+
+test('完全自定义序列从空树启动，双旋前中后分别可寻址并报告真实高度', () => {
+  const {frames,operations}=traceAvlSequence([30,10,20,20,-4]);
+  assert.equal(frames[0].tree,null);
+  assert.equal(frames[0].height,-1);
+  assert.deepEqual(operations.map(({rotationCase})=>rotationCase),['none','none','LR','none','none']);
+  const {start,end}=operations[2];
+  assert.deepEqual(frames.slice(start,end+1).map(({phase})=>phase),[
+    'start','compare','compare','insert','height','height','imbalance','rotate','rotate','complete',
+  ]);
+  assert.deepEqual(frames[start].inorder,[10,30]);
+  assert.equal(frames[start+6].maxBalance,2);
+  assert.equal(avlNodeReadings(frames[start+6].tree).get(30).bf,2);
+  assert.equal(frames[start+7].tree.key,30);
+  assert.equal(frames[start+8].tree.key,20);
+  assert.equal(frames[end].totalRotations,2);
+  assert.equal(frames[operations[3].end].duplicate,true);
+  assert.deepEqual(frames.at(-1).inorder,[-4,10,20,30]);
+});
+
+test('全序列的四种旋转、保留中间子树与普通 BST 树高符合独立验证', () => {
+  for (const {id,keys} of avlPresets) {
+    const {frames,operations}=traceAvlSequence(keys);
+    const {start,end,rotationCase}=operations.at(-1);
+    const single = cases.find(([scenario])=>scenario===id);
+    assert.deepEqual(frames[end].rotationLog.map(({direction,pivot})=>[direction,pivot]),single[2]);
+    assert.equal(frames[end].height,single[4]);
+    assert.equal(frames[end].plainHeight,single[5]);
+    if (['ll','rr','lr','rl'].includes(id)) assert.equal(rotationCase,id.toUpperCase());
+    if (id==='middle') {
+      const moved=frames.slice(start,end).find(({rotation})=>rotation?.middle.length);
+      assert.deepEqual(moved.rotation.middle,[30]);
+      assert.equal(moved.tree.right.left.key,30);
+    }
+    for (const frame of frames) {
+      const observed=inspect(frame.tree);
+      const seen=keys.slice(0,frame.index+Number(frame.inserted));
+      const unique=[...new Set(seen)].sort((a,b)=>a-b);
+      assert.equal(frame.ordered,true);
+      assert.equal(frame.keysPreserved,true);
+      assert.deepEqual(observed.keys,unique);
+      assert.equal(frame.cacheCorrect,observed.cacheCorrect);
+      assert.equal(frame.maxBalance,observed.maxBalance);
+      if(frame.phase==='complete') assert.ok(observed.cacheCorrect&&observed.maxBalance<=1);
+    }
+  }
+});
+
+test('输入边界、重复值、中文分隔与逐帧回放参数能往返', () => {
+  assert.deepEqual(parseAvlSequence('　30，−4、 ３０  0，+1　'),{keys:[30,-4,30,0,1]});
+  assert.deepEqual(parseAvlSequence('-000'),{keys:[0]});
+  for (const text of ['', '1.2, 3', '1,,3', '1e2', '1000', 'a', '1,2,3,4,5,6,7,8,9,10,11']) {
+    assert.ok(parseAvlSequence(text).error,text);
+  }
+  assert.equal(traceAvlSequence([1,1.5]),null);
+  const keys=[30,-4,30,0,1],frame=11;
+  const token=avlReplayHref(keys,frame).split('/').at(-2);
+  assert.deepEqual(readAvlReplay(token),{keys});
+  assert.deepEqual(traceAvlSequence(readAvlReplay(token).keys).frames[frame],traceAvlSequence(keys).frames[frame]);
+  for (const invalid of ['v1.030', 'v1.-0', 'v1.1000', 'v1.1__5', 'v2.1_5','v1.1_2_3_4_5_6_7_8_9_10_11']) {
+    assert.equal(readAvlReplay(invalid),null);
   }
 });

@@ -38,6 +38,7 @@ import { studyMinutesPage } from '../labs/study-minutes-ui.js';
 import { kmeansPage } from '../labs/kmeans-workbench-ui.js';
 import { cableEchoPage } from '../labs/cable-echo-ui.js';
 import { affineTransformPage } from '../labs/affine-transform-ui.js';
+import { avlRotationPage } from '../labs/avl-rotation-ui.js';
 import { computerChapterIds, computerLabIds } from '../content/computer-roadmap.js';
 
 const normalize = value => value.normalize('NFKC').toLowerCase().trim();
@@ -69,7 +70,7 @@ function relatedChapters(type) {
   })));
 }
 
-export function labs(originId, {fromSavedRecord = false, legacyKmeans = false, legacyPca = false, researchReturnHref = ''} = {}) {
+export function labs(originId, {fromSavedRecord = false, legacyKmeans = false, legacyPca = false, legacyAvl = false, researchReturnHref = ''} = {}) {
   if (!Object.hasOwn(labDefinitions, view.lab)) {
     view.lab = [...computerLabIds].find(id => Object.hasOwn(labDefinitions, id));
   }
@@ -92,6 +93,7 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false, l
   if (view.lab==='boundedBuffer') return boundedBufferPage(back,relatedChapters(view.lab),seriesBack);
   if (view.lab==='stack') return stackQueuePage(back,relatedChapters(view.lab));
   if (view.lab==='terminalFiles') return terminalFilesPage(back,relatedChapters(view.lab));
+  if (view.lab==='avlRotation' && !legacyAvl) return avlRotationPage(back,relatedChapters(view.lab));
   if (view.lab==='virtualMemoryTrace') return virtualMemoryPage(back + seriesBack,relatedChapters(view.lab));
   if (view.lab==='compilerTrace') return compilerTracePage(back + seriesBack,relatedChapters(view.lab));
   if (view.lab==='transactionReplay') return transactionReplayPage(back,relatedChapters(view.lab));

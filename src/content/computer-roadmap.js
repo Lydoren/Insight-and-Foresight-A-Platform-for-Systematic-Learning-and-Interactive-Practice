@@ -93,7 +93,7 @@ export const computerModules = [
   },
   {
     id:'algorithms', title:'数据结构与算法', category:'软件开发', goal:'跟踪数组、栈、树、哈希索引和图怎样改变状态，比较不同解法的代价。',
-    prerequisites:['programming','discrete'], courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-amortized-structures','cs-graphs','cs-graph-algorithms','cs-algorithm-design'],
+    prerequisites:['programming','discrete'], courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-amortized-structures','cs-graphs','cs-graph-algorithms','cs-algorithm-design','cs-structure-verification'],
     start:start('cs-algorithms','algorithms-cost'), labId:'binary', projectId:'schedule',
     bridges:[bridge('queue-or-stack', '按到达顺序处理请求', '队列和栈',
       '队列按先来先服务取出元素。栈先取最后放入的元素。选择时先写清谁该先被处理，再决定怎样存放。',

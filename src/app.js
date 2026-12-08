@@ -34,7 +34,7 @@ import { projectDetail, surveyData, saveProject, handleProjectAction, handleProj
 import { capturePage, restorePage, rememberPage, recalledPage, captureAssignmentStep, restoreAssignmentStep, captureTopicLink, restoreTopicLink, revealTopic } from './core/navigation.js';
 import { captureLearningLink, goalLearningOrigin, learningOrigin, mountLearningReturn } from './core/learning-return.js';
 import { myLearning, handleAccountAction, handleAccountChange, handleAccountSubmit } from './pages/account.js';
-import { searchPage, analysisPage, handleToolsAction, handleToolsChange, handleToolsSubmit, syncSearchRoute } from './pages/tools.js';
+import { searchPage, analysisPage, handleToolsAction, handleToolsChange, handleToolsSubmit, syncSearchRoute, mountSearchNavigation } from './pages/tools.js';
 import { mountCodingWorkspace } from './pages/coding-workspace.js';
 import { codingWorkspaceRoutePage } from './pages/coding-workspace-entry.js';
 import { codingCataloguePage, focusCodingCatalogueCard, mountCodingCatalogue } from './pages/coding-catalogue.js';
@@ -56,6 +56,7 @@ import { readEliminationReplay } from './tools/elimination-workbench.js';
 import { readNearClipReplay } from './tools/near-clipping.js';
 import { readBoundedBufferReplay } from './tools/bounded-buffer.js';
 import { readStackQueueReplay } from './tools/stack-queue-tape.js';
+import { readAvlReplay } from './labs/bench-avl.js';
 import { decodeAffineConfig } from './tools/affine-transform.js';
 import { decodePriorityQueue } from './tools/priority-queue.js';
 import { decodeHashIndex } from './tools/hash-index.js';
@@ -206,6 +207,7 @@ const replayParameterReaders={
   nearClipping:readNearClipReplay,
   boundedBuffer:readBoundedBufferReplay,
   stack:readStackQueueReplay,
+  avlRotation:readAvlReplay,
   affine2D:decodeAffineConfig,
   compilerTrace(token) {
     const project = decodeCompilerProjectState(token);
@@ -271,6 +273,7 @@ const linkedReplay=hasEmbeddedStep?linkedReplayRecord?.parameters:linkedReplayRe
 const linkedReplayStep=hasEmbeddedStep?linkedReplayRecord?.step:undefined;
 const legacyKmeans=route==='experiments'&&a==='kmeans'&&(b==='classic'||(b==='replay'&&!c));
 const legacyPca=route==='experiments'&&a==='pca'&&b==='classic';
+const legacyAvl=route==='experiments'&&a==='avlRotation'&&(b==='classic'||(b==='replay'&&!c)||isDesignRun);
 const expectedType=route==='learn'?displayedChapter?.simulation:route==='experiments'?(isLab(a)?a:view.lab):null;
 const nextKey=expectedType?[route,a,b,c,row,column,expectedType].join('/') : null;
 // 首屏动作和实验输入共享状态，局部重绘时一同重新绑定。
@@ -290,7 +293,7 @@ if(sync){
 if(route==='map')syncKnowledgeView(segments);
 if(route==='experiments'&&isLab(a))view.lab=a;
 if(route==='practice')syncPracticeRoute(a||'cs',b);
-if(route==='search')syncSearchRoute(a,b);
+if(route==='search')syncSearchRoute(a,b,c,row);
 }
 updateSiteNavigation(document.querySelector('#header'),document.querySelector('#footer'),navItems,section);
 applySettings();
@@ -300,7 +303,7 @@ const experiments = () => {
   if(savedScheduleRoute&&savedSchedule?.type!=='scheduler') return missing('#/me/experiments','返回实验记录');
   if(isLinkedReplay&&!linkedReplay) return missing('#/experiments/'+a,'返回'+labNames[a]);
   return a&&!isLab(a)?missing('#/experiments','返回实验中心'):labs(b==='from'?c:undefined,{
-    fromSavedRecord:savedScheduleRoute,legacyKmeans,legacyPca,researchReturnHref:readResearchExperimentReturn(segments.slice(2)),
+    fromSavedRecord:savedScheduleRoute,legacyKmeans,legacyPca,legacyAvl,researchReturnHref:readResearchExperimentReturn(segments.slice(2)),
   });
 };
 const previousSeries={math:'calculus',physics:'hardware',data:'data'};
@@ -331,6 +334,8 @@ const path=main.querySelector('.cs-roadmap,.cs-graph');
 const goal=main.querySelector('[data-goal-path]');
 const visualSeries=main.querySelector('[data-experiment-series]');
 const disposers=[];
+const searching=main.querySelector('[data-search-navigation]');
+if(searching)disposers.push(mountSearchNavigation(searching,replacePageHash));
 const labWorkspace=main.querySelector('[data-experiment-workspace]');
 if(labWorkspace)disposers.push(mountExperimentWorkspace(labWorkspace));
 if(workbench)disposers.push(mountAlgorithmWorkbench(workbench));
@@ -367,6 +372,7 @@ const pageTitle=main.querySelector('h1')?.textContent;
 document.title=pageTitle && pageTitle!==siteName ? pageTitle+' · '+siteName : siteName;
 const simulation=route==='experiments'?view.lab:displayedChapter?.simulation;
 let modeSession=simulationSessionKey(simulation,chapterId,{legacyKmeans,legacyPca});
+if(route==='experiments'&&simulation==='avlRotation'&&!legacyAvl)modeSession='avlRotation/sequence';
 const utf8Sample=route==='experiments'&&simulation==='textBytes'&&b==='sample'?utf8ReplaySample(c):null;
 const reductionSample=route==='experiments'&&simulation==='parallelReduction'&&b==='sample'?reductionReplayParameters(c):null;
 const sampleParameters=utf8Sample?{sample:utf8Sample}:reductionSample;

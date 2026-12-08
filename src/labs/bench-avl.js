@@ -50,10 +50,7 @@ export const definitions={
   },
 };
 
-export function avlRotation(parameters={},progress=0){
-  const scenario=Object.hasOwn(inputs,parameters.scenario)?parameters.scenario:'lr';
-  const key=Math.round(bounded(parameters.key,1,70,20)),input=inputs[scenario].slice();
-  let root=null,plain=null;for(const value of input){root=seedInsert(root,value);plain=seedInsert(plain,value,false);}
+function traceInsertion(root,plain,key,startText){
   let rotations=0,comparisons=0,inserted=false,duplicate=false;
   const timeline=[],path=[],rotationLog=[];
   const emit=(phase,explanation,active=[],rotation=null)=>timeline.push({phase,explanation,active:[...active],rotation,
@@ -94,12 +91,25 @@ export function avlRotation(parameters={},progress=0){
     }
     return node;
   }
-  emit('start',`初始序列[${input.join(',')}]已构成合法AVL树。准备插入${key}；先预测查找路径和是否需要旋转。`);
+  emit('start',startText);
   insert(root);
   emit('complete',duplicate?`完成：${key}已存在，仍为${keysOf(root).length}个节点，本次不做旋转。`:`完成：中序[${keysOf(root).join(',')}]保留全部键；本次${rotations}次基本旋转，所有缓存高度与实际高度一致。`);
-  const totalSteps=timeline.length-1,step=Math.round(bounded(progress,0,totalSteps,0)),current=timeline[step];
+  return {root,plain,timeline};
+}
+
+function frameStats(current,input,key){
   const stats=inspect(current.tree),ordinary=inspect(current.plainTree),inorder=keysOf(current.tree);
   const expected=[...new Set(input.concat(current.inserted?[key]:[]))].sort((a,b)=>a-b);
+  return {stats,ordinary,inorder,expected};
+}
+
+export function avlRotation(parameters={},progress=0){
+  const scenario=Object.hasOwn(inputs,parameters.scenario)?parameters.scenario:'lr';
+  const key=Math.round(bounded(parameters.key,1,70,20)),input=inputs[scenario].slice();
+  let root=null,plain=null;for(const value of input){root=seedInsert(root,value);plain=seedInsert(plain,value,false);}
+  const {timeline}=traceInsertion(root,plain,key,`初始序列[${input.join(',')}]已构成合法AVL树。准备插入${key}；先预测查找路径和是否需要旋转。`);
+  const totalSteps=timeline.length-1,step=Math.round(bounded(progress,0,totalSteps,0)),current=timeline[step];
+  const {stats,ordinary,inorder,expected}=frameStats(current,input,key);
   const checks=[
     {label:'整个子树保持左小右大',actual:Number(stats.ordered),expected:1,pass:stats.ordered},
     {label:'键集合未丢失或重复',actual:inorder.join(','),expected:expected.join(','),pass:inorder.join(',')===expected.join(',')},
@@ -112,6 +122,77 @@ export function avlRotation(parameters={},progress=0){
     maxBalance:stats.maxBalance,cacheCorrect:stats.cacheCorrect,nodeCount:stats.count,rootKey:current.tree.key,checks};
 }
 
+export const avlPresets = Object.freeze(definitions.avlRotation.presets.map(([label,{scenario,key}]) =>
+  Object.freeze({ id:scenario,label,keys:Object.freeze([...inputs[scenario],key]) })));
+export const avlInitialKeys = avlPresets.find(({id})=>id==='lr').keys;
+const maxKeys = 10;
+
+export function parseAvlSequence(text) {
+  if (typeof text !== 'string' || text.length > 120) return { error:'请输入最多 10 个整数。' };
+  const values = text.normalize('NFKC').replaceAll('−','-').trim().split(/\s*[,、]\s*|\s+/u);
+  if (values.length > maxKeys) return { error:'最多可以输入 10 个键。' };
+  if (values.some(value=>!/^[+-]?\d{1,3}$/u.test(value))) {
+    return { error:'请输入 −999 到 999 的整数，键之间用逗号或空格分隔，例如 30, 10, 20。' };
+  }
+  return { keys:values.map(value=>Number(value)||0) };
+}
+
+export function avlReplayHref(keys,step) {
+  return '#/experiments/avlRotation/replay/v1.' + keys.join('_') + '/' + step;
+}
+
+export function readAvlReplay(token) {
+  if (typeof token !== 'string' || !/^v1\.-?\d{1,3}(?:_-?\d{1,3}){0,9}$/u.test(token)) return null;
+  const {keys} = parseAvlSequence(token.slice(3).replaceAll('_',','));
+  return token === 'v1.'+keys.join('_') ? {keys} : null;
+}
+
+export function traceAvlSequence(keys) {
+  if (!Array.isArray(keys) || !keys.length || keys.length > maxKeys
+      || keys.some(key=>!Number.isInteger(key)||Math.abs(key)>999)) return null;
+  const frames=[],operations=[];
+  let root=null,plain=null,totalRotations=0;
+  for (const [index,key] of keys.entries()) {
+    const operation = { key,start:frames.length };
+    const attempt = traceInsertion(root,plain,key,
+      index === 0 ? `树是空的。准备插入第一个键 ${key}。` : `准备插入键 ${key}。先预测查找位置与旋转类型。`);
+    const previousInput = keys.slice(0,index);
+    for (const current of attempt.timeline) {
+      const {stats,ordinary,inorder,expected}=frameStats(current,previousInput,key);
+      frames.push({
+        ...current,key,index,step:frames.length,inorder,height:stats.height,plainHeight:ordinary.height,
+        nodeCount:stats.count,totalRotations:totalRotations+current.rotations,
+        ordered:stats.ordered,expected,keysPreserved:inorder.join(',')===expected.join(','),
+        maxBalance:stats.maxBalance,cacheCorrect:stats.cacheCorrect,
+      });
+    }
+    const final = frames.at(-1);
+    const directions = final.rotationLog.map(({direction})=>direction);
+    operation.rotationCase = directions.length===0 ? 'none'
+      : directions.length===1 ? (directions[0]==='right'?'LL':'RR')
+      : directions[0]==='left'?'LR':'RL';
+    operation.end = final.step;
+    operations.push(operation);
+    root = attempt.root;
+    plain = attempt.plain;
+    totalRotations = final.totalRotations;
+  }
+  return {keys:[...keys],frames,operations};
+}
+
+// Recompute actual heights once for the node readouts; the cached value may be stale.
+export function avlNodeReadings(tree) {
+  const readings = new Map();
+  function visit(node) {
+    if (!node) return -1;
+    const left=visit(node.left),right=visit(node.right),actual=1+Math.max(left,right);
+    readings.set(node.key,{ key:node.key, cached:node.height, actual, left, right, bf:left-right });
+    return actual;
+  }
+  visit(tree);
+  return readings;
+}
+
 function positions(tree){
   const ordered=keysOf(tree),gap=ordered.length<=3?118:Math.min(64,360/(ordered.length-1));
   const start=558-gap*(ordered.length-1)/2,depthGap=inspect(tree).height<=2?78:56,nodes=[];
@@ -122,7 +203,7 @@ function positions(tree){
   }
   walk(tree);return nodes;
 }
-const phaseNames={start:'预测插入位置',compare:'沿搜索路径比较',insert:'接入新叶',height:'向上更新高度',imbalance:'检查失衡方向',rotate:'连接旋转后的子树',duplicate:'已有键保持不变',complete:'核对整棵树'};
+export const avlPhaseNames={start:'预测插入位置',compare:'沿搜索路径比较',insert:'接入新叶',height:'向上更新高度',imbalance:'检查失衡方向',rotate:'连接旋转后的子树',duplicate:'已有键保持不变',complete:'核对整棵树'};
 let sceneSerial=0;
 function avlScene(_parameters,r){
   const nodes=positions(r.tree),lookup=new Map(nodes.map(node=>[node.node.key,node])),radius=nodes.length<=3?26:19;
@@ -151,7 +232,7 @@ function avlScene(_parameters,r){
   const action=r.rotation?(r.rotation.direction==='left'?'左旋':'右旋')+r.rotation.pivot+' → 新根'+r.rotation.newRoot
     :r.phase==='complete'?'全部节点已核对':r.phase==='duplicate'?'不增加节点，不旋转':'h为缓存高度，*表示等待回溯';
   const caption=r.rotation?.middle.length?'中间子树 ['+r.rotation.middle.join(',')+'] 接回旧根'+(r.rotation.direction==='left'?'右侧':'左侧'):'高度按边数计算；空树为 −1';
-  const drawing=defs+benchText(342,46,phaseNames[r.phase],'font-size="21" font-weight="600"')
+  const drawing=defs+benchText(342,46,avlPhaseNames[r.phase],'font-size="21" font-weight="600"')
     +benchText(342,78,'插入 '+r.key+'  ·  路径 '+path,'font-size="14" fill="#5b7280"')
     +benchText(773,78,'节点：h / BF','font-size="13" text-anchor="end" fill="#5b7280"')
     +edges+turn+circles
@@ -159,7 +240,7 @@ function avlScene(_parameters,r){
     +benchText(342,377,action,'font-size="17" font-weight="600" fill="#335f80"')
     +benchText(342,403,'AVL高 '+r.height+'  /  普通BST高 '+r.plainHeight+'  ·  本次旋转 '+r.rotations,'font-size="15" fill="#526a75"')
     +benchText(342,429,caption,'font-size="14" fill="#687972"');
-  const label=`AVL插入第${r.step}/${r.totalSteps}步，${phaseNames[r.phase]}，新键${r.key}，根${r.rootKey}，实际树高${r.height}，普通BST高${r.plainHeight}，本次旋转${r.rotations}。中序${r.inorder.join('、')}。${r.explanation}`;
+  const label=`AVL插入第${r.step}/${r.totalSteps}步，${avlPhaseNames[r.phase]}，新键${r.key}，根${r.rootKey}，实际树高${r.height}，普通BST高${r.plainHeight}，本次旋转${r.rotations}。中序${r.inorder.join('、')}。${r.explanation}`;
   return benchScene('avlRotation',{label,kicker:'当前根键',value:String(r.rootKey),detail:'第 '+r.step+' / '+r.totalSteps+' 步',drawing});
 }
 

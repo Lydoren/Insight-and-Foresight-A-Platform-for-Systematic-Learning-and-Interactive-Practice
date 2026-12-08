@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { sqlWorkbookDatasets, sqlWorkbookTasks } from '../src/content/sql-workbench.js';
+import { cohortGroupSql } from '../src/content/cohort-metrics-course.js';
+import { reconcileCohortGroups } from '../src/content/coding-cohort-metrics.js';
 import { initializeSqlWorkbenchEngine, executeSqlWorkbench } from '../src/tools/sql-workbench-worker.js';
 
 const wasm = new URL('../assets/sqlite-runtime/sqlite3.wasm', import.meta.url).href;
@@ -13,6 +15,31 @@ const sqlite = await initializeSqlWorkbenchEngine().finally(() => { globalThis.f
 
 const query = (sql, options = {}) => executeSqlWorkbench(sqlite, { sql, action:'query', indexed:false, ...options });
 const check = (task, sql) => query(sql, { action:'check', taskId:task.id, indexed:Boolean(task.requiresIndex) });
+
+test('分组课讲义在真实 SQLite 中复算分组，直接从名单独立求出总体', () => {
+  const grouping = query(cohortGroupSql);
+  assert.equal(grouping.ok, true, grouping.error);
+  assert.deepEqual(grouping.columns, ['tag','eligible','known','done']);
+  const { groups, overall } = reconcileCohortGroups.cases[0].expected;
+  assert.deepEqual(grouping.rows, groups.map(({ group, eligible, known, done }) => [group,eligible,known,done]));
+
+  const withDuplicates = query(cohortGroupSql.replace('SELECT DISTINCT id, group_name', 'SELECT id, group_name'));
+  assert.equal(withDuplicates.ok, true, withDuplicates.error);
+  assert.deepEqual(withDuplicates.rows[0], ['web',3,3,2]);
+  assert.deepEqual(withDuplicates.rows.slice(1), grouping.rows.slice(1));
+
+  const noMembers = query(cohortGroupSql.replace('joined >= 3', 'joined >= 7'));
+  assert.equal(noMembers.ok, true, noMembers.error);
+  assert.deepEqual(noMembers.rows, [['web',0,0,0],['data',0,0,0],['unassigned',0,0,0]]);
+
+  const direct = cohortGroupSql.replace(
+    /\nSELECT l\.tag,[\s\S]*$/u,
+    "\nSELECT COUNT(*) AS eligible, COUNT(status) AS known, COUNT(CASE WHEN status = 'done' THEN 1 END) AS done FROM eligible;",
+  );
+  const population = query(direct);
+  assert.equal(population.ok, true, population.error);
+  assert.deepEqual(population.rows, [[overall.eligible, overall.known, overall.done]]);
+});
 
 const expected = [
   [['ticket_id','priority'], [[4,3],[1,3],[5,2],[2,2]]],

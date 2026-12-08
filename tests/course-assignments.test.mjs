@@ -40,8 +40,8 @@ test('四科作业各三步跨至少两课，十二入口真实，题库和知�
   assert.equal(new Set(keys).size, 12);
   assert.deepEqual(assignmentsForLesson('missing/chapter'), []);
   assert.equal(courseAssignmentSection('math-basics', 'function-model'), '');
-  assert.equal(courses.length, 158); assert.equal(knowledge.length, 926);
-  assert.equal(questions.length, 2673); assert.equal(edges.length, 1397);
+  assert.equal(courses.length, 159); assert.equal(knowledge.length, 929);
+  assert.equal(questions.length, 2679); assert.equal(edges.length, 1404);
 });
 
 test('有限能量用独立数值积分核对换元结果，尾部停止边界恰好达标', () => {

@@ -107,7 +107,11 @@
 | walkthrough-physics.jpg / walkthrough-data.jpg | 63,485 / 55,878 | 电容装置与分组样本，分步推演 |
 | practicum-route.jpg | 53,938 | 计算机课程路线的存储模块 |
 | experiment-scenes.png | 1,807,178 | 实验工作台及课程路线的四科实体图板 |
-| validation-scenes.png | 1,990,720 | 验证工作台、学习计划、数据分析的四科实体图板 |
+| validation-scenes.png | 1,990,720 | 验证工作台与学习计划的四科实体图板 |
+| analysis-workbench-hero.webp / analysis-workbench-hero-mobile.webp | 65,100 / 35,192 | 拾迹核对散点与残差的桌面、手机标题图 |
+| analysis-workbench-{import,records,plot,export}.webp | 共 25,926 | 拾迹用于导入、核对、绘图和归档的四个独立动作 |
+| studio-dashboard-hero.jpg / studio-dashboard-hero-mobile.jpg | 49,336 / 32,342 | 拾迹测量木制柱状图并留出缺失位置，来自数据看板桌面和手机设计图 |
+| huffman-shiji.webp / huffman-shiji-mobile.webp | 28,214 / 28,334 | 拾迹观察频次砝码与前缀树，来自霍夫曼实验桌面和手机设计图 |
 | course-cs-board.webp | 222,356 | 计算机课程插画；components/course-art.js |
 | course-data-board.webp | 198,092 | 数据课程插画；components/course-art.js |
 | course-math-board.webp | 134,410 | 数学课程插画；components/course-art.js |
@@ -119,7 +123,7 @@
 | fonts/JetBrainsMono-OFL.txt | 4,399 | JetBrains Mono 许可，随字体分发 |
 | fonts/JetBrainsMono-Regular.woff2 | 92,380 | 公式和代码，由 `src/styles/fonts.css` 加载 |
 | fonts/NotoSansSC-OFL.txt | 4,388 | Noto Sans SC 许可，随字体分发 |
-| fonts/NotoSansSC-Site.woff2 | 551,004 | Noto Sans SC 可变字重子集，用于中文正文与工作区标题。缺字由系统字体补齐，重建脚本为 `scripts/subset-chinese-font.py` |
+| fonts/NotoSansSC-Site.woff2 | 553,828 | Noto Sans SC 可变字重子集，用于中文正文与工作区标题。缺字由系统字体补齐，重建脚本为 `scripts/subset-chinese-font.py` |
 | fonts/NotoSerifSC-Home600.ttf | 92,960 | 首页、实验入口及学习工作台标题字形子集 |
 | fonts/NotoSerifSC-OFL.txt | 4,350 | Noto Serif SC 子集许可，随字体分发 |
 | path-check-math.jpg | 34,926 | 数学路径自测页题头插画 |

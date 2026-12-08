@@ -43,8 +43,8 @@ test('目录从真实任务读取名称、章、语言、原始编辑地址与�
 });
 
 test('图形、数据、硬件和软件任务按真实主题归类，学习阶段独立',()=>{
-  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[55,6,11,7,15,9,7]);
-  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[55,7,18,18,12]);
+  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[56,6,11,7,15,10,7]);
+  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[56,7,19,18,12]);
   assert.deepEqual(ids(findCodingCatalogueEntries({topic:'graphics'})),
     ['affine-transform-replay','camera-grid-projection','near-plane-clip','depth-buffer-replay','diffuse-lighting','raster-coverage-audit','filter-reference-audit']);
   assert.equal(entryById('filter-reference-audit').module.id,'graphics');
@@ -54,6 +54,9 @@ test('图形、数据、硬件和软件任务按真实主题归类，学习阶�
   assert.equal(entryById('priority-queue-audit').topic,'algorithms');
   assert.equal(entryById('priority-queue-audit').stage,'algorithms');
   assert.equal(entryById('priority-queue-audit').module.id,'algorithms');
+  assert.equal(entryById('reconcile-cohort-groups').topic,'data');
+  assert.equal(entryById('reconcile-cohort-groups').module.id,'data-engineering');
+  assert.equal(entryById('reconcile-cohort-groups').stage,'algorithms');
   assert.equal(entryById('near-plane-clip').module.id,'graphics');
   assert.equal(entryById('sensor-log-audit').topic,'systems');
   assert.equal(entryById('sensor-log-audit').module.id,'embedded');

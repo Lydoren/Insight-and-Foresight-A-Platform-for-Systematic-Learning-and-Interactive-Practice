@@ -279,9 +279,12 @@ export const computerModules = [
   {
     id:'data-engineering', title:'数据工程与可复现管道', category:'进阶方向', goal:'从采集和质量记录进入清洗、特征转换与可复现管道。',
     prerequisites:['data','probability'],
-    courseIds:['data-quality','data-collection','data-exploration','data-pipeline','data-features'],
+    courseIds:['data-quality','data-collection','data-exploration','data-pipeline','data-cohort-metrics','data-features'],
     start:start('data-quality','observation-unit'), labId:null, projectId:'dashboard', bridges:[],
-    support:[support('cs-db-internals','cs-db-internals-read-snapshots','同一批数据要按可复查的提交版本读取，再保存输入和转换规则。','transactionReplay')],
+    support:[
+      support('cs-db-internals','cs-db-internals-read-snapshots','同一批数据要按可复查的提交版本读取，再保存输入和转换规则。','transactionReplay'),
+      support('data-cohort-metrics','data-cohort-metrics-membership-grain','用 SQLite 核对重复标签、未分组和按人计量的报表。','sqlWorkbench'),
+    ],
   },
   {
     id:'ai', title:'人工智能与机器学习', category:'进阶方向', goal:'用搜索、规则或学习模型求解问题，复查上线前的预测与上线后的误差。',

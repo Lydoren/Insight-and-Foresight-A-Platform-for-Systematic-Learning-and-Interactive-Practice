@@ -95,7 +95,7 @@ function isRealGoalDestination(href) {
   if (route === 'code') return exercisesById.has(id);
   if (route === 'project') return computerProjectIds.has(id);
   if (route === 'algorithm-workbench') return !id || Object.hasOwn(traceModes, id);
-  if (route === 'spatial-computing' || route === 'usability-lab') return !id;
+  if (route === 'spatial-computing' || route === 'usability-lab' || route === 'analysis') return !id;
   if (route === 'computer-visual' && id === 'traversal') return traversalScenarios.some(scene => scene.id === suffix);
   if (route === 'computer-visual' && id === 'series') return Object.hasOwn(visualExperimentSeries,suffix);
   if (route === 'experiments') {
@@ -112,9 +112,9 @@ function isRealGoalDestination(href) {
   return false;
 }
 
-test('26 条路线的 210 步保留全部已写主动作和配套链接，每个目标都能解析', () => {
-  assert.equal(computerLearningPaths.length, 26);
-  assert.equal(computerLearningPaths.flatMap(path => path.steps).length, 210);
+test('27 条路线的 220 步保留全部已写主动作和配套链接，每个目标都能解析', () => {
+  assert.equal(computerLearningPaths.length, 27);
+  assert.equal(computerLearningPaths.flatMap(path => path.steps).length, 220);
   for (const path of computerLearningPaths) {
     for (const step of path.steps) {
       const module = computerModuleById.get(step.id);

@@ -22,6 +22,7 @@ const exercises = new Map(codingExercises.map(exercise => [exercise.id, exercise
 const questionById = new Map(questions.map(question => [question.id, question]));
 const goalByRoute = new Map(computerLearningPaths.map(path => ['#/computer/path/' + path.id, path]));
 const projectByRoute = new Map(runnableProjects.map(project => [project.href, project]));
+const projectById = new Map(runnableProjects.map(project => [project.id, project]));
 const labRoot = href => href?.match(/^#\/experiments\/[^/]+/u)?.[0];
 const identity = href => labRoot(href) ?? href;
 const parentChapter = href => href.split('/').slice(0, 4).join('/');
@@ -34,16 +35,20 @@ const partnerByProject = new Map(Object.entries({
   sensor: ['#/experiments/embeddedSampling'],
   compiler: ['#/experiments/compilerTrace'],
   planner: ['#/code/knapsack-capacity-limit', '#/algorithm-workbench/knapsack', '#/project/schedule'],
+  'dashboard-studio': ['#/analysis', '#/code/reconcile-cohort-groups', '#/project/dashboard'],
 }));
 const workbookProjects = new Map([
   ['#/project/learning-web', 'quiz'],
   ['#/project/image-tool', 'image-tool'],
   ['#/project/schedule', 'planner'],
+  ['#/project/dashboard', 'dashboard-studio'],
 ]);
 const additionalDestinations = new Map([
   ['#/project/learning-web',['project','答题页工作簿']],
   ['#/project/image-tool',['project','图片尺寸工作簿']],
   ['#/project/schedule',['project','任务排程工作簿']],
+  ['#/project/dashboard',['project','数据看板工作簿']],
+  ['#/analysis',['lab','数据分析台']],
   ['#/spatial-computing',['lab','空间计算实验室']],
   ['#/algorithm-workbench/knapsack',['lab','背包取舍']],
   ['#/algorithm-workbench/search',['lab','查找对照工作台']],
@@ -95,6 +100,7 @@ export function searchTrail(item) {
     candidates.push(...chapterCandidates(chapters.get(origin?.chapter.id)));
     candidates.push(...(codingByLab.get(labRoot(item.href)) ?? []));
     if (item.id === 'binary') candidates.push('#/algorithm-workbench/search');
+    if (item.id === 'data-analysis') candidates.push('#/learn/data-quality/observation-unit', '#/computer-studio/project/dashboard', '#/code/reconcile-cohort-groups');
     if (item.id === 'spatial-computing') {
       candidates.push('#/learn/cs-graphics/cs-graphics-coordinate-spaces', '#/experiments/affine2D');
     }
@@ -117,7 +123,7 @@ export function searchTrail(item) {
   if (item.type === 'projects') {
     const id = projectByRoute.get(item.href)?.id ?? workbookProjects.get(item.href);
     if (id) {
-      candidates.push('#/computer-studio/project/' + id, ...(partnerByProject.get(id) ?? []));
+      candidates.push(projectById.get(id)?.href, ...(partnerByProject.get(id) ?? []));
     }
   }
   if (item.type === 'routes') {

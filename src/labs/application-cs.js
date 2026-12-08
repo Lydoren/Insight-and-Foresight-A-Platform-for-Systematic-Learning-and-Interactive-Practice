@@ -1,3 +1,5 @@
+import { buildHuffmanTree } from '../tools/huffman-learning.js';
+
 const symbols = ['A', 'B', 'C', 'D', 'E'];
 const framesPerMerge = 12;
 
@@ -34,42 +36,17 @@ function boundedWeight(value, fallback) {
   return Number.isFinite(value) ? Math.min(32, Math.max(1, Math.round(value))) : fallback;
 }
 
-function collectCodes(node, bits = '') {
-  if (!node.children) return [{ symbol: node.id, bits, weight: node.weight }];
-  const [left, right] = node.children;
-  return [...collectCodes(left, bits + '0'), ...collectCodes(right, bits + '1')];
-}
-
 function huffmanBuild(parameters = {}, frame = 0) {
   const weights = [boundedWeight(parameters.aWeight, 5), boundedWeight(parameters.bWeight, 9), 12, 13, 16];
-  const total = weights.reduce((sum, weight) => sum + weight, 0);
-  const entropy = -weights.reduce((sum, weight) => sum + weight / total * Math.log2(weight / total), 0);
-  const leaves = symbols.map((id, order) => ({id, weight: weights[order], order}));
-  const sort = list => list.sort((a, b) => a.weight - b.weight || a.order - b.order);
-  let queue = sort([...leaves]);
-  const snapshots = [queue];
-  const merges = [];
-  const accumulated = [0];
-  while (queue.length > 1) {
-    const [left, right, ...remainder] = queue;
-    const branch = {
-      id: 'M' + (merges.length + 1),
-      weight: left.weight + right.weight,
-      order: Math.min(left.order, right.order),
-      children: [left,right],
-    };
-    merges.push(branch);
-    accumulated.push(accumulated.at(-1) + branch.weight);
-    queue = sort([...remainder,branch]);
-    snapshots.push(queue);
-  }
+  const plan=buildHuffmanTree(symbols.map((symbol,i)=>({symbol,weight:weights[i]})));
+  const {total,entropy,merges,snapshots,accumulated}=plan;
   const totalSteps = merges.length * framesPerMerge;
   const step = Number.isFinite(frame) ? Math.max(0, Math.min(totalSteps, Math.round(frame))) : 0;
   const finished = Math.floor(step / framesPerMerge);
   const active = merges[finished];
   const progress = (step % framesPerMerge) / framesPerMerge;
   const forest = snapshots[finished];
-  const codes = active ? [] : collectCodes(forest[0]).sort((a,b) => a.symbol.localeCompare(b.symbol));
+  const codes = active ? [] : plan.codes;
   return {
     step, totalSteps, finished, active, progress, forest, total, codes, entropy, merges,
     remaining: forest.length, average: accumulated[finished] / total, bitCount: accumulated[finished],

@@ -16,9 +16,9 @@ const value = (chapterId, number) => Number(answer(chapterId, number));
 const close = (actual, expected, tolerance = 1e-6) => assert.ok(Math.abs(actual - expected) < tolerance, `${actual} ≠ ${expected}`);
 
 test('本科大纲核对深化四科各三章，正文、节点和36题同步且保留原课程标识', () => {
-  assert.equal(courses.length, 158);
-  assert.equal(chapterById.size, 926);
-  assert.equal(knowledge.length, 926);
+  assert.equal(courses.length, 159);
+  assert.equal(chapterById.size, 929);
+  assert.equal(knowledge.length, 929);
   assert.equal(Object.keys(undergraduateRevision).length, 12);
   const subjectCounts = {};
   for (const [id, revision] of Object.entries(undergraduateRevision)) {

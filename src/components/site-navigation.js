@@ -16,6 +16,7 @@ const compactLabels = { home:'首页', 'computer-visual':'实验', computer:'课
 const sectionLinks = {
   'computer-visual': [
     ['实验总览', '#/computer-visual', 'lab'],
+    ['数据分析台', '#/analysis', 'data'],
     ['实验目录', '#/computer-visual/catalogue', 'course'],
     ['算法可视化', '#/computer-visual/series/algorithms', 'graph', '#/algorithm-workbench'],
     ['二维与三维', '#/spatial-computing', 'lab', '#/computer-visual/series/spatial'],
@@ -40,6 +41,7 @@ const sectionLinks = {
     ['表达式编译器实作', '#/computer-studio/project/compiler', 'code'],
     ['图片尺寸工具', '#/computer-studio/project/image-tool', 'image-resize', '#/project/image-tool'],
     ['任务取舍实作', '#/computer-studio/project/planner', 'calendar', '#/project/schedule'],
+    ['数据看板实作', '#/computer-studio/project/dashboard', 'data', '#/project/dashboard'],
   ],
   research: [
     ['复现实验目录', researchHref, 'lab'], ['可用性复测', '#/usability-lab', 'research'],

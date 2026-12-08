@@ -57,6 +57,7 @@ import { readNearClipReplay } from './tools/near-clipping.js';
 import { readBoundedBufferReplay } from './tools/bounded-buffer.js';
 import { readStackQueueReplay } from './tools/stack-queue-tape.js';
 import { readAvlReplay } from './labs/bench-avl.js';
+import { readHuffmanReplay } from './tools/huffman-learning.js';
 import { decodeAffineConfig } from './tools/affine-transform.js';
 import { decodePriorityQueue } from './tools/priority-queue.js';
 import { decodeHashIndex } from './tools/hash-index.js';
@@ -208,6 +209,7 @@ const replayParameterReaders={
   boundedBuffer:readBoundedBufferReplay,
   stack:readStackQueueReplay,
   avlRotation:readAvlReplay,
+  huffmanBuild:readHuffmanReplay,
   affine2D:decodeAffineConfig,
   compilerTrace(token) {
     const project = decodeCompilerProjectState(token);
@@ -274,6 +276,7 @@ const linkedReplayStep=hasEmbeddedStep?linkedReplayRecord?.step:undefined;
 const legacyKmeans=route==='experiments'&&a==='kmeans'&&(b==='classic'||(b==='replay'&&!c));
 const legacyPca=route==='experiments'&&a==='pca'&&b==='classic';
 const legacyAvl=route==='experiments'&&a==='avlRotation'&&(b==='classic'||(b==='replay'&&!c)||isDesignRun);
+const legacyHuffman=route==='experiments'&&a==='huffmanBuild'&&(b==='classic'||(b==='replay'&&!c)||isDesignRun);
 const expectedType=route==='learn'?displayedChapter?.simulation:route==='experiments'?(isLab(a)?a:view.lab):null;
 const nextKey=expectedType?[route,a,b,c,row,column,expectedType].join('/') : null;
 // 首屏动作和实验输入共享状态，局部重绘时一同重新绑定。
@@ -303,7 +306,7 @@ const experiments = () => {
   if(savedScheduleRoute&&savedSchedule?.type!=='scheduler') return missing('#/me/experiments','返回实验记录');
   if(isLinkedReplay&&!linkedReplay) return missing('#/experiments/'+a,'返回'+labNames[a]);
   return a&&!isLab(a)?missing('#/experiments','返回实验中心'):labs(b==='from'?c:undefined,{
-    fromSavedRecord:savedScheduleRoute,legacyKmeans,legacyPca,legacyAvl,researchReturnHref:readResearchExperimentReturn(segments.slice(2)),
+    fromSavedRecord:savedScheduleRoute,legacyKmeans,legacyPca,legacyAvl,legacyHuffman,researchReturnHref:readResearchExperimentReturn(segments.slice(2)),
   });
 };
 const previousSeries={math:'calculus',physics:'hardware',data:'data'};
@@ -373,6 +376,7 @@ document.title=pageTitle && pageTitle!==siteName ? pageTitle+' · '+siteName : s
 const simulation=route==='experiments'?view.lab:displayedChapter?.simulation;
 let modeSession=simulationSessionKey(simulation,chapterId,{legacyKmeans,legacyPca});
 if(route==='experiments'&&simulation==='avlRotation'&&!legacyAvl)modeSession='avlRotation/sequence';
+if(route==='experiments'&&simulation==='huffmanBuild'&&!legacyHuffman)modeSession='huffmanBuild/interactive';
 const utf8Sample=route==='experiments'&&simulation==='textBytes'&&b==='sample'?utf8ReplaySample(c):null;
 const reductionSample=route==='experiments'&&simulation==='parallelReduction'&&b==='sample'?reductionReplayParameters(c):null;
 const sampleParameters=utf8Sample?{sample:utf8Sample}:reductionSample;

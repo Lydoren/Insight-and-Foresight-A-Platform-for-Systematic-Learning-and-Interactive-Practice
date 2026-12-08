@@ -1,7 +1,7 @@
 import { transferTasks } from '../src/content/transfer.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { prepareDataset, analyzePair, sampleCSV } from '../src/tools/analysis-model.js';
+import { prepareDataset, analyzePair, pairDetailRows, sampleCSV } from '../src/tools/analysis-model.js';
 import { buildSearchIndex, searchIndex } from '../src/tools/search-index.js';
 import { courses, knowledge, questions, projects, subjects } from '../src/content/index.js';
 import { labDefinitions } from '../src/labs/index.js';
@@ -23,6 +23,19 @@ test('analysis validates headers, constant columns, same columns, and shape', ()
   assert.throws(() => prepareDataset('a,b'));
   assert.throws(() => prepareDataset('a,b\n1,2,3'));
   assert.equal(prepareDataset(sampleCSV).rows.length, 8);
+});
+test('record audit and pair export keep source positions, zero, and both exclusion reasons', () => {
+  const dataset = prepareDataset('value,value\n0,2\n,bad\n1,4\n,10\n3,8');
+  const pair = analyzePair(dataset, 0, 1);
+  assert.deepEqual(pair.audit.map(({ record, xStatus, yStatus, pointIndex }) =>
+    [record, xStatus, yStatus, pointIndex]), [
+    [1, 'numeric', 'numeric', 0], [2, 'missing', 'nonnumeric', null],
+    [3, 'numeric', 'numeric', 1], [4, 'missing', 'numeric', null], [5, 'numeric', 'numeric', 2],
+  ]);
+  const [headings, ...rows] = pairDetailRows(dataset, pair, 0, 1);
+  assert.deepEqual(headings, ['记录序号', 'X · value', 'Y · value', '拟合值', '残差']);
+  assert.deepEqual(rows.map(row => row.slice(0,3)), [[1,0,2], [3,1,4], [5,3,8]]);
+  assert.ok(rows.every(([, , y, fit, residual]) => Math.abs(y-fit) < 1e-12 && Math.abs(residual) < 1e-12));
 });
 test('all real searchable content has titles and destinations', () => {
   const index = buildSearchIndex({ courses, knowledge, questions, projects, subjects, labs: labDefinitions, notes: { 'math-basics/number-units':'检查单位转换' } });

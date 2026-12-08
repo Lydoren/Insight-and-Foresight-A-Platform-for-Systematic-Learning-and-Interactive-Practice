@@ -23,7 +23,7 @@ export const learningSystems = {
 
   ] },
   data: { title: '从可信记录到可复查结论', description: '先确定数据代表谁，再组织采集与比较，之后开展预测、解释并持续检验。', entry: ['会计算均值、比例和简单误差', '能区分记录、对象与指标'], outcome: '交付一份保留采集规则、评价过程、结论范围与复现步骤的分析报告。', stages: [
-    stage('collection','采集与整理','明确记录对象与采集方法，建立可复算的数据流程，再把原始字段变成可用特征。',['data-quality', 'data-collection', 'data-exploration', 'data-pipeline', 'data-features']),
+    stage('collection','采集与整理','明确记录对象与采集方法，建立可复算的数据流程，再核对分组报表与特征。',['data-quality', 'data-collection', 'data-exploration', 'data-pipeline', 'data-cohort-metrics', 'data-features']),
     stage('comparison','统计与比较','从抽样、估计与调查权重出发，再用新证据更新概率，分析缺失并设计可检验的比较。',['data-inference', 'data-statistical-models', 'data-monte-carlo', 'data-survey-estimation', 'data-bayesian-inference', 'data-missing-inference', 'data-experiment-design', 'data-causality', 'data-time-to-event']),
     stage('prediction','模型与预测','先比较连续值、事件计数与分类的回归目标，再学习模型泛化、降维、神经网络、时空预测与排序。',['data-regression', 'data-measurement-error', 'data-count-rates', 'data-logistic', 'data-classification', 'data-model-training', 'data-dimension', 'data-neural', 'data-timeseries', 'data-seasonal-forecasting', 'data-spatial-modeling', 'data-clustering', 'data-recommendation']),
     stage('evaluation','评价与表达','从独立验证和误差走到预测区间，再核对覆盖率、上线监测与回退条件。',['data-evaluation', 'data-validation', 'data-prediction-intervals', 'data-model-explanation', 'data-communication', 'data-operations', 'data-model-monitoring']),
@@ -142,6 +142,7 @@ export const courseDependencies = {
   'physics-thermodynamics': ['physics-thermal', 'physics-transport'],
   'physics-modern': ['physics-waves', 'physics-optics', 'physics-electromagnetism', 'physics-special-relativity'],
   'data-pipeline': ['data-quality', 'data-exploration'],
+  'data-cohort-metrics': ['data-quality', 'data-pipeline'],
   'data-statistical-models': ['data-inference'],
   'data-model-training': ['data-regression', 'data-classification', 'data-statistical-models'],
 

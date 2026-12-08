@@ -36,6 +36,7 @@ import { mountNearClip, nearClipDefinition, nearClipThumbnail } from './near-cli
 import { mountBoundedBuffer, boundedBufferDefinition, boundedBufferThumbnail } from './bounded-buffer-ui.js';
 import { mountStackQueue } from './stack-queue-ui.js';
 import { avlRotationThumbnail, mountAvlRotation } from './avl-rotation-ui.js';
+import { huffmanLearningThumbnail, mountHuffmanLearning } from './huffman-learning-ui.js';
 
 export const labDefinitions = Object.freeze({
   derivative: { label: '割线与切线', subject: 'math' },
@@ -110,6 +111,7 @@ export function mountSimulation(host, type, options = {}) {
   if (type==='boundedBuffer') return mountBoundedBuffer(host,options);
   if (type==='stack') return mountStackQueue(host,options);
   if (type==='avlRotation' && host.closest('.avl-page')) return mountAvlRotation(host,options);
+  if (type==='huffmanBuild' && host.closest('.huf-page')) return mountHuffmanLearning(host,options);
   if (type==='studyMinutes') return mountStudyMinutes(host,options);
   if (type==='kmeans' && !options.legacyKmeans) return mountKmeans(host,options);
   if (type==='cableEcho') return mountCableEcho(host,options);
@@ -127,6 +129,7 @@ export function mountSimulation(host, type, options = {}) {
 }
 export function miniSVG(type) {
   if (type==='avlRotation') return avlRotationThumbnail();
+  if (type==='huffmanBuild') return huffmanLearningThumbnail();
   if (type==='affine2D') return affineTransformThumbnail();
   if (type==='intervalMerge') return intervalMergeThumbnail();
   if (type==='groupedValidation') return groupedValidationThumbnail();

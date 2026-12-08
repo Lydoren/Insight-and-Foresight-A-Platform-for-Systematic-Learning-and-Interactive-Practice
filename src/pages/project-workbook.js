@@ -156,7 +156,8 @@ export function renderProjectWorkbook(id, { surveyTable, surveyStats }) {
   const start = featuredProject ? button('project-focus', icon('notes') + startLabel, 'pw-hero-start', 'data-project-start aria-controls="pw-current-editor"') : '';
   const interactive = id === 'image-tool' ? link('#/computer-studio/project/image-tool', icon('play') + '打开图片尺寸工具', 'pw-hero-start')
     : id === 'learning-web' ? link('#/computer-studio/project/quiz', icon('play') + '打开答题学习页', 'pw-hero-start')
-      : id === 'schedule' ? link('#/computer-studio/project/planner', icon('play') + '打开任务取舍实作', 'pw-hero-start') : '';
+      : id === 'schedule' ? link('#/computer-studio/project/planner', icon('play') + '打开任务取舍实作', 'pw-hero-start')
+        : id === 'dashboard' ? link('#/computer-studio/project/dashboard', icon('play') + '打开数据看板实作', 'pw-hero-start') : '';
   const old = Object.entries(record.notes || {}).filter(([key, value]) => /^\d+$/.test(key) && value?.trim());
   const legacy = old.length ? '<details class="pw-legacy"><summary>原阶段记录 · ' + old.length + ' 项</summary>'
     + old.map(([key, value]) => '<section><h3>' + esc(project.steps[Number(key)] || '原记录') + '</h3><p>'

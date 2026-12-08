@@ -14,6 +14,7 @@ const routes = {
   'image-tool':'#/computer-studio/project/image-tool',
   schedule:'#/project/schedule',
   dashboard:'#/project/dashboard',
+  'dashboard-studio':'#/computer-studio/project/dashboard',
 };
 
 function anchors(source) {
@@ -30,19 +31,19 @@ test('项目总览首屏直达可运行项目、交付路线与模板', () => {
   assert.doesNotMatch(gallery,/<iframe|data-studio-source|data-studio-project-notes/u);
   assert.deepEqual(Object.fromEntries(anchors(gallery).map(([,href,id])=>[id,href])),routes);
   assert.equal(anchors(gallery).some(match=>Boolean(match[3])),false);
-  assert.equal(new Set(anchors(gallery).map(([,href])=>href)).size,10);
+  assert.equal(new Set(anchors(gallery).map(([,href])=>href)).size,11);
 });
 
-test('实作页的切换索引默认收起，展开后保留十条路线且只标记当前页', () => {
+test('实作页的切换索引默认收起，展开后保留十一条路线且只标记当前页', () => {
   for (const [id, workArea] of Object.entries({
-    quiz:'quiz-project-grid', planner:'planner-workspace', browser:'board-workspace', service:'studio-service-flow', sensor:'sn-workspace', compiler:'compiler-project-grid', 'image-tool':'rz-workspace',
+    'dashboard-studio':'data-dashboard-workspace', quiz:'quiz-project-grid', planner:'planner-workspace', browser:'board-workspace', service:'studio-service-flow', sensor:'sn-workspace', compiler:'compiler-project-grid', 'image-tool':'rz-workspace',
   })) {
-    const detail = computerStudioPage('project',id);
+    const detail = computerStudioPage('project', id === 'dashboard-studio' ? 'dashboard' : id);
     assert.ok(detail.indexOf('data-studio-project-index="compact"') > 0, id);
     assert.match(detail,/<details class="studio-project-switch" data-studio-project-switch><summary>/u);
     assert.ok(detail.indexOf(workArea) > detail.indexOf('data-studio-project-link="dashboard"'), id);
     assert.deepEqual(anchors(detail).filter(match=>match[3]).map(([,href,id])=>[href,id]),[[routes[id],id]]);
-    assert.equal(anchors(detail).length,10);
+    assert.equal(anchors(detail).length,11);
   }
 });
 

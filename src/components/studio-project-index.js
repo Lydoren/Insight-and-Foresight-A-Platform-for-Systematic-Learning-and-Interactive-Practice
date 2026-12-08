@@ -9,12 +9,13 @@ export const runnableProjects = [
   { id:'sensor', title:'传感器采集', deliverable:'采集读数，检查异常并交付记录。' },
   { id:'compiler', title:'表达式编译器实作', deliverable:'解析并运行表达式，验证优化结果。' },
   { id:'planner', title:'任务取舍实作', deliverable:'比较不同任务组合，交付能复算的方案。', cardArt:'assets/studio-planner-hero-mobile.jpg' },
-].map(project => ({ ...project, href: '#/computer-studio/project/' + project.id }));
+  { id:'dashboard-studio', href:'#/computer-studio/project/dashboard', title:'数据看板实作', deliverable:'比较分组指标和完整分母，交付可核对的看板。', cardArt:'assets/studio-dashboard-hero-mobile.jpg' },
+].map(project => ({ ...project, href: project.href ?? '#/computer-studio/project/' + project.id }));
 
 const independentLabels = {
   'learning-web': '答题页工作簿',
   schedule: '任务排程工作簿',
-  dashboard: '数据筛选看板',
+  dashboard: '数据看板工作簿',
 };
 
 export const independentProjects = Object.entries(independentLabels)

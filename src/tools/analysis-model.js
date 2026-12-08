@@ -12,13 +12,38 @@ export function prepareDataset(text, { header = true, delimiter = 'auto', name =
   const headers = Array.from({ length: parsed.width }, (_, i) => (header ? parsed.rows[0][i].trim() : '') || '第 ' + (i + 1) + ' 列');
   return { name, headers, rows, summaries: headers.map((_, i) => numericSummary(rows.map(r => r[i]))), delimiter: parsed.delimiter };
 }
+
+function fieldStatuses(summary) {
+  return new Map([
+    ...summary.emptyIndices.map(index => [index,'missing']),
+    ...summary.nonNumericIndices.map(index => [index,'nonnumeric']),
+  ]);
+}
+
 export function analyzePair(dataset, x, y) {
   if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= dataset.headers.length || y >= dataset.headers.length) throw new Error('请选择有效的数据列。');
   const sx = dataset.summaries[x], sy = dataset.summaries[y];
-  const numeric = value => typeof value === 'string' && value.trim() !== '' && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(value.trim()) && Number.isFinite(Number(value));
-  const points = dataset.rows.filter(row => numeric(row[x]) && numeric(row[y])).map(row => ({ x: Number(row[x]), y: Number(row[y]) }));
-  const base = { points, valid: points.length, excluded: dataset.rows.length - points.length, xSummary: sx, ySummary: sy, model: null, error: '' };
+  const xFields = fieldStatuses(sx), yFields = fieldStatuses(sy);
+  const points = [];
+  const audit = dataset.rows.map((row, index) => {
+    const xStatus = xFields.get(index) ?? 'numeric';
+    const yStatus = yFields.get(index) ?? 'numeric';
+    const paired = xStatus === 'numeric' && yStatus === 'numeric';
+    const pointIndex = paired ? points.push({ x: Number(row[x]), y: Number(row[y]) }) - 1 : null;
+    return { record: index + 1, xStatus, yStatus, pointIndex };
+  });
+  const base = { points, audit, valid: points.length, excluded: dataset.rows.length - points.length, xSummary: sx, ySummary: sy, model: null, error: '' };
   if (x === y) return { ...base, error: '请为 X 与 Y 选择不同的列。' };
   if (points.length < 2) return { ...base, error: '至少需要两行完整的数值配对。' };
-  try { return { ...base, model: regression(points) }; } catch (error) { return { ...base, error: error.message }; }
+  try { return { ...base, model: regression(points) }; }
+  catch (error) { return { ...base, error: error.message }; }
+}
+
+export function pairDetailRows(dataset, pair, x, y) {
+  const { model, points, audit } = pair;
+  const headings = ['记录序号', 'X · ' + dataset.headers[x], 'Y · ' + dataset.headers[y], '拟合值', '残差'];
+  return [headings, ...audit.filter(row => row.pointIndex !== null).map(({ record, pointIndex }) => {
+    const point = points[pointIndex];
+    return [record, point.x, point.y, model?.fittedValues[pointIndex] ?? null, model?.residuals[pointIndex] ?? null];
+  })];
 }

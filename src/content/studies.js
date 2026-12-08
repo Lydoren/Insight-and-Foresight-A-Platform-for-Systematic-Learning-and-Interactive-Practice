@@ -192,7 +192,7 @@ export const studies = [
   },
   {
     id:'fair-comparison',subject:'data',title:'从抽样到公平比较',summary:'记录对象、共同权重与不确定性',
-    courseIds:['data-quality','data-collection','data-exploration','data-pipeline','data-features','data-inference','data-statistical-models','data-measurement-error','data-monte-carlo','data-survey-estimation','data-bayesian-inference','data-missing-inference','data-experiment-design','data-causality','data-time-to-event'],
+    courseIds:['data-quality','data-collection','data-exploration','data-pipeline','data-cohort-metrics','data-features','data-inference','data-statistical-models','data-measurement-error','data-monte-carlo','data-survey-estimation','data-bayesian-inference','data-missing-inference','data-experiment-design','data-causality','data-time-to-event'],
     goal:'先说明比较的人群和指标，再给出差异及其限制。',
     steps:[
       step('unit','一行记录代表谁','data-quality','observation-unit','histogram',

@@ -107,6 +107,7 @@ export function connectCurriculumBridges(state) {
     edges.push({ from, to, type, explanation });
   }
   const applications = [
+    ['n-data-cohort-metrics-reconcile-and-deliver', 'k-testing-reproduction', '保留总体与分组预期、可重跑的查询及原始输入，便于同伴验证看板筛选。'],
     ['n-cs-structure-verification-shrink-and-replay', 'k-testing-reproduction', '留下最早偏差所需的操作、预期与仓库版本，使同伴能独立重放修复前后的结果。'],
     ['n-cs-first-records-report-accepted', 'n-cs-cli-project-read-json', '把已验证的三列保存成带类型的记录，再用命令行核对 JSON 字段与输入错误。'],
     ['n-cs-first-records-parse-columns', 'k-data-structures', '把制表文本里的编号、主题和数字分钟数写成字段，再为表格定义列的类型。'],

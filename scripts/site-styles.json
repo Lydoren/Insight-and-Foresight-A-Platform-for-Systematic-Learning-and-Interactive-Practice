@@ -87,5 +87,6 @@
   "src/styles/computer-graph.css",
   "src/styles/course-catalogue.css",
   "src/styles/observatory.css",
-  "src/styles/usability-lab.css"
+  "src/styles/usability-lab.css",
+  "src/styles/prerequisite-network.css"
 ]

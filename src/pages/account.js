@@ -1,12 +1,13 @@
 import {
   courses, subjects, questions, projects, icon, esc, link, state, view,
-  labNames, courseBy, lessonKey, learnHref, button, notify, persist, downloadText, saveState, applySettings,
+  labNames, courseBy, learnHref, button, notify, persist, downloadText, saveState, applySettings,
 } from '../core/context.js';
 import { disciplineArt } from '../components/discipline-art.js';
 import { illustratedIcon } from '../components/illustrated-icon.js';
-import { learningDashboard } from '../tools/learning-dashboard.js';
+import { learningDashboard, learningResume } from '../tools/learning-dashboard.js';
 import { backupSizeLimit, readLearningBackup } from '../tools/learning-backup.js';
 import { codingExercises } from '../content/coding-exercises.js';
+import { computerGraphCourses } from '../content/computer-roadmap.js';
 import { latestCodingDraft, readCodingDashboardCounts } from '../tools/coding-workspace.js';
 import { getSubject } from '../core/subjects.js';
 import { siteName } from '../core/brand.js';
@@ -47,15 +48,21 @@ const actionButton = (action, text, value = '', className = '') => '<button type
   + '" data-action="' + action + '" data-value="' + esc(value) + '">' + text + '</button>';
 const empty = (title, description = '') => '<div class="av-empty"><h3>' + esc(title) + '</h3>'
   + (description ? '<p>' + esc(description) + '</p>' : '') + '</div>';
-const timestamp = (value) => Number.isFinite(new Date(value).getTime()) ? new Date(value).toLocaleString('zh-CN') : '';
+const timestamp = (value) => value != null && value !== '' && Number.isFinite(new Date(value).getTime())
+  ? new Date(value).toLocaleString('zh-CN') : '';
+const recordQuery = (text) => String(text || '').trim().normalize('NFKC').toLocaleLowerCase();
 const plans = () => Array.isArray(state.plan) ? state.plan : [];
 const analysisRecords = () => (state.analysisRecords || []).filter((record) => record && typeof record.title === 'string');
 const planOptions = () => ({ status: view.accountPlanStatus || 'all', when: view.accountPlanWhen || 'all',
   sort: view.accountPlanSort || 'date', courseTitles: Object.fromEntries(courses.map((course) => [course.id, course.title])) });
-const courseOptions = (selected = '', label = '暂不关联课程') => '<option value="">' + label + '</option>'
-  + subjects.map((subject) => '<optgroup label="' + esc(subject.title) + '">'
-    + courses.filter((course) => course.subject === subject.id).map((course) => '<option value="' + esc(course.id)
-      + '" ' + (course.id === selected ? 'selected' : '') + '>' + esc(course.title) + '</option>').join('') + '</optgroup>').join('');
+function courseOptions(selected = '', label = '暂不关联课程', choices = computerGraphCourses) {
+  return '<option value="">' + esc(label) + '</option>' + subjects.flatMap(subject => {
+    const options = choices.filter(course => course.subject === subject.id);
+    if (!options.length) return [];
+    return ['<optgroup label="' + esc(subject.title) + '">' + options.map(course => '<option value="' + esc(course.id)
+      + '"' + (course.id === selected ? ' selected' : '') + '>' + esc(course.title) + '</option>').join('') + '</optgroup>'];
+  }).join('');
+}
 
 function planRow(plan) {
   const course = courseBy(plan.courseId), subject = getSubject(course?.subject);
@@ -77,7 +84,9 @@ function planRow(plan) {
 }
 export function planHTML(limit = Infinity, options = planOptions()) {
   return selectPlans(plans(), options).slice(0, limit).map(planRow).join('')
-    || empty('这里还没有学习安排', '添加一个具体目标，或调整筛选条件。');
+    || (plans().length
+      ? empty('当前筛选没有安排', '可切换日期或完成状态，查看其他计划。')
+      : empty('还没有学习安排', '在上方添加一项本次能完成的目标。'));
 }
 export function plansForm() {
   const draft = view.accountPlanDraft || {};
@@ -108,23 +117,14 @@ function planToolbar() {
       'account-plan-when', options.when, '')
     + '<span>' + selectPlans(plans(), options).length + ' 项安排</span></div></div>';
 }
-function planCourse() {
-  const last = state.lastLesson, lastId = typeof last === 'string' ? last.split('/')[0] : last?.courseId;
-  const recent = courseBy(lastId);
-  const course = recent || courses.find((item) => item.chapters.some((chapter) => state.completed.includes(lessonKey(item, chapter)))) || courses[0];
-  return { course, recent };
-}
-
-function nextCourseHTML(course, recent) {
-  if (!course) return '';
-  const chapter = course.chapters.find((item) => !state.completed.includes(lessonKey(course, item))) || course.chapters[0];
-  if (!chapter) return '';
+function nextCourseHTML(resume) {
+  const course = courseBy(resume.key.split('/')[0]);
   const subject = getSubject(course.subject);
-  return '<section class="av-card av-next-course"><h2>' + (recent ? '继续这门课程' : '从这里开始')
-    + '</h2><p>沿着课程顺序，完成下一步的理解与练习。</p><div class="av-next-art validation-art" aria-hidden="true">'
+  return '<section class="av-card av-next-course"><h2>' + (resume.isReview ? '复习这门课程' : resume.isFallback ? '从这里开始' : '继续这门课程')
+    + '</h2><div class="av-next-art validation-art" aria-hidden="true">'
     + disciplineArt(course.subject, 'validation') + '</div>'
-    + '<span class="av-subject-tag">' + esc(subject?.title || '') + '</span><h3>' + esc(chapter.title)
-    + '</h3><p>' + esc(course.title) + '</p>' + link(learnHref(course.id, chapter.id), '进入课程 '
+    + '<span class="av-subject-tag">' + esc(subject?.title || '') + '</span><h3>' + esc(resume.title)
+    + '</h3><p>' + esc(course.title) + '</p>' + link(resume.href, '进入课程 '
       + icon('arrow'), 'button primary') + '</section>';
 }
 function planSummary() {
@@ -140,13 +140,12 @@ function planSummary() {
     + (stats.weekMinutes ? '<p class="av-small">本周待办已填写的预计时长：' + stats.weekMinutes + ' 分钟</p>' : '') + '</section>';
 }
 function planPage() {
-  const { course, recent } = planCourse();
   return '<div class="av-plan-layout"><div class="av-plan-main">'
     + '<section class="av-card av-form-card" aria-labelledby="av-plan-form-title"><h2 id="av-plan-form-title">'
     + illustratedIcon('calendar') + '新增学习计划</h2>' + plansForm() + '</section>'
     + '<section class="av-card av-plan-list" aria-labelledby="av-plan-list-title"><h2 id="av-plan-list-title">学习安排</h2>' + planToolbar()
     + '<div class="av-tasks">' + planHTML() + '</div></section></div><aside class="av-plan-side">'
-    + planSummary() + nextCourseHTML(course, recent) + '</aside></div>';
+    + planSummary() + nextCourseHTML(learningResume(state)) + '</aside></div>';
 }
 
 function noteEntries(filtered = true) {
@@ -174,36 +173,53 @@ export function notesHTML() {
     || empty(noteEntries(false).length ? '没有找到匹配的笔记' : '还没有学习笔记', '在课程页记录自己的理解，之后可以在这里检索和整理。');
 }
 function notesPage() {
+  const noteCourseIds = new Set(noteEntries(false).map(entry => entry.courseId));
   return '<section class="av-card av-notes-tools"><form id="account-notes-search"><label class="av-notes-query">'
     + '<span class="sr-only">搜索笔记内容、章节或课程</span><input type="search" name="query" value="'
     + esc(view.accountNotesQuery || '') + '" placeholder="搜索笔记内容、章节或课程"></label>'
     + '<label><span class="sr-only">按课程筛选笔记</span><select name="course" data-account-notes-course>'
-    + courseOptions(view.accountNotesCourse || '', '全部课程') + '</select></label>'
+    + courseOptions(view.accountNotesCourse || '', '全部课程', courses.filter(course => noteCourseIds.has(course.id))) + '</select></label>'
     + '<button type="submit" class="primary">' + icon('search') + '搜索</button></form>'
     + '<div class="av-notes-actions"><span>' + noteEntries().length + ' 条笔记</span>'
     + actionButton('account-notes-reset', '清除筛选', '', 'av-text-button')
     + actionButton('account-notes-export', icon('download') + '导出当前结果', 'filtered', 'secondary')
     + actionButton('account-notes-export', '导出全部笔记', 'all', 'secondary') + '</div></section>'
-    + '<section class="av-notes-section"><h2>' + illustratedIcon('journal') + '我的笔记</h2><div class="av-note-list">'
+    + '<div class="av-notes-layout"><section class="av-notes-section"><h2>' + illustratedIcon('journal') + '我的笔记</h2><div class="av-note-list">'
     + notesHTML() + '</div></section><section class="av-bookmarks"><h2>' + icon('bookmark') + '我的收藏</h2>'
     + (state.bookmarks.map((key) => {
       const [id, chapterId] = key.split('/'), course = courseBy(id), chapter = course?.chapters.find((item) => item.id === chapterId);
       return chapter ? '<div class="av-bookmark">' + icon('bookmark') + link('#/learn/' + key,
         '<strong>' + esc(chapter.title) + '</strong><span>' + esc(course.title) + '</span>') + icon('arrow') + '</div>' : '';
-    }).join('') || empty('还没有收藏章节', '在课程页面收藏想再次阅读的内容。')) + '</section>';
+    }).join('') || empty('还没有收藏章节', '在课程页面收藏想再次阅读的内容。')) + '</section></div>';
 }
 export function wrongHTML() {
+  const query = recordQuery(view.accountWrongQuery);
   const entries = Object.entries(state.answers).filter(([, answer]) => answer.correct === false)
-    .map(([id]) => questions.find(question => question.id === id)).filter(Boolean);
+    .map(([id, answer]) => {
+      const question = questions.find(item => item.id === id);
+      if (!question) return null;
+      const course = courseBy(question.courseId);
+      return { question, at: answer.at, chapter: course?.chapters.find(item => item.id === question.chapterId), course };
+    }).filter(Boolean);
+  const matching = entries.filter(({ question, chapter, course }) =>
+    recordQuery([question.title, question.prompt, chapter?.title, course?.title].join(' ')).includes(query));
   return '<div class="av-wrong-hub">' + link('#/repair', icon('settings') + '<span><strong>修复错题</strong>'
     + '<span>寻找第一处出错步骤，再做同类题</span></span>' + icon('arrow'), 'av-wrong-destination av-wrong-primary')
     + link('#/review', icon('book') + '<span><strong>章节复习</strong><span>回顾章节并安排下次复习</span></span>'
     + icon('arrow'), 'av-wrong-destination') + '</div><h2 class="av-subsection-title">我的错题 <span>' + entries.length + ' 道</span></h2>'
-    + (entries.map(question => '<article class="av-card av-note av-wrong-item"><h3>' + esc(question.title) + '</h3><p>'
+    + (entries.length ? '<form id="account-wrong-search" class="av-card av-experiment-search"><label>'
+      + '搜索错题<input name="query" type="search" value="' + esc(view.accountWrongQuery || '') + '" placeholder="题目、课程或章节"></label>'
+      + '<button type="submit" class="primary">搜索</button>'
+      + (query ? actionButton('account-wrong-reset', '清除筛选', '', 'av-text-button') : '')
+      + '<p role="status">显示 ' + matching.length + ' / ' + entries.length + ' 道</p></form>' : '')
+    + (matching.map(({ question, at, chapter, course }) => '<article class="av-card av-note av-wrong-item"><h3>' + esc(question.title) + '</h3><p>'
       + esc(question.prompt) + '</p><div class="av-wrong-actions">'
+      + (chapter ? link(learnHref(course.id, chapter.id), esc(chapter.title), 'av-wrong-chapter') : '')
+      + (timestamp(at) ? '<span>' + esc(timestamp(at)) + '</span>' : '')
       + link('#/repair/' + question.id, '修复错题 <span class="sr-only">' + esc(question.title) + '</span>' + icon('arrow'), 'button primary')
       + link('#/practice/question/' + question.id, '重新练习 <span class="sr-only">' + esc(question.title) + '</span>' + icon('arrow'), 'text-link')
-      + '</div></article>').join('') || empty('目前没有待复习的错题', '完成练习后，可以回来巩固尚未理解的内容。'));
+      + '</div></article>').join('') || (query ? empty('没有找到匹配的错题', '按关键词重新搜索或清除筛选。')
+      : empty('目前没有待复习的错题', '做完练习后，可在这里打开需要复盘的题目。')));
 }
 export function worksHTML() {
   const workbooks = Object.entries(state.projects).map(([id, record]) => {
@@ -222,7 +238,11 @@ export function worksHTML() {
     + '<button type="button" class="av-text-button" data-action="account-analysis-export" data-id="' + esc(record.id)
     + '">' + icon('download') + '导出分析摘要</button></article>').join('');
   return sectionDestination('作品记录', '#/computer-studio/project', '打开项目工作室')
-    + '<div class="av-works-grid">' + (workbooks + analyses || empty('还没有保存的作品', '项目记录与保存的数据分析会汇总在这里。')) + '</div>';
+    + '<section class="av-work-group"><h3>项目工作簿</h3><div class="av-works-grid">'
+    + (workbooks || empty('还没有项目记录', '打开工作室选择项目，提交工作簿后就能从这里继续。')) + '</div></section>'
+    + '<section class="av-work-group"><h3>数据分析记录</h3><div class="av-works-grid">'
+    + (analyses || empty('还没有保存的分析', '打开数据分析，保存摘要后可从这里导出。')
+      + link('#/analysis', '打开数据分析 ' + icon('arrow'), 'button av-record-destination')) + '</div></section>';
 }
 function sectionDestination(title, href, action) {
   return '<header class="av-record-header"><h2 class="av-subsection-title">' + title + '</h2>'
@@ -266,12 +286,16 @@ function recordedReplayHref(record) {
 }
 
 export function experimentsHTML() {
+  const query = recordQuery(view.accountExperimentQuery);
   const scheduleTimes = new Map();
   for (const record of state.experiments) {
     const key = schedulingRecordKey(record);
     if (key) scheduleTimes.set(key,(scheduleTimes.get(key) || 0) + 1);
   }
-  const records = state.experiments.slice().reverse().map((record) => {
+  const matching = state.experiments.filter(record => !query || recordQuery([
+    labNames[record.type] || '', timestamp(record.at), record.result?.observation || '',
+  ].join(' ')).includes(query));
+  const records = matching.slice().reverse().map((record) => {
     const type = typeof record.type === 'string' && Object.hasOwn(labNames, record.type) ? record.type : '';
     const scheduleKey = schedulingRecordKey(record);
     const replayHref = scheduleTimes.get(scheduleKey) === 1
@@ -279,14 +303,20 @@ export function experimentsHTML() {
     const replayLink = replayHref
       ? link(replayHref,'重放此记录 ' + icon('arrow'),'button primary')
       : type ? link('#/experiments/' + type,'再次实验 ' + icon('arrow'),'button primary') : '';
-    return '<article class="av-card av-note av-saved-experiment">' + illustratedIcon('lab') + '<div><header><h3>'
-      + esc(type ? labNames[type] : '实验记录') + '</h3><small>' + esc(timestamp(record.at)) + '</small></header>'
+    return '<article class="av-card av-note av-saved-experiment">' + illustratedIcon('lab') + '<div><header><div><h3>'
+      + esc(type ? labNames[type] : '实验记录') + '</h3><small>' + esc(timestamp(record.at)) + '</small></div>' + replayLink + '</header>'
       + experimentResult(record, type)
       + '<details><summary>查看参数与完整结果</summary><pre>' + esc(JSON.stringify({ parameters: record.parameters || {}, result: record.result || {} }, null, 2)) + '</pre></details>'
-      + replayLink + '</div></article>';
+      + '</div></article>';
   }).join('');
   return sectionDestination('保存的实验', '#/computer-visual', '打开可视化实验')
-    + (records || empty('还没有实验记录', '在实验中保存参数与结果，便于之后比较和复查。'));
+    + (state.experiments.length ? '<form id="account-experiment-search" class="av-card av-experiment-search"><label>'
+      + '搜索实验记录<input name="query" type="search" value="' + esc(view.accountExperimentQuery || '') + '" placeholder="实验名、保存时间或观察笔记"></label>'
+      + '<button type="submit" class="primary">搜索</button>'
+      + (query ? actionButton('account-experiment-reset', '清除筛选', '', 'av-text-button') : '')
+      + '<p role="status">显示 ' + matching.length + ' / ' + state.experiments.length + ' 条</p></form>' : '')
+    + (records || (query ? empty('没有找到匹配的实验', '可更换关键词，或清除筛选查看全部记录。')
+      : empty('还没有实验记录', '在实验中保存参数与结果，便于之后比较和复查。')));
 }
 
 function experimentResult(record, type) {
@@ -312,38 +342,44 @@ export function progressHTML(progress = learningDashboard(state).progress) {
     + '<span>' + done + ' / ' + total + ' 章</span></div>').join('');
 }
 function recentHTML(recent) {
-  return '<section class="av-card av-overview-recent"><h2>' + icon('book') + '最近学习记录</h2>'
-    + (recent.length ? '<ul>' + recent.map(({ at, title, href, activity }) => {
+  return '<section class="av-card av-overview-recent"><h2>' + icon('book') + '最近学习</h2>'
+    + (recent.length ? '<ul>' + recent.map(({ at, title, courseTitle, href, activity }) => {
       const date = at ? new Date(at) : null;
       const dateLabel = date && Number.isFinite(date.getTime())
-        ? new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(date) : '';
+        ? new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric' }).format(date) : '';
       const entryDate = dateLabel ? '<time datetime="' + esc(date.toISOString()) + '">' + esc(dateLabel) + '</time>'
         : '<span>' + esc(activity || '上次阅读') + '</span>';
-      return '<li>' + link(href, entryDate + '<strong>' + esc(title) + '</strong>' + icon('arrow')) + '</li>';
+      return '<li>' + link(href, icon('book') + '<span class="av-recent-title"><strong>' + esc(title) + '</strong><span>'
+        + esc(courseTitle) + '</span></span>' + entryDate + icon('arrow')) + '</li>';
     }).join('') + '</ul>' : '<p>打开课程或完成一次练习后，记录会显示在这里。</p>') + '</section>';
 }
 function overviewHTML() {
-  const { resume, recent, progress, review, plan, coding } = learningDashboard(state, {
+  const { resume, goal, recent, progress, review, plan, coding } = learningDashboard(state, {
     coding: readCodingDashboardCounts(codingExercises),
   });
   const codingPassed = coding.languages.reduce((total, language) => total + language.completed, 0);
   const draft = latestCodingDraft();
   const todo = [
-    ['practice', '复盘错题', '#/me/wrong', review.wrong ? review.wrong + ' 道' : ''],
+    ['project', goal ? (goal.next ? '继续目标路线' : '回看目标路线') : '选择学习目标', goal?.href || '#/computer/path',
+      goal ? goal.title + ' · ' + goal.completed + ' / ' + goal.total + ' 步' : ''],
+    ['practice', review.wrong ? '复盘错题' : '复习待办', review.wrong ? '#/me/wrong' : review.href,
+      review.wrong ? review.wrong + ' 道' : review.due ? review.due + ' 章可复习' : ''],
+    ['calendar', '查看学习计划', '#/me/plan', plan.items.length ? '今天 ' + plan.items.length + ' 项' : ''],
     ['code', draft ? '续写 ' + draft.title : '继续写代码', draft?.href || coding.href,
       draft?.languageLabel || (codingPassed ? codingPassed + ' 次通过' : '')],
-    ['calendar', '查看学习计划', '#/me/plan', plan.items.length ? '今日 ' + plan.items.length + ' 项' : ''],
   ];
   return '<div class="av-overview-grid"><section class="av-card av-overview-continue">'
-    + '<img class="av-continue-art" src="assets/learning-resume.webp" alt="" width="260" height="260">'
-    + '<div class="av-continue-copy"><h2>' + icon('play') + (resume.isFallback ? '开始学习' : '继续上次学习') + '</h2><h3>'
+    + '<img class="av-continue-art" src="assets/learning-archive-continue.webp" alt="" width="309" height="176">'
+    + '<div class="av-continue-copy"><h2>' + icon('play') + (resume.isReview ? '回顾课程' : resume.isFallback ? '开始学习' : '继续学习') + '</h2><h3>'
     + esc(resume.title) + '</h3><p>' + esc(resume.courseTitle) + '</p>'
-    + link(resume.href, (resume.isFallback ? '进入课程 ' : '回到课程 ') + icon('arrow'), 'button primary') + '</div></section>'
-    + '<section class="av-card av-overview-today"><h2>' + illustratedIcon('practice') + '待办</h2><ul>'
+    + '<div class="av-current-progress"><progress value="' + resume.done + '" max="' + resume.total + '" aria-label="当前课程已完成章节"></progress>'
+    + '<span>已完成 ' + resume.done + ' / ' + resume.total + ' 章</span></div>'
+    + link(resume.href, (resume.isFallback ? '进入课程 ' : resume.isNext ? '阅读下一章 ' : resume.isReview ? '回顾章节 ' : '继续阅读 ') + icon('arrow'), 'button primary') + '</div></section>'
+    + '<section class="av-card av-overview-today"><h2>' + illustratedIcon('calendar') + '今天要做</h2><ul>'
     + todo.map(([glyph, label, href, count]) => '<li>' + link(href, illustratedIcon(glyph) + '<strong>' + esc(label) + '</strong>'
       + (count ? '<span>' + esc(count) + '</span>' : '') + icon('arrow')) + '</li>').join('') + '</ul></section>'
-    + '<section class="av-card av-overview-progress"><h2>' + icon('chart') + '课程进度</h2><div>'
-    + progressHTML(progress) + '</div></section>' + recentHTML(recent) + '</div>';
+    + recentHTML(recent) + '<section class="av-card av-overview-progress"><h2>' + icon('chart') + '课程完成度</h2><div>'
+    + progressHTML(progress) + '</div></section></div>';
 }
 function backupPage() {
   return '<div class="av-backup"><section class="av-card"><h2>' + icon('download') + '导出学习记录</h2>'
@@ -358,15 +394,17 @@ function backupPage() {
     + '</form></section></div>';
 }
 function readingSettings() {
-  return '<section class="av-card av-reading-panel">' + illustratedIcon('settings') + '<div>'
-    + '<h2>按自己的习惯阅读</h2><div class="settings-list"><label><input type="checkbox" data-setting="largeText" '
-    + (state.settings.largeText ? 'checked' : '') + '>放大正文文字</label><label><input type="checkbox" data-setting="reducedMotion" '
-    + (state.settings.reducedMotion ? 'checked' : '') + '>减少界面动效</label></div></div></section>';
+  return '<section class="av-card av-reading-panel">'
+    + '<h2>' + illustratedIcon('settings') + '阅读偏好</h2><div class="av-reading-grid"><div class="settings-list"><label><input type="checkbox" data-setting="largeText" '
+    + (state.settings.largeText ? 'checked' : '') + '><span><strong>放大正文文字</strong><span>增大课程、实验说明和笔记的字号。</span></span></label>'
+    + '<label><input type="checkbox" data-setting="reducedMotion" ' + (state.settings.reducedMotion ? 'checked' : '')
+    + '><span><strong>减少界面动效</strong><span>降低背景动效，实验仍可手动播放和单步。</span></span></label></div>'
+    + '<aside class="av-reading-preview"><h3>正文预览</h3><p>设备完成后，线程先进入就绪队列。等调度器分配 CPU，线程才继续运行。</p></aside></div></section>';
 }
 function learningIndex(tab) {
-  return '<aside class="av-index"><h2 id="learning-index-title">学习工作台</h2><nav class="av-nav" aria-labelledby="learning-index-title">'
-    + myLinks.map(([id, label, glyph], index) => '<a href="#/me/' + id + '"'
-      + (tab === id ? ' aria-current="page"' : '') + (index === 3 || index === 6 ? ' class="av-nav-break"' : '')
+  return '<aside class="av-index"><nav class="av-nav" aria-label="学习工作台">'
+    + myLinks.map(([id, label, glyph]) => '<a href="#/me/' + id + '"'
+      + (tab === id ? ' aria-current="page"' : '')
       + '>' + illustratedIcon(glyph) + '<span>' + esc(label) + '</span></a>').join('') + '</nav></aside>';
 }
 export function myLearning(tab = 'overview') {
@@ -381,12 +419,14 @@ export function myLearning(tab = 'overview') {
   if (tab === 'experiments') body = experimentsHTML();
   if (tab === 'data') body = backupPage();
   if (tab === 'settings') body = readingSettings();
-  return '<div class="page account-v2 account-tab-' + tab + '"><header class="av-hero" data-shiji="reflect">'
-    + '<picture><source media="(max-width: 660px)" srcset="assets/learning-archive-mobile.webp" width="620" height="412">'
-    + '<img src="assets/learning-archive.webp" width="1500" height="500" alt="" fetchpriority="high"></picture>'
+  const hero = '<header class="av-hero" data-shiji="reflect">'
+    + '<picture><source media="(max-width: 660px)" srcset="assets/learning-archive-pocket.webp" width="467" height="294">'
+    + '<img src="assets/learning-archive-desk.webp" width="812" height="219" alt="" fetchpriority="high"></picture>'
     + '<div class="av-hero-copy"><h1>' + (tab === 'overview' ? '我的学习' : esc(title)) + '</h1><p>'
-    + esc(tabSubtitles[tab]) + '</p></div></header><div class="av-layout">' + learningIndex(tab)
-    + '<div class="av-main">' + body + '</div></div></div>';
+    + esc(tabSubtitles[tab]) + '</p></div></header>';
+  return '<div class="page account-v2 account-tab-' + tab + '">'
+    + (tab === 'overview' ? hero : '') + '<div class="av-layout">' + learningIndex(tab)
+    + '<div class="av-main">' + (tab === 'overview' ? '' : hero) + body + '</div></div></div>';
 }
 export function about() {
   return '<div class="page"><h1>' + esc(siteName) + '</h1><p>系统学习与交互实践平台</p>' + link('#/courses', '探索课程 ' + icon('arrow'), 'button primary') + '</div>';
@@ -465,6 +505,8 @@ export function handleAccountAction(action, element, render = () => {}) {
     render(); return true;
   }
   if (action === 'account-notes-reset') { view.accountNotesQuery = ''; view.accountNotesCourse = ''; render(); return true; }
+  if (action === 'account-experiment-reset') { view.accountExperimentQuery = ''; render(); return true; }
+  if (action === 'account-wrong-reset') { view.accountWrongQuery = ''; render(); return true; }
   if (action === 'account-notes-export') { exportNotes(noteEntries(value !== 'all')); return true; }
   if (action === 'account-note-export') { exportNotes(noteEntries(false).filter((entry) => entry.key === key)); return true; }
   if (action === 'account-analysis-export') {
@@ -525,6 +567,12 @@ export function handleAccountSubmit(event, render = () => {}) {
   }
   if (form?.id === 'account-notes-search') {
     event.preventDefault(); captureNoteSearch(form); render(); return true;
+  }
+  if (form?.id === 'account-experiment-search') {
+    event.preventDefault(); view.accountExperimentQuery = field(form, 'query').trim(); render(); return true;
+  }
+  if (form?.id === 'account-wrong-search') {
+    event.preventDefault(); view.accountWrongQuery = field(form, 'query').trim(); render(); return true;
   }
   return false;
 }

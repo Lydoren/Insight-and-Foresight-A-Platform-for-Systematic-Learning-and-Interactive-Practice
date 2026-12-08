@@ -52,8 +52,8 @@
 | cable-echo-shiji.webp / cable-echo-shiji-mobile.webp | 52,770 / 40,062 | 拾迹观察示波器与同轴插头，来自电缆回波实验桌面和手机图稿。原图和裁切记录在「拾迹电缆回波推演」准备目录 |
 | shiji-code-hero.webp | 56,358 | 编程练习目录横幅。拾迹手持键盘站在观测台，取自本轮目录参考图 |
 | learning-icons/*.webp | 19 张，共 179,352 | 原创学习入口和操作图标，源于三张 ImageGen 图板 |
-| learning-archive.webp / learning-archive-mobile.webp | 99,868 / 61,882 | 我的学习的桌面与手机记录室，拾迹整理记录并放入书签，来自 ImageGen 图版 |
-| learning-resume.webp | 15,858 | 概览续学卡片的玻璃记忆立方体，保留透明背景 |
+| learning-archive-desk.webp / learning-archive-pocket.webp | 43,664 / 36,046 | 我的学习的桌面与手机记录室，分别取自本轮 ImageGen 桌面与手机页面参考的无文字区域 |
+| learning-archive-continue.webp | 11,038 | 概览续学卡片的设备记录、程序与图关系玻璃板，取自桌面参考。标题与已完成章节由课程学习记录生成 |
 | course-rule-observatory.webp | 7,112 | 知识表示与规则推理课程的条件光路，来自 ImageGen 图版 |
 | course-switch-observatory.webp / course-switch-observatory-mobile.webp | 13,114 / 16,784 | 局域网与以太网课程的交换机装置，来自 ImageGen 图版 |
 | code-runner/ | 运行文件共 541,607 | MicroPython WebAssembly 及加载器，另附上游许可与来源说明 |
@@ -82,7 +82,8 @@
 | 其余 roadmap-*.webp | 5 张，共 50,484 | 课程方向插画，来自 ImageGen 图版 |
 | goal-route-shiji.webp / goal-route-shiji-mobile.webp | 117,456 / 82,236 | 按目标学的桌面与手机星空观测站。拾迹展开地图并指向下一站，画面取自原版布局的 ImageGen 还原参考。图稿、裁切记录与旧背景归档在「拾迹目标路径对图还原」准备目录 |
 | shiji-graph-*.webp | 7 张，共 54,416 | 知识图谱的观测厅与六幅模式图标，来自 ImageGen 图版 |
-| studio-task-board.html | 5,789 | 项目开发工作室的可运行、可下载教学样例 |
+| studio-task-board.html | 7,387 | 浏览器任务看板的可编辑模板，含标题搜索、状态筛选与本地记录 |
+| studio-board-mascot.jpg / studio-board-mascot-mobile.jpg | 55,350 / 50,535 | 拾迹用清单检查项目，裁自本轮看板桌面和手机参考图 |
 | sensor-capture/sensor-capture.ino | 816 | 传感器记录实作的 Uno Rev3 可编辑采集示例 |
 | studio-delivery-observatory.webp / studio-delivery-observatory-mobile.webp | 41,388 / 26,130 | 项目开发页的终端、导线与存储设备，角色使用独立贴纸，来自 ImageGen 图版 |
 | studio-study-service.zip | 82,542 | 可解压编辑的本机学习记录服务，含教学前端、接口、基础测试、独立扩展验收与启动说明 |
@@ -205,3 +206,5 @@ PNG由image工具生成；logo、界面图标和教学SVG由代码定义。素�
 可用性配对复测使用 `shiji-usability-hero.webp` 与 `shiji-usability-hero-mobile.webp`。两张插图取自同版 ImageGen 页面参考，表格、任务与差值图由程序实时渲染。
 
 空间计算的桌面和手机布景分别使用 `shiji-spatial-prism.webp` 和 `shiji-spatial-prism-mobile.webp`，取自本轮 ImageGen 参考。三维场景、相机线及二维投影由同一数学模型渲染。
+
+先修关系网使用 `shiji-prerequisite-hero.webp`、`shiji-prerequisite-hero-mobile.webp`。稳定排序和背包取舍分别使用 `trace-stable-sort*.webp`、`trace-knapsack*.webp`。横幅取自各自桌面和手机 ImageGen 参考，关系图和算法状态由数据渲染。

@@ -23,6 +23,34 @@ test('resume uses the actual legacy chapter and falls back to the keyboard chapt
   assert.equal(fallback.href, '#/learn/' + keyboard);
 });
 
+test('completed current chapter resumes its next unfinished chapter and keeps real course progress', () => {
+  const state = createDefaultState();
+  const [first, second, third] = computerGraphCourses.find(course => course.id === 'cs-io-systems').chapters
+    .map(chapter => 'cs-io-systems/' + chapter.id);
+  state.lastLesson = second;
+  state.completed = [second, second, 'unknown/lesson'];
+  const { resume } = learningDashboard(state, { today });
+  assert.equal(resume.href, '#/learn/' + third);
+  assert.deepEqual([resume.done, resume.total, resume.isNext, resume.isReview], [1, 3, true, false]);
+  state.completed.push(third);
+  assert.equal(learningDashboard(state, { today }).resume.href, '#/learn/' + first);
+  state.completed.push(first);
+  assert.equal(learningDashboard(state, { today }).resume.isReview, true);
+});
+
+test('selected goal continuation reflects checked steps and handles removed goals', () => {
+  const state = createDefaultState();
+  assert.equal(learningDashboard(state, { today }).goal, null);
+  state.goalPath = 'device-io';
+  state.goalRouteProgress['device-io'] = ['foundations', 'removed'];
+  assert.deepEqual(learningDashboard(state, { today }).goal, {
+    title: '追踪设备 I/O 与数据保存', href: '#/computer/path/device-io',
+    completed: 1, total: 5, next: '编程基础',
+  });
+  state.goalPath = 'removed';
+  assert.equal(learningDashboard(state, { today }).goal, null);
+});
+
 test('recent activity reports known visit, answer and review dates without inventing dates for older progress', () => {
   const [question] = questions;
   const answerChapter = question.courseId + '/' + question.chapterId;

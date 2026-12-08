@@ -7,6 +7,8 @@ import {
 } from '../components/knowledge-controller.js';
 import { computerGraphPage, mountComputerGraph } from './computer-graph.js';
 import { graph } from './knowledge.js';
+import { mountPrerequisiteNetwork, prerequisiteNetworkPage } from './prerequisite-network.js';
+import { isPrerequisiteNetwork } from '../tools/prerequisite-network.js';
 
 let activePage;
 
@@ -19,6 +21,9 @@ function isSupported([route, mode, detail, ...remaining]) {
 }
 
 export async function prepareGraphEntry(segments) {
+  if (isPrerequisiteNetwork(segments)) {
+    return { section:'map', html:prerequisiteNetworkPage(segments[3]), mount:mountPrerequisiteNetwork };
+  }
   if (!isSupported(segments)) return null;
   if (segments[1] === 'route') await prepareCourseArt();
   const activeSegments = current();

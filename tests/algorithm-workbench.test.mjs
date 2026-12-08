@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { algorithmTraces,readTraceInput,readTraceLink,traceLink,traceModes } from '../src/tools/algorithm-workbench.js';
+import { algorithmTraces,firstStableTie,knapsackCell,readTraceInput,readTraceLink,traceLink,traceModes } from '../src/tools/algorithm-workbench.js';
 import { courses,questions,knowledge } from '../src/content/index.js';
 import { buildSearchIndex,searchIndex } from '../src/tools/search-index.js';
 import { codingExercises } from '../src/content/coding-exercises.js';
@@ -47,6 +47,16 @@ test('两种排序按原序处理等值元素，历史帧不被后续写回改�
   }
 });
 
+test('稳定性预测跟随自定义重复项，比较的是条目的原位置',()=>{
+  const input=readTraceInput('sort','7, -2, 7, -2, 7');
+  const tie=firstStableTie(input.values);
+  assert.deepEqual(tie,{value:7,first:0,second:2});
+  for(const frames of algorithmTraces('sort',input)) {
+    assert.deepEqual(frames.at(-1).values.filter(item=>item.value===tie.value).map(item=>item.index),[0,2,4]);
+  }
+  assert.equal(firstStableTie([5,2,1]),null);
+});
+
 test('图上最少边与最少费用可得不同路径，零权与不可达边界有效',()=>{
   const pair=end(run('path',traceModes.path.example[0]));
   assert.deepEqual(pair[0].path,['A','B','E']);
@@ -91,6 +101,22 @@ test('背包两种过程与小规模独立组合运算一致，零容量不重�
     assert.equal(a.best,best);assert.equal(b.best,best);
     assert.equal(new Set(b.bestIndexes).size,b.bestIndexes.length);
   }
+});
+
+test('容量格解释使用上一行，涵盖放不下、等值与选择此件的情况',()=>{
+  const input=readTraceInput('knapsack','2:3, 2:3, 1:2','4');
+  const frames=algorithmTraces('knapsack',input)[1];
+  assert.deepEqual(knapsackCell(frames[1].row,input.items[1],1),{remaining:-1,keep:0,take:null,choice:'keep'});
+  assert.deepEqual(knapsackCell(frames[1].row,input.items[1],2),{remaining:0,keep:3,take:3,choice:'tie'});
+  assert.deepEqual(knapsackCell(frames[1].row,input.items[1],4),{remaining:2,keep:3,take:6,choice:'take'});
+  for(const frame of frames.filter(frame=>frame.previous)) for(let capacity=0;capacity<=input.capacity;capacity++) {
+    const cell=knapsackCell(frame.previous,input.items[frame.index],capacity);
+    assert.equal(frame.row[capacity],Math.max(cell.keep,cell.take??-Infinity));
+  }
+  const link=traceLink('knapsack',input,2,1);
+  assert.deepEqual(readTraceLink('knapsack',link.split('/').at(-1)),{input,step:2,inspectedCapacity:1});
+  const invalid=encodeURIComponent(JSON.stringify([input.input,input.extra,2,6]));
+  assert.equal(readTraceLink('knapsack',invalid),null);
 });
 
 test('关键帧链接精确恢复规范化输入，搜索直达四种实验，课程相互可达',()=>{

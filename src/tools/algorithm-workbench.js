@@ -16,6 +16,23 @@ export const traceModes = {
 };
 export const traceNodes=['A','B','C','D','E'];
 
+export function firstStableTie(values) {
+  const seen = new Map();
+  for (const [index, value] of values.entries()) {
+    if (seen.has(value)) return { value, first: seen.get(value), second: index };
+    seen.set(value, index);
+  }
+  return null;
+}
+
+export function knapsackCell(previous, item, capacity) {
+  const remaining = capacity - item.weight;
+  const keep = previous[capacity];
+  const take = remaining < 0 ? null : item.value + previous[remaining];
+  const choice = take === null || take < keep ? 'keep' : take > keep ? 'take' : 'tie';
+  return { remaining, keep, take, choice };
+}
+
 function tokens(source) {
   if(typeof source!=='string'||source.length>170) throw new RangeError('输入过长。');
   const trimmed=source.trim();
@@ -191,11 +208,11 @@ function knapsackTrace({items,capacity}, dynamic) {
     emit('未取任何物品时，每个容量的最大价值都是 0。',{row:dp.map(v=>v.value),index:-1});
     for(const item of items){
       const previous=dp;
+      const priorValues=previous.map(entry=>entry.value);
       dp=previous.map((entry,weight)=>{
         checked++;
-        if(weight<item.weight)return entry;
-        const prior=previous[weight-item.weight], include=prior.value+item.value;
-        return include>entry.value?{value:include,indexes:[...prior.indexes,item.index]}:entry;
+        const cell=knapsackCell(priorValues,item,weight);
+        return cell.choice==='take'?{value:cell.take,indexes:[...previous[cell.remaining].indexes,item.index]}:entry;
       });
       best=dp[capacity].value;
       bestIndexes=dp[capacity].indexes;
@@ -213,7 +230,7 @@ function knapsackTrace({items,capacity}, dynamic) {
     }
   }
   const selected=items.filter(item=>bestIndexes.includes(item.index));
-  const fields=dynamic?{row:frames.at(-1).row,index:items.length-1}:{indices:bestIndexes,weight:selected.reduce((sum,item)=>sum+item.weight,0),value:best};
+  const fields=dynamic?{row:frames.at(-1).row,previous:frames.at(-1).previous,index:items.length-1}:{indices:bestIndexes,weight:selected.reduce((sum,item)=>sum+item.weight,0),value:best};
   emit('扫描结束。容量 '+capacity+' 的最大价值是 '+best+'。',fields,'最大价值 '+best);
   return frames;
 }
@@ -223,14 +240,22 @@ export function algorithmTraces(mode, input) {
   if(typeof run!=='function'||!Object.hasOwn(traceModes,mode))throw new RangeError('未知算法实验');
   return [run(input,false),run(input,true)];
 }
-export function traceLink(mode,input,step) {
-  return '#/algorithm-workbench/'+mode+'/'+encodeURIComponent(JSON.stringify([input.input,input.extra,step]));
+export function traceLink(mode,input,step,inspectedCapacity) {
+  const data = [input.input,input.extra,step];
+  if(mode==='knapsack'&&Number.isInteger(inspectedCapacity)&&inspectedCapacity>=0&&inspectedCapacity<=input.capacity&&inspectedCapacity!==input.capacity) data.push(inspectedCapacity);
+  return '#/algorithm-workbench/'+mode+'/'+encodeURIComponent(JSON.stringify(data));
 }
 export function readTraceLink(mode,token) {
   if(typeof token!=='string'||token.length>900)return null;
   try{
     const data=JSON.parse(decodeURIComponent(token));
-    if(!Array.isArray(data)||data.length!==3||typeof data[0]!=='string'||typeof data[1]!=='string'||!Number.isInteger(data[2])||data[2]<0||data[2]>300)return null;
-    return {input:readTraceInput(mode,data[0],data[1]),step:data[2]};
+    if(!Array.isArray(data)||data.length<3||data.length>4||typeof data[0]!=='string'||typeof data[1]!=='string'||!Number.isInteger(data[2])||data[2]<0||data[2]>300)return null;
+    const input=readTraceInput(mode,data[0],data[1]);
+    const record={input,step:data[2]};
+    if(data.length===4){
+      if(mode!=='knapsack'||!Number.isInteger(data[3])||data[3]<0||data[3]>input.capacity)return null;
+      record.inspectedCapacity=data[3];
+    }
+    return record;
   }catch{return null;}
 }

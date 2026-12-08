@@ -25,6 +25,8 @@ import { lesson, revealActiveLessonChapter } from './pages/learning.js';
 import { labs } from './pages/experiments.js';
 import { practice, syncPracticeRoute, handlePracticeAction, handlePracticeChange, setPracticeSearch } from './pages/practice.js';
 import { graph } from './pages/knowledge.js';
+import { prerequisiteNetworkPage, mountPrerequisiteNetwork } from './pages/prerequisite-network.js';
+import { isPrerequisiteNetwork } from './tools/prerequisite-network.js';
 import { transferCatalog, transferDetail, handleTransferAction, handleTransferInput } from './pages/transfer.js';
 import { focusGraphPanel, mountKnowledgeController, recalledGraphPage, syncKnowledgeView } from './components/knowledge-controller.js';
 import { projectDetail, surveyData, saveProject, handleProjectAction, handleProjectInput } from './pages/projects.js';
@@ -240,6 +242,7 @@ function render(scroll=false,sync=false,recordVisit=false){
 const continuity = !scroll && !sync ? capturePage() : null;
 const segments=current();
 const [route='home',a,b,c,row,column,...tail]=segments;
+const focusedNetwork=isPrerequisiteNetwork(segments);
 const hasCatalogue=route==='computer-visual'&&a==='catalogue';
 const graphReplay=route==='computer-visual'&&a==='traversal'&&!row
   ? readGraphTraversalReplay(b,c):null;
@@ -298,7 +301,7 @@ const experiments = () => {
   });
 };
 const previousSeries={math:'calculus',physics:'hardware',data:'data'};
-const pages={home:computerHome,courses:()=>computerRoadmapPage(a),series:()=>computerRoadmapPage(previousSeries[a]),learn:()=>lesson(a,b,{recordVisit,goalReturn:goalLearningOrigin(location.hash)}),map:()=>a?graph():computerGraphPage(),experiments,practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>computerStudioPage('project'),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
+const pages={home:computerHome,courses:()=>computerRoadmapPage(a),series:()=>computerRoadmapPage(previousSeries[a]),learn:()=>lesson(a,b,{recordVisit,goalReturn:goalLearningOrigin(location.hash)}),map:()=>focusedNetwork?prerequisiteNetworkPage(c):a?graph():computerGraphPage(),experiments,practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>computerStudioPage('project'),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
 pages.computer=()=>a==='path'?computerGoalPage(b):a==='catalogue'?courseCataloguePage(state,courseBrowse):computerRoadmapPage(a);
 pages['computer-visual']=()=>a==='series'?visualExperimentSeriesPage(b):computerVisualPage(catalogueOptions);
 pages['spatial-computing']=()=>spatialComputingPage(a==='replay'?(b||''):undefined);
@@ -341,7 +344,8 @@ const spatial=main.querySelector('[data-spatial-computing]');
 if(spatial)disposers.push(mountSpatialComputing(spatial));
 if(route==='usability-lab')disposers.push(mountUsabilityLab(main));
 if(path)disposers.push(mountComputerPath(path));
-if(route==='map'&&a)disposers.push(mountKnowledgeController(main,{
+if(focusedNetwork)disposers.push(mountPrerequisiteNetwork(main));
+else if(route==='map'&&a)disposers.push(mountKnowledgeController(main,{
   render,
   replaceHash(href,state) { history.replaceState(state,'',href); renderedHash=location.hash; },
 }));

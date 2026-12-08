@@ -4,6 +4,7 @@ import { knapsackCodingHref, pathCodingHref, stableSortCodingHref, storeSearchCo
 import { bindPlayback } from '../labs/playback.js';
 import { visualSeriesReturnLink } from '../components/visual-series-return.js';
 import { astarWorkbenchPage, mountAstarWorkbench } from '../components/astar-workbench.js';
+import { comparisonHero, comparisonLessons, mountComparisonTeaching, teachingPrompt } from '../components/algorithm-comparison.js';
 
 const sessionKey = Symbol.for('shiji.algorithm-workbench');
 const memories = globalThis[sessionKey] ??= new Map();
@@ -74,17 +75,8 @@ function array(frame) {
     +(frame.buffer?.length?'<p class="trace-state-line"><strong>临时区</strong> '+frame.buffer.map(item=>item.value+'·'+(item.index+1)).join('、')+'</p>':'');
 }
 
-function choices(frame) {
-  if(frame.kind==='subsets')return '<ul class="trace-tiles trace-items" aria-label="当前物品选择">'+frame.items.map(item=>'<li class="'+(frame.indices.includes(item.index)?'is-active':'')+'">'+item.weight+':'+item.value+'</li>').join('')+'</ul>'
-    +'<p class="trace-state-line">总重 '+frame.weight+' / 容量 '+frame.capacity+' · 价值 '+frame.value+'</p>';
-  const grids=[['容量',frame.row.map((_,i)=>i)],...(frame.previous?[['上一行',frame.previous]]:[]),['当前行',frame.row]];
-  return '<div class="trace-table" tabindex="0" role="region" aria-label="容量与最优价值，可以横向滚动"><table>'
-    +grids.map(([label,values])=>'<tr><th scope="row">'+label+'</th>'+values.map((v,i)=>'<td'+(i===frame.capacity?' class="is-capacity"':'')+'>'+v+'</td>').join('')+'</tr>').join('')+'</table></div>'
-    +'<p class="trace-state-line">容量 '+frame.capacity+' · 当前最大价值 '+frame.best+'</p>';
-}
-
 function panel(frame) {
-  const scene=frame.kind==='array'?array(frame):frame.kind==='graph'?graph(frame):choices(frame);
+  const scene=frame.kind==='array'?array(frame):graph(frame);
   return scene+'<p class="trace-explanation">'+esc(frame.message)+'</p><dl class="trace-counts">'
     +frame.counts.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
     +(frame.result?'<p class="trace-result">'+esc(frame.result)+'</p>':'');
@@ -108,28 +100,32 @@ export function algorithmWorkbenchPage(mode='search',token) {
   if(token&&!record)return missing('#/algorithm-workbench/'+mode,'返回示例输入');
   const input=record?.input||readTraceInput(mode,...spec.example);
   if(mode==='astar')return astarWorkbenchPage(input,record?.step??0,token);
-  const selectedSide=mode==='path'?1:0;
+  const teaching=Object.hasOwn(comparisonLessons,mode);
+  const selectedSide=mode==='path'||mode==='knapsack'?1:0;
   const shortNames=panelLabels[mode]??spec.names;
-  return '<div class="page trace-page" data-trace-mode="'+mode+'" data-trace-side="'+selectedSide+'"'
+  return '<div class="page trace-page'+(teaching?' trace-teaching':'')+'" data-trace-mode="'+mode+'" data-trace-side="'+selectedSide+'"'
     +(token?' data-trace-token="'+esc(token)+'"':'')+'>'
-    +'<header class="trace-hero"><div><h1>算法工作台</h1><p>同一组输入，逐步对照两种算法。</p>'
-    +visualSeriesReturnLink('#/algorithm-workbench/'+mode)+'</div><img src="assets/algorithm-workbench-apparatus.webp" alt="" width="943" height="241"></header>'
+    +(teaching?comparisonHero(mode):'<header class="trace-hero"><div><h1>算法工作台</h1><p>同一组输入，逐步对照两种算法。</p>'
+    +visualSeriesReturnLink('#/algorithm-workbench/'+mode)+'</div><img src="assets/algorithm-workbench-apparatus.webp" alt="" width="943" height="241"></header>')
     +'<nav class="trace-modes" aria-label="选择算法案例">'+Object.entries(traceModes).map(([id,m])=>'<a href="#/algorithm-workbench/'+id+'"'+(id===mode?' aria-current="page"':'')+'>'+m.title+'</a>').join('')+'</nav>'
     +'<form class="trace-inputs"><label>'+spec.label+'<input name="trace-input" value="'+esc(input.input)+'" maxlength="170"'+(mode==='search'?'':' required')+'></label>'
     +(spec.extraLabel?'<label>'+spec.extraLabel+'<input name="trace-extra" type="text"'+(mode==='search'?'':' inputmode="numeric"')+' value="'+esc(input.extra)+'" maxlength="3" required></label>':'')
     +'<button class="button primary" type="submit">更新输入</button>'
     +'<button class="button secondary" type="submit" name="trace-code">用这组数据写代码 '+icon('arrow')+'</button>'
     +'<p class="trace-error" role="alert"></p></form>'
-    +'<p class="trace-rule">'+notes[mode]+'</p><div class="trace-stage"><div class="trace-controls">'+comparisonControls()
+    +'<div class="trace-stage"><div class="trace-controls">'+(teaching?teachingPrompt(mode):'<p class="trace-rule">'+notes[mode]+'</p>')+comparisonControls()
     +'<div class="trace-panel-switch" role="group" aria-label="选择要观察的算法">'
     +shortNames.map((name,i)=>'<button type="button" data-trace-pick="'+i+'" aria-controls="trace-panel-'+i+'" aria-pressed="'
       +(i===selectedSide)+'">'+name+'</button>').join('')+'</div></div>'
+    +(teaching?'<div class="trace-teaching-summary" data-trace-summary aria-label="两种算法当前进度"></div>':'')
     +'<div class="trace-comparison">'+spec.names.map((name,i)=>'<section id="trace-panel-'+i+'" aria-labelledby="trace-name-'+i+'">'
-      +'<h2 id="trace-name-'+i+'">'+name+'</h2><div data-trace-panel="'+i+'"></div></section>').join('')+'</div></div>'
+      +'<h2 id="trace-name-'+i+'">'+(teaching?icon(mode==='sort'?(i===0?'refresh':'graph'):(i===0?'cube':'table')):'')+name+'</h2><div data-trace-panel="'+i+'"></div></section>').join('')+'</div></div>'
+    +(teaching?'<p class="trace-rule">'+notes[mode]+'</p>':'')
     +'<div class="trace-actions"><button type="button" class="button secondary" data-playback="reset">重播</button>'
     +'<label>速度<select data-playback-speed><option value="0.5">0.5×</option><option value="1" selected>1×</option>'
       +'<option value="2">2×</option></select></label>'
     +link(spec.href||'#/learn/'+spec.course+'/'+spec.chapter,'配套课程 '+icon('arrow'),'text-link')
+    +(teaching?visualSeriesReturnLink('#/algorithm-workbench/'+mode):'')
     +'<button type="button" class="button secondary" data-trace-share>复制当前帧链接</button><input class="trace-share-url" aria-label="当前帧链接" hidden readonly><p class="trace-copy-status" role="status"></p></div></div>';
 }
 
@@ -144,18 +140,22 @@ export function mountAlgorithmWorkbench(root) {
   const last=()=>Math.max(pair[0].length,pair[1].length)-1;
   const form=root.querySelector('form'), error=root.querySelector('.trace-error');
   const boxes=[...root.querySelectorAll('[data-trace-panel]')];
+  const listener=new AbortController(), options={signal:listener.signal};
+  const teaching=Object.hasOwn(comparisonLessons,mode)?mountComparisonTeaching(root,mode,prior?.inspectedCapacity,options,()=>playback.seek(playback.state().step)):null;
   const playback=bindPlayback(root,{
     getMax:last,initialStep:prior?.step||0,interval:510,
     onFrame(step){
-      memories.set(mode,{input,step});
-      pair.forEach((frames,i)=>{boxes[i].innerHTML=panel(frames[Math.min(step,frames.length-1)]);});
+      const frames=pair.map(series=>series[Math.min(step,series.length-1)]);
+      if(teaching)teaching.render(input,frames);
+      else frames.forEach((frame,index)=>{boxes[index].innerHTML=panel(frame);});
+      memories.set(mode,{input,step,inspectedCapacity:teaching?.inspectedCapacity()});
     },
   });
-  const listener=new AbortController(), options={signal:listener.signal};
   const panelButtons=[...root.querySelectorAll('[data-trace-pick]')];
   for(const button of panelButtons)button.addEventListener('click',()=>{
     root.dataset.traceSide=button.dataset.tracePick;
     for(const item of panelButtons)item.setAttribute('aria-pressed',String(item===button));
+    teaching?.revealCapacity();
   },options);
   form.addEventListener('submit',event=>{
     event.preventDefault();
@@ -183,7 +183,7 @@ export function mountAlgorithmWorkbench(root) {
     event.target.value='';
   },options);
   root.querySelector('[data-trace-share]').addEventListener('click',async ()=>{
-    const url=new URL(traceLink(mode,input,playback.state().step),location.href).href;
+    const url=new URL(traceLink(mode,input,playback.state().step,teaching?.inspectedCapacity()),location.href).href;
     const field=root.querySelector('.trace-share-url'), status=root.querySelector('.trace-copy-status');
     try{
       await navigator.clipboard.writeText(url);

@@ -30,6 +30,7 @@ const graphStyles = [
   ['styles/knowledge-panorama.css', 'styles/site-light.css'],
   ['styles/knowledge-actions.css', 'styles/computer.css'],
   ['styles/computer-graph.css'],
+  ['styles/prerequisite-network.css'],
 ];
 const experimentStyles = {
   terminalFiles: 'terminal-files',

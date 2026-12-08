@@ -29,7 +29,7 @@ const sectionLinks = {
     ['组成与体系结构', '#/computer/hardware', 'lab'],
     ['数学课程', '#/computer/linear-algebra', 'course', '#/computer/calculus'],
   ],
-  map: [['概念导航', '#/map', 'graph'], ['先修关系网', '#/map/network', 'graph'],
+  map: [['概念导航', '#/map', 'graph'], ['先修关系网', '#/map/network/focus', 'graph', '#/map/network'],
     ['课程全景', '#/map/panorama', 'course'], ['课程联系矩阵', '#/map/matrix', 'course']],
   'computer-studio/project': [
     ['项目总览', '#/computer-studio/project', 'project'],

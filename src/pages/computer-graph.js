@@ -11,12 +11,12 @@ import { computerGroups, moduleForLesson, modulePrerequisitePath } from '../tool
 import { shortNodeLabel } from '../tools/graph-layout.js';
 import { matchKnowledgeNodes } from '../tools/knowledge-search.js';
 
-const views = [['network','关系网'],['tree','知识树'],['route','学习路线'],['neighborhood','概念邻域'],['matrix','课程矩阵'],['panorama','课程全景']];
+const views = [['network','先修关系网'],['tree','知识树'],['route','学习路线'],['neighborhood','概念邻域'],['matrix','课程矩阵'],['panorama','课程全景']];
 const facets = [['all', '全部'], ...computerGraphSubjects.map(subject => [subject.id, subject.title])];
 const indexPageSize = 24;
 
 function graphTile([key, title]) {
-  return link('#/map/' + key, '<img src="assets/shiji-graph-' + key + '.webp" alt="" width="128" height="106">'
+  return link(key==='network' ? '#/map/network/focus' : '#/map/' + key, '<img src="assets/shiji-graph-' + key + '.webp" alt="" width="128" height="106">'
     + '<span>' + title + icon('arrow') + '</span>');
 }
 

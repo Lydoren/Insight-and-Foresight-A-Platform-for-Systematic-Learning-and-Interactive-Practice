@@ -2,6 +2,8 @@ import { courses, questions } from '../content/index.js';
 import { computerGraphCourses, computerModuleById, computerModules } from '../content/computer-roadmap.js';
 import { isISOString } from '../core/storage.js';
 import { codingLanguages } from './coding-workspace.js';
+import { computerLearningPaths } from '../content/computer-learning-paths.js';
+import { goalRouteProgress } from './goal-route-progress.js';
 import { localDate, planStatistics, selectPlans } from './planning.js';
 import { reviewQueue } from './review.js';
 
@@ -10,6 +12,8 @@ const knownLessons = new Map(courses.flatMap(course => course.chapters.map(chapt
   return [key, { key, title: chapter.title, courseTitle: course.title, href: '#/learn/' + key }];
 })));
 const lessonByQuestion = new Map(questions.map(question => [question.id, question.courseId + '/' + question.chapterId]));
+const coursesById = new Map(courses.map(course => [course.id, course]));
+const studyCoursesById = new Map(computerGraphCourses.map(course => [course.id, course]));
 const owningModule = new Map(computerModules.flatMap(module => module.courseIds.map(courseId => [courseId, module])));
 const appliedModules = new Set(['embedded', 'development', 'deployment', 'engineering', 'graphics', 'ai', 'security', 'research']);
 const supportingModules = new Set(['data-engineering', 'scientific-computing']);
@@ -37,11 +41,35 @@ function lastLessonKey(lastLesson) {
     ? lastLesson.courseId + '/' + lastLesson.chapterId : '';
 }
 
-function resumeLesson(state) {
+export function learningResume(state) {
   const active = knownLessons.get(lastLessonKey(state.lastLesson));
-  if (active) return { ...active, isFallback: false };
   const foundation = computerModuleById.get('foundations')?.start;
-  return { ...knownLessons.get(lastLessonKey(foundation)), isFallback: true };
+  const current = active || knownLessons.get(lastLessonKey(foundation));
+  const [courseId] = current.key.split('/');
+  const course = studyCoursesById.get(courseId) || coursesById.get(courseId);
+  const completed = new Set(state.completed || []);
+  const chapters = course.chapters.map(chapter => courseId + '/' + chapter.id);
+  const currentIndex = chapters.indexOf(current.key);
+  // A retained old link can point to a chapter outside the active outline.
+  const outline = currentIndex < 0 ? coursesById.get(courseId).chapters.map(chapter => courseId + '/' + chapter.id) : chapters;
+  const index = outline.indexOf(current.key);
+  const next = completed.has(current.key)
+    ? [...outline.slice(index + 1), ...outline.slice(0, index)].find(key => !completed.has(key))
+    : null;
+  const done = outline.filter(key => completed.has(key)).length;
+  const lesson = knownLessons.get(next) || current;
+  return { ...lesson, done, total: outline.length, isFallback: !active, isNext: Boolean(next), isReview: done === outline.length };
+}
+
+function activeGoal(state) {
+  const path = computerLearningPaths.find(item => item.id === state.goalPath);
+  if (!path) return null;
+  const { completed, total, nextStepId } = goalRouteProgress(path, state);
+  const step = path.steps.find(item => item.id === nextStepId);
+  return {
+    title: path.title, href: '#/computer/path/' + path.id, completed, total,
+    next: step && (step.title || computerModuleById.get(step.id)?.title),
+  };
 }
 
 function exactTimestamp(value) {
@@ -101,7 +129,8 @@ const safeCount = value => Number.isInteger(value) && value > 0 ? value : 0;
 // Combine current records, without writing, ranking untimed drafts, or guessing dates for earlier activity.
 export function learningDashboard(state, { today = localDate(), coding = {}, recentLimit = 5 } = {}) {
   return {
-    resume: resumeLesson(state),
+    resume: learningResume(state),
+    goal: activeGoal(state),
     recent: recentLearning(state, recentLimit),
     progress: progressOf(state),
     review: {

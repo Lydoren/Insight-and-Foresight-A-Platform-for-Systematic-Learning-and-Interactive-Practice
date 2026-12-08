@@ -31,7 +31,7 @@ test('项目总览首屏直达运行看板与自主项目，八卡只载入项�
 
 test('实作页的切换索引默认收起，展开后保留八条路线且只标记当前页', () => {
   for (const [id, workArea] of Object.entries({
-    browser:'studio-project-content', service:'studio-service-grid', sensor:'sn-workspace', compiler:'compiler-project-grid',
+    browser:'board-workspace', service:'studio-service-grid', sensor:'sn-workspace', compiler:'compiler-project-grid',
   })) {
     const detail = computerStudioPage('project',id);
     assert.ok(detail.indexOf('data-studio-project-index="compact"') > 0, id);
@@ -42,12 +42,14 @@ test('实作页的切换索引默认收起，展开后保留八条路线且只�
   }
 });
 
-test('看板无需经过总览即可真运行，首屏动作与源码使用原有可编辑文件', () => {
+test('看板直达预览、源码编辑、文件下载和自动验收', () => {
   const browser = computerStudioPage('project','browser');
-  assert.match(browser,/data-studio-run-board aria-controls="studio-demo-title"/u);
+  assert.match(browser,/data-studio-run-board aria-controls="board-preview-panel"/u);
   assert.match(browser,/<iframe[^>]*data-studio-preview[^>]*src="assets\/studio-task-board\.html"/u);
   assert.ok(browser.indexOf('data-studio-preview') < browser.indexOf('id="studio-source-title"'));
   assert.match(browser,/href="assets\/studio-task-board\.html" download="学习任务看板.html"/u);
+  assert.match(browser,/<textarea data-studio-source/u);
+  assert.match(browser,/data-board-verify/u);
   const normalService = computerStudioPage('project','service');
   const filterService = computerStudioPage('project','service','filter');
   assert.match(normalService,/data-studio-filter-challenge href="#\/computer-studio\/project\/service\/filter"/u);

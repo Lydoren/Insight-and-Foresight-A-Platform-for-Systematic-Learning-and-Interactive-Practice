@@ -42,6 +42,7 @@ const projectTerms = {
   compiler:'编译器 语法树 栈指令 常量折叠 Node.js',
   planner:'任务排程 动态规划 背包 最优化 枚举 双算法',
   'dashboard-studio':'数据看板 筛选 分组 指标 CSV TSV 数据面板 均值 数据质量',
+  'render-stage':'三维 渲染器 软光栅 纹理 UV 像素 软件渲染 展台 深度 透视 3D PPM',
 };
 const destinations = [
   ['code', '学会编程基础', '#/computer/programming'],
@@ -70,6 +71,8 @@ const resultScenes = new Map([
   ['#/experiments/reportSave', 'report-save-shiji-mobile'],
   ['#/experiments/terminalFiles', 'terminal-files-shiji-mobile'],
   ['#/spatial-computing', 'series-spatial-mobile'],
+  ['#/computer-visual/series/spatial', 'spatial-series-stage-mobile'],
+  ['#/experiments/perspectiveUv', 'spatial-stage-texture'],
 ]);
 const scopedCourses = courses.filter(course => computerCurriculumCourseIds.has(course.id)).map(course => ({
   ...course,
@@ -85,6 +88,8 @@ function computerSearchIndex() {
   }));
   routes.push({ type: 'routes', id: 'typing', title: '打字训练', text: '键盘指法、字符、常用符号与代码输入。',
     subject: 'cs', href: '#/computer-studio/typing' });
+  routes.push({ type:'routes', id:'spatial-series', title:'二维／三维空间实验', text:'坐标 投影 近面裁剪 覆盖 深度 纹理 光照 2D 3D 渲染',
+    subject:'cs', href:'#/computer-visual/series/spatial' });
   routes.push(...computerLearningPaths.map(path => ({
     type: 'routes', id: 'goal-' + path.id, title: path.title, text: path.outcome,
     subject: 'cs', href: '#/computer/path/' + path.id,

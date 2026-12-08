@@ -1,10 +1,10 @@
 import { esc, icon, link } from '../components/ui.js';
 import { visualExperimentSeries } from '../content/visual-experiment-series.js';
 import { missing } from '../core/context.js';
+import { mountSpatialExperimentSeries, spatialExperimentSeriesPage } from './spatial-experiment-series.js';
 
 const indexIcons = {
   search: 'search', sort: 'layers', traversal: 'graph', dependencies: 'layers', weighted: 'route', astar: 'route', knapsack: 'table',
-  transform: 'graph', projection: 'cube', clipping: 'layers', raster: 'table', depth: 'layers', lighting: 'sun',
   'logic-gates': 'wave', 'stack-code': 'layers', pipeline: 'clock', 'cache-address': 'table', 'virtual-pages': 'route',
   'cpu-scheduling': 'calendar', 'bounded-buffer': 'layers',
 };
@@ -30,10 +30,11 @@ function stageCard(step, index) {
   </li>`;
 }
 
-export function visualExperimentSeriesPage(id) {
+export function visualExperimentSeriesPage(id, step) {
   if (!Object.hasOwn(visualExperimentSeries, id)) return missing('#/computer-visual', '查看可视化实验');
+  if (id==='spatial') return spatialExperimentSeriesPage(visualExperimentSeries.spatial,step);
   const { title, description, catalogue, steps } = visualExperimentSeries[id];
-  const titleEnd = id === 'spatial' ? '空间实验' : '系列';
+  const titleEnd = '系列';
   const titleStart = title.slice(0, -titleEnd.length);
   return `<div class="page visual-series-page" data-experiment-series="${id}">
     <nav class="vs-breadcrumb" aria-label="当前位置">
@@ -67,6 +68,10 @@ export function visualExperimentSeriesPage(id) {
 }
 
 export function revealVisualSeriesStep(root, id) {
+  if (root.dataset.experimentSeries==='spatial') {
+    root.dispatchEvent(new CustomEvent('spatial-series-jump',{detail:id}));
+    return;
+  }
   const buttons = Array.from(root.querySelectorAll('[data-series-jump]'));
   const active = buttons.find(button => button.dataset.seriesJump === id);
   if (!active) return;
@@ -84,6 +89,7 @@ export function revealVisualSeriesStep(root, id) {
 }
 
 export function mountVisualExperimentSeries(root) {
+  if (root.dataset.experimentSeries==='spatial') return mountSpatialExperimentSeries(root,visualExperimentSeries.spatial.steps);
   const index = root.querySelector('[data-series-index]');
   const jump = event => {
     const target = event.target.closest('[data-series-jump]');

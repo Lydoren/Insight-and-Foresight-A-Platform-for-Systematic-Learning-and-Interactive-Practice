@@ -40,6 +40,7 @@ import { cableEchoPage } from '../labs/cable-echo-ui.js';
 import { affineTransformPage } from '../labs/affine-transform-ui.js';
 import { avlRotationPage } from '../labs/avl-rotation-ui.js';
 import { huffmanLearningPage } from '../labs/huffman-learning-ui.js';
+import { perspectiveUvPage } from '../labs/perspective-uv-ui.js';
 import { computerChapterIds, computerLabIds } from '../content/computer-roadmap.js';
 
 const normalize = value => value.normalize('NFKC').toLowerCase().trim();
@@ -91,6 +92,7 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false, l
   if (view.lab==='pipelineCycle') return pipelinePracticePage(back + seriesBack,relatedChapters(view.lab));
   if (view.lab==='gaussianElimination') return eliminationPage(back,relatedChapters(view.lab));
   if (view.lab==='nearClipping') return nearClipPage(back,relatedChapters(view.lab),seriesBack);
+  if (view.lab==='perspectiveUv') return perspectiveUvPage(back + seriesBack,relatedChapters(view.lab));
   if (view.lab==='boundedBuffer') return boundedBufferPage(back,relatedChapters(view.lab),seriesBack);
   if (view.lab==='stack') return stackQueuePage(back,relatedChapters(view.lab));
   if (view.lab==='terminalFiles') return terminalFilesPage(back,relatedChapters(view.lab));

@@ -19,10 +19,18 @@ const shortChapterNav = {
   'cs-graphics-near-clipping': ['近裁剪', 'layers'],
   'cs-graphics-triangle-rasterization': ['光栅化', 'table'],
   'cs-graphics-depth-and-color': ['深度与颜色', 'layers'],
+  'cs-texture-mapping-screen-weights': ['屏幕权重', 'table'],
+  'cs-texture-mapping-perspective-interpolation': ['透视插值', 'cube'],
+  'cs-texture-mapping-texel-sampling': ['采样纹理', 'layers'],
+  'cs-texture-mapping-render-audit': ['核对渲染', 'target'],
   'cs-concurrent-bounded-buffer': ['条件等待', 'layers'],
 };
 
 function readingHeroArt(courseId,chapterId,scene) {
+  if (courseId==='cs-texture-mapping') {
+    return '<div class="lesson-reading-hero-art lesson-texture-hero-art" aria-hidden="true"><picture>'
+      + '<img src="assets/texture-lesson-observatory.webp" width="946" height="179" alt="" fetchpriority="high"></picture></div>';
+  }
   if (chapterId==='cs-concurrent-bounded-buffer') {
     return experimentScene('boundedBuffer', { lesson:true });
   }
@@ -70,6 +78,17 @@ function subjectTheme(visual) {
 }
 
 function workedFigure(chapter) {
+  if (chapter.id==='cs-texture-mapping-screen-weights') {
+    return '<figure class="lesson-texture-weights"><svg viewBox="0 0 405 212" role="img" '
+      + 'aria-label="屏幕三角形 A 在零零，B 在四零，C 在零四，探针 P 在一一。三块子面积的两倍数依次为八、四、四。">'
+      + '<path class="lt-grid" d="M60 32V176M96 32V176M132 32V176M168 32V176M204 32V176M60 32H204M60 68H204M60 104H204M60 140H204M60 176H204"/>'
+      + '<path fill="#c9813780" d="M96 140 204 176 60 32Z"/><path fill="#4bb2a575" d="M60 176 96 140 60 32Z"/>'
+      + '<path fill="#47789fb0" d="M60 176 204 176 96 140Z"/><path class="lt-edges" d="M60 176 204 176 60 32ZM96 140 60 176M96 140 204 176M96 140 60 32"/>'
+      + '<g class="lt-vertices"><circle cx="60" cy="176" r="4"/><circle cx="204" cy="176" r="4"/><circle cx="60" cy="32" r="4"/><circle cx="96" cy="140" r="5"/></g>'
+      + '<g><text x="39" y="196">A</text><text x="207" y="194">B</text><text x="41" y="28">C</text><text x="105" y="135">P</text>'
+      + '<text x="236" y="67">λA = 8 / 16 = ½</text><text x="236" y="105">λB = 4 / 16 = ¼</text><text x="236" y="143">λC = 4 / 16 = ¼</text></g>'
+      + '</svg><figcaption>屏幕探针 P＝(1,1) 将原三角形分为三块。把三块有向面积分别除以原三角形面积，得到三个权重。</figcaption></figure>';
+  }
   if (chapter.id !== 'numerical-integral') return '';
   return '<figure class="lesson-worked-figure"><svg viewBox="0 0 500 225" role="img" aria-label="在0到2上，用两个宽为1的梯形近似x平方曲线下的面积。梯形总面积为3，大于精确面积三分之八。">'
     + '<path d="M50 190V150H450M50 30H450" class="worked-grid"/>'
@@ -254,6 +273,7 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     : primaryLab ? link(primaryLab.href, icon('flask')
       + (isSwitchLesson ? '单独打开实验' : '打开关联实验') + icon('arrow'), 'lesson-next-primary') : '')
     + codingLinks
+    + (course.id==='cs-texture-mapping' ? link('#/computer-studio/project/render-stage', icon('cube') + '交付三维展台渲染 ' + icon('arrow')) : '')
     + link(practiceHref, icon('code') + '做配套练习' + icon('arrow'))
     + (concepts.length ? link('#/map/node/' + concepts[0].id, icon('graph') + '查看知识图谱' + icon('arrow')) : '')
     + '</section>' + (isProjection ? projectionFeedback() : '');

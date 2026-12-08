@@ -14,6 +14,7 @@ import { pipelinePracticeCodingCase, pipelinePracticeExerciseId } from './pipeli
 import { eliminationCodingCase, eliminationExerciseId } from './elimination-workbench.js';
 import { nearClipCodingCase, nearClipExercise } from './near-clipping.js';
 import { boundedBufferCodingCase, boundedBufferExercise } from './bounded-buffer.js';
+import { perspectiveUvCodingCase, perspectiveUvExerciseId } from '../labs/perspective-uv.js';
 import {
   cableEchoCodingCase, cableEchoExerciseId,
   compilerCodingCase, compilerExerciseId,
@@ -76,6 +77,7 @@ const labInputLabels = {
   [eliminationExerciseId]:'本次增广矩阵与舍入规则',
   [nearClipExercise]:'本次近面深度与三角形',
   [boundedBufferExercise]:'本次容量、初始值与调度',
+  [perspectiveUvExerciseId]:'本次所选像素与顶点数据',
   [compilerExerciseId]:'本次编译指令',
   'snapshot-visible-value':'本次事务快照',
 };
@@ -106,6 +108,7 @@ const linkLabCases = {
   [eliminationExerciseId]: eliminationCodingCase,
   [nearClipExercise]: nearClipCodingCase,
   [boundedBufferExercise]: boundedBufferCodingCase,
+  [perspectiveUvExerciseId]: perspectiveUvCodingCase,
   [stableSortExerciseId]: stableSortCodingCase,
   [pathExerciseId]: pathCodingCase,
   [graphBfsExerciseId]: token => graphCodingCase(graphBfsExerciseId, token),

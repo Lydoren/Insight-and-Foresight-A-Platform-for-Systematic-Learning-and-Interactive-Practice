@@ -44,7 +44,6 @@
   pointer-events: none;
 }
 .vs-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center right; display: block; }
-[data-experiment-series="spatial"] .vs-hero picture { width: 59%; }
 .vs-hero-copy { width: 49%; padding: 16px 0 18px clamp(16px, 2.75vw, 45px); }
 #main .vs-hero h1 { width: fit-content; margin: 0; color: inherit; font: 750 clamp(33px, 4vw, 63px)/1.14 var(--vs-display); }
 #main .vs-hero p {
@@ -264,7 +263,7 @@
   #main .vs-hero p { margin: 6px 0 9px; max-width: 13.5em; font-size: 15px; }
   .vs-hero .vs-primary { min-height: 42px; padding-inline: 9px; font-size: 15px; }
   .vs-hero .vs-primary .icon { width: 15px; height: 15px; }
-  .vs-hero picture, [data-experiment-series="spatial"] .vs-hero picture {
+  .vs-hero picture {
     width: 51%;
     mask-image: linear-gradient(to right, transparent 0%, #000 21%);
   }

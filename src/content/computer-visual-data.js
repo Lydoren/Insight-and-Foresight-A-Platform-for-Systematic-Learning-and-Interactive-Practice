@@ -117,6 +117,7 @@ const aliases = {
   triangleRaster:'rasterization 栅格化 光栅化 图形渲染 三角形 像素覆盖',
   nearClipping:'near clipping clip plane frustum perspective divide 近裁剪 近面裁剪 裁剪平面 正深度 视锥 线段插值 边与平面求交 透视除法 三角形扇分',
   depthBuffer:'depth buffer Z-buffer 深度缓冲 深度测试 三维遮挡 绘制顺序 片元 等深 光栅化 可见性 正交相机',
+  perspectiveUv:'perspective correct UV 透视纹理 纹理映射 重心权重 仿射 插值 纹素 采样',
   diffuseLighting:'Lambert diffuse lighting Lambertian 漫反射 朗伯 光源 法线 点积 余弦 线性光量 sRGB 三维光照',
   taylor:'Taylor 泰勒级数 多项式近似 高等数学',
   stateWorkflow:'状态机 FSM 流程设计 事务', retry:'ACK 重传 可靠传输',
@@ -155,7 +156,7 @@ export function availableComputerExperiments() {
       const lessonNames=lessons.map(({course,chapter})=>course.title+' '+chapter.title);
       const observation=concept?'#/experiments/'+id+'/from/'+concept:'#/experiments/'+id;
       const exercise=linkedCodingExercise(observation);
-      const description=[item.label,...topicLabels,intro,id,computerExperimentAliases(id),...lessonNames,exercise?.title].filter(Boolean).join(' ');
+      const description=[...topicLabels,computerExperimentAliases(id),...lessonNames,exercise?.title].filter(Boolean).join(' ');
       return {
         id, label:item.label, topic, extraTopics, title, course, intro, concept, description, observation,
         chapter:anchor?'#/learn/'+anchor.course.id+'/'+anchor.chapter.id:null,

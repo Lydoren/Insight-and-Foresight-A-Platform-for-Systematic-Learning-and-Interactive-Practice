@@ -37,6 +37,7 @@ const experimentStyles = {
   terminalFiles: 'terminal-files',
   depthBuffer: 'depth-buffer',
   nearClipping: 'near-clipping',
+  perspectiveUv: 'perspective-uv',
   boundedBuffer: 'bounded-buffer',
 };
 const sourcePreview = new URLSearchParams(location.search).get('source') === '1';

@@ -5,7 +5,7 @@ import {
   availableComputerExperiments, computerVisualTopics, filterComputerExperiments,
 } from '../src/content/computer-visual-data.js';
 
-const spatial = ['affine2D','spatial-computing','vector','matrix','nearClipping','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'];
+const spatial = ['affine2D','spatial-computing','vector','matrix','nearClipping','triangleRaster','depthBuffer','perspectiveUv','diffuseLighting','imageConvolution'];
 const research = ['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','imageConvolution','groupedValidation','residualMonitor','intervalCoverage','pca','trainingImputer','bootstrap','confidence','priorShift','usability-lab'];
 const ids = entries => entries.map(({id})=>id);
 
@@ -38,6 +38,8 @@ test('空间与科研专题按学习动作组织，保留每个实验原有分�
   assert.equal(byId.get('split').observation,'#/experiments/split/from/d-validation-split');
   assert.equal(byId.get('replicaRead').observation,'#/experiments/replicaRead/from/n-cs-distributed-read-guarantees');
   assert.equal(byId.get('depthBuffer').observation,'#/experiments/depthBuffer/from/n-cs-graphics-depth-and-color');
+  assert.equal(byId.get('perspectiveUv').observation,'#/experiments/perspectiveUv/from/n-cs-texture-mapping-perspective-interpolation');
+  assert.equal(byId.get('perspectiveUv').chapter,'#/learn/cs-texture-mapping/cs-texture-mapping-perspective-interpolation');
   assert.equal(byId.get('diffuseLighting').observation,'#/experiments/diffuseLighting/from/n-cs-graphics-diffuse-lighting');
 });
 
@@ -59,7 +61,8 @@ test('实验代码链接指向实际题目，筛选与专题、搜索可共同�
     ['affine2D','#/code/affine-transform-replay'],
     ['spatial-computing','#/code/camera-grid-projection'],['nearClipping','#/code/near-plane-clip'],
     ['triangleRaster','#/code/raster-coverage-audit'],
-    ['depthBuffer','#/code/depth-buffer-replay'],['diffuseLighting','#/code/diffuse-lighting'],
+    ['depthBuffer','#/code/depth-buffer-replay'],['perspectiveUv','#/code/perspective-uv-sample'],
+    ['diffuseLighting','#/code/diffuse-lighting'],
     ['imageConvolution','#/code/filter-reference-audit'],
   ]);
   assert.deepEqual(matching('research',''),[
@@ -72,6 +75,7 @@ test('实验代码链接指向实际题目，筛选与专题、搜索可共同�
     ['pca','#/code/sensor-pca-reconstruction'],['usability-lab','#/code/paired-timing'],
   ]);
   assert.deepEqual(matching('spatial','Z-buffer'),[['depthBuffer','#/code/depth-buffer-replay']]);
+  assert.deepEqual(matching('spatial','透视 UV'),[['perspectiveUv','#/code/perspective-uv-sample']]);
   assert.deepEqual(matching('spatial','near clipping 线段插值'),[['nearClipping','#/code/near-plane-clip']]);
   assert.deepEqual(matching('spatial','漫反射'),[['diffuseLighting','#/code/diffuse-lighting']]);
   assert.deepEqual(matching('research','单调读'),[['replicaRead','#/code/replica-read-replay']]);

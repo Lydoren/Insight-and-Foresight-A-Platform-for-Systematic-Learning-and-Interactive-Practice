@@ -36,6 +36,7 @@ const partnerByProject = new Map(Object.entries({
   compiler: ['#/experiments/compilerTrace'],
   planner: ['#/code/knapsack-capacity-limit', '#/algorithm-workbench/knapsack', '#/project/schedule'],
   'dashboard-studio': ['#/analysis', '#/code/reconcile-cohort-groups', '#/project/dashboard'],
+  'render-stage': ['#/experiments/perspectiveUv', '#/learn/cs-texture-mapping/cs-texture-mapping-render-audit', '#/code/perspective-uv-sample'],
 }));
 const workbookProjects = new Map([
   ['#/project/learning-web', 'quiz'],
@@ -50,6 +51,7 @@ const additionalDestinations = new Map([
   ['#/project/dashboard',['project','数据看板工作簿']],
   ['#/analysis',['lab','数据分析台']],
   ['#/spatial-computing',['lab','空间计算实验室']],
+  ['#/computer-visual/series/spatial',['lab','二维／三维空间实验']],
   ['#/algorithm-workbench/knapsack',['lab','背包取舍']],
   ['#/algorithm-workbench/search',['lab','查找对照工作台']],
   ['#/computer-studio/typing',['practice','打字训练']],
@@ -102,9 +104,11 @@ export function searchTrail(item) {
     if (item.id === 'binary') candidates.push('#/algorithm-workbench/search');
     if (item.id === 'data-analysis') candidates.push('#/learn/data-quality/observation-unit', '#/computer-studio/project/dashboard', '#/code/reconcile-cohort-groups');
     if (item.id === 'spatial-computing') {
-      candidates.push('#/learn/cs-graphics/cs-graphics-coordinate-spaces', '#/experiments/affine2D');
+      candidates.push('#/computer-visual/series/spatial', '#/learn/cs-graphics/cs-graphics-coordinate-spaces', '#/experiments/affine2D');
     }
+    if (item.id === 'perspectiveUv') candidates.push('#/computer-studio/project/render-stage', '#/computer-visual/series/spatial');
   }
+  if (item.id === 'spatial-series') candidates.push('#/spatial-computing', '#/experiments/perspectiveUv', '#/computer-studio/project/render-stage');
 
   if (item.type === 'traces' && item.id === 'knapsack') {
     candidates.push('#/learn/cs-algorithm-design/cs-algorithm-design-rolling-capacity',

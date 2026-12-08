@@ -22,7 +22,7 @@
 | scheduling-observatory.webp / scheduling-observatory-mobile.webp | 21,660 / 21,828 | 进程调度推演台的时间条与计时器，来自 ImageGen 图版 |
 | compiler-observatory.webp / compiler-observatory-mobile.webp | 16,488 / 26,492 | 表达式编译推演台的玻璃语法树，来自 ImageGen 图版 |
 | compiler-acceptance-shiji.jpg / compiler-acceptance-shiji-mobile.jpg | 45,108 / 59,465 | 拾迹将折叠后的常量压入指令栈，取自本轮表达式编译器桌面和手机参考图 |
-| series-*.webp | 新增 14 张，共 351,210 | 算法与二维／三维空间系列的桌面和手机横幅与十张实验示意图。取自「拾迹首页实验系列」准备目录的桌面、手机及进阶图稿 |
+| series-*.webp | 按系列保留 | 算法、系统以及实验目录和检索使用的横幅与示意图。原空间系列的三张已替换图移到本轮准备目录 |
 | series-{systems,systems-mobile,logic-gates,stack-code,cache-address,virtual-pages,cpu-scheduling}.webp | 7 张，共 183,362 | 系统实验系列的拾迹与处理器桌面、手机横幅，以及门电路、指令栈、缓存行、页框和调度时间线五幅装置。横幅和双输入与门分别由 ImageGen 单独绘制，其余装置取自整页参考的无字区域。原稿位于 `准备/拾迹系统实验系列/图稿/` |
 | transaction-observatory.webp / transaction-observatory-mobile.webp | 38,318 / 51,006 | 事务并发推演台的双账册，来自 ImageGen 图版 |
 | sql-observatory.webp / sql-observatory-mobile.webp | 28,708 / 36,848 | SQL 查询实作台的表与连接光路，来自 ImageGen 图版 |
@@ -112,6 +112,11 @@
 | analysis-workbench-{import,records,plot,export}.webp | 共 25,926 | 拾迹用于导入、核对、绘图和归档的四个独立动作 |
 | studio-dashboard-hero.jpg / studio-dashboard-hero-mobile.jpg | 49,336 / 32,342 | 拾迹测量木制柱状图并留出缺失位置，来自数据看板桌面和手机设计图 |
 | huffman-shiji.webp / huffman-shiji-mobile.webp | 28,214 / 28,334 | 拾迹观察频次砝码与前缀树，来自霍夫曼实验桌面和手机设计图 |
+| spatial-series-stage.webp / spatial-series-stage-mobile.webp | 55,024 / 37,630 | 拾迹观察玻璃相机、三角面和像素网格。裁自空间实验系列的双端参考图 |
+| spatial-stage-*.webp | 8 张，共 16,576 | 空间系列七个阶段与渲染实作的独立图标，取自本轮设计图 |
+| perspective-uv-shiji.webp / perspective-uv-shiji-mobile.webp | 18,296 / 24,054 | 拾迹比较两种纹理采样。课程与实验读数由可执行模型生成 |
+| texture-lesson-observatory.webp | 52,214 | 拾迹用放大镜核对纹理，来自「从投影到纹理」课程设计图 |
+| studio-render-stage-hero.jpg / studio-render-stage-hero-mobile.jpg | 51,435 / 30,950 | 三维展台放置可比较的青色和紫色展板，桌面与手机版各有参考图 |
 | course-cs-board.webp | 222,356 | 计算机课程插画；components/course-art.js |
 | course-data-board.webp | 198,092 | 数据课程插画；components/course-art.js |
 | course-math-board.webp | 134,410 | 数学课程插画；components/course-art.js |

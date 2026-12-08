@@ -107,6 +107,8 @@ export function connectCurriculumBridges(state) {
     edges.push({ from, to, type, explanation });
   }
   const applications = [
+    ['n-cs-texture-mapping-render-audit', 'n-cs-graphics-evaluation-reproducible-report', '把固定探针、顶点、采样和可见面加入图形验收包，逐步复跑。'],
+    ['n-cs-texture-mapping-texel-sampling', 'n-cs-image-verification-phase-and-reference', '用同一图案验证不同相位，比较纹理缩小前后的细节和读数。'],
     ['n-data-cohort-metrics-reconcile-and-deliver', 'k-testing-reproduction', '保留总体与分组预期、可重跑的查询及原始输入，便于同伴验证看板筛选。'],
     ['n-cs-structure-verification-shrink-and-replay', 'k-testing-reproduction', '留下最早偏差所需的操作、预期与仓库版本，使同伴能独立重放修复前后的结果。'],
     ['n-cs-first-records-report-accepted', 'n-cs-cli-project-read-json', '把已验证的三列保存成带类型的记录，再用命令行核对 JSON 字段与输入错误。'],

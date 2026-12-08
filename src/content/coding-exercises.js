@@ -6,6 +6,7 @@ import { filterReferenceAudit } from './coding-image-verification.js';
 import { importStudyTsv } from './coding-first-records.js';
 import { priorityQueueAudit } from './coding-structure-verification.js';
 import { reconcileCohortGroups } from './coding-cohort-metrics.js';
+import { perspectiveUvSample } from './coding-texture-mapping.js';
 const clusterInput = (seedIds, ...coordinates) => ({
   points: coordinates.map(([id, x, y]) => ({ id, x, y })),
   seedIds,
@@ -2411,4 +2412,5 @@ export const codingExercises = [
   importStudyTsv,
   priorityQueueAudit,
   reconcileCohortGroups,
+  perspectiveUvSample,
 ];

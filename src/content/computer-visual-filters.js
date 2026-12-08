@@ -10,7 +10,7 @@ export const computerVisualTopics = [
 ];
 
 export const curatedComputerVisualTopics = {
-  spatial:['affine2D','spatial-computing','vector','matrix','nearClipping','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'],
+  spatial:['affine2D','spatial-computing','vector','matrix','nearClipping','triangleRaster','depthBuffer','perspectiveUv','diffuseLighting','imageConvolution'],
   research:['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','imageConvolution','groupedValidation','residualMonitor','intervalCoverage','pca','trainingImputer','bootstrap','confidence','priorShift','usability-lab'],
 };
 
@@ -19,7 +19,7 @@ export function filterComputerExperiments(entries, topic='all', search='', codeO
   const results=entries.filter(item=>{
     if(topic!=='all'&&item.topic!==topic&&!item.extraTopics?.includes(topic)) return false;
     if(codeOnly&&!item.code) return false;
-    const description=normalizeSearch(item.description??[item.label,item.title,item.course,item.intro].join(' '));
+    const description=normalizeSearch([item.label,item.title,item.course,item.intro,item.id,item.description].filter(Boolean).join(' '));
     return words.every(word=>description.includes(word));
   });
   const order=Object.hasOwn(curatedComputerVisualTopics,topic)?curatedComputerVisualTopics[topic]:null;

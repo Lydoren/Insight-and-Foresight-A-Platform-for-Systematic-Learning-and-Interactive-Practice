@@ -58,6 +58,7 @@ import { firstRecordsCourse } from './first-records-course.js';
 import { knowledgeReasoningCourse } from './knowledge-reasoning-course.js';
 import { localNetworksCourse } from './local-networks-course.js';
 import { graphicsEvaluationCourse } from './graphics-evaluation-course.js';
+import { textureMappingCourse } from './texture-mapping-course.js';
 import { algorithmDesignCourse } from './algorithm-design-course.js';
 import { structureVerificationCourse } from './structure-verification-course.js';
 import { machineNumbersCourse } from './machine-numbers-course.js';
@@ -83,7 +84,7 @@ export const coreCourses = [
   ...dynamicMathCourses, ...dynamicCsCourses, ...dynamicPhysicsCourses, ...dynamicDataCourses,
   ...continuityMathCourses, ...continuityCsCourses, ...continuityPhysicsCourses, ...continuityDataCourses,
   ...transitionFoundationCourses, ...computerPracticeCourses, firstRecordsCourse, studyCliCourse, knowledgeReasoningCourse, localNetworksCourse,
-  graphicsEvaluationCourse, algorithmDesignCourse, structureVerificationCourse, machineNumbersCourse, ...computerExtendedCourses, ...systemsStructureCourses,
+  textureMappingCourse, graphicsEvaluationCourse, algorithmDesignCourse, structureVerificationCourse, machineNumbersCourse, ...computerExtendedCourses, ...systemsStructureCourses,
   ...numericalComputingCourses, modelMonitoringCourse, imageVerificationCourse, cohortMetricsCourse,
 ];
 export const coreCourseById = new Map(coreCourses.map(course => [course.id, course]));

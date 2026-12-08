@@ -8,6 +8,8 @@ import { terminalFilesDefinition, terminalFilesPage, mountTerminalFiles } from '
 import { nearClipDefinition, nearClipPage, mountNearClip } from '../labs/near-clipping-ui.js';
 import { boundedBufferDefinition, boundedBufferPage, mountBoundedBuffer } from '../labs/bounded-buffer-ui.js';
 import { depthBufferDefinition, depthBufferPage, mountDepthBuffer } from '../labs/depth-buffer-ui.js';
+import { perspectiveUvDefinition, perspectiveUvPage, mountPerspectiveUv } from '../labs/perspective-uv-ui.js';
+import { readPerspectiveUvReplay, uvFrameCount } from '../labs/perspective-uv.js';
 import { readNearClipReplay } from '../tools/near-clipping.js';
 import { readBoundedBufferReplay } from '../tools/bounded-buffer.js';
 import { decodeDepthBufferConfig } from '../tools/depth-buffer.js';
@@ -19,6 +21,15 @@ const workbenches = {
   nearClipping: {
     definition: nearClipDefinition, page: nearClipPage, mount: mountNearClip,
     seriesLabel: '返回空间实验系列', readReplay: readNearClipReplay,
+  },
+  perspectiveUv: {
+    definition: perspectiveUvDefinition, page: (back, related, series) => perspectiveUvPage(back+series,related),
+    mount: mountPerspectiveUv, chapterSession: true, seriesLabel:'返回空间实验系列',
+    readReplay(token,frame) {
+      const parameters=readPerspectiveUvReplay(token);
+      if (!parameters || !/^[0-3]$/u.test(frame??'') || Number(frame)>=uvFrameCount) return null;
+      return { parameters,step:Number(frame) };
+    },
   },
   boundedBuffer: {
     definition: boundedBufferDefinition, page: boundedBufferPage, mount: mountBoundedBuffer,

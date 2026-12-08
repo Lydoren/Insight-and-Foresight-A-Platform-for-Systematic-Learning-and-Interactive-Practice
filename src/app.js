@@ -58,6 +58,7 @@ import { readBoundedBufferReplay } from './tools/bounded-buffer.js';
 import { readStackQueueReplay } from './tools/stack-queue-tape.js';
 import { readAvlReplay } from './labs/bench-avl.js';
 import { readHuffmanReplay } from './tools/huffman-learning.js';
+import { readPerspectiveUvReplay } from './labs/perspective-uv.js';
 import { decodeAffineConfig } from './tools/affine-transform.js';
 import { decodePriorityQueue } from './tools/priority-queue.js';
 import { decodeHashIndex } from './tools/hash-index.js';
@@ -206,6 +207,7 @@ const replayParameterReaders={
   pipelineCycle:readPipelinePracticeReplay,
   gaussianElimination:readEliminationReplay,
   nearClipping:readNearClipReplay,
+  perspectiveUv:readPerspectiveUvReplay,
   boundedBuffer:readBoundedBufferReplay,
   stack:readStackQueueReplay,
   avlRotation:readAvlReplay,
@@ -268,6 +270,7 @@ const isLinkedReplay=route==='experiments'&&b==='replay'&&Boolean(c)&&Object.has
 const hasEmbeddedStep=replayWithEmbeddedStep.has(a);
 const replayFrameFormat=a==='cableEcho'?/^(0|[1-9]\d{0,3})$/u:/^(0|[1-9]\d{0,2})$/u;
 const hasReplayFrame=hasEmbeddedStep?row===undefined
+  :a==='perspectiveUv'?/^[0-3]$/u.test(row??'')
   :a==='affine2D'?row===undefined||/^[0-3]$/u.test(row)
   :!row||replayFrameFormat.test(row);
 const linkedReplayRecord=isLinkedReplay&&!column&&hasReplayFrame?replayParameterReaders[a](c):null;
@@ -312,7 +315,7 @@ const experiments = () => {
 const previousSeries={math:'calculus',physics:'hardware',data:'data'};
 const pages={home:computerHome,courses:()=>computerRoadmapPage(a),series:()=>computerRoadmapPage(previousSeries[a]),learn:()=>lesson(a,b,{recordVisit,goalReturn:goalLearningOrigin(location.hash)}),map:()=>focusedNetwork?prerequisiteNetworkPage(c):a?graph():computerGraphPage(),experiments,practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>computerStudioPage('project'),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
 pages.computer=()=>a==='path'?computerGoalPage(b):a==='catalogue'?courseCataloguePage(state,courseBrowse):computerRoadmapPage(a);
-pages['computer-visual']=()=>a==='series'?visualExperimentSeriesPage(b):computerVisualPage(catalogueOptions);
+pages['computer-visual']=()=>a==='series'?visualExperimentSeriesPage(b,c):computerVisualPage(catalogueOptions);
 pages['spatial-computing']=()=>spatialComputingPage(a==='replay'?(b||''):undefined);
 pages['usability-lab']=()=>usabilityLabPage(segments.slice(1));
 pages['computer-studio']=()=>computerStudioPage(a,b,c);

@@ -581,6 +581,24 @@ body.large-text #main :is(.cv-catalog,.series-core,.study-page,.pathplan-page,.d
   filter:drop-shadow(0 3px 6px #021c30a8);
 }
 .lesson-reading-hero .lesson-observatory-heading { max-width:min(57%, 680px); }
+.lesson-reading-hero .lesson-texture-hero-art { width: 74%; }
+.lesson-reading-hero .lesson-texture-hero-art img {
+  object-fit:cover; object-position:right center; mask-image:linear-gradient(to right,transparent,#000 38%);
+}
+.lesson-texture-weights {
+  margin: 10px 0;
+  padding: 10px;
+  border: 1px solid #65a89e;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at 30% 85%,#144e5d,#082f42 73%);
+  color: #fff0d0;
+}
+.lesson-texture-weights svg { display:block; width:100%; max-height:260px; }
+.lesson-texture-weights svg text { fill:#fff0d0; font:750 17px NotoSC,sans-serif; }
+.lesson-texture-weights .lt-grid { fill:none; stroke:#397585; stroke-width:1.1; }
+.lesson-texture-weights .lt-edges { fill:none; stroke:#a1f5e3; stroke-width:1.5; }
+.lesson-texture-weights .lt-vertices { fill:#ffcf73; stroke:#ffecb5; stroke-width:1.2; }
+.lesson-texture-weights figcaption { margin:4px 2px 0; color:inherit; font-size:15px; }
 .lesson-title-segment { white-space:nowrap; }
 #main .lesson-reading-hero .breadcrumb {
   gap:0 8px;

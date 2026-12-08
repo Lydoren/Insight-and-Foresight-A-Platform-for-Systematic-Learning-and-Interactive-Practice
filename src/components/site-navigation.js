@@ -19,7 +19,7 @@ const sectionLinks = {
     ['数据分析台', '#/analysis', 'data'],
     ['实验目录', '#/computer-visual/catalogue', 'course'],
     ['算法可视化', '#/computer-visual/series/algorithms', 'graph', '#/algorithm-workbench'],
-    ['二维与三维', '#/spatial-computing', 'lab', '#/computer-visual/series/spatial'],
+    ['二维与三维', '#/computer-visual/series/spatial', 'lab', '#/spatial-computing'],
     ['系统与硬件', '#/computer-visual/series/systems', 'course', '#/experiments/virtualMemoryTrace'],
   ],
   computer: [
@@ -42,6 +42,7 @@ const sectionLinks = {
     ['图片尺寸工具', '#/computer-studio/project/image-tool', 'image-resize', '#/project/image-tool'],
     ['任务取舍实作', '#/computer-studio/project/planner', 'calendar', '#/project/schedule'],
     ['数据看板实作', '#/computer-studio/project/dashboard', 'data', '#/project/dashboard'],
+    ['三维展台渲染', '#/computer-studio/project/render-stage', 'lab'],
   ],
   research: [
     ['复现实验目录', researchHref, 'lab'], ['可用性复测', '#/usability-lab', 'research'],

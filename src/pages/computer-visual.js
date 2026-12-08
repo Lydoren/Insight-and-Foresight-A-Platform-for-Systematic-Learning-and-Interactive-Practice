@@ -41,6 +41,7 @@ const resultScenes={
   pipelineCycle:'series-pipeline',dependencyOrder:'series-dependencies',
   gaussianElimination:'elimination-shiji-mobile',
   nearClipping:'series-clipping',
+  perspectiveUv:'spatial-stage-texture',
   boundedBuffer:'series-bounded-buffer',
   groupedValidation:'catalogue-grouped-validation',cacheAddress:'series-cache-address',
   gates:'series-logic-gates',scheduler:'scheduling-observatory-mobile',
@@ -183,7 +184,7 @@ const countText=(total,page)=>{
 
 const launches = [
   { id:'algorithms', title:'算法可视化', subtitle:'从查找、排序做到图上选路', href:visualSeriesHref('algorithms') },
-  { id:'spatial', title:'二维／三维空间', subtitle:'从坐标变换做到遮挡与光照', href:visualSeriesHref('spatial') },
+  { id:'spatial', title:'二维／三维空间', subtitle:'从坐标变换做到纹理与光照', href:visualSeriesHref('spatial') },
   { id:'systems', title:'系统与硬件', subtitle:'从逻辑门走到缓存、缺页与调度', href:visualSeriesHref('systems') },
   { id:'rules', title:'规则推理', subtitle:'沿已知事实推到结论', href:'#/experiments/ruleInference' },
 ];

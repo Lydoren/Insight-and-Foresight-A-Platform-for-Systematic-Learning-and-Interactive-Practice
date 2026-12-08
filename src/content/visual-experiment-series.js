@@ -68,7 +68,7 @@ export const visualExperimentSeries = {
   },
   spatial: {
     title: '二维／三维空间实验',
-    description: '从坐标变换、投影和近面裁剪，到像素覆盖、遮挡与光照。',
+    description: '沿同一条渲染流程，从空间坐标做到像素。',
     catalogue: '#/computer-visual/catalogue/spatial',
     steps: [
       {
@@ -107,10 +107,20 @@ export const visualExperimentSeries = {
       {
         id: 'depth',
         title: '判断谁挡住谁',
+        indexTitle: '深度遮挡',
         description: '交换两个面的绘制顺序，核对同一像素的深度比较。',
         experiment: '#/experiments/depthBuffer/from/n-cs-graphics-depth-and-color',
         lesson: '#/learn/cs-graphics/cs-graphics-depth-and-color',
         code: '#/code/depth-buffer-replay',
+      },
+      {
+        id: 'texture',
+        title: '让倾斜表面的纹理对齐',
+        indexTitle: '纹理插值',
+        description: '固定三角面和样本，比较透视校正与屏幕线性插值实际读到的纹理格。',
+        experiment: '#/experiments/perspectiveUv/from/n-cs-texture-mapping-perspective-interpolation',
+        lesson: '#/learn/cs-texture-mapping/cs-texture-mapping-perspective-interpolation',
+        code: '#/code/perspective-uv-sample',
       },
       {
         id: 'lighting',

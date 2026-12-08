@@ -12,7 +12,7 @@ export const learningSystems = {
     stage('software','软件基础','从实际收到的文件进入分列、检验和程序运行，再进入数据抽象、递归、源码转换与类型检查。',['cs-computer-use', 'cs-programming', 'cs-first-records', 'cs-cli-project', 'cs-program-design', 'cs-compilers', 'cs-language-types']),
     stage('structures','数据结构与算法','从线性结构、树堆进入遍历与选路，推导搜索和优化策略，再用参照和不变量判断实现是否通过。',['cs-algorithms', 'cs-sequences', 'cs-trees', 'cs-amortized-structures', 'cs-graphs', 'cs-graph-algorithms', 'cs-algorithm-design', 'cs-structure-verification', 'cs-computability', 'cs-complexity']),
     stage('hardware','硬件与运行','从数字表示和编码进入指令与操作系统，再核对设备 I/O、链路转发、网络拥塞、嵌入式采样与并行计算。',['cs-digital', 'cs-machine-numbers', 'cs-architecture', 'cs-floating-point', 'cs-information-coding', 'cs-memory', 'cs-systems', 'cs-protocols', 'cs-local-networks', 'cs-address-routing', 'cs-network-performance', 'cs-os', 'cs-io-systems', 'cs-embedded', 'cs-embedded-interfaces', 'cs-concurrent', 'cs-parallel']),
-    stage('applications','应用开发','从存储、恢复和交互出发，用状态与契约写明操作条件，再验证应用行为。',['cs-data', 'cs-database', 'cs-db-internals', 'cs-file-systems', 'cs-distributed', 'cs-web', 'cs-hci', 'cs-hci-evaluation', 'cs-graphics', 'cs-image-processing', 'cs-graphics-evaluation', 'cs-image-verification', 'cs-security', 'cs-ai-foundations', 'cs-knowledge-reasoning', 'cs-software-design', 'cs-api-delivery', 'cs-progressive-apps', 'cs-engineering', 'cs-professional-practice', 'cs-research-methods']),
+    stage('applications','应用开发','从存储、恢复和交互出发，用状态与契约写明操作条件，再验证应用行为。',['cs-data', 'cs-database', 'cs-db-internals', 'cs-file-systems', 'cs-distributed', 'cs-web', 'cs-hci', 'cs-hci-evaluation', 'cs-graphics', 'cs-image-processing', 'cs-texture-mapping', 'cs-graphics-evaluation', 'cs-image-verification', 'cs-security', 'cs-ai-foundations', 'cs-knowledge-reasoning', 'cs-software-design', 'cs-api-delivery', 'cs-progressive-apps', 'cs-engineering', 'cs-professional-practice', 'cs-research-methods']),
 
   ] },
   physics: { title: '从测量现象到解释系统', description: '先用力、能量和守恒分析对象，再认识不同物理过程，最后讨论控制和工程边界。', entry: ['理解基本单位和比例', '会读坐标图并表示向量方向'], outcome: '完成一次说明假设、计算、测量偏差与验证方法的工程分析。', stages: [
@@ -66,6 +66,7 @@ export const courseDependencies = {
   'data-missing-inference': ['data-statistical-models', 'data-collection'],
   'math-network-flow': ['math-discrete', 'math-optimization'],
   'cs-image-processing': ['cs-graphics', 'cs-parallel'],
+  'cs-texture-mapping': ['cs-graphics', 'cs-image-processing'],
   'cs-graphics-evaluation': ['cs-graphics', 'cs-image-processing'],
   'cs-image-verification': ['cs-image-processing', 'cs-graphics-evaluation'],
   'physics-light-measurement': ['physics-modern', 'physics-measurement'],

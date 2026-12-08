@@ -43,6 +43,7 @@ const orderedStyles = [
   ['styles/elimination-workbench.css','gaussianElimination'],
   ['styles/near-clipping.css','nearClipping'],
   ['styles/perspective-uv.css','perspectiveUv'],
+  ['styles/gradient-backtrack.css','gradientBacktrack'],
   ['styles/bounded-buffer.css','boundedBuffer'],
   ['styles/terminal-files.css','terminalFiles'],
 ];

@@ -42,6 +42,7 @@ const resultScenes={
   gaussianElimination:'elimination-shiji-mobile',
   nearClipping:'series-clipping',
   perspectiveUv:'spatial-stage-texture',
+  gradientBacktrack:'gradient-backtrack-shiji-mobile',
   boundedBuffer:'series-bounded-buffer',
   groupedValidation:'catalogue-grouped-validation',cacheAddress:'series-cache-address',
   gates:'series-logic-gates',scheduler:'scheduling-observatory-mobile',

@@ -37,6 +37,8 @@ const partnerByProject = new Map(Object.entries({
   planner: ['#/code/knapsack-capacity-limit', '#/algorithm-workbench/knapsack', '#/project/schedule'],
   'dashboard-studio': ['#/analysis', '#/code/reconcile-cohort-groups', '#/project/dashboard'],
   'render-stage': ['#/experiments/perspectiveUv', '#/learn/cs-texture-mapping/cs-texture-mapping-render-audit', '#/code/perspective-uv-sample'],
+  prediction: ['#/learn/data-training-reproduction/data-training-reproduction-locked-holdout', '#/experiments/gradientBacktrack',
+    '#/code/gradient-backtrack-step'],
 }));
 const workbookProjects = new Map([
   ['#/project/learning-web', 'quiz'],
@@ -52,6 +54,7 @@ const additionalDestinations = new Map([
   ['#/analysis',['lab','数据分析台']],
   ['#/spatial-computing',['lab','空间计算实验室']],
   ['#/computer-visual/series/spatial',['lab','二维／三维空间实验']],
+  ['#/computer/calculus',['course','微积分']],
   ['#/algorithm-workbench/knapsack',['lab','背包取舍']],
   ['#/algorithm-workbench/search',['lab','查找对照工作台']],
   ['#/computer-studio/typing',['practice','打字训练']],
@@ -107,6 +110,7 @@ export function searchTrail(item) {
       candidates.push('#/computer-visual/series/spatial', '#/learn/cs-graphics/cs-graphics-coordinate-spaces', '#/experiments/affine2D');
     }
     if (item.id === 'perspectiveUv') candidates.push('#/computer-studio/project/render-stage', '#/computer-visual/series/spatial');
+    if (item.id === 'gradientBacktrack') candidates.push('#/computer/calculus', '#/computer-studio/project/prediction');
   }
   if (item.id === 'spatial-series') candidates.push('#/spatial-computing', '#/experiments/perspectiveUv', '#/computer-studio/project/render-stage');
 

@@ -16,6 +16,7 @@ const routes = {
   dashboard:'#/project/dashboard',
   'dashboard-studio':'#/computer-studio/project/dashboard',
   'render-stage':'#/computer-studio/project/render-stage',
+  prediction:'#/computer-studio/project/prediction',
 };
 
 function anchors(source) {

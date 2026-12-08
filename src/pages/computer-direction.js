@@ -7,6 +7,7 @@ import { chooseCourseContinuation } from '../tools/course-continuation.js';
 import { computerDirectionResources } from '../tools/computer-direction-resources.js';
 import { computerGroups, modulePrerequisitePath } from '../tools/computer-path.js';
 import { studioMaterials } from '../tools/studio-materials.js';
+import { calculusDirectionPreview, mountCalculusDirectionPreview } from './calculus-direction-preview.js';
 
 const byCourse = new Map(courses.map(course=>[course.id,course]));
 const moduleHref = id => '#/computer/' + id;
@@ -128,15 +129,20 @@ function hero(module, resources) {
   const labs = resources.labs.flatMap(group=>group.entries);
   const demo = module.id === 'algorithms' ? {href:'#/algorithm-workbench'}
     : labs.find(item=>item.id === module.labId) || labs[0];
+  const isCalculus = module.id==='calculus';
   const [categoryTitle = module.category] = computerGroups.find(([,items])=>items.includes(module)) || [];
   return '<header class="cd-hero"><div class="cd-hero-copy"><nav aria-label="当前课程位置">'
     + link('#/computer','课程路线') + '<span aria-hidden="true">/</span><span>' + esc(categoryTitle) + '</span></nav>'
-    + '<h1>' + esc(module.title) + '</h1><p>' + esc(module.goal) + '</p><div class="cd-hero-actions">'
+    + '<h1>' + esc(module.title) + '</h1><p>' + esc(isCalculus?'从变化率到模型优化':module.goal) + '</p><div class="cd-hero-actions">'
     + (primary ? link(primary,icon('play') + (module.id === 'foundations' ? '开始打字训练' : '开始课程'),'cd-play') : '')
-    + (demo ? link(demo.href,icon('flask') + '动手实验','cd-experiment') : '') + '</div></div>'
-    + '<picture class="cd-hero-art"><source media="(max-width: 800px)" srcset="assets/direction-blueprint-shiji-mobile.webp" '
-    + 'width="433" height="195"><img src="assets/direction-blueprint-shiji.webp" alt="拾迹用尺子在蓝图上画出学习路线" '
-    + 'width="630" height="258" fetchpriority="high"></picture></header>';
+    + (demo && !isCalculus ? link(demo.href,icon('flask') + '动手实验','cd-experiment') : '')
+    + (isCalculus ? link('#/experiments/gradientBacktrack/from/n-math-gradient-methods-backtracking',icon('curve')+' 步长回溯实验','cd-experiment') : '')
+    + '</div></div>'
+    + (isCalculus ? '<picture class="cd-hero-art"><source media="(max-width:800px)" srcset="assets/calculus-observatory-mobile.webp" width="680" height="321">'
+      + '<img src="assets/calculus-observatory.webp" alt="" width="930" height="255" fetchpriority="high"></picture>'
+      : '<picture class="cd-hero-art"><source media="(max-width: 800px)" srcset="assets/direction-blueprint-shiji-mobile.webp" '
+        + 'width="433" height="195"><img src="assets/direction-blueprint-shiji.webp" alt="拾迹用尺子在蓝图上画出学习路线" '
+        + 'width="630" height="258" fetchpriority="high"></picture>') + '</header>';
 }
 
 export function computerDirectionPage(module,{ support, bridges, reference, research }) {
@@ -144,9 +150,11 @@ export function computerDirectionPage(module,{ support, bridges, reference, rese
   const keys = ['courses', ...['labs','code','projects'].filter(key => resources[key].length), ...(research ? ['research'] : [])];
   const catalog = module.courseIds.map(id=>byCourse.get(id)).filter(Boolean);
   const completedKeys = new Set(state.completed);
-  return '<div class="page cs-main cs-roadmap cd-page" data-cs-module="' + module.id + '" data-direction-page>'
+  const isCalculus=module.id==='calculus';
+  return '<div class="page cs-main cs-roadmap cd-page'+(isCalculus?' cd-calculus':'')+'" data-cs-module="' + module.id + '" data-direction-page>'
     + hero(module,resources) + '<nav class="cd-jump" aria-label="当前方向入口" data-direction-nav style="--cd-jump-count:'
-    + keys.length + '">' + jumpItems(keys,true) + '</nav><div class="cd-workspace">' + directory(module,keys)
+    + keys.length + '">' + jumpItems(keys,true) + '</nav>' + (isCalculus?calculusDirectionPreview():'')
+    + '<div class="cd-workspace">' + directory(module,keys)
     + '<div class="cd-main rp-main">' + directionSection('courses',prerequisiteBand(module)
       + '<div class="cd-course-list rp-course-list">' + catalog.map((course, position) => courseCard(course, position, completedKeys)).join('') + '</div>', 'cd-courses')
     + groupedSection('labs',resources.labs) + groupedSection('code',resources.code)
@@ -203,4 +211,5 @@ export function mountComputerDirection(root, options) {
   },{once:true});
   syncDirectory();
   queueUpdate();
+  mountCalculusDirectionPreview(root,options);
 }

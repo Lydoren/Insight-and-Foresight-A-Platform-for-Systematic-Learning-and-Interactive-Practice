@@ -38,6 +38,7 @@ const experimentStyles = {
   depthBuffer: 'depth-buffer',
   nearClipping: 'near-clipping',
   perspectiveUv: 'perspective-uv',
+  gradientBacktrack: 'gradient-backtrack',
   boundedBuffer: 'bounded-buffer',
 };
 const sourcePreview = new URLSearchParams(location.search).get('source') === '1';
@@ -262,7 +263,8 @@ function workbenchEntry([route, section]) {
       name:'catalogue', styles:[['styles/course-catalogue.css']], prepare:'prepareCatalogueEntry',
     };
     const styles = section === 'path' ? [['styles/computer-goal.css']]
-      : [['styles/computer-roadmap.css'],['styles/computer-direction.css'],['styles/course-catalogue.css']];
+      : [['styles/computer-roadmap.css'],['styles/computer-direction.css'],
+        ...(section==='calculus'?[['styles/calculus-direction.css']]:[]),['styles/course-catalogue.css']];
     return { name:'curriculum', styles, prepare:'prepareCurriculumEntry' };
   }
   if (route === 'map') return { name: 'graph', styles: graphStyles, prepare: 'prepareGraphEntry' };

@@ -223,7 +223,7 @@ export const studies = [
   },
   {
     id:'trust-prediction',subject:'data',title:'预测什么时候值得相信',summary:'评价指标、时间边界与决策代价',
-    courseIds:['data-regression','data-count-rates','data-logistic','data-classification','data-model-training','data-dimension','data-neural','data-timeseries','data-seasonal-forecasting','data-spatial-modeling','data-clustering','data-recommendation','data-evaluation','data-validation','data-prediction-intervals','data-model-explanation','data-communication','data-operations','data-model-monitoring'],
+    courseIds:['data-regression','data-count-rates','data-logistic','data-classification','data-model-training','data-dimension','data-neural','data-timeseries','data-seasonal-forecasting','data-spatial-modeling','data-clustering','data-recommendation','data-evaluation','data-validation','data-training-reproduction','data-prediction-intervals','data-model-explanation','data-communication','data-operations','data-model-monitoring'],
     goal:'将预测与独立验证分开，说明错误代价和发布后的复查方法。',
     steps:[
       step('metric','好指标不止一个','data-evaluation','data-evaluation-5','roc',

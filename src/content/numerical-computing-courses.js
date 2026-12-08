@@ -34,13 +34,13 @@ const descentCode = `function gradientStep([x, y]) {
   if (!Number.isFinite(before) || !Number.isFinite(squaredNorm)) {
     return { status: 'invalid' };
   }
-  if (squaredNorm <= 1e-12) return { status: 'stationary' };
+  if (squaredNorm === 0) return { status: 'stationary' };
 
   const attempts = [];
-  for (let step = 1; step >= 2 ** -12; step /= 2) {
+  for (let attempt = 0, step = 1; attempt < 24; attempt++, step /= 2) {
     const point = [x - step * gradient[0], y - step * gradient[1]];
     const loss = objective(...point);
-    const limit = before - 0.1 * step * squaredNorm;
+    const limit = before - 0.25 * step * squaredNorm;
     const accepted = loss <= limit;
     attempts.push({ step, loss, limit, accepted });
     if (accepted) return { status: 'accepted', point, attempts };
@@ -148,7 +148,8 @@ export const numericalComputingCourses = [
         mistake: '看到某个坐标值在缩小，就忽略另一个方向可能振荡或发散。',
         transfer: '将 y 方向的曲率由 8 改为 16，再找两个上例步长的边界和第一次更新结果。',
         materials: [material('从等高线上读取方向变化率', '#/experiments/surfaceGradient/from/n-math-gradient-methods-curvature-and-step'),
-          material('回看一维固定步长实验', '#/experiments/descent/from/x-fixed-iteration')],
+          material('回看一维固定步长实验', '#/experiments/descent/from/x-fixed-iteration'),
+          material('用回溯比较候选步长', '#/experiments/gradientBacktrack/from/n-math-gradient-methods-backtracking')],
         questions: [
           question('本例取 η=1/4 且 y=1，一步后的 y 是多少？', ['0.75','0','−1','−2'], 2, '1−8×1/4=−1，是反向振荡的边界。', '代入 y 方向的更新系数。'),
           question('若两个曲率为 1 与 16，哪个步长保证两个分量都衰减？', ['1/4','1/8','1/16','1'], 2, '要求步长严格小于 2/16=1/8。', '检查最大曲率给出的限制。'),
@@ -156,22 +157,24 @@ export const numericalComputingCourses = [
       },
       {
         slug: 'backtracking', title: '比较候选步长并在降幅不足时回退',
+        simulation: 'gradientBacktrack',
         body: [
           '在当前点沿负梯度尝试移动。用当前方向导数估计一阶降幅，并要求真实目标下降达到预设的一小部分。拒绝候选时按固定比例缩小步长，再测一次目标值。尝试时保持原来的点和梯度。',
-          '这里用 0.1 作为下降比例，步长每次减半。回溯只选本次可接受的点。实际程序还需判断梯度是否已足够小、数据是否出现非有限值，以及搜索是否已达到次数限制。',
+          '这里用 0.25 作为下降比例，步长每次减半，允许尝试 24 次。回溯只选本次可接受的点。实际程序还需区分梯度容差、无效输入和搜索预算耗尽，逐项写入运行记录。',
         ],
-        formula: '尝试 t，若 f(p−t·g)≤f(p)−0.1t‖g‖² 就接受，否则 t←t/2。',
+        formula: '尝试 t，若 f(p−t·g)≤f(p)−0.25t‖g‖² 就接受，否则 t←t/2。',
         scenario: '在 p=(0,1) 为函数 (x²+8y²)/2 选择步长，从 t=1 开始。',
         steps: [
           '当前位置目标值为 4，梯度 (0,8)。候选 t=1、1/2、1/4 的新目标分别是 196、36、4。',
-          '三个值都超过各自的最大允许值 −2.4、0.8、2.4，继续减半而且保留原始点。',
-          't=1/8 时新点为 (0,0)，损失 0，不超过 3.2，接受。将尝试轨迹与代码输出逐项对齐。',
+          '三个值都超过各自的最大允许值 −12、−4、0，继续减半而且保留原始点。',
+          't=1/8 时新点为 (0,0)，损失 0，不超过 2，接受。将尝试轨迹与实验预设、代码输出逐项对齐。',
         ],
         code: descentCode,
+        materials: [material('编写一次回溯更新', '#/code/gradient-backtrack-step')],
         mistake: '已拒绝的候选仍覆盖当前坐标，导致下一次试探从另一个点开始。',
         transfer: '把回溯因子改为四分之一，先预测会拒绝哪些步长，再比较总尝试次数与接受点。',
         questions: [
-          question('在 (0,1) 用 t=1/4 之后目标值仍为 4。为什么拒绝？', ['实际降幅达不到要求','新点恰是最优点','梯度为零','回溯不使用目标值'], 0, '允许上限为 4−0.1×0.25×64=2.4，目标没有下降。', '按接受条件比较两个具体数值。'),
+          question('在 (0,1) 用 t=1/4 之后目标值仍为 4。为什么拒绝？', ['实际降幅达不到要求','新点恰是最优点','梯度为零','回溯不使用目标值'], 0, '允许上限为 4−0.25×0.25×64=0，目标没有下降。', '按接受条件比较两个具体数值。'),
           question('回溯缩小步长期间，应重新选择当前迭代点吗？', ['每拒绝一个候选就更新','只在 t<1 时更新','接受后才把候选设为下一点','按坐标随机选择'], 2, '回溯枚举的是同一点沿同一个方向的试探。', '区分试探状态与已接受状态。'),
         ],
       },
@@ -190,6 +193,10 @@ export const numericalComputingCourses = [
         ],
         mistake: '发现移动量小就标记收敛，遗漏可能仍有大梯度或搜索失败。',
         transfer: '用非零横向初值试算两个坐标的差分，再报告固定步长与回溯的实际目标评估次数。',
+        materials: [
+          material('在固定起点检查接受与停止', '#/experiments/gradientBacktrack/from/n-math-gradient-methods-backtracking'),
+          material('测试零梯度与搜索预算耗尽', '#/code/gradient-backtrack-step'),
+        ],
         questions: [
           question('两个探针目标值之差为 0.16，h=0.01，中央差分估计是多少？', ['4','8','16','80'], 1, '两个探针相距 2h=0.02，因此估计为 8。', '用整个探针区间作分母。'),
           question('程序因为迭代次数用完停止，梯度范数仍高于容差，状态应如何写？', ['达到上限，检查尚未通过','已收敛，因为已经停止','无法保留任何结果','默认最优'], 0, '达到次数约束与满足收敛检查属于不同停止条件。', '读出哪项条件真正被触发。'),

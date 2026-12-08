@@ -43,6 +43,7 @@ const projectTerms = {
   planner:'任务排程 动态规划 背包 最优化 枚举 双算法',
   'dashboard-studio':'数据看板 筛选 分组 指标 CSV TSV 数据面板 均值 数据质量',
   'render-stage':'三维 渲染器 软光栅 纹理 UV 像素 软件渲染 展台 深度 透视 3D PPM',
+  prediction:'任务耗时 线性回归 模型预测 MAE 留出 训练 复现 学习率 特征缩放',
 };
 const destinations = [
   ['code', '学会编程基础', '#/computer/programming'],
@@ -73,6 +74,8 @@ const resultScenes = new Map([
   ['#/spatial-computing', 'series-spatial-mobile'],
   ['#/computer-visual/series/spatial', 'spatial-series-stage-mobile'],
   ['#/experiments/perspectiveUv', 'spatial-stage-texture'],
+  ['#/experiments/gradientBacktrack', 'gradient-backtrack-shiji-mobile'],
+  ['#/computer/calculus', 'calculus-observatory-mobile'],
 ]);
 const scopedCourses = courses.filter(course => computerCurriculumCourseIds.has(course.id)).map(course => ({
   ...course,

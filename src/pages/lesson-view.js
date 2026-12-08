@@ -23,6 +23,9 @@ const shortChapterNav = {
   'cs-texture-mapping-perspective-interpolation': ['透视插值', 'cube'],
   'cs-texture-mapping-texel-sampling': ['采样纹理', 'layers'],
   'cs-texture-mapping-render-audit': ['核对渲染', 'target'],
+  'data-training-reproduction-fit-transform': ['训练变换', 'table'],
+  'data-training-reproduction-compare-rates': ['比较学习率', 'curve'],
+  'data-training-reproduction-locked-holdout': ['独立留出', 'target'],
   'cs-concurrent-bounded-buffer': ['条件等待', 'layers'],
 };
 
@@ -30,6 +33,10 @@ function readingHeroArt(courseId,chapterId,scene) {
   if (courseId==='cs-texture-mapping') {
     return '<div class="lesson-reading-hero-art lesson-texture-hero-art" aria-hidden="true"><picture>'
       + '<img src="assets/texture-lesson-observatory.webp" width="946" height="179" alt="" fetchpriority="high"></picture></div>';
+  }
+  if (courseId==='data-training-reproduction') {
+    return '<div class="lesson-reading-hero-art lesson-texture-hero-art" aria-hidden="true"><picture>'
+      + '<img src="assets/training-lesson-observatory.webp" width="918" height="308" alt="" fetchpriority="high"></picture></div>';
   }
   if (chapterId==='cs-concurrent-bounded-buffer') {
     return experimentScene('boundedBuffer', { lesson:true });
@@ -101,6 +108,44 @@ function workedFigure(chapter) {
     + '<figcaption><span><i></i>曲线 y = x²</span><span><i class="trapezoid-key"></i>梯形上边</span><strong>2 等分：T = 3</strong></figcaption></figure>';
 }
 
+function trainingRatesFigure() {
+  const rows=[.05,.2,.6].map(rate=>{
+    const residual=1-rate;
+    return '<tr><th scope="row">'+rate+'</th><td>'+Number((residual**2/2).toFixed(5))
+      +'</td><td>'+(4*residual).toFixed(1)+'</td></tr>';
+  }).join('');
+  return '<figure class="lesson-training-figure"><figcaption>同一组训练数据、零初值、各更新一步</figcaption>'
+    +'<table><thead><tr><th scope="col">学习率</th><th scope="col">训练损失</th><th scope="col">验证 MAE（分钟）</th></tr></thead>'
+    +'<tbody>'+rows+'</tbody></table></figure>';
+}
+
+function trainingHoldoutFigure() {
+  const predict=items=>10+2*.6*(items-2);
+  const known=[[1,8],[3,12]];
+  const held=[[5,14],[6,16]];
+  const actualX=actual=>52+(actual-6)*23;
+  const estimateY=estimate=>205-(estimate-6)*12.8;
+  const dots=(group,style)=>group.map(([items,actual])=>'<circle class="'+style+'" cx="'+actualX(actual)
+    +'" cy="'+estimateY(predict(items))+'" r="6"><title>实际 '+actual+'，预测 '+predict(items).toFixed(1)+' 分钟</title></circle>').join('');
+  const guides=[6,8,10,12,14,16,18].map(value=>'<path d="M'+actualX(value)+' 28V205M52 '+estimateY(value)+'H329"/>'
+    +'<text x="'+actualX(value)+'" y="225" text-anchor="middle">'+value+'</text>'
+    +'<text x="43" y="'+(estimateY(value)+4)+'" text-anchor="end">'+value+'</text>').join('');
+  const rows=held.map(([items,actual])=>'<tr><th scope="row">'+items+'</th><td>'+actual+'</td><td>'+predict(items).toFixed(1)
+    +'</td><td>'+Math.abs(actual-predict(items)).toFixed(1)+'</td></tr>').join('');
+  const mae=(estimate)=>held.reduce((sum,[items,actual])=>sum+Math.abs(actual-estimate(items)),0)/held.length;
+  return '<div class="lesson-training-figure"><p>冻结学习率 0.6，标准化斜率 0.6，截距 0。训练均值基线为 10 分钟。</p>'
+    + '<details><summary>打开这组独立留出结果</summary><div class="lesson-training-detail">'
+    +'<svg viewBox="0 0 366 250" role="img" aria-label="观察耗时与冻结后的预测耗时。训练用青色，留出用琥珀色。">'
+    +'<g class="lt-data-grid">'+guides+'</g><path class="lt-data-axis" d="M52 27V205H330"/>'
+    +'<path class="lt-data-equal" d="M52 205L328 '+estimateY(18)+'"/>'+dots(known,'lt-data-train')+dots(held,'lt-data-holdout')
+    +'<text x="10" y="19">预测</text><text x="263" y="247">实际分钟</text></svg>'
+    +'<div><table><thead><tr><th scope="col">项数</th><th scope="col">实际</th><th scope="col">预测</th>'
+    +'<th scope="col">绝对误差</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    +'<p>留出 MAE '+mae(predict).toFixed(1)+' 分钟，训练均值基线 '+mae(()=>10).toFixed(1)+' 分钟。</p></div>'
+    +'</div></details>'+link('#/computer-studio/project/prediction',icon('cube')+' 打开预测实作','lesson-training-action')
+    +'</div>';
+}
+
 function reasoningSection(chapter, subject) {
   const depth = chapter.depth;
   if (!depth) return '';
@@ -139,6 +184,8 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     observatoryArt, caseArt, sameCaseSteps, previewHtml, actions,
   } = model;
   const { labs:[primaryLab, ...additionalLabs], code } = actions;
+  const trainingVisual=chapter.id==='data-training-reproduction-compare-rates' ? trainingRatesFigure()
+    : chapter.id==='data-training-reproduction-locked-holdout' ? trainingHoldoutFigure() : '';
   const previous = chapters[index - 1];
   const next = chapters[index + 1];
   const body = chapter.body.map(paragraph => '<p>' + esc(paragraph) + '</p>').join('');
@@ -286,7 +333,7 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     + (standardPage ? '<div class="lesson-opening">' + hero + quickJumps + '</div>' : '')
     + switchHero + '<article class="lesson-main"' + (isProjection ? ' data-projection-lesson' : '') + '>'
     + (isProjection ? projectionLesson() : isSwitchLesson ? lessonJump : '')
-    + previewHtml
+    + trainingVisual + previewHtml
     + (isSwitchLesson ? '<p class="lesson-switch-statement">交换机先把帧的源地址和入口端口记入转发表，再查找目的地址，决定把帧从哪个端口送出。</p>' : '')
     + (hasInstrument || isSwitchLesson ? '' : readingBlock)
     + (hasInstrument || isProjection || isSwitchLesson ? '' : formula)

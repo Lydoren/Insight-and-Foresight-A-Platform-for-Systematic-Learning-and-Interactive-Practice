@@ -10,6 +10,8 @@ import { boundedBufferDefinition, boundedBufferPage, mountBoundedBuffer } from '
 import { depthBufferDefinition, depthBufferPage, mountDepthBuffer } from '../labs/depth-buffer-ui.js';
 import { perspectiveUvDefinition, perspectiveUvPage, mountPerspectiveUv } from '../labs/perspective-uv-ui.js';
 import { readPerspectiveUvReplay, uvFrameCount } from '../labs/perspective-uv.js';
+import { gradientBacktrackDefinition, gradientBacktrackPage, mountGradientBacktrack } from '../labs/gradient-backtrack-ui.js';
+import { gradientBacktrackReplayHref, readGradientBacktrackReplay } from '../labs/gradient-backtrack.js';
 import { readNearClipReplay } from '../tools/near-clipping.js';
 import { readBoundedBufferReplay } from '../tools/bounded-buffer.js';
 import { decodeDepthBufferConfig } from '../tools/depth-buffer.js';
@@ -28,6 +30,14 @@ const workbenches = {
     readReplay(token,frame) {
       const parameters=readPerspectiveUvReplay(token);
       if (!parameters || !/^[0-3]$/u.test(frame??'') || Number(frame)>=uvFrameCount) return null;
+      return { parameters,step:Number(frame) };
+    },
+  },
+  gradientBacktrack: {
+    definition:gradientBacktrackDefinition, page:gradientBacktrackPage, mount:mountGradientBacktrack, chapterSession:true,
+    readReplay(token,frame) {
+      const parameters=readGradientBacktrackReplay(token);
+      if (!/^(0|[1-9]\d{0,2})$/u.test(frame??'') || !gradientBacktrackReplayHref(parameters,Number(frame))) return null;
       return { parameters,step:Number(frame) };
     },
   },

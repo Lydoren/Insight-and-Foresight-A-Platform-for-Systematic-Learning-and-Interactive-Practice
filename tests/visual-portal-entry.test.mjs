@@ -48,7 +48,10 @@ test('实验轻入口与源码共享首绘和全部目录记录', async () => {
   assert.equal(typeof lightweight.mountComputerVisual, 'function');
   assert.equal(lightweight.computerVisualPage(), computerVisualPage());
   const list = availableComputerExperiments();
-  assert.equal(list.length, 119);
+  assert.equal(list.length, 120);
+  const backtrack=list.find(item=>item.id==='gradientBacktrack');
+  assert.equal(backtrack.topic,'math');
+  assert.equal(backtrack.code,'#/code/gradient-backtrack-step');
   const texture=list.find(item=>item.id==='perspectiveUv');
   assert.ok(texture.extraTopics.includes('spatial'));
   assert.equal(texture.code,'#/code/perspective-uv-sample');

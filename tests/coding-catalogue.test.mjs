@@ -43,8 +43,8 @@ test('目录从真实任务读取名称、章、语言、原始编辑地址与�
 });
 
 test('图形、数据、硬件和软件任务按真实主题归类，学习阶段独立',()=>{
-  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[57,6,11,8,15,10,7]);
-  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[57,7,20,18,12]);
+  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[58,6,11,8,15,11,7]);
+  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[58,7,21,18,12]);
   assert.deepEqual(ids(findCodingCatalogueEntries({topic:'graphics'})),
     ['affine-transform-replay','camera-grid-projection','near-plane-clip','depth-buffer-replay','diffuse-lighting','perspective-uv-sample','raster-coverage-audit','filter-reference-audit']);
   assert.equal(entryById('filter-reference-audit').module.id,'graphics');

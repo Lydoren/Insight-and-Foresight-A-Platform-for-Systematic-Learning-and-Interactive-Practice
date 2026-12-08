@@ -73,6 +73,7 @@ export const computerModules = [
     support:[
       support('math-basics','function-model','读极限和斜率前，可先理解函数输入、输出和图像。','function'),
       support('math-local-approximation','math-local-approximation-quadratic-correction','比较切线与二阶近似，看取点距离如何改变误差。','taylor'),
+      support('math-gradient-methods','math-gradient-methods-backtracking','比较固定步长和回溯的实际更新，再用代码复算接受条件。','gradientBacktrack'),
     ],
   },
   {
@@ -275,6 +276,7 @@ export const computerModules = [
       support('math-numerical-linear','math-numerical-linear-pivoted-elimination','比较同组方程的两种主元策略，用原方程的残差核对有限精度结果。','gaussianElimination'),
       support('math-qr-calibration','math-qr-calibration-design-and-residual','从实际标定记录构建设计矩阵，观察拟合残差并保留独立测点。','leastSquares'),
       support('math-gradient-methods','math-gradient-methods-curvature-and-step','从等高线认识下降方向，再用两方向曲率复算步长。','surfaceGradient'),
+      support('math-gradient-methods','math-gradient-methods-backtracking','固定起点比较预期降幅、实际目标和被拒步长。','gradientBacktrack'),
     ],
   },
   {
@@ -292,7 +294,7 @@ export const computerModules = [
     prerequisites:['algorithms','data-engineering'],
     courseIds:['cs-ai-foundations','cs-knowledge-reasoning','data-inference','data-statistical-models','data-regression',
       'data-logistic','data-classification','data-model-training','data-dimension','data-neural','data-evaluation',
-      'data-validation','data-clustering','data-prediction-intervals','data-model-explanation','data-model-monitoring'],
+      'data-validation','data-training-reproduction','data-clustering','data-prediction-intervals','data-model-explanation','data-model-monitoring'],
     start:start('cs-ai-foundations','cs-ai-foundations-state-space'), labId:'ruleInference', projectId:null, bridges:[],
     support:[
       support('math-proof','math-proof-implications','用蕴含与反例核对规则的方向。'),
@@ -300,6 +302,7 @@ export const computerModules = [
       support('data-bayesian-inference','data-bayesian-inference-hypotheses-and-odds','用贝叶斯更新说明证据的强弱，再比较概率判断和规则判定。'),
       support('data-missing-inference','data-missing-inference-missingness-audit','先比较缺失记录的来源，再判断独立验证是否真的覆盖上线对象。'),
       support('data-model-monitoring','data-model-monitoring-visible-labels','固定第几步，查看已到标签、待到标签和当前可解释的误差。','residualMonitor'),
+      support('data-training-reproduction','data-training-reproduction-locked-holdout','锁定验证选出的学习率和变换，复算分组留出的原单位误差。','groupedValidation'),
     ],
   },
   {

@@ -107,6 +107,8 @@ export function connectCurriculumBridges(state) {
     edges.push({ from, to, type, explanation });
   }
   const applications = [
+    ['n-data-training-reproduction-locked-holdout', 'n-data-model-monitoring-visible-labels', '把冻结候选版本和原单位误差作为上线监测的基线，再核对真实标签多久能到。'],
+    ['n-data-training-reproduction-locked-holdout', 'k-testing-reproduction', '用相同划分、变换和锁定参数复跑报告，核对独立留出逐行误差。'],
     ['n-cs-texture-mapping-render-audit', 'n-cs-graphics-evaluation-reproducible-report', '把固定探针、顶点、采样和可见面加入图形验收包，逐步复跑。'],
     ['n-cs-texture-mapping-texel-sampling', 'n-cs-image-verification-phase-and-reference', '用同一图案验证不同相位，比较纹理缩小前后的细节和读数。'],
     ['n-data-cohort-metrics-reconcile-and-deliver', 'k-testing-reproduction', '保留总体与分组预期、可重跑的查询及原始输入，便于同伴验证看板筛选。'],

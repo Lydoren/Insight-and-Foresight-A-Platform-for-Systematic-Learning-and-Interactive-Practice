@@ -28,7 +28,7 @@ const sectionLinks = {
     ['数据结构与算法', '#/computer/algorithms', 'graph'],
     ['操作系统', '#/computer/systems', 'course'],
     ['组成与体系结构', '#/computer/hardware', 'lab'],
-    ['数学课程', '#/computer/linear-algebra', 'course', '#/computer/calculus'],
+    ['线性代数', '#/computer/linear-algebra', 'course'], ['微积分', '#/computer/calculus', 'course'],
   ],
   map: [['概念导航', '#/map', 'graph'], ['先修关系网', '#/map/network/focus', 'graph', '#/map/network'],
     ['课程全景', '#/map/panorama', 'course'], ['课程联系矩阵', '#/map/matrix', 'course']],
@@ -43,6 +43,7 @@ const sectionLinks = {
     ['任务取舍实作', '#/computer-studio/project/planner', 'calendar', '#/project/schedule'],
     ['数据看板实作', '#/computer-studio/project/dashboard', 'data', '#/project/dashboard'],
     ['三维展台渲染', '#/computer-studio/project/render-stage', 'lab'],
+    ['任务耗时预测', '#/computer-studio/project/prediction', 'data'],
   ],
   research: [
     ['复现实验目录', researchHref, 'lab'], ['可用性复测', '#/usability-lab', 'research'],

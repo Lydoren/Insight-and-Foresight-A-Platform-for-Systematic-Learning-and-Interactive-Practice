@@ -117,6 +117,11 @@
 | perspective-uv-shiji.webp / perspective-uv-shiji-mobile.webp | 18,296 / 24,054 | 拾迹比较两种纹理采样。课程与实验读数由可执行模型生成 |
 | texture-lesson-observatory.webp | 52,214 | 拾迹用放大镜核对纹理，来自「从投影到纹理」课程设计图 |
 | studio-render-stage-hero.jpg / studio-render-stage-hero-mobile.jpg | 51,435 / 30,950 | 三维展台放置可比较的青色和紫色展板，桌面与手机版各有参考图 |
+| calculus-observatory.webp / calculus-observatory-mobile.webp | 56,700 / 55,438 | 拾迹转动切线尺，取自微积分方向的双端参考图 |
+| calculus-{slope,approximation,integral,gradient}.webp | 共 13,092 | 微积分四个现象的独立图标，来自手机参考图 |
+| gradient-backtrack-shiji.webp / gradient-backtrack-shiji-mobile.webp | 25,220 / 21,354 | 拾迹对照损失地形上的候选步长，等高线与地形由实验模型计算 |
+| training-lesson-observatory.webp | 76,620 | 拾迹按用途摆放耗时量表，来自独立验证授课页设计图 |
+| studio-prediction-hero.jpg / studio-prediction-hero-mobile.jpg | 53,209 / 38,647 | 拾迹核对训练、验证和留出，来自任务耗时预测的双端参考图 |
 | course-cs-board.webp | 222,356 | 计算机课程插画；components/course-art.js |
 | course-data-board.webp | 198,092 | 数据课程插画；components/course-art.js |
 | course-math-board.webp | 134,410 | 数学课程插画；components/course-art.js |
@@ -128,7 +133,7 @@
 | fonts/JetBrainsMono-OFL.txt | 4,399 | JetBrains Mono 许可，随字体分发 |
 | fonts/JetBrainsMono-Regular.woff2 | 92,380 | 公式和代码，由 `src/styles/fonts.css` 加载 |
 | fonts/NotoSansSC-OFL.txt | 4,388 | Noto Sans SC 许可，随字体分发 |
-| fonts/NotoSansSC-Site.woff2 | 553,828 | Noto Sans SC 可变字重子集，用于中文正文与工作区标题。缺字由系统字体补齐，重建脚本为 `scripts/subset-chinese-font.py` |
+| fonts/NotoSansSC-Site.woff2 | 554,480 | Noto Sans SC 可变字重子集，用于中文正文与工作区标题。缺字由系统字体补齐，重建脚本为 `scripts/subset-chinese-font.py` |
 | fonts/NotoSerifSC-Home600.ttf | 92,960 | 首页、实验入口及学习工作台标题字形子集 |
 | fonts/NotoSerifSC-OFL.txt | 4,350 | Noto Serif SC 子集许可，随字体分发 |
 | path-check-math.jpg | 34,926 | 数学路径自测页题头插画 |

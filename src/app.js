@@ -59,6 +59,7 @@ import { readStackQueueReplay } from './tools/stack-queue-tape.js';
 import { readAvlReplay } from './labs/bench-avl.js';
 import { readHuffmanReplay } from './tools/huffman-learning.js';
 import { readPerspectiveUvReplay } from './labs/perspective-uv.js';
+import { gradientBacktrackReplayHref, readGradientBacktrackReplay } from './labs/gradient-backtrack.js';
 import { decodeAffineConfig } from './tools/affine-transform.js';
 import { decodePriorityQueue } from './tools/priority-queue.js';
 import { decodeHashIndex } from './tools/hash-index.js';
@@ -208,6 +209,10 @@ const replayParameterReaders={
   gaussianElimination:readEliminationReplay,
   nearClipping:readNearClipReplay,
   perspectiveUv:readPerspectiveUvReplay,
+  gradientBacktrack(token,frame) {
+    const parameters=readGradientBacktrackReplay(token);
+    return gradientBacktrackReplayHref(parameters,Number(frame)) ? parameters : null;
+  },
   boundedBuffer:readBoundedBufferReplay,
   stack:readStackQueueReplay,
   avlRotation:readAvlReplay,
@@ -271,9 +276,11 @@ const hasEmbeddedStep=replayWithEmbeddedStep.has(a);
 const replayFrameFormat=a==='cableEcho'?/^(0|[1-9]\d{0,3})$/u:/^(0|[1-9]\d{0,2})$/u;
 const hasReplayFrame=hasEmbeddedStep?row===undefined
   :a==='perspectiveUv'?/^[0-3]$/u.test(row??'')
+  :a==='gradientBacktrack'?replayFrameFormat.test(row??'')
   :a==='affine2D'?row===undefined||/^[0-3]$/u.test(row)
   :!row||replayFrameFormat.test(row);
-const linkedReplayRecord=isLinkedReplay&&!column&&hasReplayFrame?replayParameterReaders[a](c):null;
+const parseReplay=isLinkedReplay&&!column&&hasReplayFrame?replayParameterReaders[a]:null;
+const linkedReplayRecord=a==='gradientBacktrack'?parseReplay?.(c,row):parseReplay?.(c);
 const linkedReplay=hasEmbeddedStep?linkedReplayRecord?.parameters:linkedReplayRecord;
 const linkedReplayStep=hasEmbeddedStep?linkedReplayRecord?.step:undefined;
 const legacyKmeans=route==='experiments'&&a==='kmeans'&&(b==='classic'||(b==='replay'&&!c));

@@ -14,6 +14,8 @@ const studioProjects = {
   engineering:{id:'studio-browser',label:'浏览器任务看板',href:'#/computer-studio/project/browser'},
   embedded:{id:'studio-sensor',label:'传感器记录实作',href:'#/computer-studio/project/sensor'},
   theory:{id:'studio-compiler',label:'表达式编译器实作',href:'#/computer-studio/project/compiler'},
+  calculus:{id:'studio-prediction',label:'任务耗时预测实作',href:'#/computer-studio/project/prediction'},
+  ai:{id:'studio-prediction',label:'任务耗时预测实作',href:'#/computer-studio/project/prediction'},
 };
 // These paths end with a shared acceptance step. Their project lives in the earlier module.
 const goalModules = {

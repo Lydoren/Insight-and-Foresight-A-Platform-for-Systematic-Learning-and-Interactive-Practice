@@ -7,6 +7,7 @@ import { importStudyTsv } from './coding-first-records.js';
 import { priorityQueueAudit } from './coding-structure-verification.js';
 import { reconcileCohortGroups } from './coding-cohort-metrics.js';
 import { perspectiveUvSample } from './coding-texture-mapping.js';
+import { gradientBacktrackStep } from './coding-gradient-backtrack.js';
 const clusterInput = (seedIds, ...coordinates) => ({
   points: coordinates.map(([id, x, y]) => ({ id, x, y })),
   seedIds,
@@ -2413,4 +2414,5 @@ export const codingExercises = [
   priorityQueueAudit,
   reconcileCohortGroups,
   perspectiveUvSample,
+  gradientBacktrackStep,
 ];

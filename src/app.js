@@ -55,6 +55,7 @@ import { readPipelinePracticeReplay } from './tools/pipeline-practice.js';
 import { readEliminationReplay } from './tools/elimination-workbench.js';
 import { readNearClipReplay } from './tools/near-clipping.js';
 import { readBoundedBufferReplay } from './tools/bounded-buffer.js';
+import { readStackQueueReplay } from './tools/stack-queue-tape.js';
 import { decodeAffineConfig } from './tools/affine-transform.js';
 import { decodePriorityQueue } from './tools/priority-queue.js';
 import { decodeHashIndex } from './tools/hash-index.js';
@@ -204,6 +205,7 @@ const replayParameterReaders={
   gaussianElimination:readEliminationReplay,
   nearClipping:readNearClipReplay,
   boundedBuffer:readBoundedBufferReplay,
+  stack:readStackQueueReplay,
   affine2D:decodeAffineConfig,
   compilerTrace(token) {
     const project = decodeCompilerProjectState(token);
@@ -214,7 +216,7 @@ const replayParameterReaders={
     return scenario ? {scenario} : null;
   },
 };
-const replayWithEmbeddedStep = new Set(['triangleRaster', 'cacheAddress', 'virtualMemoryTrace', 'scheduler', 'gates', 'intervalMerge', 'groupedValidation', 'pca', 'reportSave', 'dependencyOrder', 'pipelineCycle', 'gaussianElimination', 'nearClipping', 'boundedBuffer']);
+const replayWithEmbeddedStep = new Set(['triangleRaster', 'cacheAddress', 'virtualMemoryTrace', 'scheduler', 'gates', 'intervalMerge', 'groupedValidation', 'pca', 'reportSave', 'dependencyOrder', 'pipelineCycle', 'gaussianElimination', 'nearClipping', 'boundedBuffer', 'stack']);
 let renderedHash = location.hash || '#/home';
 const isLab = id => Object.hasOwn(labNames, id);
 

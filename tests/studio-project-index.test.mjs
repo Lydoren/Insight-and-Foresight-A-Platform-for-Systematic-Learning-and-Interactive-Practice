@@ -9,7 +9,7 @@ const routes = {
   sensor:'#/computer-studio/project/sensor',
   compiler:'#/computer-studio/project/compiler',
   'learning-web':'#/project/learning-web',
-  'image-tool':'#/project/image-tool',
+  'image-tool':'#/computer-studio/project/image-tool',
   schedule:'#/project/schedule',
   dashboard:'#/project/dashboard',
 };
@@ -18,11 +18,13 @@ function anchors(source) {
   return [...source.matchAll(/<a href="([^"]+)" data-studio-project-link="([^"]+)"( aria-current="page")?>/gu)];
 }
 
-test('项目总览首屏直达运行看板与自主项目，八卡只载入项目入口', () => {
+test('项目总览首屏直达可运行项目、交付路线与模板', () => {
   const gallery = computerStudioPage('project');
   assert.ok(gallery.indexOf('data-studio-project-index="gallery"') > 0);
   assert.match(gallery,/data-studio-open-browser href="#\/computer-studio\/project\/browser"/u);
-  assert.match(gallery,/data-studio-start-independent aria-controls="studio-independent-projects"/u);
+  assert.match(gallery,/data-gallery-jump="studio-pick-project" aria-controls="studio-pick-project"/u);
+  assert.match(gallery,/data-gallery-jump="studio-delivery-route"/u);
+  assert.match(gallery,/data-gallery-template/u);
   assert.doesNotMatch(gallery,/<iframe|data-studio-source|data-studio-project-notes/u);
   assert.deepEqual(Object.fromEntries(anchors(gallery).map(([,href,id])=>[id,href])),routes);
   assert.equal(anchors(gallery).some(match=>Boolean(match[3])),false);
@@ -31,7 +33,7 @@ test('项目总览首屏直达运行看板与自主项目，八卡只载入项�
 
 test('实作页的切换索引默认收起，展开后保留八条路线且只标记当前页', () => {
   for (const [id, workArea] of Object.entries({
-    browser:'board-workspace', service:'studio-service-grid', sensor:'sn-workspace', compiler:'compiler-project-grid',
+    browser:'board-workspace', service:'studio-service-flow', sensor:'sn-workspace', compiler:'compiler-project-grid', 'image-tool':'rz-workspace',
   })) {
     const detail = computerStudioPage('project',id);
     assert.ok(detail.indexOf('data-studio-project-index="compact"') > 0, id);
@@ -58,16 +60,17 @@ test('看板直达预览、源码编辑、文件下载和自动验收', () => {
   assert.match(filterService,/data-studio-service-jump="challenge"/u);
 });
 
-test('项目总览安装时无需任何 iframe 或源码控件，即可聚焦自主项目组', () => {
+test('项目总览的上方索引可滚动并聚焦所选区域', () => {
   const effects = [];
-  let start;
+  let onClick;
   const heading = { scrollIntoView: () => effects.push('scroll'), focus: () => effects.push('focus') };
-  const button = { addEventListener: (name, handler) => { start = handler; } };
+  const button = { dataset: {galleryJump:'studio-delivery-route'}, hasAttribute: () => false };
   const dispose = mountComputerStudio({
-    dataset: {computerStudio:'project'},
-    querySelector(selector) { return selector === '#studio-independent-projects' ? heading : button; },
+    dataset: { computerStudio:'project' },
+    addEventListener(name, handler) { if (name === 'click') onClick = handler; },
+    querySelector(selector) { return selector === '#studio-delivery-route' ? heading : null; },
   });
-  start();
+  onClick({target: {closest: () => button}});
   assert.deepEqual(effects, ['scroll','focus']);
   dispose();
 });

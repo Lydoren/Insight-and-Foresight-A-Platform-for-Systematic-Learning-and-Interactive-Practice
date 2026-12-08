@@ -680,6 +680,45 @@ export const computerLearningPaths = [
     ],
   },
   {
+    id: 'research-image-verification', title: '复验图像滤波与纹理采样',
+    outcome: '交付一份能复跑的图像验收记录，附上网格与颜色约定、两个采样相位、分区误差和首个失败坐标。',
+    steps: [
+      checkpoint('foundations', '建立样本、原始输出和复跑报告三个目录，用可查的名字保存输入。'),
+      checkpoint('programming', '按行列循环读取矩阵，先测单格、单行与窄图，保留源数组。'),
+      checkpoint('data', '把宽、高、边界策略、核和输出单位写入同一条记录。', ['为比较结果声明字段', '#/learn/cs-data/data-structures']),
+      checkpoint('discrete', '把坐标分成图框与内部，再让行列分别按奇偶考察采样相位。', ['复核两个分区是否覆盖整图', '#/learn/math-discrete/logic-sets']),
+      checkpoint('linear-algebra', '手算两个权重向量的外积，再把九项乘积按行拆解。', ['复习权重向量与残差', '#/learn/math-spectral/math-spectral-orthogonal-fit']),
+      checkpoint('algorithms', '直接二维计算作为参照，横向和纵向两遍计算作为候选，比较首次不同的位置。', ['用枚举建立小样本参照', '#/learn/cs-algorithm-design/cs-algorithm-design-enumeration-baseline']),
+      checkpoint('calculus', '用小面积累计说明局部平均，区分像素中心点读数与一个像素所覆盖区域的贡献。'),
+      checkpoint('probability', '固定已知扰动的样本以复核实现，再用另外的噪声样本比较分区误差。'),
+      checkpoint('development', '执行一次固定宽高的图像导出，保存原始及最终尺寸，并比较两种缩小策略。', ['打开图像尺寸工作台', '#/computer-studio/project/image-tool']),
+      checkpoint('engineering', '保存受测参数、手算矩阵和输出，给图框、单行与细线各准备一个回归用例。', ['整理可重复运行的样例', '#/learn/cs-engineering/testing-reproduction']),
+      {
+        id: 'graphics', title: '复算窗口、采样相位与三维纹理',
+        deliverable: '固定实验窗口，从角点和中心各抄一组原始读数。用交替条纹分别验证两个相位并将条件迁移到斜面纹理。',
+        action: ['打开卷积窗口与像素', '#/experiments/imageConvolution/from/n-cs-image-verification-separable-border'],
+        resources: [
+          ['验算可分离核与边界', '#/learn/cs-image-verification/cs-image-verification-separable-border'],
+          ['复算两种取样位置', '#/learn/cs-image-verification/cs-image-verification-phase-and-reference'],
+          ['回看三维平面的透视投影', '#/learn/cs-graphics/cs-graphics-projection'],
+          ['检查几何覆盖与纹理的不同读数', '#/learn/cs-graphics-evaluation/cs-graphics-evaluation-subpixel-sampling'],
+        ],
+        checks: ['用平坦区均值预设核对首帧与第 25 帧都为 32。写出零填充与边缘复制在边框上为何不同。', '在完整三点邻域内，条纹的两种相位经过 [1,2,1]/4 滤波后均读到 100。固定相机后单独记录纹理采样条件。'],
+      },
+      {
+        id: 'research', title: '编程复算边框、内部与失败点',
+        deliverable: '实现两个内核和两种填充的独立参照。保存分母、全部区域的计数和平方误差、遇到的第一处分歧。',
+        action: ['编写图像误差核对程序', '#/code/filter-reference-audit'],
+        resources: [
+          ['阅读分区误差验收方法', '#/learn/cs-image-verification/cs-image-verification-partitioned-error'],
+          ['按窗口追查边框差异', '#/experiments/imageConvolution/from/n-cs-image-verification-partitioned-error'],
+          ['结果一致后再比较配对耗时', '#/learn/cs-graphics-evaluation/cs-graphics-evaluation-paired-cost'],
+        ],
+        checks: ['复算常量图的边框分子平方误差和 11016、灰度均方误差 17，并附内部一格完全通过的记录。', '提交一条空内部、一条发生两区误差和一条全部通过的原始输入及输出。'],
+      },
+    ],
+  },
+  {
     id: 'research-software-reliability', title: '软件可靠性与确定性测试',
     outcome: '交付一套取书预约的回放程序、逐步断言和失败日志。用同一份带时间的事件记录重跑参考与候选，并定位第一次分歧。',
     steps: [

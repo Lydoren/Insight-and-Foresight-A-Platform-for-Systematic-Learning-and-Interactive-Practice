@@ -50,6 +50,7 @@ export function connectCurriculumBridges(state) {
     [concept('data-missing-inference', -1), concept('data-validation', 0), '复核输入记录覆盖后，再用独立数据验证结论。'],
     ['n-cs-graphs-1', concept('math-network-flow', 0), '用图的邻接关系表示容量网络，逐步核对每条边的方向与流量。'],
     ['n-math-spectral-orthogonal-fit', 'n-cs-image-processing-convolution-window', '回顾逐项乘积求和，再将权重应用到像素窗口。'],
+    ['n-cs-graphics-projection', 'n-cs-image-verification-phase-and-reference', '把同一张纹理贴到远近不同的位置，固定姿态后核对缩小与采样相位。'],
     [concept('physics-light-measurement', -1), concept('physics-electronic-materials', -1), '将光子能量、阈值和读数条件用于解释器件响应。'],
     ['n-data-statistical-models-resampling-units', concept('data-time-to-event', 0), '按对象整理随访日、事件与结束原因，保持观测单位一致。'],
     [concept('math-numerical-linear', -1), 'n-physics-continuum-finite-difference', '用线性方程的残差检查差分方程，再用网格细化比较离散误差。'],
@@ -106,6 +107,7 @@ export function connectCurriculumBridges(state) {
     edges.push({ from, to, type, explanation });
   }
   const applications = [
+    ['n-cs-image-verification-partitioned-error', 'n-cs-graphics-evaluation-paired-cost', '用边框、内部与窄图共同验收滤波结果，通过后再比较两份实现的配对耗时。'],
     ['n-data-model-monitoring-slice-evidence', 'n-data-prediction-intervals-shift-and-groups', '按可见标签核对每组分母，再同时比较独立数据上的区间覆盖和宽度。'],
     ['n-data-model-monitoring-shadow-and-fallback', 'n-cs-api-delivery-release', '把触发复查的版本、输入与恢复条件写进发布记录，再验收回退是否可复做。'],
     ['n-math-qr-calibration-rank-and-held-out-check', 'd-regularization', '先用同一组观测分开检查秩与留出误差，再比较加入正则化后对稳定性和预测的影响。'],

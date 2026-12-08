@@ -2,6 +2,7 @@ import { icon, link } from '../components/ui.js';
 import { illustratedIcon } from '../components/illustrated-icon.js';
 import { createStudyServiceDemo, demoStatusLabels } from '../tools/study-service-demo.js';
 import { mountStudyServiceChallenge, studyServiceChallenge } from '../components/study-service-challenge.js';
+import { mountStudyServiceHandoff, studyServiceHandoff } from '../components/study-service-handoff.js';
 
 const projectAsset = 'assets/studio-study-service.zip';
 const routeSteps = [
@@ -11,6 +12,24 @@ const routeSteps = [
   ['challenge', '筛选挑战', 'research'],
 ];
 
+const projectSections = [
+  ['request', '接口演示'],
+  ['local', '本地启动'],
+  ['my-checks', '接口验收'],
+  ['challenge', '扩展挑战'],
+];
+
+export function studyServiceHero() {
+  return '<div class="studio-service-opening"><header class="studio-service-hero">'
+    + '<picture><source media="(max-width:660px)" srcset="assets/studio-service-acceptance-mobile.jpg">'
+    + '<img src="assets/studio-service-acceptance.jpg" alt="拾迹在服务器旁比对两张学习记录" width="791" height="408" fetchpriority="high"></picture>'
+    + '<div><span class="studio-service-crumb">项目开发 / 后端入门</span><h1>学习记录服务</h1>'
+    + '<p>把一次写入变成可复验的接口交付</p></div></header>'
+    + '<nav class="studio-service-topnav" aria-label="学习记录服务工作区">'
+    + projectSections.map(([id, title]) => '<button type="button" data-studio-service-jump="' + id + '"'
+      + (id === 'my-checks' ? ' aria-current="location"' : '') + '>' + title + '</button>').join('')
+    + '</nav></div>';
+}
 function sectionIndex(active) {
   return '<aside class="studio-service-index"><h2>实现步骤</h2><nav aria-label="学习记录服务实现步骤">'
     + routeSteps.map(([id, title, art]) => '<button type="button" data-studio-service-jump="' + id + '"'
@@ -21,8 +40,9 @@ function sectionIndex(active) {
 
 export function studyServiceProject({ challengeFirst = false } = {}) {
   const challenge=studyServiceChallenge();
-  return (challengeFirst?challenge:'')+'<div class="studio-service-grid">'
-    +sectionIndex(challengeFirst?'challenge':'request')+'<div class="studio-service-main">'
+  return (challengeFirst
+    ? challenge + '<div class="studio-service-grid">' + sectionIndex('challenge') + '<div class="studio-service-main">'
+    : '<div class="studio-service-flow">' + studyServiceHandoff() + '<div class="studio-service-main">')
     + '<section class="studio-service-card" data-studio-service-section="request" aria-labelledby="studio-service-request-title">'
     + '<header class="studio-service-card-head"><h2 id="studio-service-request-title" tabindex="-1">HTTP 请求演示</h2>'
     + '<p>请求与响应由本页模型演示。下载源码后可在本机运行真实服务。</p></header>'
@@ -52,13 +72,16 @@ export function studyServiceProject({ challengeFirst = false } = {}) {
     + '<li><strong>重启后核对</strong><span>停止服务再运行 <code>npm start</code>，仍能在页面读到先前记录。</span></li></ol>'
     + '<div class="studio-service-links">' + link('#/learn/cs-api-delivery/cs-api-delivery-contract', '学后端接口与应用部署 ' + icon('arrow'), 'studio-secondary')
     + link('#/computer/deployment', '查看交付课程路线 ' + icon('arrow'), 'studio-secondary')
+    + link('#/code/study-service-retry', '用代码实现幂等重试 ' + icon('arrow'), 'studio-secondary')
+    + link('#/code/study-service-release', '用代码检查发布结果 ' + icon('arrow'), 'studio-secondary')
     + (challengeFirst?'<button class="studio-primary" type="button" data-studio-service-jump="challenge">回到筛选挑战</button>'
-      :link('#/computer-studio/project/service/filter','开始任务名筛选挑战 '+icon('arrow'),'studio-primary'))
+      :'<a class="studio-primary" data-studio-filter-challenge href="#/computer-studio/project/service/filter">开始任务名筛选挑战 ' + icon('arrow') + '</a>')
     + '</div></section></div></div>'+(challengeFirst?'':challenge);
 }
 
 export function mountStudyServiceProject(root, signal) {
   mountStudyServiceChallenge(root,signal);
+  mountStudyServiceHandoff(root,signal);
   const form = root.querySelector('[data-studio-service-form]');
   const request = root.querySelector('[data-studio-service-request]');
   const response = root.querySelector('[data-studio-service-response]');

@@ -2,6 +2,7 @@ import { nativeCodingStarters } from './native-coding-exercises.js';
 import { check, example, links, starters, withNativeStarters } from './coding-exercise-definition.js';
 import { studyServiceCodingExercises } from './coding-study-service.js';
 import { delayedLabelMonitor } from './coding-model-monitoring.js';
+import { filterReferenceAudit } from './coding-image-verification.js';
 const clusterInput = (seedIds, ...coordinates) => ({
   points: coordinates.map(([id, x, y]) => ({ id, x, y })),
   seedIds,
@@ -2403,4 +2404,5 @@ export const codingExercises = [
   },
   ...studyServiceCodingExercises,
   delayedLabelMonitor,
+  filterReferenceAudit,
 ];

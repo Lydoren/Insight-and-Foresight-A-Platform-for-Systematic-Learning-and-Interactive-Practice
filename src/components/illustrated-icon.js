@@ -1,4 +1,4 @@
-const names = new Set(['home','course','lab','graph','practice','project','notes','search','code','research','systems','data','calendar','journal','settings']);
+const names = new Set(['home','course','lab','graph','practice','project','notes','search','code','research','systems','data','calendar','journal','settings','image-resize']);
 
 export function illustratedIcon(name) {
   if (!names.has(name)) return '';

@@ -1,11 +1,13 @@
 import { esc, icon, link } from '../components/ui.js';
 import { projectIndex } from '../components/studio-project-index.js';
+import { imageResizePage, mountImageResize } from './image-resize-studio.js';
+import { projectGallery, mountProjectGallery } from './project-gallery.js';
 import {
   addTypingResult, measureTyping, nextTypingDrill, normalizeStudioState,
   typingDrills, typingKeyGuidance, typingKeyRows,
 } from '../tools/computer-studio.js';
 import { browserBoardHero, browserBoardLayout, mountBrowserBoard } from './browser-board-project.js';
-import { mountStudyServiceProject, studyServiceProject } from './study-service-project.js';
+import { mountStudyServiceProject, studyServiceHero, studyServiceProject } from './study-service-project.js';
 import { mountSensorProject, sensorProjectPage } from './sensor-project.js';
 import { compilerProjectPage, mountCompilerProject } from './compiler-project.js';
 
@@ -47,33 +49,15 @@ function typingHero() {
     + '<img src="assets/studio-typing-shiji.webp" width="1350" height="450" alt="" fetchpriority="high"></picture></header>';
 }
 
-function projectHero(track, challengeFirst) {
-  const copy = {
-    service: ['学习记录服务','运行可重试的接口，并核对记录能否在重启后保留。'],
-  };
-  const [title, description] = copy[track] ?? ['项目开发',''];
-  const heading = title;
-  const galleryActions = '<a class="studio-gold-action" data-studio-open-browser href="#/computer-studio/project/browser">'
-    + icon('play') + '运行任务看板</a><button class="studio-gold-action" type="button" data-studio-start-independent aria-controls="studio-independent-projects">'
-    + icon('code') + '启动自主项目</button>';
-  const serviceActions = challengeFirst
-    ? '<a class="studio-gold-action" href="assets/studio-study-service.zip" download="拾迹学习记录服务.zip">'
-      + icon('download') + '下载项目 ZIP</a><button class="studio-gold-action studio-quiet-action" type="button" data-studio-service-jump="challenge">'
-      + icon('code') + '对照 HTTP 响应</button>'
-    : '<a class="studio-gold-action" data-studio-filter-challenge href="#/computer-studio/project/service/filter">'
-      + icon('search') + '开始筛选挑战</a>';
-  const art = challengeFirst
-    ? '<picture><source media="(max-width:660px)" srcset="assets/studio-service-filter-shiji-mobile.webp" width="590" height="497">'
-      + '<img src="assets/studio-service-filter-shiji.webp" alt="" width="1280" height="674" fetchpriority="high"></picture>'
-    : '<picture><source media="(max-width:660px)" srcset="assets/studio-delivery-observatory-mobile.webp">'
-      + '<img src="assets/studio-delivery-observatory.webp" alt="" width="1050" height="328" fetchpriority="high"></picture>'
-      + '<img class="studio-delivery-mascot" data-shiji-still src="assets/shiji-stickers/' + (track === 'service' ? 'match' : 'try')
-      + '.webp" width="360" height="360" alt="' + (track === 'service' ? '拾迹检查交付清单' : '拾迹操作检测探针') + '">'
-      + '<img class="shiji-motion-art studio-delivery-mascot studio-delivery-reaction" src="assets/shiji-stickers/celebrate.webp" width="360" height="360" alt="" hidden>';
-  return '<header class="studio-delivery-hero" data-shiji="deploy"><div><h1>' + heading + '</h1>'
-    + (challengeFirst ? '<p class="studio-filter-subtitle">任务名筛选挑战</p>' : description ? '<p>' + description + '</p>' : '')
-    + '<div class="studio-delivery-actions">' + (track==='service'?serviceActions:galleryActions) + '</div></div>'
-    + art + '<span class="sr-only" role="status"></span></header>';
+function serviceChallengeHero() {
+  return '<header class="studio-delivery-hero" data-shiji="deploy"><div><h1>学习记录服务</h1>'
+    + '<p class="studio-filter-subtitle">任务名筛选挑战</p><div class="studio-delivery-actions">'
+    + '<a class="studio-gold-action" href="assets/studio-study-service.zip" download="拾迹学习记录服务.zip">'
+    + icon('download') + '下载项目 ZIP</a><button class="studio-gold-action studio-quiet-action" type="button" data-studio-service-jump="challenge">'
+    + icon('code') + '对照 HTTP 响应</button></div></div>'
+    + '<picture><source media="(max-width:660px)" srcset="assets/studio-service-filter-shiji-mobile.webp" width="590" height="497">'
+    + '<img src="assets/studio-service-filter-shiji.webp" alt="" width="1280" height="674" fetchpriority="high"></picture>'
+    + '<span class="sr-only" role="status"></span></header>';
 }
 
 function drillItem(drill, index, active, state) {
@@ -132,6 +116,8 @@ function typingLayout(state) {
 }
 
 export function computerStudioPage(mode = 'typing', track, token) {
+  if (mode === 'project' && !track) return projectGallery();
+  if (mode === 'project' && track === 'image-tool') return imageResizePage();
   if (mode === 'project' && track === 'sensor') return sensorProjectPage(token);
   if (mode === 'project' && track === 'compiler') return compilerProjectPage(token);
   if ((mode !== 'typing' && mode !== 'project') || (track && (mode !== 'project' || !['browser','service'].includes(track)))) {
@@ -146,8 +132,8 @@ export function computerStudioPage(mode = 'typing', track, token) {
   return '<div class="page computer-studio" data-computer-studio="' + mode + '"'
     + (track ? ' data-studio-track="' + track + '"' : '')
     + (challengeFirst ? ' data-studio-service-filter' : '') + '>'
-    + (training ? typingHero() + typingLayout(state) : (browser ? browserBoardHero() : projectHero(track, challengeFirst))
-      + projectIndex(track,{ gallery: !track })
+    + (training ? typingHero() + typingLayout(state) : (browser ? browserBoardHero() : challengeFirst ? serviceChallengeHero() : studyServiceHero())
+      + projectIndex(track)
       + (service ? studyServiceProject({challengeFirst}) : browser ? browserBoardLayout(state) : '')) + '</div>';
 }
 
@@ -306,14 +292,6 @@ function mountTyping(root, initial, signal) {
   switchDrill(current, false);
 }
 
-function mountProjectGallery(root, signal) {
-  const heading = root.querySelector('#studio-independent-projects');
-  root.querySelector('[data-studio-start-independent]').addEventListener('click', () => {
-    heading.scrollIntoView({block:'start'});
-    heading.focus({preventScroll:true});
-  }, {signal});
-}
-
 export function mountComputerStudio(root) {
   if (!root) return () => {};
   if (root.dataset.studioTrack === 'sensor') return mountSensorProject(root);
@@ -323,7 +301,8 @@ export function mountComputerStudio(root) {
     return () => controller.abort();
   }
   const controller = new AbortController();
-  if (root.dataset.studioTrack === 'service') mountStudyServiceProject(root, controller.signal);
+  if (root.dataset.studioTrack === 'image-tool') mountImageResize(root, controller.signal);
+  else if (root.dataset.studioTrack === 'service') mountStudyServiceProject(root, controller.signal);
   else if (root.dataset.studioTrack === 'browser') mountBrowserBoard(root, readState(), {signal:controller.signal,saveState,onComplete:()=>reaction(root,true)});
   else if (root.dataset.computerStudio === 'project') mountProjectGallery(root, controller.signal);
   else mountTyping(root, readState(), controller.signal);

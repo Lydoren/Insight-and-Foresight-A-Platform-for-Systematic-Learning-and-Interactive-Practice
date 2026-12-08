@@ -37,6 +37,7 @@ const sectionLinks = {
     ['学习记录服务', '#/computer-studio/project/service', 'practice'],
     ['传感器采集', '#/computer-studio/project/sensor', 'lab'],
     ['表达式编译器实作', '#/computer-studio/project/compiler', 'code'],
+    ['图片尺寸工具', '#/computer-studio/project/image-tool', 'image-resize', '#/project/image-tool'],
   ],
   research: [
     ['复现实验目录', researchHref, 'lab'], ['可用性复测', '#/usability-lab', 'research'],

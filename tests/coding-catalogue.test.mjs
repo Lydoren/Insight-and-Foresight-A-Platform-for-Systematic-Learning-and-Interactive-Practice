@@ -43,10 +43,12 @@ test('目录从真实任务读取名称、章、语言、原始编辑地址与�
 });
 
 test('图形、数据、硬件和软件任务按真实主题归类，学习阶段独立',()=>{
-  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[52,5,10,6,15,9,7]);
-  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[52,6,17,18,11]);
+  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[53,5,10,7,15,9,7]);
+  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[53,6,17,18,12]);
   assert.deepEqual(ids(findCodingCatalogueEntries({topic:'graphics'})),
-    ['affine-transform-replay','camera-grid-projection','near-plane-clip','depth-buffer-replay','diffuse-lighting','raster-coverage-audit']);
+    ['affine-transform-replay','camera-grid-projection','near-plane-clip','depth-buffer-replay','diffuse-lighting','raster-coverage-audit','filter-reference-audit']);
+  assert.equal(entryById('filter-reference-audit').module.id,'graphics');
+  assert.equal(entryById('filter-reference-audit').stage,'research');
   assert.equal(entryById('near-plane-clip').module.id,'graphics');
   assert.equal(entryById('sensor-log-audit').topic,'systems');
   assert.equal(entryById('sensor-log-audit').module.id,'embedded');

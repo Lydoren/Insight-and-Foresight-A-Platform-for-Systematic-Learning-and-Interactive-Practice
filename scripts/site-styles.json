@@ -60,6 +60,7 @@
   "src/styles/traversal-comparison.css",
   "src/styles/computer-studio.css",
   "src/styles/studio-service-challenge.css",
+  "src/styles/study-service-handoff.css",
   "src/styles/sensor-project.css",
   "src/styles/compiler-project.css",
   "src/styles/visual-experiment-series.css",
@@ -74,6 +75,7 @@
   "src/styles/elimination-workbench.css",
   "src/styles/near-clipping.css",
   "src/styles/bounded-buffer.css",
+  "src/styles/stack-queue.css",
   "src/styles/terminal-files.css",
   "src/styles/computer.css",
   "src/styles/computer-scope.css",
@@ -90,5 +92,6 @@
   "src/styles/usability-lab.css",
   "src/styles/prerequisite-network.css",
   "src/styles/graph-atlas.css",
-  "src/styles/lab-workspace.css"
+  "src/styles/lab-workspace.css",
+  "src/styles/project-workspaces.css"
 ]

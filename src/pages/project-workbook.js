@@ -154,6 +154,7 @@ export function renderProjectWorkbook(id, { surveyTable, surveyStats }) {
   const featuredProject = computerProjectIds.has(id);
   const startLabel = step === 0 && !workflowValue(record, 'goal').trim() ? '开始写需求' : '继续填写';
   const start = featuredProject ? button('project-focus', icon('notes') + startLabel, 'pw-hero-start', 'data-project-start aria-controls="pw-current-editor"') : '';
+  const interactive = id === 'image-tool' ? link('#/computer-studio/project/image-tool', icon('play') + '打开图片尺寸工具', 'pw-hero-start') : '';
   const old = Object.entries(record.notes || {}).filter(([key, value]) => /^\d+$/.test(key) && value?.trim());
   const legacy = old.length ? '<details class="pw-legacy"><summary>原阶段记录 · ' + old.length + ' 项</summary>'
     + old.map(([key, value]) => '<section><h3>' + esc(project.steps[Number(key)] || '原记录') + '</h3><p>'
@@ -165,7 +166,7 @@ export function renderProjectWorkbook(id, { surveyTable, surveyStats }) {
     : '';
   return '<div class="page wide projects-v4 project-workbook-v4 pw-workspace" data-project-workbook="' + id + '"'
     + (featuredProject ? ' data-studio-independent' : '') + '>'
-    + '<header class="pw-heading"><div><h1>' + esc(project.title) + '</h1><p>' + esc(brief.deliverable) + '</p>' + start + '</div>'
+    + '<header class="pw-heading"><div><h1>' + esc(project.title) + '</h1><p>' + esc(brief.deliverable) + '</p>' + interactive + start + '</div>'
     + '<div class="pw-art' + (id === 'learning-web' ? ' pw-art-wide' : '') + '" aria-hidden="true">' + art + '</div></header>'
     + renderStageNav(id, step, status) + '<div class="pw-layout"><div class="pw-main"><article class="pw-editor" id="pw-current-editor">'
     + '<header>' + icon(stageIcons[step]) + '<div><h2 tabindex="-1">' + stage.title + '</h2><p>' + esc(project.steps[step]) + '</p></div></header>'

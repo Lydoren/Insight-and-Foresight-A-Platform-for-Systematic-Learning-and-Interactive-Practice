@@ -6,7 +6,7 @@ import {
 } from '../src/content/computer-visual-data.js';
 
 const spatial = ['affine2D','spatial-computing','vector','matrix','nearClipping','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'];
-const research = ['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','residualMonitor','intervalCoverage','pca','trainingImputer','bootstrap','confidence','priorShift','usability-lab'];
+const research = ['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','imageConvolution','groupedValidation','residualMonitor','intervalCoverage','pca','trainingImputer','bootstrap','confidence','priorShift','usability-lab'];
 const ids = entries => entries.map(({id})=>id);
 
 test('空间与科研专题按学习动作组织，保留每个实验原有分类和锚点', () => {
@@ -60,11 +60,13 @@ test('实验代码链接指向实际题目，筛选与专题、搜索可共同�
     ['spatial-computing','#/code/camera-grid-projection'],['nearClipping','#/code/near-plane-clip'],
     ['triangleRaster','#/code/raster-coverage-audit'],
     ['depthBuffer','#/code/depth-buffer-replay'],['diffuseLighting','#/code/diffuse-lighting'],
+    ['imageConvolution','#/code/filter-reference-audit'],
   ]);
   assert.deepEqual(matching('research',''),[
     ['searchBenchmark','#/code/paired-timing'],['thresholdEvaluation','#/code/ticket-threshold-audit'],
     ['replicaRead','#/code/replica-read-replay'],
     ['depthBuffer','#/code/depth-buffer-replay'],
+    ['imageConvolution','#/code/filter-reference-audit'],
     ['groupedValidation','#/code/group-split-audit'],
     ['residualMonitor','#/code/delayed-label-monitor'],
     ['pca','#/code/sensor-pca-reconstruction'],['usability-lab','#/code/paired-timing'],

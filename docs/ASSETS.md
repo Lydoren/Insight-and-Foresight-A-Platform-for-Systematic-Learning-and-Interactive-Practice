@@ -85,7 +85,8 @@
 | studio-task-board.html | 7,387 | 浏览器任务看板的可编辑模板，含标题搜索、状态筛选与本地记录 |
 | studio-board-mascot.jpg / studio-board-mascot-mobile.jpg | 55,350 / 50,535 | 拾迹用清单检查项目，裁自本轮看板桌面和手机参考图 |
 | sensor-capture/sensor-capture.ino | 816 | 传感器记录实作的 Uno Rev3 可编辑采集示例 |
-| studio-delivery-observatory.webp / studio-delivery-observatory-mobile.webp | 41,388 / 26,130 | 项目开发页的终端、导线与存储设备，角色使用独立贴纸，来自 ImageGen 图版 |
+| studio-independent-hero*.webp / studio-project-card-*.webp | 7 张 | 从项目总览的 ImageGen 桌面及手机参考图提取的拾迹插画与实作封面 |
+| studio-resize-hero*.webp / studio-resize-lake.webp / studio-resize-tower.webp | 4 张 | 图片尺寸工具的参考图插画与原创横竖样例 |
 | studio-study-service.zip | 82,542 | 可解压编辑的本机学习记录服务，含教学前端、接口、基础测试、独立扩展验收与启动说明 |
 | studio-service-filter-shiji.webp / studio-service-filter-shiji-mobile.webp | 123,600 / 62,084 | 任务名筛选挑战的桌面和手机首图，1280 × 674 / 590 × 497，拾迹用放大镜查阅任务卡片，原图在 `准备/拾迹第一次独立交付/图稿/` |
 | study-cli/ | 四个练习文件 | 命令行程序课程的程序、样例数据、测试和运行说明 |

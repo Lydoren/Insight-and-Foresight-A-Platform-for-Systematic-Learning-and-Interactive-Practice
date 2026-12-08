@@ -19,6 +19,7 @@ import { pipelinePracticePage } from '../labs/pipeline-practice-ui.js';
 import { eliminationPage } from '../labs/elimination-workbench-ui.js';
 import { nearClipPage } from '../labs/near-clipping-ui.js';
 import { boundedBufferPage } from '../labs/bounded-buffer-ui.js';
+import { stackQueuePage } from '../labs/stack-queue-ui.js';
 import { terminalFilesPage } from '../labs/terminal-files-ui.js';
 import { cpuSchedulingPage } from '../labs/cpu-scheduling-ui.js';
 import { compilerTracePage } from '../labs/compiler-trace-ui.js';
@@ -89,6 +90,7 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false, l
   if (view.lab==='gaussianElimination') return eliminationPage(back,relatedChapters(view.lab));
   if (view.lab==='nearClipping') return nearClipPage(back,relatedChapters(view.lab),seriesBack);
   if (view.lab==='boundedBuffer') return boundedBufferPage(back,relatedChapters(view.lab),seriesBack);
+  if (view.lab==='stack') return stackQueuePage(back,relatedChapters(view.lab));
   if (view.lab==='terminalFiles') return terminalFilesPage(back,relatedChapters(view.lab));
   if (view.lab==='virtualMemoryTrace') return virtualMemoryPage(back + seriesBack,relatedChapters(view.lab));
   if (view.lab==='compilerTrace') return compilerTracePage(back + seriesBack,relatedChapters(view.lab));

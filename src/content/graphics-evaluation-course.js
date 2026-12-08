@@ -154,6 +154,7 @@ export const graphicsEvaluationCourse = {
       ],
       mistake: '只提交报告截图，读者无法重建像素计数、输入条件或测量过程。',
       transfer: '提交一份含三种共享边规则、两种边长的实验表和代码。邀请同伴选一行从头复跑，再记录任何差异与其条件。',
+      materials: [{ label: '继续复验滤波后的边框与内部灰度', href: '#/learn/cs-image-verification/cs-image-verification-partitioned-error' }],
       questions: [
         question('同伴的覆盖图看上去相同，怎样核对是否存在重复绘制？',
           ['只比较 JPEG 文件大小', '检查报告配色', '核对每格归属次数并重算重复覆盖', '比较显示器尺寸'], 2,

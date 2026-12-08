@@ -52,7 +52,11 @@ test('用同一组回放数据核对跨副本版本回退和等待，原系统�
   const research = steps.find(step => step.id === 'research');
   assert.equal(advanced.action[1], '#/experiments/deadlockBench');
   assert.equal(research.action[1], '#/code/audit-repeatability');
-  assert.deepEqual(advanced.resources.map(([,href]) => href), [lessonHref(readChapterId),labHref(readChapterId)]);
+  assert.deepEqual(advanced.resources.map(([,href]) => href), [
+    '#/learn/cs-concurrent/cs-concurrent-bounded-buffer',
+    '#/experiments/boundedBuffer/from/n-cs-concurrent-bounded-buffer',
+    '#/code/bounded-buffer-wakeup', lessonHref(readChapterId), labHref(readChapterId),
+  ]);
   assert.deepEqual(research.resources.map(([,href]) => href),
     [lessonHref(replayChapterId),labHref(replayChapterId),'#/code/replica-read-replay']);
 });

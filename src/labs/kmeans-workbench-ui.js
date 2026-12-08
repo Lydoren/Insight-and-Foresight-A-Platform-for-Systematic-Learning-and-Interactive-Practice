@@ -1,5 +1,5 @@
 import { esc, icon, link } from '../components/ui.js';
-import { downloadText } from '../core/storage.js';
+import { downloadText } from '../core/download.js';
 import { compareKmeansStarts, encodeKmeansConfig, kmeansDatasets, kmeansTrace } from '../tools/kmeans-trace.js';
 import { kmeansCodingHref } from '../tools/coding-lab-bridge.js';
 import { bindPlayback } from './playback.js';

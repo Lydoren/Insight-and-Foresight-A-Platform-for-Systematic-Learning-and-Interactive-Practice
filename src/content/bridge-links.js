@@ -106,6 +106,13 @@ export function connectCurriculumBridges(state) {
     edges.push({ from, to, type, explanation });
   }
   const applications = [
+    ['n-cs-io-systems-interrupt-to-ready', 'n-cs-embedded-interrupts-and-polling', '用设备完成、唤醒和恢复运行的时间线比较轮询和中断，再把驱动通知与应用得到读数分开。'],
+    ['n-cs-io-systems-dma-and-durable-completion', 'n-cs-file-systems-cache-and-flush', '用 DMA 完成与持久化确认的区别检查写入途中的中断，并在重启后验证实际文件版本。'],
+    ['n-cs-amortized-structures-benchmark-worst-and-total', 'n-cs-research-methods-measurement', '将扩容的累计搬运和最慢一次分开，再为同一输入设计操作量和配对计时。'],
+    ['n-cs-embedded-interfaces-signal-contract', 'n-physics-transmission-lines-sensor-cable-check', '区分传输一帧所需时间与线缆传播时间，再用两端读数检查接线与端接。'],
+    ['n-cs-embedded-interfaces-timeouts-and-buffer', 'n-cs-file-systems-cache-and-flush', '从采集队列的保留与丢弃接到写盘和中断恢复，分别核对采到了什么、有没有可靠保存。'],
+    ['n-cs-api-delivery-retries', 'n-cs-progressive-apps-synchronize-drafts', '离线队列恢复后复用同一请求标识，并用服务回执判断记录是否已经保存。'],
+    ['n-cs-research-methods-measurement', 'n-cs-hci-evaluation-paired-retest', '将配对比较用于界面复测，记录任务顺序和练习效应，并保留单次结果。'],
     ['n-cs-machine-numbers-carry-and-overflow', 'n-cs-architecture-3', '用四位加法区分 C 与 V，再看算术逻辑单元如何写回指定字长的结果。'],
     ['n-cs-machine-numbers-fixed-point', 'n-cs-floating-point-finite-representation', '对照定点的固定间隔和浮点随尺度变化的间隔，用相同的中点规则核对两种舍入。'],
     ['n-cs-machine-numbers-sensor-record-case', 'n-cs-embedded-adc-and-sampling', '先确定采样记录的字长、单位和符号解释，再分别比较模拟输入量化与记录存储。'],
@@ -128,7 +135,7 @@ export function connectCurriculumBridges(state) {
     ['n-cs-cli-project-regression', 'k-testing-cases', '把命令行工具的阈值边界转成独立测试，之后迁移到同样有输入条件的网页功能。'],
     [concept('math-real-analysis', 5), concept('math-fourier', 2), '用逐点与一致收敛的区别复核方波重构：跳点附近的超调不能由平均误差下降直接排除。'],
     [concept('physics-statistical', 4), concept('physics-continuum', 0), '比较微观能量涨落与宏观平均的观察尺度；当前连续方程采用已知材料参数，不要求先由配分函数推导它们。'],
-    [concept('cs-hci', 2), concept('cs-graphics', 5), '把选中可见表面的结果表达为明确反馈，并分别核验几何命中和键盘操作能否完成同一选择任务。'],
+    [concept('cs-hci', 2), 'n-cs-graphics-diffuse-lighting', '把选中可见表面的结果表达为明确反馈，并分别核验几何命中和键盘操作能否完成同一选择任务。'],
     [concept('math-measure', -1), concept('data-statistical-models', 2), '用密度积分总量为一核查连续先验的归一化；离散二元试验的似然仍可直接按概率质量计算。'],
     [concept('math-local-approximation', 2), concept('math-numerical', 0), '把局部近似的余项界用于选择计算步长，区分截断误差与有限精度舍入。'],
     [concept('math-local-approximation', 4), concept('data-measurement-error', 1), '用线性组合的方差公式解释重复平均，同时保留独立误差与共同偏差的区别。'],

@@ -63,7 +63,7 @@ test('cache index and offset reconstruct the original address for all selectable
 test('computing showcase exposes only computing and selected related workspaces with proof-linked routes',()=>{
   const demos=availableComputerExperiments();
   assert.equal(new Set(demos.map(item=>item.id)).size,demos.length);
-  assert.deepEqual(new Set(demos.slice(1).map(item=>item.id)),computerLabIds);
+  assert.deepEqual(new Set(demos.map(item=>item.id)),new Set([...computerLabIds,'spatial-computing','usability-lab']));
   assert.deepEqual(demos.filter(item=>labDefinitions[item.id]?.subject==='cs').map(item=>item.id).sort(),
     Object.keys(labDefinitions).filter(id=>labDefinitions[id].subject==='cs').sort());
   assert.ok(!demos.some(item=>['pendulum','pistonProcesses','filmInterference'].includes(item.id)));
@@ -74,8 +74,8 @@ test('computing showcase exposes only computing and selected related workspaces 
     assert.ok(topics.has(demo.topic));
     assert.ok(nodeIds.has(demo.concept),demo.id);
     assert.ok(computerKnowledgeIds.has(demo.concept),demo.id);
-    assert.equal(demo.observation,demo.id==='spatial-computing'
-      ? '#/spatial-computing' : '#/experiments/'+demo.id+'/from/'+demo.concept);
+    assert.equal(demo.observation,computerLabIds.has(demo.id)
+      ? '#/experiments/'+demo.id+'/from/'+demo.concept : '#/'+demo.id);
     assert.ok(demo.chapter.startsWith('#/learn/'));
     const courseId=demo.chapter.split('/')[2];
     assert.ok(computerCurriculumCourseIds.has(courseId),demo.id);

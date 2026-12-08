@@ -91,11 +91,11 @@ test('衔接课和进阶课的先修、章节、图谱边与练习使用同一�
   const added = [...bridgeCourses, ...advanced];
   assert.equal(new Set(added.map(course => course.id)).size, 25);
   const chapterTotal = added.reduce((count, course) => count + course.chapters.length, 0);
-  assert.equal(chapterTotal, 151);
+  assert.equal(chapterTotal, 152);
   const selectedQuestions = questions.filter(question => !/^(q-revision|q-topic)-/.test(question.id) && added.some(course => course.id === question.courseId));
-  assert.equal(selectedQuestions.length, 311);
+  assert.equal(selectedQuestions.length, 314);
   const exerciseCounts = {
-    'cs-graphics-homogeneous-transforms': 4,
+    'cs-graphics-homogeneous-transforms': 4, 'cs-graphics-near-clipping': 3,
     'cs-graphics-depth-and-color': 4, 'cs-graphics-diffuse-lighting': 3, 'cs-graphics-exhibit-visibility-case': 3,
     'cs-embedded-greenhouse-logger-case': 5,
   };

@@ -1,3 +1,5 @@
+import { astarTrace, readAstarInput } from '../labs/astar-reopening.js';
+
 export const traceModes = {
   search: { title:'查找首个位置', label:'有序数组', extraLabel:'目标值', example:['1, 3, 3, 5, 8, 9','3'], course:'cs-algorithms', chapter:'binary-search', names:['顺序查找','二分找左边界'] },
   sort: { title:'稳定排序', label:'待排序数组', example:['6, 3, 3, 1, 7, 4',''], course:'cs-algorithms', chapter:'algorithms-sort',
@@ -8,6 +10,9 @@ export const traceModes = {
     course:'cs-algorithm-design', chapter:'cs-algorithm-design-knapsack-table',
     companionChapters:['cs-algorithm-design-enumeration-baseline','cs-algorithm-design-rolling-capacity','cs-algorithm-design-verify-and-report'],
     names:['枚举选法','动态规划']},
+  astar: { title:'A* 寻路：重新展开结点', label:'校园地图', extraLabel:'B 的余程估计 h(B)', example:['campus','4'],
+    course:'cs-ai-foundations', chapter:'cs-ai-foundations-heuristic-search',
+    companionChapters:['cs-ai-foundations-state-space'], names:['永久关闭','允许重开'] },
 };
 export const traceNodes=['A','B','C','D','E'];
 
@@ -23,6 +28,7 @@ function integer(source,min,max) {
 }
 export function readTraceInput(mode, input, extra='') {
   if(!Object.hasOwn(traceModes,mode)) throw new RangeError('请选择一种算法。');
+  if(mode==='astar') return readAstarInput(input,extra);
   const parts=tokens(input);
   if(mode==='path') {
     if(!parts.length||parts.length>10) throw new RangeError('请输入 1 至 10 条边，例如 A-B:5。');
@@ -213,7 +219,7 @@ function knapsackTrace({items,capacity}, dynamic) {
 }
 
 export function algorithmTraces(mode, input) {
-  const run={search:searchTrace,sort:sortTrace,path:pathTrace,knapsack:knapsackTrace}[mode];
+  const run={search:searchTrace,sort:sortTrace,path:pathTrace,knapsack:knapsackTrace,astar:astarTrace}[mode];
   if(typeof run!=='function'||!Object.hasOwn(traceModes,mode))throw new RangeError('未知算法实验');
   return [run(input,false),run(input,true)];
 }

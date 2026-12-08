@@ -1,20 +1,6 @@
 import { nativeCodingStarters } from './native-coding-exercises.js';
-
-const links = (course, chapter, concept, related = {}) => ({
-  lesson: '#/learn/' + course + '/' + chapter,
-  graph: '#/map/node/' + concept,
-  ...related,
-});
-
-const starters = (js, python) => ({
-  javascript: ['function solve(input) {', '  ' + js, '  // 在这里实现处理逻辑。', '  return null;', '}', ''].join('\n'),
-  python: ['def solve(input):', '    ' + python, '    # 在这里实现处理逻辑。', '    return None', ''].join('\n'),
-});
-
-const withNativeStarters = (id, js, python) => ({ ...starters(js, python), ...nativeCodingStarters[id] });
-
-const example = (label, input, expected) => ({ label, input, expected, example: true });
-const check = (label, input, expected) => ({ label, input, expected, example: false });
+import { check, example, links, starters, withNativeStarters } from './coding-exercise-definition.js';
+import { studyServiceCodingExercises } from './coding-study-service.js';
 const clusterInput = (seedIds, ...coordinates) => ({
   points: coordinates.map(([id, x, y]) => ({ id, x, y })),
   seedIds,
@@ -82,6 +68,12 @@ const eliminationExample = [[10,1000,1000],[1000,1000,2000]];
 const eliminationLargeFactor = [[1,24000,1],[24000,24000,24000]];
 const eliminationInput = (rows, strategy = 'first', digits = 2) => ({ rows, strategy, digits });
 const eliminationAnswer = (status, swaps = 0, solution = [], residual = []) => ({ status, solution, residual, swaps });
+const bufferInput = (capacity, initial, mode, schedule) => ({ capacity, initial, mode, schedule });
+const bufferAnswer = (buffer, phases, { consumed = [], faults = [], owner = -1 } = {}) => ({
+  buffer, consumed, faults, owner, phases,
+});
+const emptyBufferSchedule = [0,0,1,1,2,2,2,0,0,0,1,1,1];
+const fullBufferSchedule = [2,2,3,3,0,0,0,2,2,2,3,3,3];
 const savedReport = (visible, recovered, ready = false, acknowledged = false) =>
   ({ visible, recovered, ready, acknowledged });
 const fifoTrace = [0, 1, 2, 3, 0, 1, 4, 0, 1, 2, 3, 4];
@@ -121,6 +113,7 @@ const repeatability = (consistentSeeds, conflictingSeeds, needsRepeatSeeds) => (
 const cameraGridInput = (mode, vertices, view = {}) => ({
   view: { mode, width: 420, height: 300, focalLength: 420, distance: 6, ...view }, vertices,
 });
+const clippedTriangle = (vertices, screen, triangles = []) => ({ vertices, screen, triangles });
 const depthInput = (width, height, rule, ...fragments) => ({ width, height, rule, fragments });
 const depthFragment = (x, y, id, n, d) => ({ x, y, id, depth: [n, d] });
 const depthPixel = (id, n, d) => ({ id, depth: n === null ? null : [n, d] });
@@ -1167,6 +1160,69 @@ export const codingExercises = [
     ],
   },
   {
+    id: 'bounded-buffer-wakeup',
+    title: '复算缓冲区的等待与唤醒',
+    level: 'systems',
+    summary: '逐步推进生产者和消费者，核对持锁、通知、醒后重检与空取或满写。',
+    task: '为有界缓冲区编写调度复算函数。按时间表推进两个消费者和两个生产者，比较醒后用 while 重检与用 if 只初检的结果。',
+    input: '对象含 capacity、initial、mode、schedule。capacity 是 1 到 4 的整数。initial 按队首到队尾给出 0 到 20 的整数，长度不超过容量。mode 为 while 或 if。schedule 有 0 到 26 个整数，0、1 表示消费者 A、B，2、3 表示生产者 P、Q。',
+    output: '返回 {buffer, consumed, faults, owner, phases}。buffer 按队首到队尾排列。consumed 按发生次序记录 [线程编号, 取出的值]。faults 按发生次序记录 [从 1 起的调度步号, 线程编号]。owner 是持锁线程编号，锁空时为 −1。phases 按 A、B、P、Q 排列，保存四个阶段编号。',
+    constraints: [
+      '阶段 0 表示待锁，1 表示持锁初检，2 表示条件睡眠，3 表示已通知待重获锁，4 表示醒后持锁，5 表示本次操作结束待释放。起初四个线程均在阶段 0，锁空。',
+      '每个调度步只推进所选线程。阶段 0 或 3 只有在锁空时才能获得锁，并分别进入 1 或 4。阶段 2 无动作。阶段 5 释放锁并回到 0。',
+      '消费者需要队列非空，生产者需要还有空位。阶段 1 初检，阶段 4 选择 while 时重检。条件不成立就释放锁并进入阶段 2。选择 if 时，阶段 4 直接尝试操作，条件不成立就记录错误，保留队列和锁并进入阶段 5。',
+      '成功取值移出队首。成功写值追加到队尾。首个新值取初始最大值加 1，初始队列为空时从 1 开始，每次成功写入后加 1。任一操作成功后，把对侧所有阶段 2 的线程移到阶段 3，当前线程进入阶段 5 并继续持锁。',
+    ],
+    pseudocode: [
+      '复制初始队列，初始化锁、阶段、下一个生产值以及两个记录数组。',
+      '逐步读取线程编号，只按当前阶段执行一次。先处理取锁、睡眠和释放三个分支。',
+      '进入持锁操作时，先据队列长度判断能否继续。选择继续等待、记录错误或完成操作。',
+      '成功操作后只通知对侧睡眠线程。遍历完时间表，直接返回最后一步的状态，可以仍有线程持锁。',
+    ],
+    hints: [
+      '获锁和操作是两个调度步，通知和重获锁也是两件事。',
+      '写入或取出成功时可能同时通知两人。拿到锁更早的线程可能先消耗空位或数据。',
+      '无动作的调度仍有步号。空取或满写记录错误后仍等下一次被选中才释放锁。',
+    ],
+    links: links('cs-concurrent', 'cs-concurrent-bounded-buffer', 'n-cs-concurrent-bounded-buffer', {
+      lab: '#/experiments/boundedBuffer',
+    }),
+    starters: withNativeStarters('bounded-buffer-wakeup', 'const { capacity, initial, mode, schedule } = input;',
+      'capacity, initial, mode, schedule = input["capacity"], input["initial"], input["mode"], input["schedule"]'),
+    cases: [
+      example('两个消费者被唤醒，后来者发现队列又空了', bufferInput(1, [], 'while', emptyBufferSchedule),
+        bufferAnswer([], [0,2,0,0], { consumed: [[0,1]] })),
+      example('相同空队列调度改用 if，记录一次空取', bufferInput(1, [], 'if', emptyBufferSchedule),
+        bufferAnswer([], [0,0,0,0], { consumed: [[0,1]], faults: [[12,1]] })),
+      example('两个生产者被唤醒，后来者发现队列又满了', bufferInput(1, [7], 'while', fullBufferSchedule),
+        bufferAnswer([8], [0,0,0,2], { consumed: [[0,7]] })),
+      example('相同满队列调度改用 if，记录一次满写', bufferInput(1, [7], 'if', fullBufferSchedule),
+        bufferAnswer([8], [0,0,0,0], { consumed: [[0,7]], faults: [[12,3]] })),
+      check('没有调度时保留全部初始值', bufferInput(4, [0,20,0,20], 'while', []),
+        bufferAnswer([0,20,0,20], [0,0,0,0])),
+      check('另一线程尝试获锁时不能推进', bufferInput(2, [], 'if', [2,0]),
+        bufferAnswer([], [0,0,1,0], { owner: 2 })),
+      check('写入完成后还持有锁', bufferInput(3, [], 'while', [2,2]),
+        bufferAnswer([1], [0,0,5,0], { owner: 2 })),
+      check('生产者通知了两个消费者，但暂未释放锁', bufferInput(1, [], 'while', [0,0,1,1,2,2]),
+        bufferAnswer([1], [3,3,5,0], { owner: 2 })),
+      check('醒来的消费者刚重获锁，还未取值', bufferInput(1, [], 'while', [0,0,2,2,2,0]),
+        bufferAnswer([1], [4,0,0,0], { owner: 0 })),
+      check('睡眠中的线程被选中时不推进', bufferInput(1, [], 'while', [0,0,0,3,0]),
+        bufferAnswer([], [2,0,0,1], { owner: 3 })),
+      check('保留重复值，并按先进先出顺序取值', bufferInput(4, [4,0,4], 'while', [1,0,1,1,0,0,0]),
+        bufferAnswer([4], [0,0,0,0], { consumed: [[1,4],[0,0]] })),
+      check('新值在初始最大值之后递增', bufferInput(3, [20,0], 'while', [3,3,3,1,1,1,2,2]),
+        bufferAnswer([0,21,22], [0,0,5,0], { owner: 2, consumed: [[1,20]] })),
+      check('在 26 步内重现两次空取', bufferInput(1, [], 'if', [...emptyBufferSchedule,...emptyBufferSchedule]),
+        bufferAnswer([], [0,0,0,0], { consumed: [[0,1],[0,2]], faults: [[12,1],[25,1]] })),
+      check('发生错误的线程仍持锁，其他线程只能等待', bufferInput(1, [], 'if', [...emptyBufferSchedule.slice(0,-1),2]),
+        bufferAnswer([], [0,5,0,0], { owner: 1, consumed: [[0,1]], faults: [[12,1]] })),
+      check('被唤醒后仍有数据，可以成功取值', bufferInput(1, [], 'if', [1,1,3,3,3,1,1,1]),
+        bufferAnswer([], [0,0,0,0], { consumed: [[1,1]] })),
+    ],
+  },
+  {
     id: 'expression-stack-machine',
     title: '执行表达式栈指令',
     level: 'systems',
@@ -1902,6 +1958,67 @@ export const codingExercises = [
     ],
   },
   {
+    id: 'near-plane-clip',
+    title: '裁剪跨越近面的三角形',
+    level: 'algorithms',
+    summary: '沿边求与近面的交点，保留精确坐标，再投影并拆成可光栅化的三角形。',
+    task: '相机前的一块三角面跨过了近裁剪面。编写函数，沿三条边找交点，保留深度满足 z ≥ near 的点，再算它们的投影坐标。沿输出多边形的边序生成三角形供下一阶段使用。',
+    input: '对象含 near 和 vertices。near 是 1 到 6 的整数。vertices 依次保存 A、B、C 三个相机坐标点，每点为 [x,y,z]。x、y 为 −12 到 12 的整数，z 为 −8 到 16 的整数。',
+    output: '返回 {vertices, screen, triangles}。vertices 是裁剪后的三维顶点，每项为 [x1000,y1000,z1000]。screen 与其逐点对应，保存 [xOverZ1000,yOverZ1000]。triangles 每项使用三个从 0 起的顶点索引。',
+    constraints: [
+      '按 A→B、B→C、C→A 检查各边。仅当一端 z < near、另一端 z > near 时，先加入交点。再判断边终点，z ≥ near 的终点加入。恰好在近面上的顶点按终点规则处理。',
+      '按精确三维坐标去重，保留每点第一次出现的位置。即使不同三维顶点投影在同一处，也保留这些三维点。',
+      '三维坐标和投影都在最后转换成整数千分单位。乘以 1000 后按最近整数取整，正负半格都远离零。投影用精确 x/z 和 y/z。',
+      '原始三个点共线，或裁剪后少于三个点时，triangles 为空。其余情况以输出的第一点为扇形顶点，按顺序生成 [0,1,2]，四边形还会生成 [0,2,3]。',
+    ],
+    pseudocode: [
+      '对每条严格跨面的边计算 t=(near−zA)/(zB−zA)，再算 A+t(B−A)。把交点保存为有理坐标。',
+      '按交点、保留终点的次序追加，优先比较精确三维坐标。可用分子交叉相乘核对两分数是否相同。',
+      '用裁剪后各点的精确坐标直接计算投影。直到构造输出时，再分别舍入三维坐标与投影。',
+      '用原始三维边向量 (B−A) 和 (C−A) 的叉积判断是否共线。满足分片条件时，连接第 0 点和每对相邻的后续顶点。',
+    ],
+    hints: [
+      '保持各精确点的分母为正。若三个分量用同一个分母，算 x/z 时可直接用两个分子相除。',
+      '用顶点 0 开始枚举原边，遇到保留的边终点才追加。因此三个点全在保留侧时，输出顺序是 B、C、A。',
+      '把符号与绝对值分开处理。若 2 倍余数至少等于分母，将绝对值的整数商加一。',
+    ],
+    links: links('cs-graphics', 'cs-graphics-near-clipping', 'n-cs-graphics-near-clipping', {
+      lab: '#/experiments/nearClipping',
+    }),
+    starters: withNativeStarters('near-plane-clip', 'const { near, vertices } = input;',
+      'near, vertices = input["near"], input["vertices"]'),
+    cases: [
+      example('一个原顶点低于近面深度，裁出四边形', { near:2, vertices:[[-3,-2,1], [4,-2,6], [-2,4,5]] },
+        clippedTriangle([[-1600,-2000,2000], [4000,-2000,6000], [-2000,4000,5000], [-2750,-500,2000]], [[-800,-1000], [667,-333], [-400,800], [-1375,-250]], [[0,1,2], [0,2,3]])),
+      example('只保留一个原顶点，补出两条边的交点', { near:3, vertices:[[-4,-2,1], [4,-2,2], [0,4,6]] },
+        clippedTriangle([[3000,-500,3000], [0,4000,6000], [-2400,400,3000]], [[1000,-167], [0,667], [-800,133]], [[0,1,2]])),
+      example('三个原顶点都在保留侧，沿边从终点 B 写起', { near:1, vertices:[[-3,1,3], [3,0,5], [0,4,8]] },
+        clippedTriangle([[3000,0,5000], [0,4000,8000], [-3000,1000,3000]], [[600,0], [0,500], [-1000,333]], [[0,1,2]])),
+      check('三个顶点的深度都小于近面', { near:6, vertices:[[0,0,-8], [4,1,0], [-3,12,5]] },
+        clippedTriangle([], [])),
+      check('三个顶点恰好在近面上', { near:2, vertices:[[0,0,2], [2,0,2], [0,2,2]] },
+        clippedTriangle([[2000,0,2000], [0,2000,2000], [0,0,2000]], [[1000,0], [0,1000], [0,0]], [[0,1,2]])),
+      check('一个顶点在近面上，并保留另一条边的交点', { near:2, vertices:[[0,0,2], [-4,0,1], [0,4,4]] },
+        clippedTriangle([[-2667,1333,2000], [0,4000,4000], [0,0,2000]], [[-1333,667], [0,1000], [0,0]], [[0,1,2]])),
+      check('两个贴面点和一个被裁点只留下线段', { near:2, vertices:[[-6,0,2], [6,0,2], [0,6,-2]] },
+        clippedTriangle([[6000,0,2000], [-6000,0,2000]], [[3000,0], [-3000,0]])),
+      check('只留下一个贴面点', { near:2, vertices:[[-3,3,2], [2,4,1], [1,-4,0]] },
+        clippedTriangle([[-3000,3000,2000]], [[-1500,1500]])),
+      check('重复原顶点只记录第一次', { near:2, vertices:[[0,0,2], [0,0,2], [6,0,3]] },
+        clippedTriangle([[0,0,2000], [6000,0,3000]], [[0,0], [2000,0]])),
+      check('共线输入在两个方向得到同一精确交点', { near:2, vertices:[[-4,-2,1], [0,0,3], [4,2,5]] },
+        clippedTriangle([[-2000,-1000,2000], [0,0,3000], [4000,2000,5000]], [[-1000,-500], [0,0], [800,400]])),
+      check('两点在同一观察射线上仍是不同三维点', { near:2, vertices:[[1,0,2], [2,0,4], [0,0,4]] },
+        clippedTriangle([[2000,0,4000], [0,0,4000], [1000,0,2000]], [[500,0], [0,0], [500,0]], [[0,1,2]])),
+      check('交点先舍入会改变投影最后一位', { near:2, vertices:[[0,0,-1], [3,-1,15], [-3,1,15]] },
+        clippedTriangle([[563,-188,2000], [3000,-1000,15000], [-3000,1000,15000], [-563,188,2000]], [[281,-94], [200,-67], [-200,67], [-281,94]], [[0,1,2], [0,2,3]])),
+      check('投影的正负半格都远离零', { near:2, vertices:[[0,0,1], [1,-1,9], [-1,1,9]] },
+        clippedTriangle([[125,-125,2000], [1000,-1000,9000], [-1000,1000,9000], [-125,125,2000]], [[63,-63], [111,-111], [-111,111], [-63,63]], [[0,1,2], [0,2,3]])),
+      check('边界深度与最大横纵坐标', { near:6, vertices:[[12,-12,-8], [-12,12,16], [12,12,6]] },
+        clippedTriangle([[-2000,2000,6000], [-12000,12000,16000], [12000,12000,6000]], [[-333,333], [-750,750], [2000,2000]], [[0,1,2]])),
+    ],
+  },
+  {
     id: 'depth-buffer-replay',
     title: '逐像素比较深度并决定遮挡',
     level: 'algorithms',
@@ -2283,4 +2400,5 @@ export const codingExercises = [
       }),
     ],
   },
+  ...studyServiceCodingExercises,
 ];

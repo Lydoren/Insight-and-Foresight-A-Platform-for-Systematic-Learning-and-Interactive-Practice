@@ -12,6 +12,7 @@ export const methodsPhysicsCourses = [{
     {
       slug: 'energy-and-delay',
       title: '跟踪电磁波的能量和到达时间',
+      prerequisites: ['n-physics-ac-circuits-series-impedance', 'n-physics-electromagnetism-plane-wave-case'],
       body: [
         '电磁场通过空间输送能量。对横电磁传播，电场和磁场都垂直于前进方向，坡印廷矢量 S=E×H 给出局部的能流密度，单位为 W/m²。能流沿截面法向的分量在截面上积分，得到通过截面的功率。',
         '同轴线中的电、磁场主要在两导体之间，信号沿线路传播。传播速度由线路结构与填充介质决定。要判断何时应用传输线模型，可用最短重要变化时间与单程延迟比较。对快边沿，延迟可能与边沿本身同量级。',

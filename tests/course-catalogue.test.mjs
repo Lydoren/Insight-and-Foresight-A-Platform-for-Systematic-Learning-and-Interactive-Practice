@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { catalogueRuntimeData } from '../scripts/catalogue-runtime-data.mjs';
 import { computerGraphCourses } from '../src/content/computer-roadmap.js';
 import {
   catalogueDirections,chooseCatalogueChapter,courseCatalogueEntries,courseCatalogueHref,
   findCatalogueCourses,readCourseCatalogue,
 } from '../src/tools/course-catalogue.js';
 import { courseCataloguePage } from '../src/pages/course-catalogue.js';
+import { createCatalogueSearchLoader } from '../src/tools/catalogue-search-loader.js';
 
 test('目录使用计算机图谱范围，按先修顺序提供原有章节',()=>{
   assert.deepEqual(new Set(courseCatalogueEntries.map(entry=>entry.course.id)),new Set(computerGraphCourses.map(course=>course.id)));
@@ -68,6 +71,82 @@ test('课程总览地址可还原方向、关键词和分页',()=>{
   }
   const tooLong='课'.repeat(99)+'💻';
   assert.equal(courseCatalogueHref({query:tooLong}),'#/computer/catalogue/all/q/'+encodeURIComponent('课'.repeat(99)));
+});
+
+const runtimeModuleUrl = 'https://example.test/project/assets/site-runtime/catalogue.js';
+
+test('方向检索包按完整课程数据分区，内容摘要和发布字节稳定',()=>{
+  const {searchFiles} = catalogueRuntimeData();
+  const directions = catalogueDirections.slice(1).map(({id})=>id);
+  assert.equal(searchFiles.length,directions.length);
+  for (const [index,direction] of directions.entries()) {
+    const {name,contents} = searchFiles[index];
+    const expected = Object.fromEntries(courseCatalogueEntries.filter(item=>item.direction===direction)
+      .flatMap(({course,chapters})=>chapters.map(({chapter,baseSearch,topics})=>[course.id+'/'+chapter.id,[baseSearch,topics]])));
+    const hash = createHash('sha256').update(contents).digest('hex').slice(0,16);
+    assert.equal(name,'catalogue-search-'+direction+'-'+hash+'.json');
+    assert.deepEqual(JSON.parse(contents.toString()),expected);
+  }
+  assert.deepEqual(catalogueRuntimeData().searchFiles,searchFiles);
+});
+
+test('单方向只拉一个索引，全部方向与并发搜索复用请求并保留完整检索字段',async()=>{
+  const {searchFiles} = catalogueRuntimeData();
+  const files = Object.fromEntries(catalogueDirections.slice(1).map(({id},index)=>[id,searchFiles[index].name]));
+  const entries = courseCatalogueEntries.map(({course,direction,chapters})=>({
+    course,direction,chapters:chapters.map(({chapter})=>({chapter})),
+  }));
+  const inflight = new Map();
+  const prepare = createCatalogueSearchLoader(entries,files,runtimeModuleUrl,url=>{
+    const name = url.pathname.split('/').at(-1);
+    assert.equal(url.href,new URL(name,runtimeModuleUrl).href);
+    assert.equal(inflight.has(name),false);
+    return new Promise(resolve=>inflight.set(name,resolve));
+  });
+  const finish = name=>inflight.get(name)({ok:true,json:async()=>{
+    const {contents} = searchFiles.find(file=>file.name===name);
+    return JSON.parse(contents.toString());
+  }});
+  assert.equal(prepare({direction:'core',query:'  '}),null);
+  assert.equal(inflight.size,0);
+  const selected = prepare({direction:'core',query:'操作系统'});
+  assert.deepEqual([...inflight.keys()],[files.core]);
+  assert.equal(prepare({direction:'core',query:'举例'}),selected);
+  const all = prepare({query:'Python'});
+  assert.equal(inflight.size,searchFiles.length);
+  finish(files.core);
+  await selected;
+  assert.equal(prepare({direction:'core',query:'操作系统'}),null);
+  assert.ok(entries.find(entry=>entry.direction==='core').chapters[0].search);
+  assert.equal(entries.find(entry=>entry.direction==='math').chapters[0].search,undefined);
+  for (const {name} of searchFiles) if (name!==files.core) finish(name);
+  await all;
+  assert.equal(prepare({query:'Python'}),null);
+  for (const [index,{chapters}] of entries.entries()) {
+    assert.deepEqual(chapters,courseCatalogueEntries[index].chapters.map(({conceptId,...item})=>item));
+  }
+});
+
+test('索引缺失或损坏可以重试，禁止提交不完整章节数据',async()=>{
+  const chapters = ['first','second'].map(id=>({chapter:{id}}));
+  const entries = [{course:{id:'course'},direction:'core',chapters}];
+  const requested = {direction:'core',query:'测试'};
+  const first = ['内容',[]];
+  const second = ['', [{id:'topic',title:'概念',search:'正文'}]];
+  const httpMissing = {ok:false};
+  const badJson = {ok:true,json:async()=>({'course/first':first,'course/second':['坏记录']})};
+  const valid = {ok:true,json:async()=>({'course/first':first,'course/second':second})};
+  const attempts = [httpMissing,badJson,valid];
+  const prepare = createCatalogueSearchLoader(entries,{core:'core.json'},runtimeModuleUrl,async()=>attempts.shift());
+  const missingManifest = createCatalogueSearchLoader(entries,{},runtimeModuleUrl,()=>assert.fail('unexpected fetch'));
+  await assert.rejects(missingManifest(requested),/Missing chapter search: core/u);
+  await assert.rejects(prepare(requested),/Could not load chapter search: core/u);
+  await assert.rejects(prepare(requested),/Invalid chapter search: core/u);
+  assert.deepEqual(chapters,[{chapter:{id:'first'}},{chapter:{id:'second'}}]);
+  await prepare(requested);
+  assert.deepEqual(chapters.map(item=>item.search),['内容','正文']);
+  assert.equal(prepare(requested),null);
+  assert.equal(attempts.length,0);
 });
 
 test('手机首图独立，深链分页和当前学习进度在初次渲染即生效',()=>{

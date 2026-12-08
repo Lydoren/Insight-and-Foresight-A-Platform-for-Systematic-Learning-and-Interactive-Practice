@@ -93,7 +93,7 @@ export const computerModules = [
   },
   {
     id:'algorithms', title:'数据结构与算法', category:'软件开发', goal:'跟踪数组、栈、树、哈希索引和图怎样改变状态，比较不同解法的代价。',
-    prerequisites:['programming','discrete'], courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-graphs','cs-graph-algorithms','cs-algorithm-design'],
+    prerequisites:['programming','discrete'], courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-amortized-structures','cs-graphs','cs-graph-algorithms','cs-algorithm-design'],
     start:start('cs-algorithms','algorithms-cost'), labId:'binary', projectId:'schedule',
     bridges:[bridge('queue-or-stack', '按到达顺序处理请求', '队列和栈',
       '队列按先来先服务取出元素。栈先取最后放入的元素。选择时先写清谁该先被处理，再决定怎样存放。',
@@ -123,11 +123,12 @@ export const computerModules = [
   },
   {
     id:'systems', title:'操作系统与内存', category:'硬件与系统', goal:'追踪程序运行时的调用、任务调度、地址转换与缺页处理。',
-    prerequisites:['hardware'], courseIds:['cs-systems','cs-memory','cs-os'],
+    prerequisites:['hardware'], courseIds:['cs-systems','cs-memory','cs-os','cs-io-systems'],
     start:start('cs-systems','systems-process'), labId:'virtualMemoryTrace', projectId:null, bridges:[],
     support:[
       support('cs-os','cs-os-cpu-scheduling','按事件回放课堂例题，核对首次响应、就绪等待和周转时间。','scheduler'),
       support('cs-os','cs-os-process-thread-states','回放线程请求设备、阻塞、唤醒和重新获得 CPU 的过程。','scheduler'),
+      support('cs-io-systems','cs-io-systems-dma-and-durable-completion','区分设备完成、缓存写入与数据持久化，再检查中断恢复。','reportSave'),
     ],
   },
   {
@@ -143,13 +144,14 @@ export const computerModules = [
   },
   {
     id:'embedded', title:'嵌入式与传感器', category:'硬件与系统', goal:'把真实电压读数变成有采样频率、单位和存储规则的观测记录。',
-    prerequisites:['hardware','systems'], courseIds:['cs-embedded'],
+    prerequisites:['hardware','systems'], courseIds:['cs-embedded','cs-embedded-interfaces'],
     start:start('cs-embedded','cs-embedded-signals-and-gpio'), labId:'embeddedSampling', projectId:null, bridges:[],
     support:[
       support('physics-measurement','physics-measurement-dimensions-and-units','读传感器前先明确物理单位。'),
       support('physics-measurement','physics-measurement-resolution-and-rounding','区分显示位数和可分辨变化。'),
       support('physics-measurement','physics-measurement-calibration','用两个已知参照修正传感器的比例和偏移。','twoPointCalibration'),
       support('physics-circuits','physics-circuits-transfer','从电容充电曲线理解采样前端的延迟与滤波。','rc'),
+      support('math-differential','ode-separation','从指数变化理解电容放电的时间常数，再对照采样等待。'),
       support('physics-transmission-lines','physics-transmission-lines-matching-and-power','接收前端选读。比较端接的反射、可用电压和功率。','quarterWaveMatch'),
       support('physics-transmission-lines','physics-transmission-lines-sensor-cable-check','采集前端选读。分别验收源端回波和远端可检测的电压。','cableEcho'),
     ],
@@ -165,7 +167,7 @@ export const computerModules = [
   },
   {
     id:'development', title:'网页、接口与应用开发', category:'软件开发', goal:'从静态页面、事件和状态接到请求接口，完成一项真正可用的功能。',
-    prerequisites:['programming','data'], courseIds:['cs-web','cs-hci','cs-software-design'],
+    prerequisites:['programming','data'], courseIds:['cs-web','cs-hci','cs-hci-evaluation','cs-software-design'],
     start:start('cs-web','web-structure'), labId:'stateWorkflow', projectId:'learning-web',
     bridges:[
       bridge('html-css-js', '把网页的三部分分清', '语义、样式和状态',
@@ -197,7 +199,7 @@ export const computerModules = [
   },
   {
     id:'deployment', title:'后端接口与应用部署', category:'工程实践', goal:'实现请求、持久化和测试闭环，将可验证的应用发布给真实使用者。',
-    prerequisites:['development'], courseIds:['cs-api-delivery'],
+    prerequisites:['development'], courseIds:['cs-api-delivery','cs-progressive-apps'],
     start:start('cs-api-delivery','cs-api-delivery-contract'), labId:'retry', projectId:'learning-web', bridges:[],
     support:[support('cs-protocols','network-http','认识常用方法与响应状态后，再定义服务的接口。')],
   },
@@ -235,16 +237,18 @@ export const computerModules = [
       start('cs-embedded','cs-embedded-timer-period'))],
     support:[
       support('math-linear','linear-transform','补矩阵如何作用于坐标，再追踪顶点的变换。','matrix'),
+      support('cs-graphics','cs-graphics-near-clipping','在相机空间求出近面的交点，再把保留的面片投到屏幕。','nearClipping'),
       support('cs-graphics','cs-graphics-depth-and-color','从二维覆盖进到逐像素比较深度，核对两张三角面怎样遮挡。','depthBuffer'),
       support('cs-graphics','cs-graphics-diffuse-lighting','转动平面和光源，用点积解释像素颜色并下载离线实作。','diffuseLighting'),
     ],
   },
   {
-    id:'systems-advanced', title:'并发、存储与分布式', category:'进阶方向', goal:'复现并行任务的性能变化，以及冲突、断电或重试时的一致性处理。',
+    id:'systems-advanced', title:'并发、存储与分布式', category:'进阶方向', goal:'核对并发等待与并行任务的性能变化，复现冲突、断电或重试时的一致性处理。',
     prerequisites:['systems','networks','data'], courseIds:['cs-file-systems','cs-concurrent','cs-parallel','cs-distributed'],
     start:start('cs-file-systems','cs-file-systems-disk-layout'), labId:'reportSave', projectId:null, bridges:[],
     support:[
       support('cs-file-systems','cs-file-systems-cache-and-flush','比较覆盖与临时文件替换，逐步核对采集报告在中断后的可恢复版本。','reportSave'),
+      support('cs-concurrent','cs-concurrent-bounded-buffer','复核线程在唤醒并重新持锁后，怎样检查缓冲区中的数据与空位。','boundedBuffer'),
       support('cs-parallel','cs-parallel-worker-utilization','沿归约树核对数值，再比较同一输入在不同工人数下的空闲槽。','parallelReduction'),
       support('cs-distributed','cs-distributed-read-guarantees','对照两台副本的应用进度，比较读己之写和单调读。','replicaRead'),
     ],
@@ -287,6 +291,7 @@ export const computerModules = [
       support('math-proof','math-proof-implications','用蕴含与反例核对规则的方向。'),
       support('math-probability','probability-conditional','比较预测概率和分组表现时，先区分两种条件事件。'),
       support('data-bayesian-inference','data-bayesian-inference-hypotheses-and-odds','用贝叶斯更新说明证据的强弱，再比较概率判断和规则判定。'),
+      support('data-missing-inference','data-missing-inference-missingness-audit','先比较缺失记录的来源，再判断独立验证是否真的覆盖上线对象。'),
     ],
   },
   {

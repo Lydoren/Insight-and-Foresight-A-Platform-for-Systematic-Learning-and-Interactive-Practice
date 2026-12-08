@@ -1,24 +1,28 @@
 import { icon, link } from '../components/ui.js';
 import { illustratedIcon } from '../components/illustrated-icon.js';
 import { createStudyServiceDemo, demoStatusLabels } from '../tools/study-service-demo.js';
+import { mountStudyServiceChallenge, studyServiceChallenge } from '../components/study-service-challenge.js';
 
 const projectAsset = 'assets/studio-study-service.zip';
 const routeSteps = [
   ['request', '接口演示', 'data'],
   ['local', '在本机运行', 'code'],
-  ['checks', '验收与扩展', 'project'],
+  ['checks', '基线验收', 'project'],
+  ['challenge', '筛选挑战', 'research'],
 ];
 
-function sectionIndex() {
+function sectionIndex(active) {
   return '<aside class="studio-service-index"><h2>实现步骤</h2><nav aria-label="学习记录服务实现步骤">'
-    + routeSteps.map(([id, title, art], index) => '<button type="button" data-studio-service-jump="' + id + '"'
-      + (index === 0 ? ' aria-current="location"' : '') + '>' + illustratedIcon(art)
+    + routeSteps.map(([id, title, art]) => '<button type="button" data-studio-service-jump="' + id + '"'
+      + (id === active ? ' aria-current="location"' : '') + '>' + illustratedIcon(art)
       + '<span>' + title + '</span>' + icon('arrow') + '</button>').join('')
     + '</nav></aside>';
 }
 
-export function studyServiceProject() {
-  return '<div class="studio-service-grid">' + sectionIndex() + '<div class="studio-service-main">'
+export function studyServiceProject({ challengeFirst = false } = {}) {
+  const challenge=studyServiceChallenge();
+  return (challengeFirst?challenge:'')+'<div class="studio-service-grid">'
+    +sectionIndex(challengeFirst?'challenge':'request')+'<div class="studio-service-main">'
     + '<section class="studio-service-card" data-studio-service-section="request" aria-labelledby="studio-service-request-title">'
     + '<header class="studio-service-card-head"><h2 id="studio-service-request-title" tabindex="-1">HTTP 请求演示</h2>'
     + '<p>请求与响应由本页模型演示。下载源码后可在本机运行真实服务。</p></header>'
@@ -39,19 +43,22 @@ export function studyServiceProject() {
     + '<a class="studio-primary studio-service-download" href="' + projectAsset + '" download="拾迹学习记录服务.zip">'
     + icon('download') + '下载项目 ZIP</a>'
     + '<pre class="studio-code" tabindex="0">npm test\nnpm start</pre>'
-    + '<p>启动后访问 ' + link('http://127.0.0.1:4190/', '127.0.0.1:4190')
+    + '<p>启动后访问 ' + link('http://127.0.0.1:4191/', '127.0.0.1:4191')
     + '，学习记录保存在 <code>data/study-records.json</code>。</p></section>'
     + '<section class="studio-service-card" data-studio-service-section="checks" aria-labelledby="studio-service-check-title">'
-    + '<h2 id="studio-service-check-title" tabindex="-1">验收与扩展</h2><ol class="studio-service-checks">'
+    + '<h2 id="studio-service-check-title" tabindex="-1">基线验收</h2><ol class="studio-service-checks">'
     + '<li><strong>提交与重发</strong><span>第一次返回 201。重发返回 200，同一条记录的编号和总时长保持一致。</span></li>'
     + '<li><strong>核对冲突</strong><span>用同一个请求键提交不同的分钟数，应返回 409。刷新列表后，原记录仍可读取。</span></li>'
-    + '<li><strong>重启后核对</strong><span>停止服务再运行 <code>npm start</code>，仍能在页面读到先前记录。</span></li>'
-    + '<li><strong>交付一项扩展</strong><span>增加按任务名称筛选，写一个用例核对没有命中的情况，把结果和启动方法写入 README。</span></li></ol>'
+    + '<li><strong>重启后核对</strong><span>停止服务再运行 <code>npm start</code>，仍能在页面读到先前记录。</span></li></ol>'
     + '<div class="studio-service-links">' + link('#/learn/cs-api-delivery/cs-api-delivery-contract', '学后端接口与应用部署 ' + icon('arrow'), 'studio-secondary')
-    + link('#/computer/deployment', '查看交付课程路线 ' + icon('arrow'), 'studio-secondary') + '</div></section></div></div>';
+    + link('#/computer/deployment', '查看交付课程路线 ' + icon('arrow'), 'studio-secondary')
+    + (challengeFirst?'<button class="studio-primary" type="button" data-studio-service-jump="challenge">回到筛选挑战</button>'
+      :link('#/computer-studio/project/service/filter','开始任务名筛选挑战 '+icon('arrow'),'studio-primary'))
+    + '</div></section></div></div>'+(challengeFirst?'':challenge);
 }
 
 export function mountStudyServiceProject(root, signal) {
+  mountStudyServiceChallenge(root,signal);
   const form = root.querySelector('[data-studio-service-form]');
   const request = root.querySelector('[data-studio-service-request]');
   const response = root.querySelector('[data-studio-service-response]');

@@ -2,27 +2,95 @@ import { esc, icon, link } from './ui.js';
 import { illustratedIcon } from './illustrated-icon.js';
 import { siteName, shortSiteName } from '../core/brand.js';
 
-const navIcons={home:'home',computer:'course','computer-visual':'lab',map:'graph',practice:'practice','computer-studio/project':'project'};
-const compactLabels={home:'首页',computer:'课程','computer-visual':'实验',map:'图谱',practice:'练习'};
+const researchHref = '#/computer-visual/catalogue/research';
+export const navItems = [
+  ['home','首页'], ['computer-visual','可视化实验'], ['computer','课程路线'],
+  ['map','知识图谱'], ['practice','编程练习'], ['computer-studio/project','项目开发'], ['research','科研复现'],
+];
 
-function navigationLink(id,label,displayLabel=label) {
-  const name=esc(label);
-  const attributes=displayLabel===label?'':' aria-label="'+name+'"';
-  const href=id==='practice'?'#/code/catalogue':'#/'+id;
-  return `<a href="${href}" data-site-section="${id}"${attributes}>${illustratedIcon(navIcons[id])}<span>${esc(displayLabel)}</span></a>`;
+const navIcons = { home:'home', computer:'course', 'computer-visual':'lab', map:'graph',
+  practice:'practice', 'computer-studio/project':'project', research:'lab' };
+const compactLabels = { home:'首页', 'computer-visual':'实验', computer:'课程', map:'图谱',
+  practice:'编程', 'computer-studio/project':'项目', research:'科研' };
+
+const sectionLinks = {
+  'computer-visual': [
+    ['实验总览', '#/computer-visual', 'lab'],
+    ['实验目录', '#/computer-visual/catalogue', 'course'],
+    ['算法可视化', '#/computer-visual/series/algorithms', 'graph', '#/algorithm-workbench'],
+    ['二维与三维', '#/spatial-computing', 'lab', '#/computer-visual/series/spatial'],
+    ['系统与硬件', '#/computer-visual/series/systems', 'course'],
+  ],
+  computer: [
+    ['路线总览', '#/computer', 'course'], ['计算机基础', '#/computer/foundations', 'home'],
+    ['全部课程与章节', '#/computer/catalogue', 'search'],
+    ['数据结构与算法', '#/computer/algorithms', 'graph'],
+    ['操作系统', '#/computer/systems', 'course'],
+    ['组成与体系结构', '#/computer/hardware', 'lab'],
+    ['数学课程', '#/computer/linear-algebra', 'course', '#/computer/calculus'],
+  ],
+  map: [['概念导航', '#/map', 'graph'], ['先修关系网', '#/map/network', 'graph'],
+    ['课程全景', '#/map/panorama', 'course'], ['课程联系矩阵', '#/map/matrix', 'course']],
+  'computer-studio/project': [
+    ['项目总览', '#/computer-studio/project', 'project'],
+    ['浏览器任务看板', '#/computer-studio/project/browser', 'project'],
+    ['学习记录服务', '#/computer-studio/project/service', 'practice'],
+    ['传感器采集', '#/computer-studio/project/sensor', 'lab'],
+  ],
+  research: [
+    ['复现实验目录', researchHref, 'lab'], ['可用性复测', '#/usability-lab', 'research'],
+    ['研究课程与路线', '#/computer/research', 'course'],
+    ['变量与对照设计', '#/experiment-design', 'graph'], ['可复现分析', '#/reproduce', 'practice'],
+  ],
+};
+
+function navigationLink(id, label, displayLabel = label) {
+  const attributes = displayLabel === label ? '' : ' aria-label="' + esc(label) + '"';
+  const href = id === 'practice' ? '#/code/catalogue' : id === 'research' ? researchHref : '#/' + id;
+  return '<a href="' + href + '" data-site-section="' + id + '"' + attributes + '>'
+    + illustratedIcon(navIcons[id]) + '<span>' + esc(displayLabel) + '</span></a>';
+}
+
+const matchesRoute = (hash, href) => hash === href || hash.startsWith(href + '/');
+
+function updateSectionRail(header, section, hash) {
+  const doc = header.ownerDocument;
+  const rail = doc.getElementById('site-section-rail');
+  if (!rail) return;
+  const links = sectionLinks[section];
+  rail.hidden = !links;
+  if (!links) return;
+  if (rail.dataset.section !== section) {
+    const title = navItems.find(([id]) => id === section)[1];
+    rail.dataset.section = section;
+    rail.innerHTML = '<nav aria-label="' + esc(title) + '页面索引"><p>' + illustratedIcon(navIcons[section])
+      + '<strong>' + esc(title) + '</strong></p>' + links.map(([label, href, art]) =>
+        '<a href="' + href + '">' + illustratedIcon(art) + '<span>' + esc(label) + '</span></a>').join('') + '</nav>';
+  }
+  const active = links.filter(([, href,, alias]) => matchesRoute(hash, href) || alias && matchesRoute(hash, alias))
+    .reduce((best, candidate) => !best || candidate[1].length > best[1].length ? candidate : best, null);
+  for (const anchor of rail.querySelectorAll('a')) {
+    if (anchor.getAttribute('href') === active?.[1]) anchor.setAttribute('aria-current', 'location');
+    else anchor.removeAttribute('aria-current');
+  }
 }
 
 export function updateSiteNavigation(header,footer,items,section) {
+  const hash = header.ownerDocument.defaultView.location.hash || '#/home';
+  if (matchesRoute(hash, researchHref) || matchesRoute(hash, '#/computer/research')
+    || matchesRoute(hash, '#/usability-lab') || matchesRoute(hash, '#/reproduce') || matchesRoute(hash, '#/experiment-design')) section = 'research';
+  if (matchesRoute(hash, '#/computer-studio/project')) section = 'computer-studio/project';
+  header.ownerDocument.body.dataset.learningSection = section;
+  updateSectionRail(header, section, hash);
   if (!header.querySelector('.site-navigation')) {
     const links = items.map(([id,label])=>navigationLink(id,label)).join('');
     const compact = items.filter(([id])=>Object.hasOwn(compactLabels,id))
       .map(([id,label])=>navigationLink(id,label,compactLabels[id])).join('');
     header.innerHTML = '<div class="header-inner site-navigation">'
       +'<a class="brand" href="#/home" aria-label="'+esc(siteName)+'">'
-      +'<span class="brand-full">'+esc(siteName)+'</span><span class="brand-short">'+esc(shortSiteName)+'</span></a>'
+      +'<img src="assets/shiji-compass.webp" alt="" width="49" height="49"><span class="brand-full">'+esc(siteName)+'</span><span class="brand-short">'+esc(shortSiteName)+'</span></a>'
       +'<nav class="main-nav" aria-label="主要导航">'+links+'</nav>'
-      +link('#/search',illustratedIcon('search')+'<span class="sr-only">全站搜索</span>','header-search')
-      +'<a href="#/computer-studio/project" data-site-section="computer-studio/project" class="mobile-project-link">项目开发</a>'
+      +link('#/search',icon('search')+'<span>搜索</span>','header-search')
       +'<a class="user-link" href="#/me" data-site-section="me">'+illustratedIcon('notes')+'<span>我的学习</span></a>'
       +'<nav class="site-compact-nav" aria-label="移动端导航">'+compact+'</nav></div>';
     mountNavigationLight(header.querySelector('.main-nav'));

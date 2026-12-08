@@ -1,5 +1,5 @@
 import { icon, link } from '../components/ui.js';
-import { downloadText } from '../core/storage.js';
+import { downloadText } from '../core/download.js';
 import { groupAuditCodingHref, groupAuditReplayHref, groupAuditScenario } from '../tools/grouped-validation-audit.js';
 import { bindPlayback, playbackMarkup } from './playback.js';
 import { makePacket, packetText } from './reproduction.js';

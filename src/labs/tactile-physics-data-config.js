@@ -328,8 +328,7 @@ export const tactileDefinitions={
         "explained",
         "第一主成分解释比例"
       ]
-    ],
-    "chapterId": "clustering-scale"
+    ]
   },
   "roc": {
     "subject": "data",

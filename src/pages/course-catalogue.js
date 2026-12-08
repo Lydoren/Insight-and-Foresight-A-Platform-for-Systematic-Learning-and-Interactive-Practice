@@ -3,6 +3,8 @@ import { courseArt } from '../components/course-art.js';
 import { illustratedIcon } from '../components/illustrated-icon.js';
 import { exerciseSticker } from '../components/exercise-sticker.js';
 import { chapterActionLinks } from '../tools/chapter-actions.js';
+import { studioMaterials } from '../tools/studio-materials.js';
+import { prepareCourseCatalogueSearch } from '../content/course-catalogue-data.js';
 import {
   catalogueDirections,catalogueDirection,chooseCatalogueChapter,courseCatalogueQueryLimit,
   findCatalogueCourses,normalizeCourseCatalogueBrowse,
@@ -18,30 +20,42 @@ function progressLabel(entry, done) {
 function chapterRows(course, chapters) {
   return chapters.map(({chapter,conceptId,matchingTopics=[]}) => {
     const actions=chapterActionLinks(course,chapter,{conceptId,scope:'computer'});
+    const studio = studioMaterials(chapter);
     const href=lesson(course.id,chapter.id);
     return '<li data-catalogue-chapter="'+esc(chapter.id)+'">'
       +link(href,esc(chapter.title),'cc-chapter-link')
       +(matchingTopics.length?'<ul class="cc-topic-matches">'+matchingTopics.map(({id,title})=>'<li>'
         +link(href+'/'+id,'深入单元 · '+esc(title))+'</li>').join('')+'</ul>':'')
-      +(actions.labs.length||actions.code.length||conceptId?'<div class="cc-chapter-actions">'
+      +(actions.labs.length||actions.code.length||studio.length||conceptId?'<div class="cc-chapter-actions">'
         +actions.labs.map(({href,label})=>link(href,'实验 · '+esc(label))).join('')
         +actions.code.map(({href,label})=>link(href,'代码 · '+esc(label))).join('')
+        +studio.map(({href,label,kind})=>link(href,(kind==='training'?'训练 · ':'项目 · ')+esc(label))).join('')
         +(conceptId?link('#/map/node/'+conceptId,'知识图谱'):'')+'</div>':'')+'</li>';
   }).join('');
 }
 
 function courseCover(course,direction) {
-  if(course.id==='cs-computer-use') return exerciseSticker('typing');
-  if(course.id==='cs-programming') return exerciseSticker('retry');
-  return courseArt(course.id,{fallback:illustratedIcon(catalogueDirection(direction).icon)});
+  const sticker = course.id==='cs-computer-use' ? 'typing' : course.id==='cs-programming' ? 'retry' : '';
+  const body = sticker ? exerciseSticker(sticker)
+    : courseArt(course.id,{fallback:illustratedIcon(catalogueDirection(direction).icon)});
+  const artSlot = sticker ? '' : ' data-cc-art="'+esc(course.id)+'"';
+  return '<div class="cc-course-art" aria-hidden="true"'+artSlot+'>'+body+'</div>';
+}
+
+export function refreshCourseCatalogueArt(root) {
+  for (const cover of root.querySelectorAll('[data-cc-art]')) {
+    const fallback = cover.innerHTML;
+    const artwork = courseArt(cover.dataset.ccArt,{fallback});
+    if (artwork !== fallback) cover.innerHTML = artwork;
+  }
 }
 
 function courseCard({entry,matchingChapters},completed,lastLesson) {
   const {course,prerequisites,subjectLabel}=entry;
   const {next,label,done}=chooseCatalogueChapter(entry,completed,lastLesson);
   return '<article class="cc-course" data-catalogue-course="'+esc(course.id)+'">'
-    +'<header class="cc-course-heading"><div class="cc-course-art" aria-hidden="true">'
-    +courseCover(course,entry.direction)+'</div><div><h3>'+esc(course.title)+'</h3>'
+    +'<header class="cc-course-heading">'+courseCover(course,entry.direction)
+    +'<div><h3>'+esc(course.title)+'</h3>'
     +'<p>'+esc(course.summary)+'</p></div></header>'
     +(subjectLabel?'<p class="cc-support">'+esc(subjectLabel)+'</p>':'')
     +'<div class="cc-prior"><strong>先修</strong>'
@@ -110,7 +124,7 @@ export function courseCataloguePage(progress={},initial={}) {
     +'</nav></section></div></div>';
 }
 
-export function mountCourseCatalogue(root,progress={},initial={},onBrowseChange) {
+export function mountCourseCatalogue(root,progress={},initial={},onBrowseChange,onSearchFailure) {
   const browse=normalizeCourseCatalogueBrowse(initial);
   const controller=new AbortController();
   const options={signal:controller.signal};
@@ -124,6 +138,9 @@ export function mountCourseCatalogue(root,progress={},initial={},onBrowseChange)
   const previous=pager.querySelector('[data-cc-page="-1"]');
   const next=pager.querySelector('[data-cc-page="1"]');
   const pagerStatus=pager.querySelector('[data-cc-page-number]');
+  let searchRequest = 0;
+  let awaitingSearch = false;
+  let requestedDirection = browse.direction;
 
   function update(renderCards=true) {
     const results=findCatalogueCourses(browse.direction,browse.query);
@@ -143,20 +160,45 @@ export function mountCourseCatalogue(root,progress={},initial={},onBrowseChange)
     heading.focus({preventScroll:true});
   }
 
-  function changeFilters(direction=browse.direction,query=input.value) {
-    Object.assign(browse,normalizeCourseCatalogueBrowse({direction,query}));
-    input.value=browse.query;
-    update();
-    onBrowseChange?.(browse);
+  function changeFilters(direction=requestedDirection,query=input.value,finished) {
+    const requested = normalizeCourseCatalogueBrowse({direction,query});
+    const inputAtRequest = input.value;
+    requestedDirection = requested.direction;
+    const request = ++searchRequest;
+    const pending = prepareCourseCatalogueSearch(requested);
+    const isCurrent = () => !controller.signal.aborted && request===searchRequest;
+    const complete = () => {
+      if (!isCurrent()) return;
+      awaitingSearch = false;
+      cards.removeAttribute('aria-busy');
+      Object.assign(browse, requested);
+      if (input.value===inputAtRequest) input.value=browse.query;
+      update();
+      onBrowseChange?.(browse);
+      finished?.();
+    };
+    if (!pending) {
+      complete();
+      return;
+    }
+    awaitingSearch = true;
+    cards.setAttribute('aria-busy','true');
+    count.textContent='正在加载章节检索…';
+    pending.then(complete, () => {
+      if (!isCurrent()) return;
+      awaitingSearch = false;
+      cards.removeAttribute('aria-busy');
+      count.textContent='章节检索暂时无法载入。';
+      onSearchFailure?.(requested);
+    });
   }
 
   form.addEventListener('submit',event=>{
     event.preventDefault();
-    changeFilters();
-    focusResults();
+    changeFilters(requestedDirection,input.value,focusResults);
   },options);
   input.addEventListener('input',()=>{
-    if(input.value || !browse.query) return;
+    if(input.value || (!browse.query && !awaitingSearch)) return;
     changeFilters();
   },options);
   root.addEventListener('click',event=>{
@@ -165,6 +207,10 @@ export function mountCourseCatalogue(root,progress={},initial={},onBrowseChange)
     if(direction) {
       changeFilters(direction.dataset.ccDirection);
     } else if(turn) {
+      searchRequest++;
+      awaitingSearch = false;
+      requestedDirection = browse.direction;
+      cards.removeAttribute('aria-busy');
       browse.page=Math.max(0,browse.page+Number(turn.dataset.ccPage));
       update();
       onBrowseChange?.(browse);

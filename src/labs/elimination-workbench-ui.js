@@ -1,5 +1,5 @@
 import { esc, icon, link } from '../components/ui.js';
-import { downloadText } from '../core/storage.js';
+import { downloadText } from '../core/download.js';
 import {
   eliminationCodingHref, eliminationFrames, eliminationInputLimit, eliminationPresets,
   eliminationReplayHref, validEliminationInput,

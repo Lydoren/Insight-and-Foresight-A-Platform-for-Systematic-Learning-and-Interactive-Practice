@@ -145,7 +145,8 @@ export function graph() {
   const query = (view.graphSearch || '').trim().toLocaleLowerCase();
   if (['route','neighborhood'].includes(view.graphMode)) return alternateGraph(view.graphMode, graphModeSwitch(), renderDetail, detailFirst);
   if (view.graphMode === 'tree') return treeGraph(activeSubject, query, detailFirst);
-  const matches = matchKnowledgeNodes(knowledge, courses, { subject: activeSubject, query });
+  const allMatches = query ? matchKnowledgeNodes(knowledge, courses, { query, subjects }) : knowledge;
+  const matches = activeSubject === 'all' ? allMatches : allMatches.filter(node => node.subject === activeSubject);
   let selected = nodeBy(view.graphNode) || nodeBy('k-programming-variables') || knowledge[0];
   if (!matches.includes(selected)) selected = matches[0] || null;
   if (selected) view.graphNode = selected.id;
@@ -158,7 +159,7 @@ export function graph() {
   const relationView = selectVisibleEdges(edges, nodes, { full: expanded, selectedId: selected?.id });
   const display = nodes.length ? renderSVG(nodes, selected, layout, relationView.visible, expanded) : '<div class="kg-search-empty">' + icon('search') + '<h2>暂未找到相关知识点</h2><p>试试“进程”“矩阵”或“数据”，也可以切换课程类型。</p></div>';
   const modeText = query ? '搜索结果' : activeSubject !== 'all' ? subjectName(activeSubject) : view.graphAll ? '完整图谱' : '课程脉络';
-  const tabNodes = query ? matchKnowledgeNodes(knowledge, courses, { query, subjects }) : expanded ? knowledge : overview;
+  const tabNodes = expanded ? allMatches : overview;
   const tabs = [['all', `整个体系 (${tabNodes.length})`], ...subjects.map(subject => [subject.id,
     `${subject.title} (${tabNodes.filter(node => node.subject === subject.id).length})`])];
   const modeButton = button('graph-all', `<span>${query ? '全部匹配结果' : activeSubject !== 'all' ? '本学科已展开' : '完整图谱'}</span><i class="kg-switch${expanded ? ' is-on' : ''}"></i>`, 'secondary kg-mode', `aria-pressed="${expanded}" aria-label="${view.graphAll ? '收起为每门课程两个重点概念' : '展开全部' + knowledge.length + '个知识点'}" ${activeSubject !== 'all' || query ? 'disabled title="单学科和搜索结果已显示全部匹配知识点；切换整个体系并清空搜索后可使用此开关"' : 'title="关闭时显示每课2个概念；开启时显示全部知识点"'}`);

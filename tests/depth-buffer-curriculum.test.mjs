@@ -16,6 +16,7 @@ const answer = (chapter, number) => {
 test('遮挡回放连接原课、图谱与独立参照，透视案例与透明混色内容保留', () => {
   assert.deepEqual(course.chapters.slice(2).map(({id, simulation}) => [id,simulation]), [
     ['cs-graphics-projection',undefined],
+    ['cs-graphics-near-clipping','nearClipping'],
     ['cs-graphics-triangle-rasterization','triangleRaster'],
     [depthChapter,'depthBuffer'],
     ['cs-graphics-diffuse-lighting','diffuseLighting'],

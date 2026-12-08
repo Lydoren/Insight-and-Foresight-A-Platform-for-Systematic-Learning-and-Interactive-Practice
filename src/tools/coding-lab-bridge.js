@@ -7,7 +7,7 @@ import { decodeThresholdReplay, encodeThresholdReplay, summarizeThreshold } from
 import { decodeGitMergeScenario, gitMergePlan, mergeFiles } from './git-merge.js';
 import { decodeDnsCacheConfig, dnsCachePlan, encodeDnsCacheConfig } from './dns-cache.js';
 import { decodeReplicaReadConfig, encodeReplicaReadConfig, replicaReadPlan } from './replica-read.js';
-import { decodeDepthBufferConfig, depthBufferPlan, encodeDepthBufferConfig } from './depth-buffer.js';
+import { decodeDepthBufferConfig, depthBufferPlan } from './depth-buffer.js';
 import { decodeDiffuseLightingConfig, diffuseLightingPlan, diffuseResult, encodeDiffuseLightingConfig } from './diffuse-lighting.js';
 import { auditSensorLog, sensorAuditResult } from './sensor-log.js';
 import { decodeStudyMinutesConfig, encodeStudyMinutesConfig, studyMinutesPlan } from './study-minutes-trace.js';
@@ -36,7 +36,7 @@ export const thresholdExerciseId = 'ticket-threshold-audit';
 export const gitMergeExerciseId = 'three-way-config-merge';
 export const dnsCacheExerciseId = 'dns-cache-replay';
 export const replicaReadExerciseId = 'replica-read-replay';
-export const depthBufferExerciseId = 'depth-buffer-replay';
+export { depthBufferExerciseId, depthBufferCodingHref } from './depth-buffer.js';
 export const diffuseLightingExerciseId = 'diffuse-lighting';
 export const sensorLogExerciseId = 'sensor-log-audit';
 export const studyMinutesExerciseId = 'study-minutes';
@@ -226,11 +226,6 @@ export function diffuseLightingCodingCase(token) {
       label: '回光照实验核对同组颜色',
     },
   };
-}
-
-export function depthBufferCodingHref(config) {
-  const token = encodeDepthBufferConfig(config);
-  return token ? '#/code/' + depthBufferExerciseId + '/trace/' + token : null;
 }
 
 export function depthBufferCodingCase(token) {
@@ -545,7 +540,8 @@ export function utf8CodingReplay({ text }) {
   return sample ? '#/experiments/textBytes/sample/' + sample : null;
 }
 
-const casesByExercise = new Map();
+const casesKey = Symbol.for('shiji.coding-lab-cases');
+const casesByExercise = globalThis[casesKey] ??= new Map();
 
 export function readLabCodingCase(exerciseId) {
   const data = casesByExercise.get(exerciseId);

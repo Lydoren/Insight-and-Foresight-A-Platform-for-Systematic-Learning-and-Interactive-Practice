@@ -521,6 +521,47 @@ body.large-text #main :is(.cv-catalog,.series-core,.study-page,.pathplan-page,.d
   height:100%;
   mask-image:linear-gradient(to right, transparent, #000 28%);
 }
+.lesson-reading-generic-art picture { display:flex; justify-content:flex-end; }
+.lesson-reading-generic-art .lesson-reading-generic-shiji {
+  position:absolute;
+  right:clamp(58px,10vw,150px);
+  bottom:clamp(9px,1.3vw,20px);
+  width:clamp(92px,13vw,190px);
+  height:auto;
+  mask-image:none;
+  transform:none;
+  filter:drop-shadow(0 3px 6px #021c30a8);
+}
+.standalone-experiment-scene {
+  position:absolute;
+  z-index:-1;
+  inset:0 0 0 auto;
+  width:74%;
+  pointer-events:none;
+}
+.standalone-experiment-scene picture, .standalone-experiment-scene picture img {
+  display:block;
+  width:100%;
+  height:100%;
+}
+.standalone-experiment-scene picture img {
+  object-fit:cover;
+  object-position:right 80%;
+  mask-image:linear-gradient(90deg,transparent,#000 32%);
+}
+.standalone-experiment-scene .standalone-experiment-mascot {
+  position:absolute;
+  inset:auto 4% 5% auto;
+  width:clamp(104px,14vw,218px);
+  height:auto;
+  filter:drop-shadow(0 3px 6px #021c30a8);
+}
+.nc-hero-copy,.bb-hero-copy { position:relative; z-index:1; }
+@media (max-width:680px) {
+  .standalone-experiment-scene .standalone-experiment-mascot {
+    width:clamp(72px,24vw,114px);
+  }
+}
 .lesson-reading-topic-art picture {
   display:flex;
   width:min(75%,1030px);
@@ -661,6 +702,11 @@ body.large-text #main :is(.cv-catalog,.series-core,.study-page,.pathplan-page,.d
 @media (max-width:660px) {
   .lesson-standard-page .lesson-reading-hero { min-height:clamp(154px,40vw,182px); padding:12px; border-radius:12px; }
   .lesson-reading-hero-art img { mask-image:linear-gradient(to right, transparent, #000 54%); transform:translateX(14px); }
+  .lesson-reading-generic-art .lesson-reading-generic-shiji {
+    right:clamp(13px,9vw,52px);
+    bottom:5px;
+    width:clamp(81px,29vw,134px);
+  }
   .lesson-reading-topic-art .lesson-reading-topic-shiji { width:clamp(73px,21vw,130px); transform:none; }
   .lesson-reading-topic-art .lesson-reading-topic-scene { transform:none; object-fit:contain; object-position:right top; }
   .lesson-reading-hero .lesson-observatory-heading { max-width:55%; }

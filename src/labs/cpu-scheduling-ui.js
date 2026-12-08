@@ -1,5 +1,7 @@
 import { esc, icon, link } from '../components/ui.js';
-import { downloadText } from '../core/storage.js';
+import { downloadText } from '../core/download.js';
+import { schedulingScenarioForChapter } from './simulation-session-key.js';
+export { schedulingScenarioForChapter } from './simulation-session-key.js';
 import { siteName } from '../core/brand.js';
 import { storeSchedulingCodingCase } from '../tools/coding-lab-bridge.js';
 import { parseSchedulingWorkload, schedulingScenarios, simulateScheduling } from '../tools/cpu-scheduling.js';
@@ -11,11 +13,6 @@ const legacyScenario = schedulingScenarios[0];
 const codingHref = '#/code/' + schedulingExerciseId + '/trace';
 const modes = {fcfs:'先来先服务', 'round-robin':'时间片轮转'};
 
-export function schedulingScenarioForChapter(chapterId) {
-  if (chapterId === 'cs-os-cpu-scheduling') return 'classroom';
-  if (chapterId === 'cs-os-process-thread-states') return 'io';
-  return 'legacy';
-}
 
 export function schedulingRecordKey(record) {
   return record?.type === 'scheduler' && typeof record.at === 'string'

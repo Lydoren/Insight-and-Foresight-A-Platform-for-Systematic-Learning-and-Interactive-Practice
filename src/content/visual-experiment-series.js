@@ -3,7 +3,7 @@ export const visualSeriesHref = id => '#/computer-visual/series/' + id;
 export const visualExperimentSeries = {
   algorithms: {
     title: '算法可视化系列',
-    description: '从查找和排序进入图遍历、任务依赖、带权选路和动态规划。',
+    description: '从查找和排序进入图遍历、任务依赖、带权选路、启发式搜索和动态规划。',
     catalogue: '#/computer-visual/catalogue/algorithm',
     steps: [
       {
@@ -48,6 +48,15 @@ export const visualExperimentSeries = {
         code: '#/code/campus-route-costs',
       },
       {
+        id: 'astar',
+        title: '用启发值引导寻路',
+        indexTitle: 'A* 启发式',
+        description: '对照永久关闭和允许重开，找出便宜路径在哪一帧被接受或拒绝。',
+        experiment: '#/algorithm-workbench/astar',
+        lesson: '#/learn/cs-ai-foundations/cs-ai-foundations-heuristic-search',
+        art: 'assets/shiji-astar-hero.webp',
+      },
+      {
         id: 'knapsack',
         title: '用表格做取舍',
         description: '逐件尝试选与不选，核对容量内的最高总价值。',
@@ -59,7 +68,7 @@ export const visualExperimentSeries = {
   },
   spatial: {
     title: '二维／三维空间实验',
-    description: '从坐标变换到遮挡与光照，看懂屏幕成像。',
+    description: '从坐标变换、投影和近面裁剪，到像素覆盖、遮挡与光照。',
     catalogue: '#/computer-visual/catalogue/spatial',
     steps: [
       {
@@ -77,6 +86,15 @@ export const visualExperimentSeries = {
         experiment: '#/spatial-computing',
         lesson: '#/learn/cs-graphics/cs-graphics-projection',
         code: '#/code/camera-grid-projection',
+      },
+      {
+        id: 'clipping',
+        title: '裁剪穿过近面的三角形',
+        indexTitle: '近面裁剪',
+        description: '沿三条边求近面交点，保留可见多边形并扇分，再核对透视除法。',
+        experiment: '#/experiments/nearClipping/from/n-cs-graphics-near-clipping',
+        lesson: '#/learn/cs-graphics/cs-graphics-near-clipping',
+        code: '#/code/near-plane-clip',
       },
       {
         id: 'raster',
@@ -106,7 +124,7 @@ export const visualExperimentSeries = {
   },
   systems: {
     title: '计算机系统实验系列',
-    description: '从逻辑门和栈指令进入流水线，再理解缓存、缺页与 CPU 调度。',
+    description: '从逻辑门和栈指令进入流水线，再理解缓存、缺页、CPU 调度与线程条件等待。',
     catalogue: '#/computer-visual/catalogue/systems',
     steps: [
       {
@@ -161,6 +179,15 @@ export const visualExperimentSeries = {
         experiment: '#/experiments/scheduler/from/n-cs-os-cpu-scheduling',
         lesson: '#/learn/cs-os/cs-os-cpu-scheduling',
         code: '#/code/scheduler-log-metrics',
+      },
+      {
+        id: 'bounded-buffer',
+        title: '重查缓冲区再继续',
+        indexTitle: '条件等待',
+        description: '交错两名等待者和一个通知者，比较重新持锁后用 while 检查与用 if 跳过检查。',
+        experiment: '#/experiments/boundedBuffer/from/n-cs-concurrent-bounded-buffer',
+        lesson: '#/learn/cs-concurrent/cs-concurrent-bounded-buffer',
+        code: '#/code/bounded-buffer-wakeup',
       },
     ],
   },

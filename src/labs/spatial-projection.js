@@ -140,3 +140,14 @@ export function spatialProjection(settings, width = 420, height = 300) {
   });
   return { config, points, camera, view, faces: faces[config.object], edges: edges[config.object] };
 }
+
+export function compareProjectionDistances(scene) {
+  const { view } = scene;
+  const point = scene.points[scene.config.vertex];
+  const [x, y, depth] = point.camera;
+  const radius = Math.hypot(x, y);
+  const perspective = Math.round(radius * view.focalLength / depth * 1000) / 1000;
+  const orthographic = Math.round(radius * view.focalLength / view.distance * 1000) / 1000;
+  const comparison = Math.sign(perspective - orthographic);
+  return { point: point.id, perspective, orthographic, comparison, depth };
+}

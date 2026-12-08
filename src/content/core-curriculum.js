@@ -59,6 +59,8 @@ import { localNetworksCourse } from './local-networks-course.js';
 import { graphicsEvaluationCourse } from './graphics-evaluation-course.js';
 import { algorithmDesignCourse } from './algorithm-design-course.js';
 import { machineNumbersCourse } from './machine-numbers-course.js';
+import { computerExtendedCourses } from './computer-extended-courses.js';
+import { systemsStructureCourses } from './systems-structure-courses.js';
 
 export const coreCourses = [
   ...mathCore, ...csCore, ...physicsCore, ...pipelineCore, ...statisticsCore, ...trainingCore,
@@ -75,7 +77,7 @@ export const coreCourses = [
   ...dynamicMathCourses, ...dynamicCsCourses, ...dynamicPhysicsCourses, ...dynamicDataCourses,
   ...continuityMathCourses, ...continuityCsCourses, ...continuityPhysicsCourses, ...continuityDataCourses,
   ...transitionFoundationCourses, ...computerPracticeCourses, studyCliCourse, knowledgeReasoningCourse, localNetworksCourse,
-  graphicsEvaluationCourse, algorithmDesignCourse, machineNumbersCourse,
+  graphicsEvaluationCourse, algorithmDesignCourse, machineNumbersCourse, ...computerExtendedCourses, ...systemsStructureCourses,
 ];
 export const coreCourseById = new Map(coreCourses.map(course => [course.id, course]));
 

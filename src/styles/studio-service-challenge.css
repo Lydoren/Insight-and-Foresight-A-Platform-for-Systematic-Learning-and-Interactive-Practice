@@ -1,0 +1,113 @@
+#main .studio-service-filter {
+  --sf-text:#173344;
+  --sf-paper:#fff7e7;
+  --sf-night:#10263e;
+  --sf-ink:#e8f4fc;
+  --sf-gold:#ffd57a;
+  min-width:0;
+  margin:12px 0;
+  padding:clamp(10px,2vw,25px);
+  border:1px solid #d4ba8c;
+  border-radius:14px;
+  background:linear-gradient(126deg,#fff8e8,#fbedd0);
+  color:var(--sf-text);
+  scroll-margin-top:120px;
+}
+.service-filter-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:7px 12px; }
+#main .service-filter-head h2 {
+  display:flex; align-items:center; gap:7px; margin:0;
+  color:#102b3e; font:755 clamp(22px,2.55vw,38px)/1.2 ZhiweiTitle,NotoSC,sans-serif;
+}
+.studio-service-filter .service-filter-head h2::after { display:none; }
+.service-filter-head h2 .icon { width:1.05em; height:1.05em; margin:0; flex:none; color:#a26417; }
+.service-filter-presets { display:flex; flex-wrap:wrap; gap:5px; }
+#main .studio-service-filter :is(button,input) { min-height:44px; }
+#main .service-filter-presets button {
+  min-width:44px; padding:5px 9px; border:1px solid #c7a975; border-radius:8px;
+  background:#fffaf1; color:var(--sf-text); font-weight:740;
+}
+#main .service-filter-presets [aria-pressed="true"],#main .service-filter-form .studio-primary {
+  background:linear-gradient(#ffe7ae,#f6bd51); color:#443013; border-color:#b98127;
+}
+#main .studio-service-filter :is(button,input,a):focus-visible { outline:3px solid #357e92; outline-offset:2px; }
+#main .service-filter-intro { margin:7px 0 9px; color:#29485a; }
+.service-filter-form { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:6px 9px; align-items:center; margin-bottom:7px; }
+.service-filter-form label { font-weight:750; }
+#main .service-filter-form input {
+  min-width:0; width:100%; padding:6px 9px; border:1px solid #9b875e; border-radius:8px;
+  background:#fffef8; color:var(--sf-text); font-size:1rem;
+}
+#main .service-filter-form .studio-primary { border-radius:8px; font-weight:770; }
+.service-filter-command {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; align-items:center; min-width:0;
+  border-radius:8px; padding:0 5px 0 9px; background:#12243b; color:#c1f3f2;
+}
+#main .service-filter-command code {
+  min-width:0; padding:0; background:none; color:#a0f0ef; font-size:clamp(.96rem,1.35vw,1.16rem);
+  white-space:normal; overflow-wrap:anywhere;
+}
+#main .service-filter-copy {
+  display:inline-flex; align-items:center; justify-content:center; gap:4px; min-width:44px; padding:4px 6px;
+  border:0; border-radius:7px; background:#12243b; color:#edf8ff; font-size:.94rem; font-weight:720;
+}
+#main .service-filter-copy:hover { background:#26485f; }
+.service-filter-copy .icon,.service-filter-route .icon { width:1.06em; height:1.06em; margin:0; flex:none; }
+.service-filter-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:9px 0; }
+.service-filter-response {
+  min-width:0; border:1px solid #3a607a; border-radius:11px; background:#10243c;
+  color:var(--sf-ink); padding:clamp(7px,1vw,13px); box-shadow:0 2px 3px #1c30374d;
+}
+.service-filter-response[data-service-filter-result="expected"] { border-color:#3f8184; background:#0e2c3b; }
+.service-filter-response header { display:flex; align-items:center; justify-content:space-between; gap:4px 9px; flex-wrap:wrap; padding:0 0 5px; }
+#main .service-filter-response h3 { margin:0; color:#fff0ce; font-size:clamp(18px,1.72vw,24px); }
+#main .service-filter-response header p { margin:0; font-variant-numeric:tabular-nums; color:#bff4f3; font-weight:720; }
+#main .service-filter-response table {
+  width:100%; margin:0; table-layout:fixed; border-collapse:separate; border-spacing:0; overflow:hidden;
+  border:1px solid #40657a; border-radius:7px; color:#f5fbff;
+}
+#main .service-filter-response :is(th,td) {
+  padding:4px 7px; font-size:1rem; overflow-wrap:anywhere; text-align:start; color:#f5fbff;
+  border:0; background:#142b41;
+}
+#main .service-filter-response thead th { background:#29455b; }
+#main .service-filter-response tr > :nth-child(2) { text-align:end; width:28%; font-variant-numeric:tabular-nums; }
+#main .service-filter-response tbody tr:not(:last-child) td { border-bottom:1px solid #365367; }
+#main .service-filter-response tbody tr:nth-child(even) td { background:#19344a; }
+#main .service-filter-copy-status { margin:4px 0 0; color:#315466; }
+#main .service-filter-copy-status:empty { display:none; }
+.service-filter-checks { padding:clamp(8px,1vw,13px); margin-top:8px; border:1px solid #dcc193; border-radius:10px; background:var(--sf-paper); }
+#main .service-filter-checks > h3 {
+  margin:0; padding-inline-start:.42em; border-inline-start:5px solid #d49b3d;
+  color:#102f45; font:780 clamp(20px,2vw,28px)/1.2 NotoSC,sans-serif;
+}
+#main .service-filter-checks ol { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); list-style:none; margin:7px 0 0; padding:0; gap:7px; }
+#main .service-filter-checks li {
+  min-width:0; display:grid; align-content:start; border:1px solid #e4cfaa; border-radius:9px;
+  padding:8px; background:#fffaf0; margin:0;
+}
+#main .service-filter-checks h4 { margin:0 0 3px; color:#153044; font-size:clamp(16px,1.4vw,20px); }
+#main .service-filter-checks p { margin:0 0 6px; color:#203d4d; line-height:1.53; }
+.service-filter-route { display:flex; align-items:center; flex-wrap:wrap; gap:6px 9px; margin-top:8px; }
+.service-filter-route a { display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:44px; }
+@media (max-width:790px) {
+  #main .service-filter-checks ol { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:650px) {
+  [data-studio-service-filter] .studio-delivery-hero picture {
+    inset-inline-start:16%;
+    mask-image:linear-gradient(90deg,transparent,#000 35%);
+  }
+  [data-studio-service-filter] .studio-delivery-hero::before {
+    content:""; position:absolute; z-index:0; pointer-events:none; inset:0;
+    background:linear-gradient(90deg,#071a2be8 0%,#071a2ba8 34%,transparent 73%);
+  }
+  #main [data-studio-service-filter] .studio-delivery-actions .studio-gold-action {
+    gap:4px; white-space:nowrap; font-size:clamp(.86rem,3.75vw,1rem);
+  }
+  .service-filter-pair { grid-template-columns:minmax(0,1fr); }
+  .service-filter-form { grid-template-columns:minmax(0,1fr) auto; gap:4px 6px; }
+  .service-filter-form label { grid-column:1 / -1; }
+  .service-filter-head { gap:6px; }
+  #main .service-filter-presets button { padding-inline:6px; font-size:.92rem; }
+  #main .service-filter-intro { margin-block:5px; }
+}

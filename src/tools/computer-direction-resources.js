@@ -11,7 +11,7 @@ const projectsById = new Map(projects.filter(project => computerProjectIds.has(p
   .map(project => [project.id,project]));
 const studioProjects = {
   deployment:{id:'studio-service',label:'学习记录服务',href:'#/computer-studio/project/service'},
-  engineering:{id:'studio-browser',label:'浏览器任务看板',href:'#/computer-studio/project'},
+  engineering:{id:'studio-browser',label:'浏览器任务看板',href:'#/computer-studio/project/browser'},
   embedded:{id:'studio-sensor',label:'传感器记录实作',href:'#/computer-studio/project/sensor'},
   theory:{id:'studio-compiler',label:'表达式编译器实作',href:'#/computer-studio/project/compiler'},
 };

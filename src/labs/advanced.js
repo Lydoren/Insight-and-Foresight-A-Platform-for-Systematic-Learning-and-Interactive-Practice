@@ -6,7 +6,7 @@ import { advancedDefinitions, defaultParameters } from './advanced-config.js';
 import { advancedModels } from './advanced-models.js';
 import { advancedVisual, labEscape as esc, labNumber as num } from './advanced-visuals.js';
 import { bindPlayback, playbackMarkup } from './playback.js';
-import { downloadText } from '../core/storage.js';
+import { downloadText } from '../core/download.js';
 import { modelFeedback } from './learning-path-feedback.js';
 import { hasTrajectoryComparison, compareLabConditions, labComparisonVisual, comparisonTable, comparisonCSVRows } from './comparison.js';
 import { displayLabMetric as metricValue, labMetricUnit as metricUnit, makePacket, packetText } from './reproduction.js';

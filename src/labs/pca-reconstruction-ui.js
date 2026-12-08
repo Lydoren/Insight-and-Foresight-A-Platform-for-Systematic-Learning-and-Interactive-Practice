@@ -1,5 +1,5 @@
 import { icon, link } from '../components/ui.js';
-import { downloadText } from '../core/storage.js';
+import { downloadText } from '../core/download.js';
 import { pcaCodingHref, pcaPresets, pcaReconstruction, pcaReplayHref } from '../tools/pca-reconstruction.js';
 import { bindPlayback, playbackMarkup } from './playback.js';
 import { pcaPlot } from './pca-reconstruction-plot.js';

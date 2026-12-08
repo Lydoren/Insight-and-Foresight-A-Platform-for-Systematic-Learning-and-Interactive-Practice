@@ -1,10 +1,13 @@
 import { esc, icon, link } from './ui.js';
 import { illustratedIcon } from './illustrated-icon.js';
+import { exerciseSticker } from './exercise-sticker.js';
 
 const labels = {
   course: ['course', '学习课程'],
   lab: ['lab', '做可视化实验'],
   code: ['code', '写代码'],
+  training: ['practice', '动手训练'],
+  project: ['project', '做项目'],
   practice: ['practice', '练习题'],
 };
 
@@ -16,13 +19,14 @@ function actionLink(type, action) {
 }
 
 export function knowledgeActionHeader(label, { id, tag = '', status = '' } = {}) {
-  return '<header class="ka-title"><img src="assets/shiji-graph-detail.webp" alt="" width="840" height="280" decoding="async">'
+  return '<header class="ka-title"><img class="ka-title-scene" src="assets/shiji-graph-detail.webp" alt="" width="840" height="280" decoding="async">'
+    + exerciseSticker('retest', 'ka-title-mascot')
     + '<div><h2 id="' + esc(id) + '" tabindex="-1">' + esc(label) + '</h2>'
     + (tag ? '<p>' + esc(tag) + '</p>' : '') + (status ? '<p class="ka-status">' + esc(status) + '</p>' : '')
     + '</div></header>';
 }
 
-export function knowledgeActionPanel({ course, labs, code, practice, chapterLabs, chapterCode }) {
+export function knowledgeActionPanel({ course, labs, code, studio = [], practice, chapterLabs, chapterCode }) {
   const extras = [...chapterLabs.map(action => ['lab',action]), ...chapterCode.map(action => ['code',action])];
   return '<nav class="ka-actions" aria-label="学习与实作" data-knowledge-actions>'
     + '<h3>学习与实作</h3>'
@@ -30,6 +34,7 @@ export function knowledgeActionPanel({ course, labs, code, practice, chapterLabs
     + (course ? actionLink('course', course) : '')
     + labs.map(action => actionLink('lab', action)).join('')
     + code.map(action => actionLink('code', action)).join('')
+    + studio.map(action => actionLink(action.kind, action)).join('')
     + (practice ? actionLink('practice', practice) : '')
     + '</div>'
     + (extras.length ? '<details class="ka-extension" data-knowledge-extension><summary>本章延伸</summary><ul>'

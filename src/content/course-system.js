@@ -10,9 +10,9 @@ export const learningSystems = {
   ] },
   cs: { title: '从可执行步骤到可靠系统', description: '先写出可检查的程序，再理解数据、运行与通信，最后实现可以测试和维护的应用。', entry: ['能够使用浏览器与文本编辑器', '能把一个任务拆成清楚的步骤'], outcome: '完成一个有输入约定、数据结构、异常处理和回归用例的小应用。', stages: [
     stage('software','软件基础','先运行、测试和交付小程序，再进入数据抽象、递归、源码转换与类型检查。',['cs-computer-use', 'cs-programming', 'cs-cli-project', 'cs-program-design', 'cs-compilers', 'cs-language-types']),
-    stage('structures','数据结构与算法','从线性结构、树堆进入遍历与选路，推导搜索和优化策略，再判断求解与验证的条件。',['cs-algorithms', 'cs-sequences', 'cs-trees', 'cs-graphs', 'cs-graph-algorithms', 'cs-algorithm-design', 'cs-computability', 'cs-complexity']),
-    stage('hardware','硬件与运行','从数字表示和编码进入指令与操作系统，再核对链路转发、网络拥塞、嵌入式采样与并行计算。',['cs-digital', 'cs-machine-numbers', 'cs-architecture', 'cs-floating-point', 'cs-information-coding', 'cs-memory', 'cs-systems', 'cs-protocols', 'cs-local-networks', 'cs-address-routing', 'cs-network-performance', 'cs-os', 'cs-embedded', 'cs-concurrent', 'cs-parallel']),
-    stage('applications','应用开发','从存储、恢复和交互出发，用状态与契约写明操作条件，再验证应用行为。',['cs-data', 'cs-database', 'cs-db-internals', 'cs-file-systems', 'cs-distributed', 'cs-web', 'cs-hci', 'cs-graphics', 'cs-image-processing', 'cs-graphics-evaluation', 'cs-security', 'cs-ai-foundations', 'cs-knowledge-reasoning', 'cs-software-design', 'cs-api-delivery', 'cs-engineering', 'cs-professional-practice', 'cs-research-methods']),
+    stage('structures','数据结构与算法','从线性结构、树堆进入遍历与选路，推导搜索和优化策略，再判断求解与验证的条件。',['cs-algorithms', 'cs-sequences', 'cs-trees', 'cs-amortized-structures', 'cs-graphs', 'cs-graph-algorithms', 'cs-algorithm-design', 'cs-computability', 'cs-complexity']),
+    stage('hardware','硬件与运行','从数字表示和编码进入指令与操作系统，再核对设备 I/O、链路转发、网络拥塞、嵌入式采样与并行计算。',['cs-digital', 'cs-machine-numbers', 'cs-architecture', 'cs-floating-point', 'cs-information-coding', 'cs-memory', 'cs-systems', 'cs-protocols', 'cs-local-networks', 'cs-address-routing', 'cs-network-performance', 'cs-os', 'cs-io-systems', 'cs-embedded', 'cs-embedded-interfaces', 'cs-concurrent', 'cs-parallel']),
+    stage('applications','应用开发','从存储、恢复和交互出发，用状态与契约写明操作条件，再验证应用行为。',['cs-data', 'cs-database', 'cs-db-internals', 'cs-file-systems', 'cs-distributed', 'cs-web', 'cs-hci', 'cs-hci-evaluation', 'cs-graphics', 'cs-image-processing', 'cs-graphics-evaluation', 'cs-security', 'cs-ai-foundations', 'cs-knowledge-reasoning', 'cs-software-design', 'cs-api-delivery', 'cs-progressive-apps', 'cs-engineering', 'cs-professional-practice', 'cs-research-methods']),
 
   ] },
   physics: { title: '从测量现象到解释系统', description: '先用力、能量和守恒分析对象，再认识不同物理过程，最后讨论控制和工程边界。', entry: ['理解基本单位和比例', '会读坐标图并表示向量方向'], outcome: '完成一次说明假设、计算、测量偏差与验证方法的工程分析。', stages: [
@@ -89,6 +89,9 @@ export const courseDependencies = {
   'math-pde': ['math-differential', 'math-vector-calculus', 'math-fourier'],
   'cs-complexity': ['cs-computability', 'cs-graphs'],
   'cs-embedded': ['cs-architecture', 'cs-os'],
+  'cs-embedded-interfaces': ['cs-embedded'],
+  'cs-io-systems': ['cs-os', 'cs-architecture'],
+  'cs-amortized-structures': ['cs-sequences', 'cs-trees'],
   'cs-graphics': ['cs-web'],
   'physics-analytical-mechanics': ['physics-rotation', 'physics-waves'],
   'physics-statistical': ['physics-thermodynamics'],
@@ -103,6 +106,7 @@ export const courseDependencies = {
   'cs-program-design': ['cs-programming'],
   'cs-os': ['cs-memory', 'cs-systems'],
   'cs-hci': ['cs-web'],
+  'cs-hci-evaluation': ['cs-hci'],
   'physics-measurement': [],
   'physics-electromagnetism': ['physics-fields'],
   'physics-quantum': ['physics-modern'],
@@ -146,6 +150,7 @@ export const courseDependencies = {
   'cs-protocols':['cs-systems'], 'cs-web':['cs-programming'], 'cs-security':['cs-web','cs-database'],
   'cs-engineering':['cs-hci','cs-algorithms','cs-concurrent','cs-db-internals','cs-software-design'],
   'cs-api-delivery': ['cs-web', 'cs-software-design'],
+  'cs-progressive-apps': ['cs-api-delivery'],
   'cs-professional-practice': ['cs-hci', 'cs-security'],
   'cs-research-methods': ['cs-algorithms', 'cs-engineering'],
   'physics-motion':['physics-measurement'], 'physics-thermal':['physics-motion'], 'physics-circuits':['physics-measurement'],

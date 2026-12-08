@@ -1,4 +1,4 @@
-import { computerVisualTopics } from '../content/computer-visual-data.js';
+import { computerVisualTopics } from '../content/computer-visual-filters.js';
 
 const catalogueHref = '#/computer-visual/catalogue';
 const queryLimit = 120;
@@ -55,4 +55,25 @@ export function computerVisualCatalogueHref({ topic, query, codeOnly, page } = {
   return catalogueHref + '/' + selected + (withCode ? '/code' : '')
     + (keyword ? '/q/' + encodeURIComponent(keyword) : '')
     + (hasPage ? '/page/' + (page+1) : '');
+}
+
+export function researchExperimentHref(experimentHref, filters) {
+  const supportsReturn = experimentHref === '#/usability-lab'
+    || /^#\/experiments\/[A-Za-z0-9-]+(?:\/from\/[A-Za-z0-9-]+)?$/u.test(experimentHref);
+  if (filters?.topic !== 'research' || !supportsReturn) {
+    return experimentHref;
+  }
+  return experimentHref + '/catalogue-back/' + encodeURIComponent(computerVisualCatalogueHref(filters));
+}
+
+export function readResearchExperimentReturn(segments = []) {
+  const start = segments[0] === 'from' ? 2 : 0;
+  if (segments.length !== start + 2 || segments[start] !== 'catalogue-back') return '';
+  try {
+    const href = decodeURIComponent(segments[start + 1]);
+    const filters = readComputerVisualCatalogue(href.split('/').slice(3));
+    return filters.topic === 'research' && computerVisualCatalogueHref(filters) === href ? href : '';
+  } catch {
+    return '';
+  }
 }

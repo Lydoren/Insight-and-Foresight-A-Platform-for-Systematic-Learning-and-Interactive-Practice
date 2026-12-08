@@ -1,3 +1,5 @@
+import { downloadText } from './download.js';
+import { LEARNING_STORAGE_KEY } from './learning-storage-key.js';
 import { validationSuites, isValidationValue } from '../content/validation.js';
 import { learningSystems } from '../content/course-system.js';
 import { practicumRecord } from '../tools/practicum.js';
@@ -8,10 +10,13 @@ import { normalizeRepairRecords, repairQuestions, trackRepairWrong } from '../to
 import { normalizeModelChecks } from '../tools/model-check.js';
 import { normalizeExperimentDesigns } from '../tools/experiment-design.js';
 import { normalizeGoalPath, normalizeGoalRouteProgress } from '../tools/goal-route-progress.js';
+import {
+  UNSAFE_KEYS, isRecord, isIdentifier, isLessonKey, stringList, isTimestamp, readLearningProgress,
+} from './learning-progress.js';
+import { isISOString, normalizeLessonVisits } from './lesson-visits.js';
 
-const STORAGE_KEY = 'zhiwei-learning-v1';
-const UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
-const LESSON_VISIT_LIMIT = 120;
+export { downloadText };
+export { isISOString, recordLessonVisit } from './lesson-visits.js';
 
 export function createDefaultState() {
   return {
@@ -43,24 +48,6 @@ export function createDefaultState() {
     goalRouteProgress: {},
     settings: { largeText: false, reducedMotion: false },
   };
-}
-
-function isRecord(value) {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-}
-
-function isIdentifier(value) {
-  return typeof value === 'string' && value.trim().length > 0 && !UNSAFE_KEYS.has(value);
-}
-
-function isLessonKey(value) {
-  return isIdentifier(value) && /^[^/\s]+\/[^/\s]+$/u.test(value);
-}
-
-function stringList(value, accepts = isIdentifier) {
-  return Array.isArray(value) ? [...new Set(value.filter(accepts))] : [];
 }
 
 function isDateOnly(value) {
@@ -128,44 +115,6 @@ function jsonValue(value, seen = new WeakSet(), depth = 0) {
   }
   seen.delete(value);
   return result;
-}
-
-function isChoice(value) {
-  return isIdentifier(value) || (typeof value === 'number' && Number.isFinite(value));
-}
-
-function isTimestamp(value) {
-  return (typeof value === 'number' && Number.isFinite(value) && value >= 0)
-    || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/u.test(value)
-      && Number.isFinite(Date.parse(value)));
-}
-
-export function isISOString(value) {
-  if (typeof value !== 'string') return false;
-  const match = value.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/u);
-  if (!match || !Number.isFinite(Date.parse(value))) return false;
-  const localTime = Date.parse(match[1] + 'Z');
-  return Number.isFinite(localTime)
-    && new Date(localTime).toISOString().startsWith(match[1] + '.');
-}
-
-function normalizeLessonVisits(value) {
-  if (!Array.isArray(value)) return [];
-  const visits = new Map();
-  for (const entry of value) {
-    if (!isRecord(entry) || !isLessonKey(entry.key) || !isISOString(entry.at)) continue;
-    const at = new Date(entry.at).toISOString();
-    const previous = visits.get(entry.key);
-    if (!previous || at > previous.at) visits.set(entry.key, { key: entry.key, at });
-  }
-  return [...visits.values()].sort((left, right) => Date.parse(right.at) - Date.parse(left.at))
-    .slice(0, LESSON_VISIT_LIMIT);
-}
-
-export function recordLessonVisit(state, key, at = new Date().toISOString()) {
-  if (!isRecord(state) || !isLessonKey(key) || !isISOString(at)) return false;
-  state.lessonVisits = normalizeLessonVisits([{ key, at }, ...(Array.isArray(state.lessonVisits) ? state.lessonVisits : [])]);
-  return true;
 }
 
 const ANALYSIS_DATA_KEYS = new Set([
@@ -366,24 +315,13 @@ function lastLesson(value) {
 export function normalizeState(value) {
   const state = createDefaultState();
   if (!isRecord(value) || (value.version !== undefined && value.version !== 1)) return state;
-  state.completed = stringList(value.completed, isLessonKey);
+  Object.assign(state, readLearningProgress(value));
   state.bookmarks = stringList(value.bookmarks);
   state.plan = normalizePlan(value.plan);
   state.analysisRecords = normalizeAnalysisRecords(value.analysisRecords);
   if (isRecord(value.notes)) {
     for (const [key, note] of Object.entries(value.notes)) {
       if (isLessonKey(key) && typeof note === 'string') state.notes[key] = note;
-    }
-  }
-  if (isRecord(value.answers)) {
-    for (const [key, answer] of Object.entries(value.answers)) {
-      if (!isIdentifier(key) || !isRecord(answer) || !isChoice(answer.choice)
-        || typeof answer.correct !== 'boolean' || !isTimestamp(answer.at)) continue;
-      state.answers[key] = {
-        choice: answer.choice,
-        correct: answer.correct,
-        at: answer.at,
-      };
     }
   }
   if (Array.isArray(value.experiments)) {
@@ -425,7 +363,7 @@ export function loadState() {
   try {
     const storage = globalThis.localStorage;
     if (!storage || typeof storage.getItem !== 'function') return createDefaultState();
-    const text = storage.getItem(STORAGE_KEY);
+    const text = storage.getItem(LEARNING_STORAGE_KEY);
     if (!text) return createDefaultState();
     return normalizeState(JSON.parse(text));
   } catch {
@@ -439,43 +377,10 @@ export function saveState(state) {
     if (!isRecord(state) || (state.version !== undefined && state.version !== 1)) return false;
     const storage = globalThis.localStorage;
     if (!storage || typeof storage.setItem !== 'function') return false;
-    storage.setItem(STORAGE_KEY, JSON.stringify(normalizeState(state)));
+    storage.setItem(LEARNING_STORAGE_KEY, JSON.stringify(normalizeState(state)));
     return true;
   } catch {
     // The caller keeps its in-memory state and can tell the user saving failed.
-    return false;
-  }
-}
-
-export function downloadText(filename, text, mime = 'text/plain') {
-  const document = globalThis.document;
-  const URL = globalThis.URL;
-  if (!document?.body || typeof document.createElement !== 'function'
-    || typeof globalThis.Blob !== 'function'
-    || typeof URL?.createObjectURL !== 'function'
-    || typeof URL?.revokeObjectURL !== 'function') return false;
-
-  let objectURL;
-  let anchor;
-  try {
-    const safeName = String(filename || 'download.txt')
-      .replace(/[<>:"/\\|?*\u0000-\u001f]/gu, '_');
-    const type = typeof mime === 'string' && mime ? mime : 'text/plain';
-    objectURL = URL.createObjectURL(new Blob([String(text)], { type }));
-    anchor = document.createElement('a');
-    anchor.href = objectURL;
-    anchor.download = safeName;
-    anchor.hidden = true;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    const revoke = URL.revokeObjectURL.bind(URL);
-    const timer = globalThis.setTimeout(() => revoke(objectURL), 1000);
-    timer?.unref?.();
-    return true;
-  } catch {
-    anchor?.remove?.();
-    if (objectURL) URL.revokeObjectURL(objectURL);
     return false;
   }
 }

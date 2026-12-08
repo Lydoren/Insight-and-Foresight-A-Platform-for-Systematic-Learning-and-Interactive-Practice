@@ -1,5 +1,5 @@
 import { esc, icon, link } from '../components/ui.js';
-import { downloadText } from '../core/storage.js';
+import { downloadText } from '../core/download.js';
 import { siteName } from '../core/brand.js';
 import { sqlWorkbookDatasets, sqlWorkbookIndex, sqlWorkbookTasks } from '../content/sql-workbench.js';
 import { createSqlWorkbenchRunner } from '../tools/sql-workbench-runner.js';

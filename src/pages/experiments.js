@@ -1,6 +1,7 @@
 import { subjectList, icon, esc, link, view, button, learnHref, nodeBy, search } from '../core/context.js';
 import { disciplineArt } from '../components/discipline-art.js';
 import { visualSeriesReturnLink } from '../components/visual-series-return.js';
+import { experimentCourseBack, experimentRelatedLinks } from '../components/experiment-course-links.js';
 import { labDefinitions } from '../labs/index.js';
 import { labLessons, orderedLabStages } from '../labs/course-labs.js';
 import { advancedDefinitions } from '../labs/advanced-config.js';
@@ -16,6 +17,8 @@ import { reportSavePage } from '../labs/report-save-ui.js';
 import { dependencyOrderPage } from '../labs/dependency-order-ui.js';
 import { pipelinePracticePage } from '../labs/pipeline-practice-ui.js';
 import { eliminationPage } from '../labs/elimination-workbench-ui.js';
+import { nearClipPage } from '../labs/near-clipping-ui.js';
+import { boundedBufferPage } from '../labs/bounded-buffer-ui.js';
 import { terminalFilesPage } from '../labs/terminal-files-ui.js';
 import { cpuSchedulingPage } from '../labs/cpu-scheduling-ui.js';
 import { compilerTracePage } from '../labs/compiler-trace-ui.js';
@@ -37,7 +40,7 @@ import { affineTransformPage } from '../labs/affine-transform-ui.js';
 import { computerChapterIds, computerLabIds } from '../content/computer-roadmap.js';
 
 const normalize = value => value.normalize('NFKC').toLowerCase().trim();
-const compactSeriesLabels = { dependencyOrder:'返回算法系列', pipelineCycle:'返回系统系列' };
+const compactSeriesLabels = { dependencyOrder:'返回算法系列', pipelineCycle:'返回系统系列', nearClipping:'返回空间实验系列', boundedBuffer:'返回系统系列' };
 const experimentSearchIndex = Object.entries(labDefinitions).filter(([id]) => computerLabIds.has(id)).map(([id,definition])=>{
   const subject=subjectList.find(item=>item.id===definition.subject);
   const chapters=labLessons(id);
@@ -60,27 +63,20 @@ function relatedChapters(type) {
   const allChapters = labLessons(type);
   const visibleChapters = allChapters.filter(({ chapter }) => computerChapterIds.has(chapter.id));
   const chapters = visibleChapters.length ? visibleChapters : allChapters;
-  if (!chapters.length) return '';
-  const node = chapters[0].chapter.concepts[0];
-  return '<section class="exp-related" aria-label="关联学习"><h2>' + icon('book') + '关联学习</h2><div>'
-    + chapters.slice(0, type==='studyMinutes'?5:3).map(({ course, chapter }) => link(learnHref(course.id, chapter.id),
-      '<strong>' + esc(chapter.title) + '</strong>' + icon('arrow'), 'exp-related-link')).join('')
-    + link('#/map/node/' + node, '<strong>查看知识图谱</strong>' + icon('graph'), 'exp-related-link') + '</div></section>';
+  return experimentRelatedLinks(type, chapters.map(({ course, chapter }) => ({
+    courseId: course.id, chapterId: chapter.id, title: chapter.title, conceptId: chapter.concepts[0],
+  })));
 }
 
-export function labs(originId, {fromSavedRecord = false, legacyKmeans = false, legacyPca = false} = {}) {
+export function labs(originId, {fromSavedRecord = false, legacyKmeans = false, legacyPca = false, researchReturnHref = ''} = {}) {
   if (!Object.hasOwn(labDefinitions, view.lab)) {
     view.lab = [...computerLabIds].find(id => Object.hasOwn(labDefinitions, id));
   }
   const selected = labDefinitions[view.lab];
   const seriesBack = visualSeriesReturnLink('#/experiments/' + view.lab,compactSeriesLabels[view.lab]);
   const origin = originId ? nodeBy(originId) : null;
-  const originTitle = origin && (['scheduler','compilerTrace','transactionReplay','sqlWorkbench','priorityQueue','hashIndex','searchBenchmark','thresholdEvaluation','gitMerge','dnsCache','replicaRead','depthBuffer','diffuseLighting','studyMinutes','pca','reportSave','terminalFiles','dependencyOrder','pipelineCycle'].includes(view.lab)
-    ? '<span>返回课程<span class="sc-wide-return cp-wide-return tx-wide-return sw-wide-return pq-wide-return hi-wide-return sb-wide-return te-wide-return gm-wide-return dns-wide-return rr-wide-return zb-wide-return pcaw-wide-return rs-wide-return tf-wide-return do-wide-return pipe-wide-return"> · ' + esc(origin.label) + '</span></span>'
-    : '返回课程 · ' + esc(origin.label));
-  const back = origin && labLessons(view.lab).some(({chapter})=>chapter.id===origin.chapterId)
-    ? link(learnHref(origin.courseId, origin.chapterId), icon('book') + originTitle, 'exp-return-lesson text-link')
-    : '';
+  const canReturn = origin && labLessons(view.lab).some(({ chapter }) => chapter.id === origin.chapterId);
+  const back = experimentCourseBack(view.lab, origin, canReturn, researchReturnHref);
   if (view.lab==='ruleInference') return ruleInferencePage(back,relatedChapters(view.lab));
   if (view.lab==='switchLearning') return switchLearningPage(back,relatedChapters(view.lab));
   if (view.lab==='gates') return logicGatePage(back + seriesBack,relatedChapters(view.lab));
@@ -91,6 +87,8 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false, l
   if (view.lab==='dependencyOrder') return dependencyOrderPage(back + seriesBack,relatedChapters(view.lab));
   if (view.lab==='pipelineCycle') return pipelinePracticePage(back + seriesBack,relatedChapters(view.lab));
   if (view.lab==='gaussianElimination') return eliminationPage(back,relatedChapters(view.lab));
+  if (view.lab==='nearClipping') return nearClipPage(back,relatedChapters(view.lab),seriesBack);
+  if (view.lab==='boundedBuffer') return boundedBufferPage(back,relatedChapters(view.lab),seriesBack);
   if (view.lab==='terminalFiles') return terminalFilesPage(back,relatedChapters(view.lab));
   if (view.lab==='virtualMemoryTrace') return virtualMemoryPage(back + seriesBack,relatedChapters(view.lab));
   if (view.lab==='compilerTrace') return compilerTracePage(back + seriesBack,relatedChapters(view.lab));
@@ -140,7 +138,7 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false, l
     + '<div class="exp-layout">' + directory + '<div class="exp-main">'
     + '<div class="exp-heading-tools">' + catalogLink + '<nav class="exp-heading-links" aria-label="实验工具">'
     + link('#/algorithm-workbench','算法工作台','text-link') + link('#/experiment-design/cs','实验设计','text-link') + link('#/reproduce','实验复现','text-link') + link('#/me/experiments','实验记录','text-link') + '</nav></div>'
-    + seriesBack + back + '<header class="exp-page-heading"><div><p class="exp-heading-subject">' + esc(labLabel)
+    + back + seriesBack + '<header class="exp-page-heading"><div><p class="exp-heading-subject">' + esc(labLabel)
     + '</p><h1>' + esc(selected.label) + '</h1>' + (intro ? '<p>' + esc(intro) + '</p>' : '') + '</div>'
     + (instrument ? '' : '<div class="curriculum-apparatus">' + disciplineArt(selected.subject, 'experiment') + '</div>') + '</header>'
     + '<section class="exp-station" aria-label="' + esc(selected.label) + '工作台"><div id="simulation-host"></div></section>'

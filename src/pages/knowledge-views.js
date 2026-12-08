@@ -1,6 +1,7 @@
 import {state,view,esc,link,button,pills,search,knowledgeState,getSubject,learnHref,courseBy,nodeBy} from '../core/context.js';
 import { computerGraphCourses as courses, computerGraphEdges as edges, computerGraphNodes as knowledge, computerGraphSubjects as subjects } from '../content/computer-roadmap.js';
-import {learningSystems,courseDependencies} from '../content/course-system.js';
+import { computerGraphSystems } from '../content/computer-graph-systems.js';
+import { courseDependencies } from '../content/course-system.js';
 import {courseArt} from '../components/course-art.js';
 import { knowledgeDetailJump, knowledgeWorkspace } from '../components/knowledge-actions.js';
 import {conceptNeighborhood,routeGroups} from '../tools/knowledge-views.js';
@@ -11,7 +12,7 @@ const color=id=>getSubject(id)?.visual?.accent||'#59705a';
 const soft=id=>getSubject(id)?.visual?.soft||'#e7ede1';
 const topicButton=(node,cls='')=>'<button class="kv-node '+cls+'" data-action="graph-node" data-value="'+esc(node.id)+'" style="--node-color:'+color(node.subject)+';--node-soft:'+soft(node.subject)+'"><span class="kv-node-symbol" aria-hidden="true">'+symbol[node.subject]+'</span><span><strong>'+esc(node.label)+'</strong><small>'+esc(name(node.subject))+'</small></span></button>';
 function routeCanvas(subject, query, selected, matches) {
- const system = learningSystems[subject];
+ const system = computerGraphSystems[subject];
  const groups = routeGroups(system, courses, query, new Set(matches.map(node => node.courseId)));const total=groups.reduce((sum,g)=>sum+g.courses.length,0);
  if(!total)return '<div class="kv-empty"><h2>没有匹配的课程</h2><p>试试其他知识名称，或清空搜索。</p></div>';
  return '<div class="kv-route-intro"><strong>'+esc(system.description)+'</strong></div><div class="kv-route-columns">'+groups.flatMap((stage,index)=>stage.courses.length ? ['<section class="kv-stage"><header><span>'+String(index+1).padStart(2,'0')+'</span><div><h2>'+esc(stage.title)+'</h2><p>'+esc(stage.description)+'</p></div></header><div class="kv-route-courses">'+stage.courses.map(course=>{
@@ -40,9 +41,9 @@ function searchResults(matches, selected) {
 }
 
 export function alternateGraph(mode,modeSwitch,renderDetail,detailFirst=false){
- const route=mode==='route';const subject = route ? (learningSystems[view.graphSubject] ? view.graphSubject : (nodeBy(view.graphNode)?.subject || 'cs')) : (view.graphSubject || 'all');
+ const route=mode==='route';const subject = route ? (computerGraphSystems[view.graphSubject] ? view.graphSubject : (nodeBy(view.graphNode)?.subject || 'cs')) : (view.graphSubject || 'all');
  const query=(view.graphSearch||'').trim().toLocaleLowerCase();
- const matches = matchKnowledgeNodes(knowledge, courses, { subject, query });
+ const matches = matchKnowledgeNodes(knowledge, courses, { subject, query, subjects });
  const selected=matches.find(n=>n.id===view.graphNode)||matches.find(n=>n.id==='k-programming-variables')||matches[0];if(selected)view.graphNode=selected.id;
  const subjectOptions=subjects.map(subject=>[subject.id,subject.title]);
  const content = route ? routeCanvas(subject, query, selected, matches)

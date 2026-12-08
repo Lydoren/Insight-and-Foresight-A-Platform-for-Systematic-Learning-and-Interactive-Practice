@@ -1,5 +1,5 @@
 import { esc, icon, link } from '../components/ui.js';
-import { downloadText } from '../core/storage.js';
+import { downloadText } from '../core/download.js';
 import { replicaReadCodingHref } from '../tools/coding-lab-bridge.js';
 import { encodeReplicaReadConfig, replicaReadCases, replicaReadFloor, replicaReadPlan, replicaReadPolicies, replicaReadTrace } from '../tools/replica-read.js';
 import { bindPlayback } from './playback.js';

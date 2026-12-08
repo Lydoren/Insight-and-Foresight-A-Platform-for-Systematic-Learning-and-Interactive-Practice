@@ -32,6 +32,8 @@ import { mountTerminalFiles, terminalFilesDefinition, terminalFilesThumbnail } f
 import { mountDependencyOrder, dependencyOrderDefinition, dependencyOrderThumbnail } from './dependency-order-ui.js';
 import { mountPipelinePractice, pipelinePracticeThumbnail } from './pipeline-practice-ui.js';
 import { mountElimination, eliminationDefinition, eliminationThumbnail } from './elimination-workbench-ui.js';
+import { mountNearClip, nearClipDefinition, nearClipThumbnail } from './near-clipping-ui.js';
+import { mountBoundedBuffer, boundedBufferDefinition, boundedBufferThumbnail } from './bounded-buffer-ui.js';
 
 export const labDefinitions = Object.freeze({
   derivative: { label: '割线与切线', subject: 'math' },
@@ -66,6 +68,8 @@ export const labDefinitions = Object.freeze({
   terminalFiles: terminalFilesDefinition,
   dependencyOrder: dependencyOrderDefinition,
   gaussianElimination: eliminationDefinition,
+  nearClipping: nearClipDefinition,
+  boundedBuffer: boundedBufferDefinition,
   studyMinutes: studyMinutesDefinition,
   ...Object.fromEntries(Object.entries(advancedDefinitions).map(([key,value])=>[key,{label:value.label,subject:value.subject}])),
   ...Object.fromEntries(Object.entries(extensionDefinitions).map(([key,value])=>[key,{label:value.label,subject:value.subject}])),
@@ -100,6 +104,8 @@ export function mountSimulation(host, type, options = {}) {
   if (type==='dependencyOrder') return mountDependencyOrder(host,options);
   if (type==='pipelineCycle') return mountPipelinePractice(host,options);
   if (type==='gaussianElimination') return mountElimination(host,options);
+  if (type==='nearClipping') return mountNearClip(host,options);
+  if (type==='boundedBuffer') return mountBoundedBuffer(host,options);
   if (type==='studyMinutes') return mountStudyMinutes(host,options);
   if (type==='kmeans' && !options.legacyKmeans) return mountKmeans(host,options);
   if (type==='cableEcho') return mountCableEcho(host,options);
@@ -125,6 +131,8 @@ export function miniSVG(type) {
   if (type==='dependencyOrder') return dependencyOrderThumbnail();
   if (type==='pipelineCycle') return pipelinePracticeThumbnail();
   if (type==='gaussianElimination') return eliminationThumbnail();
+  if (type==='nearClipping') return nearClipThumbnail();
+  if (type==='boundedBuffer') return boundedBufferThumbnail();
   if (type==='ruleInference') return ruleInferenceThumbnail();
   if (type==='switchLearning') return switchLearningThumbnail();
   if (type==='virtualMemoryTrace') return virtualMemoryThumbnail();

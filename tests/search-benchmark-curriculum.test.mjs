@@ -41,8 +41,13 @@ test('复现台从算法目录、研究模块和最终报告章节均可到达',
     assert.equal(entry.chapter, '#/learn/cs-research-methods/' + measurementId);
   }
   assert.equal(computerModuleById.get('research').labId, 'searchBenchmark');
-  assert.deepEqual(labLessons('searchBenchmark').map(({ chapter }) => chapter.id),
-    [measurementId, 'binary-search', 'cs-research-methods-reproduction', 'cs-research-methods-claims']);
+  const related = labLessons('searchBenchmark');
+  const comparisonId = 'cs-amortized-structures-benchmark-worst-and-total';
+  assert.deepEqual(related.map(({ chapter }) => chapter.id),
+    [measurementId, 'binary-search', 'cs-research-methods-reproduction', 'cs-research-methods-claims', comparisonId]);
+  const comparison = related.find(({ chapter }) => chapter.id === comparisonId);
+  assert.ok(chapterActionLinks(comparison.course, comparison.chapter, { scope: 'computer' }).labs
+    .some(lab => lab.href === '#/experiments/searchBenchmark/from/n-' + comparisonId));
 });
 
 test('算法研究按核对、采集、复跑和汇总推进', () => {

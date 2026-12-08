@@ -1,8 +1,7 @@
 import { icon, link } from '../components/ui.js';
-import { exerciseSticker } from '../components/exercise-sticker.js';
 import { visualSeriesReturnLink } from '../components/visual-series-return.js';
 import { normalizedScreenPoint, screenDiagram, screenGridThousandths, worldDiagram } from '../components/spatial-diagrams.js';
-import { decodeProjection, defaultProjection, encodeProjection, spatialProjection } from '../labs/spatial-projection.js';
+import { compareProjectionDistances, decodeProjection, defaultProjection, encodeProjection, spatialProjection } from '../labs/spatial-projection.js';
 import { projectionCodingHref } from '../tools/coding-lab-bridge.js';
 
 const firstObserver = { yaw: -34, pitch: 19, distance: 7.8 };
@@ -16,17 +15,24 @@ const sliderDefinitions = {
   distance: ['相机距离', 3.5, 12, 0.1, ''],
 };
 const modes = [['perspective', '透视投影'], ['orthographic', '正交投影']];
-const readouts = [['world', '模型坐标'], ['camera', '相机坐标'], ['screen', '屏幕坐标']];
+const readouts = [['world', '世界坐标'], ['camera', '相机坐标'], ['screen', '屏幕坐标']];
+const steps = {
+  world: { label: '三维场景', icon: 'cube' },
+  camera: { label: '相机坐标', icon: 'target' },
+  screen: { label: '二维屏幕', icon: 'chart' },
+};
+const predictions = [[-1, '更近'], [0, '相同'], [1, '更远']];
 const formats = { world: 2, camera: 3, screen: 3 };
-let restoredConfig = { ...defaultProjection };
+const sessionKey = Symbol.for('shiji.spatial-computing');
+const session = globalThis[sessionKey] ??= { config: { ...defaultProjection }, step: 'world' };
 
 function slider(name, iconName = '') {
   const [label, min, max, step, unit] = sliderDefinitions[name];
   const id = 'sp-control-' + name;
   return '<label class="sp-slider" for="' + id + '"><span>' + (iconName ? icon(iconName) : '') + label
     + '</span><input id="' + id + '" type="range" data-spatial-control="' + name + '" min="' + min + '" max="' + max
-    + '" step="' + step + '" value="' + restoredConfig[name] + '"><output for="' + id + '" data-spatial-output="' + name
-    + '" aria-live="off">' + restoredConfig[name] + unit + '</output></label>';
+    + '" step="' + step + '" value="' + session.config[name] + '"><output for="' + id + '" data-spatial-output="' + name
+    + '" aria-live="off">' + session.config[name] + unit + '</output></label>';
 }
 
 function toolbarButton(action, label, iconName, more = '') {
@@ -69,6 +75,21 @@ function readoutTable(scene) {
       + readoutText(name, values[name]) + '</td></tr>').join('') + '</tbody></table>';
 }
 
+function stepSelector(step) {
+  return '<div class="sp-stage-tabs" role="group" aria-label="坐标变换步骤">'
+    + Object.entries(steps).map(([id, item]) => '<button type="button" data-spatial-step="' + id
+      + '" aria-pressed="' + (id === step) + '" aria-controls="' + (id === 'screen' ? 'sp-screen-panel' : 'sp-world-panel')
+      + '">' + icon(item.icon) + item.label + '</button>').join('') + '</div>';
+}
+
+function predictionCard(scene) {
+  return '<section class="sp-prediction" aria-labelledby="sp-prediction-title"><div class="sp-prediction-heading"><h2 id="sp-prediction-title">'
+    + icon('target') + '先预测，再移动相机</h2><p>同一相机下，透视投影的顶点 <strong data-spatial-prediction-point>' + scene.points[scene.config.vertex].id
+    + '</strong> 到画面中心的距离，与正交投影相比会怎样？</p></div><div class="sp-prediction-options" role="group" aria-label="选择距离变化">'
+    + predictions.map(([value, label]) => '<button type="button" data-spatial-prediction="' + value + '" aria-pressed="false">' + label + '</button>').join('')
+    + '</div><p class="sp-prediction-result" data-spatial-prediction-result role="status"></p></section>';
+}
+
 function advancedControls(scene) {
   return '<details class="sp-more"><summary>旋转模型与公式</summary><div class="sp-extra">'
     + '<div class="sp-tuning"><div class="sp-tuning-top"><label for="sp-model">模型'
@@ -78,7 +99,7 @@ function advancedControls(scene) {
     + slider('x') + slider('y') + slider('z') + slider('distance')
     + '<div class="sp-tuning-buttons"><button type="button" data-spatial-play aria-pressed="false">播放旋转</button>'
     + '<button type="button" data-spatial-action="reset">恢复实验初值</button></div></div>'
-    + '<div class="sp-formula"><h2>一个顶点经过三步</h2><ol><li>以模型中心为原点，依次绕 X、Y、Z 轴旋转。场景角落的彩色箭头标出各轴正方向。</li>'
+    + '<div class="sp-formula"><h2>一个顶点经过三步</h2><ol><li>以模型中心为原点，依次绕 X、Y、Z 轴旋转，得到世界坐标。彩色箭头标出各轴正方向。</li>'
     + '<li>用相机方向向量取坐标。第三个数是朝镜头前方的深度 <var>d</var>。</li>'
     + '<li data-spatial-formula></li></ol><p>二维图的横纵坐标分别放缩到 0 至 3。'
     + link('#/learn/cs-graphics/cs-graphics-projection', '打开投影课程核对公式', 'sp-inline-link') + '。</p>'
@@ -86,26 +107,31 @@ function advancedControls(scene) {
 }
 
 export function spatialComputingPage(replay) {
-  if (typeof replay === 'string') restoredConfig = decodeProjection(replay);
-  const scene = spatialProjection(restoredConfig);
-  return '<article class="page spatial-computing" data-spatial-computing>'
-    + '<header class="sp-hero"><div class="sp-hero-copy"><h1>空间计算实验室</h1><p>转动摄像机，看三维坐标怎样落到二维屏幕。</p><nav aria-label="配套学习入口">'
-    + link('#/computer-visual', icon('arrow', 'sp-back-arrow') + '返回可视化实验')
-    + link('#/learn/cs-graphics/cs-graphics-coordinate-spaces', icon('expand') + '学习图形坐标空间')
-    + link('#/experiments/depthBuffer', icon('layers') + '继续实验：三维遮挡', 'sp-next-lab')
-    + visualSeriesReturnLink('#/spatial-computing')
-    + '</nav></div><div class="sp-hero-visual" aria-hidden="true">'
-    + '<img class="sp-hero-art" src="assets/shiji-spatial-observer.webp" alt="" width="540" height="280" fetchpriority="high">'
-    + exerciseSticker('celebrate', 'sp-mascot') + '</div></header>'
-    + '<div class="sp-workspace"><section class="sp-world sp-panel" data-spatial-stage aria-labelledby="sp-world-heading">'
-    + '<header><h2 id="sp-world-heading">' + icon('cube') + '三维场景</h2><div class="sp-tools" role="group" aria-label="三维视图操作">'
+  if (typeof replay === 'string') {
+    session.config = decodeProjection(replay);
+    const replayStep = new URLSearchParams(replay).get('stage');
+    session.step = Object.hasOwn(steps, replayStep) ? replayStep : 'world';
+  }
+  const scene = spatialProjection(session.config);
+  const step = session.step || 'world';
+  const cameraStage = step === 'camera';
+  return '<article class="page spatial-computing" data-spatial-computing data-spatial-current="' + step + '">'
+    + '<header class="sp-hero"><div class="sp-hero-copy"><h1>空间计算实验室</h1><p>转动相机，看三维顶点落到二维屏幕。</p></div>'
+    + '<picture class="sp-hero-visual" aria-hidden="true"><source media="(max-width:760px)" srcset="assets/shiji-spatial-prism-mobile.webp">'
+    + '<img class="sp-hero-art" src="assets/shiji-spatial-prism.webp" alt="" width="668" height="199" fetchpriority="high"></picture></header>'
+    + stepSelector(step)
+    + '<div class="sp-workspace"><section id="sp-world-panel" class="sp-world sp-panel" data-spatial-stage aria-labelledby="sp-world-heading">'
+    + '<header><h2 id="sp-world-heading">' + icon('cube') + '<span data-spatial-world-title>' + (cameraStage ? '相机取景' : '三维场景')
+    + '</span></h2><div class="sp-tools" role="group" aria-label="三维视图操作">'
     + toolbarButton('drag', '拖动旋转视图', 'route', ' aria-pressed="true"')
     + toolbarButton('view-reset', '重置视图', 'refresh') + toolbarButton('zoom-in', '放大视图', 'plus')
     + toolbarButton('zoom-out', '缩小视图', 'minus') + toolbarButton('enlarge', '展开三维场景', 'expand', ' aria-pressed="false"')
     + '</div></header><p class="sr-only" id="sp-world-help">可拖动模型或用方向键改变观察视角。左右视图用同一组顶点。</p>'
     + '<div class="sp-drawing" data-spatial-world tabindex="0" aria-label="三维场景视图" aria-describedby="sp-world-help">'
-    + worldDiagram(scene, firstObserver) + '</div></section>'
-    + '<section class="sp-screen sp-panel" aria-labelledby="sp-screen-heading"><h2 id="sp-screen-heading">' + icon('chart')
+    + worldDiagram(scene, { ...firstObserver, guide: cameraStage }) + '</div>'
+    + '<p class="sp-camera-line" data-spatial-camera-line' + (cameraStage ? '' : ' hidden') + '>深度是顶点沿镜头朝向的距离。<strong data-spatial-depth>'
+    + scene.points[scene.config.vertex].camera[2].toFixed(3) + '</strong></p></section>'
+    + '<section id="sp-screen-panel" class="sp-screen sp-panel" aria-labelledby="sp-screen-heading"><h2 id="sp-screen-heading">' + icon('chart')
     + '二维屏幕</h2><div class="sp-drawing" data-spatial-screen>' + screenDiagram(scene) + '</div></section>'
     + '<section class="sp-controls sp-panel" aria-label="投影与顶点控制"><div class="sp-sliders">' + slider('yaw', 'refresh')
     + slider('pitch', 'curve') + slider('focal', 'target') + '</div>'
@@ -118,7 +144,13 @@ export function spatialComputingPage(replay) {
     + '</span></h2>' + readoutTable(scene) + '</div><p data-spatial-outside hidden>该点已移出屏幕范围。</p>'
     + link(projectionCodingHref(scene.config), icon('code') + '用当前参数写代码', 'button secondary sp-use-current')
     + '</section></div>'
-    + advancedControls(scene) + '<div class="sp-share"><button class="button secondary" type="button" data-spatial-share>复制实验参数链接</button>'
+    + predictionCard(scene) + advancedControls(scene)
+    + '<nav class="sp-related" aria-label="配套学习入口">'
+    + link('#/computer-visual', icon('arrow', 'sp-back-arrow') + '返回可视化实验')
+    + link('#/learn/cs-graphics/cs-graphics-coordinate-spaces', icon('expand') + '学习图形坐标空间')
+    + link('#/experiments/depthBuffer', icon('layers') + '继续实验：三维遮挡', 'sp-next-lab')
+    + visualSeriesReturnLink('#/spatial-computing') + '</nav>'
+    + '<div class="sp-share"><button class="button secondary" type="button" data-spatial-share>复制实验参数链接</button>'
     + '<input class="sp-share-url" aria-label="实验参数链接" data-spatial-share-url readonly hidden>'
     + '<p role="status" data-spatial-share-status></p></div></article>';
 }
@@ -133,21 +165,25 @@ export function mountSpatialComputing(host) {
   const world = root.querySelector('[data-spatial-world]');
   const screen = root.querySelector('[data-spatial-screen]');
   const stage = root.querySelector('[data-spatial-stage]');
+  const stepButtons = [...root.querySelectorAll('[data-spatial-step]')];
+  const predictionButtons = [...root.querySelectorAll('[data-spatial-prediction]')];
+  const predictionResult = root.querySelector('[data-spatial-prediction-result]');
   const vertexSelect = root.querySelector('[data-spatial-vertex-select]');
   const picks = root.querySelector('[data-spatial-picks]');
   const play = root.querySelector('[data-spatial-play]');
   const codingLink = root.querySelector('.sp-use-current');
   const reduce = browser.matchMedia('(prefers-reduced-motion: reduce)');
   const tracking = { pointer: null, moved: false, drag: true };
-  let config = { ...restoredConfig };
+  let config = { ...session.config };
   let observer = { ...firstObserver };
+  let currentStep = session.step || 'world';
   let scene = spatialProjection(config);
   let frame = null;
   let previousTime = 0;
 
   root.querySelector('[data-spatial-share]').addEventListener('click', async () => {
     stopPlayback();
-    const url = new URL('#/spatial-computing/replay/' + encodeProjection(config), browser.location.href).href;
+    const url = new URL('#/spatial-computing/replay/' + encodeProjection(config) + '&stage=' + currentStep, browser.location.href).href;
     const field = root.querySelector('[data-spatial-share-url]');
     const status = root.querySelector('[data-spatial-share-status]');
     try {
@@ -164,13 +200,40 @@ export function mountSpatialComputing(host) {
   }, opts);
 
   function drawWorld() {
-    world.innerHTML = worldDiagram(scene, observer);
+    world.innerHTML = worldDiagram(scene, { ...observer, guide: Boolean(observer.guide || currentStep === 'camera') });
+  }
+
+  function selectStep(next) {
+    currentStep = next;
+    session.step = next;
+    root.dataset.spatialCurrent = next;
+    for (const button of stepButtons) button.setAttribute('aria-pressed', button.dataset.spatialStep === next);
+    const showCamera = next === 'camera';
+    root.querySelector('[data-spatial-world-title]').textContent = showCamera ? '相机取景' : '三维场景';
+    root.querySelector('[data-spatial-camera-line]').hidden = !showCamera;
+    drawWorld();
+  }
+
+  function clearPrediction() {
+    predictionResult.textContent = '';
+    for (const button of predictionButtons) button.setAttribute('aria-pressed', 'false');
+  }
+
+  function checkPrediction(answer) {
+    const result = compareProjectionDistances(scene);
+    const correct = result.comparison === Number(answer);
+    const expected = predictions.find(([value]) => value === result.comparison)[1];
+    for (const button of predictionButtons) button.setAttribute('aria-pressed', button.dataset.spatialPrediction === answer);
+    predictionResult.textContent = `${correct ? '预测正确' : '预测有偏差'}。透视下${expected}。透视 ${result.perspective.toFixed(3)} 像素，`
+      + `正交 ${result.orthographic.toFixed(3)} 像素。两种投影分别除以顶点深度 ${result.depth.toFixed(3)} 和相机距离 ${config.distance.toFixed(3)}。`;
   }
 
   function update(next, newShape = false) {
+    const previous = config;
     scene = spatialProjection(next);
     config = scene.config;
-    restoredConfig = config;
+    session.config = config;
+    if (Object.keys(config).some(name => name !== 'mode' && previous[name] !== config[name])) clearPrediction();
     const values = dataValues(scene);
     for (const [name, setting] of Object.entries(sliderDefinitions)) {
       const input = root.querySelector('[data-spatial-control="' + name + '"]');
@@ -193,6 +256,8 @@ export function mountSpatialComputing(host) {
       root.querySelector('[data-spatial-value="' + name + '"]').textContent = readoutText(name, coordinates);
     }
     root.querySelector('[data-spatial-active]').textContent = scene.points[config.vertex].id;
+    root.querySelector('[data-spatial-prediction-point]').textContent = scene.points[config.vertex].id;
+    root.querySelector('[data-spatial-depth]').textContent = values.camera[2].toFixed(3);
     codingLink.href = projectionCodingHref(config);
     root.querySelector('[data-spatial-outside]').hidden = values.screen.every(value => value >= 0 && value <= 3);
     root.querySelector('[data-spatial-formula]').textContent = config.mode === 'perspective'
@@ -279,6 +344,10 @@ export function mountSpatialComputing(host) {
     tracking.moved = false;
     const mode = event.target.closest('[data-spatial-mode]')?.dataset.spatialMode;
     if (mode) update({ ...config, mode });
+    const step = event.target.closest('[data-spatial-step]')?.dataset.spatialStep;
+    if (step) selectStep(step);
+    const prediction = event.target.closest('[data-spatial-prediction]')?.dataset.spatialPrediction;
+    if (prediction !== undefined) checkPrediction(prediction);
     const action = event.target.closest('[data-spatial-action]');
     switch (action?.dataset.spatialAction) {
       case 'drag':
@@ -295,6 +364,7 @@ export function mountSpatialComputing(host) {
         observer = {...firstObserver};
         root.querySelector('[data-spatial-guide]').checked = false;
         update(defaultProjection, config.object !== defaultProjection.object);
+        selectStep('world');
         break;
     }
     if (!event.target.closest('[data-spatial-play]')) return;

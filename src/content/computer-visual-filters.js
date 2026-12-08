@@ -1,0 +1,32 @@
+export const computerVisualTopics = [
+  {id:'all',label:'全部'},
+  {id:'start',label:'计算机入门'},
+  {id:'algorithm',label:'算法与数据结构'},
+  {id:'spatial',label:'二维／三维空间'},
+  {id:'systems',label:'系统与硬件'},
+  {id:'build',label:'开发与数据'},
+  {id:'math',label:'数学基础'},
+  {id:'research',label:'科研复现'},
+];
+
+export const curatedComputerVisualTopics = {
+  spatial:['affine2D','spatial-computing','vector','matrix','nearClipping','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'],
+  research:['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','pca','trainingImputer','bootstrap','confidence','priorShift','usability-lab'],
+};
+
+export function filterComputerExperiments(entries, topic='all', search='', codeOnly=false) {
+  const words=normalizeSearch(search).trim().split(/\s+/u).filter(Boolean);
+  const results=entries.filter(item=>{
+    if(topic!=='all'&&item.topic!==topic&&!item.extraTopics?.includes(topic)) return false;
+    if(codeOnly&&!item.code) return false;
+    const description=normalizeSearch(item.description??[item.label,item.title,item.course,item.intro].join(' '));
+    return words.every(word=>description.includes(word));
+  });
+  const order=Object.hasOwn(curatedComputerVisualTopics,topic)?curatedComputerVisualTopics[topic]:null;
+  return order ? results.sort((left,right)=>order.indexOf(left.id)-order.indexOf(right.id)) : results;
+}
+
+function normalizeSearch(value) {
+  return String(value).normalize('NFKC').toLocaleLowerCase().replace(/[‐‑–—−]/gu,'-')
+    .replace(/(?:二维|2d)\s*(?:[/、与和]\s*)?(?:三维|3d)/gu,'二维/三维');
+}

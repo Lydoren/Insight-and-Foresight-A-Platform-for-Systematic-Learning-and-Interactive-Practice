@@ -27,3 +27,7 @@ close:'m5 5 14 14M5 19 19 5', help:'M9 8a3 3 0 1 1 5 2c-2 1-2 2-2 4m0 3v1M22 12a
 export function icon(name, cls=''){return '<svg class="icon '+esc(cls)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+(Object.hasOwn(paths,name)?paths[name]:paths.book)+'"/></svg>';}
 export function esc(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 export function link(href,text,cls=''){return '<a class="'+cls+'" href="'+esc(href)+'">'+text+'</a>';}
+export const button=(action,text,cls='secondary',extra='')=>'<button type="button" class="'+cls+'" data-action="'+action+'" '+extra+'>'+text+'</button>';
+export const pills=(items,selected,action)=>'<div class="pills">'+items.map(([id,label])=>button(action,esc(label),'pill'+(selected===id?' active':''),'data-value="'+id+'" aria-pressed="'+(selected===id)+'"')).join('')+'</div>';
+export const search=(id,placeholder,value)=>'<label class="search">'+icon('search')+'<span class="sr-only">'+placeholder+'</span><input id="'+id+'" type="search" placeholder="'+placeholder+'" value="'+esc(value)+'"></label>';
+export function missing(href='#/courses',label='返回课程中心'){return '<div class="error-page"><h1>找不到这个页面</h1>'+link(href,esc(label),'button primary')+link('#/home','回到首页','button')+'</div>';}

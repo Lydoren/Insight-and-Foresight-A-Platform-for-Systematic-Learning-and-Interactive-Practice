@@ -40,7 +40,8 @@ test('章内练习与两个交付目标都保留验证真实合并结果的入�
   ]);
   const first = engineeringStep('first-project');
   const release = engineeringStep('web-release');
-  assert.equal(first.action[1], learningRoute('testing-reproduction'));
+  assert.equal(first.action[1], '#/computer-studio/project/service/filter');
+  assert.ok(first.resources.some(([, route]) => route === learningRoute('testing-reproduction')));
   assert.equal(release.action[1], learningRoute('testing-version'));
   assert.ok(first.resources.some(([, route]) => route === experimentRoute(mergeId)));
   for (const route of [learningRoute(verificationId), experimentRoute(verificationId), '#/code/three-way-config-merge']) {

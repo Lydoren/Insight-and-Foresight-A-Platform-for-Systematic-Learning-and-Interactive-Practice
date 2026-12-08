@@ -1,5 +1,6 @@
 import { computerResearchDirections } from '../content/computer-research-directions.js';
-import { illustratedIcon } from './illustrated-icon.js';
+import { computerVisualLabLabels } from '../content/computer-visual-content.js';
+import { researchExperimentHref } from '../tools/computer-visual-route.js';
 import { esc, icon, link } from './ui.js';
 
 const template = `# 科研复现报告
@@ -23,23 +24,35 @@ const template = `# 科研复现报告
 `;
 
 const templateHref = 'data:text/markdown;charset=utf-8,' + encodeURIComponent(template);
+const directionArt = {
+  'research-algorithms': 'algorithms', 'research-systems': 'systems', 'research-graphics': 'graphics',
+  'research-software-reliability': 'reliability', 'research-ai-data': 'ai-data', 'research-hci': 'hci',
+};
 
-function directionCard({ id, icon: emblem, outcome, path, actions }) {
+function directionCard({ id, shortName, outcome, path, actions }, filters) {
+  const experiment = actions.find(action => action.id === 'experiment');
+  const experimentTitle = computerVisualLabLabels[experiment.href.split('/')[2]] || experiment.label;
+  const primaryHref = researchExperimentHref(experiment.href, filters);
   return '<article class="rei-card" data-research-direction="' + esc(id) + '">'
-    + '<header>' + illustratedIcon(emblem) + '<h3>' + esc(path.title) + '</h3></header>'
-    + '<p>' + esc(outcome) + '</p><nav aria-label="' + esc(path.title + '实作入口') + '">'
-    + actions.map(action => '<a data-research-action="' + esc(action.id) + '" href="' + esc(action.href) + '"'
-      + ' aria-label="' + esc(action.caption + ' ' + action.label) + '" title="' + esc(action.label) + '">'
+    + '<a class="rei-experiment" data-research-action="experiment" href="' + esc(primaryHref) + '"'
+    + ' data-research-experiment="' + esc(experiment.href) + '">'
+    + '<img src="assets/research-card-' + directionArt[id] + '.webp" width="256" height="256" alt="" decoding="async">'
+    + '<h3>' + esc(shortName) + '</h3><span class="rei-experiment-title"><strong>' + esc(experimentTitle) + '</strong>'
+    + icon('arrow') + '</span></a>'
+    + '<nav id="rei-resources-' + esc(id) + '" aria-label="' + esc(path.title + '学习资源') + '">'
+    + actions.filter(action => action.id !== 'experiment').map(action => '<a data-research-action="' + esc(action.id)
+      + '" href="' + esc(action.href) + '" aria-label="' + esc(action.caption + ' ' + action.label) + '">'
       + esc(action.caption) + '</a>').join('') + '</nav>'
-    + link('#/computer/path/' + id, '查看完整路线 ' + icon('arrow'), 'rei-route') + '</article>';
+    + '<div class="rei-more"><p>' + esc(outcome) + '</p>'
+    + link('#/computer/path/' + id, '查看完整路线 ' + icon('arrow'), 'rei-route') + '</div></article>';
 }
 
-export function researchExperimentIndex() {
-  return '<details class="research-experiment-index" data-research-index><summary>'
-    + illustratedIcon('research') + '<strong>按研究方向找实作</strong><span class="rei-summary-directions">'
-    + computerResearchDirections.map(({ shortName }) => '<span>' + esc(shortName) + '</span>').join('') + '</span>'
-    + icon('arrow', 'rei-arrow') + '</summary>'
-    + '<div class="rei-panel"><div class="rei-grid">' + computerResearchDirections.map(directionCard).join('') + '</div>'
+export function researchExperimentIndex(filters) {
+  return '<section class="research-experiment-index" data-research-index aria-label="科研方向">'
+    + '<div class="rei-grid" id="rei-directions">'
+    + computerResearchDirections.map(direction => directionCard(direction, filters)).join('') + '</div>'
+    + '<button class="rei-resources-toggle" type="button" data-research-resources aria-expanded="false" aria-controls="rei-directions">'
+    + '先修课程、报告与完整路线' + icon('arrow') + '</button>'
     + '<a class="rei-template" data-research-template href="' + esc(templateHref) + '" download="科研复现报告模板.md">'
-    + icon('download') + '下载报告模板（Markdown）</a></div></details>';
+    + icon('download') + '下载报告模板</a></section>';
 }

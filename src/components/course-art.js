@@ -62,6 +62,11 @@ export const courseObservatoryArt = Object.freeze({
 });
 
 let artworkInstance = 0;
+
+export function prepareCourseArt() {
+  return null;
+}
+
 function boardArt(courseId, file, index, rows = 3) {
   const h = 1024 / rows;
   const x = index % 4 * 384;

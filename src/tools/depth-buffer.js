@@ -143,3 +143,10 @@ export function decodeDepthBufferConfig(token) {
   const config=readConfig({scene,rule,order,depths:values&&[values.slice(0,3),values.slice(3)]});
   return config&&encodeDepthBufferConfig(config)===token?config:null;
 }
+
+export const depthBufferExerciseId = 'depth-buffer-replay';
+
+export function depthBufferCodingHref(config) {
+  const token = encodeDepthBufferConfig(config);
+  return token ? '#/code/' + depthBufferExerciseId + '/trace/' + token : null;
+}

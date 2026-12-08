@@ -1,17 +1,9 @@
 import { encodeNativeCaseInput, nativeCaseFormat, nativeFilesFor, validNativeJson } from '../../assets/native-coding/native-case.mjs';
-import { sourceLimit } from './coding-workspace.js';
+import { sourceLimit } from './coding-draft-resume.js';
 import { nativeBrowserFrame } from './native-browser-realm.js';
+import { browserCompilers, hasBrowserCompiler } from './native-browser-compilers.js';
 
-const clangAssets = [
-  'bundle.js', 'wasi-host.mjs', 'llvm.core.wasm.gz', 'llvm.core2.wasm',
-  'llvm.core3.wasm', 'llvm.core4.wasm', 'llvm-resources.c.tar.gz',
-];
-const javaAssets = ['compiler.wasm-runtime.js', 'compiler.wasm', 'compile-classlib-teavm.bin', 'runtime-classlib-teavm.bin'];
-const compilers = {
-  java: { directory: 'java-browser', assets: javaAssets },
-  c: { directory: 'clang-browser', assets: clangAssets },
-  cpp: { directory: 'clang-browser', assets: [...clangAssets, 'llvm-resources.cpp.tar.gz'] },
-};
+export { hasBrowserCompiler };
 const failureKinds = new Set(['compile', 'runtime', 'input', 'unavailable', 'timeout', 'cancelled']);
 const failure = (kind, error) => ({ ok: false, kind, error, log: [] });
 const fetchDeadline = 90000;
@@ -25,10 +17,6 @@ const sandboxPage = '<!doctype html><html><head><meta charset="utf-8">'
 const assetRoot = new URL('../../assets/', import.meta.url);
 const assetCache = new Map();
 
-export function hasBrowserCompiler(language) {
-  return typeof language === 'string' && Object.hasOwn(compilers, language);
-}
-
 async function readAsset(path, asText, signal) {
   if (assetCache.has(path)) return assetCache.get(path);
   const response = await fetch(new URL(path, assetRoot), { signal, credentials: 'omit', redirect: 'error' });
@@ -40,7 +28,7 @@ async function readAsset(path, asText, signal) {
 }
 
 async function prepareCompiler(language, { adapterAsset, header }, signal, onStage) {
-  const { directory, assets: files } = compilers[language];
+  const { directory, assets: files } = browserCompilers[language];
   const packageFiles = [
     ...files.map(name => ({name, path:directory+'/'+name, text:false})),
     {name:'workerSource', path:directory+'/worker.js', text:true},

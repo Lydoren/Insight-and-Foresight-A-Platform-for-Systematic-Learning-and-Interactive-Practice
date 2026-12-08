@@ -7,6 +7,8 @@ import { labLessons } from '../src/labs/course-labs.js';
 import { labDefinitions } from '../src/labs/index.js';
 import { chapterActionLinks } from '../src/tools/chapter-actions.js';
 import { knowledgeActions } from '../src/tools/knowledge-actions.js';
+import { knowledgeActionPanel } from '../src/components/knowledge-actions.js';
+import { computerStudioPage } from '../src/pages/computer-studio.js';
 
 const actions = id => knowledgeActions({id});
 const hrefs = entries => entries.map(({href}) => href);
@@ -47,7 +49,29 @@ test('计算机范围过滤旧实验，直达旧知识点仍有原实验与实�
   assert.equal(computerKnowledgeIds.has('p-motion-velocity'),false);
   assert.deepEqual(hrefs(motion.labs),['#/experiments/motion/from/p-motion-velocity']);
   assert.equal(motion.practice.href,'#/practice/concept/p-motion-velocity');
-  assert.deepEqual(knowledgeActions({id:'missing'}),{course:null,labs:[],code:[],practice:null,chapterLabs:[],chapterCode:[]});
+  assert.deepEqual(knowledgeActions({id:'missing'}),{course:null,labs:[],code:[],studio:[],practice:null,chapterLabs:[],chapterCode:[]});
+});
+
+test('图谱用课章现有材料直达打字训练与可运行项目', () => {
+  const cases = [
+    ['n-cs-computer-use-keyboard', 'training', '#/computer-studio/typing', 'data-studio-typing-input'],
+    ['n-cs-compilers-6', 'project', '#/computer-studio/project/compiler', 'data-compiler-project'],
+    ['n-cs-embedded-greenhouse-logger-case', 'project', '#/computer-studio/project/sensor', 'data-studio-track="sensor"'],
+    ['n-cs-api-delivery-contract', 'project', '#/computer-studio/project/service/filter', 'data-studio-service-filter'],
+    ['n-cs-api-delivery-verification', 'project', '#/computer-studio/project/service/filter', 'data-studio-service-filter'],
+    ['k-testing-reproduction', 'project', '#/computer-studio/project/service/filter', 'data-studio-service-filter'],
+  ];
+  for (const [id, kind, href, marker] of cases) {
+    const node = knowledge.find(item => item.id === id);
+    const chapter = courses.find(course => course.id === node.courseId).chapters.find(item => item.id === node.chapterId);
+    const material = chapter.materials.find(item => item.href === href);
+    const resolved = actions(id);
+    assert.deepEqual(resolved.studio, [{ ...material, kind }], id);
+    assert.ok(knowledgeActionPanel(resolved).includes('data-knowledge-action="'+kind+'" href="'+href+'"'), id);
+    assert.ok(computerStudioPage(...href.split('/').slice(2)).includes(marker), href);
+  }
+  assert.deepEqual(actions('n-cs-cli-project-run-module').studio, []);
+  assert.deepEqual(actions('a-validation-folds').studio, []);
 });
 
 test('图形方向的线代补学可从矩阵实验返回精确的线性变换章', () => {

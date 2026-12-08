@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { access } from 'node:fs/promises';
+import { access, stat } from 'node:fs/promises';
 import { computerVisualPage } from '../src/pages/computer-visual.js';
 import { visualSeriesReturnLink } from '../src/components/visual-series-return.js';
 import { visualExperimentSeries } from '../src/content/visual-experiment-series.js';
 import { codingExercises } from '../src/content/coding-exercises.js';
-import { availableComputerExperiments } from '../src/content/computer-visual-data.js';
+import { availableComputerExperiments, computerVisualTopics } from '../src/content/computer-visual-data.js';
+import { computerVisualCatalogueHref, readComputerVisualCatalogue } from '../src/tools/computer-visual-route.js';
 
 test('the first lab navigation links directly to four thematic workspaces', async()=>{
   const markup=computerVisualPage();
@@ -21,7 +22,9 @@ test('the first lab navigation links directly to four thematic workspaces', asyn
     assert.ok(nav.includes('href="'+href+'" class="cv-launch cv-launch-'+id+'"'));
     assert.ok(nav.replaceAll('<wbr>','').includes('id="cv-launch-'+id+'">'+title+'</strong>'));
     assert.ok(nav.includes('aria-labelledby="cv-launch-'+id+'"'));
-    await access(new URL('../assets/visual-portal-'+id+'.webp',import.meta.url));
+    const image = nav.match(new RegExp('cv-launch-'+id+'"[^>]*><img[^>]*src="([^"]+)"', 'u'))?.[1];
+    assert.ok(image, 'Missing image for '+id);
+    await access(new URL('../'+image,import.meta.url));
   }
   assert.match(markup,/data-cv-jump>.*开始图搜索/u);
   assert.match(markup,/href="#\/computer-visual\/catalogue"[^>]*>.*浏览实验目录/u);
@@ -38,6 +41,33 @@ test('standalone catalogue selects its deep-linked topic without rendering featu
   assert.doesNotMatch(markup,/data-cv-lab="binary"|data-traversal/u);
 });
 
+test('实验轻入口与源码共享首绘和全部目录记录', async () => {
+  const file = new URL('../assets/site-runtime/visual.js', import.meta.url);
+  const lightweight = await import(file.href);
+  assert.ok((await stat(file)).size < 250 * 1024);
+  assert.equal(typeof lightweight.mountComputerVisual, 'function');
+  assert.equal(lightweight.computerVisualPage(), computerVisualPage());
+  const list = availableComputerExperiments();
+  assert.equal(list.length, 116);
+  const restored = [];
+  for (let page = 0; page < Math.ceil(list.length / 12); page++) {
+    const options = { catalogue:true, topic:'all', page };
+    const published = lightweight.computerVisualPage(options);
+    assert.equal(published, computerVisualPage(options));
+    restored.push(...[...published.matchAll(/data-cv-lab="([^"]+)"/gu)].map(match => match[1]));
+  }
+  assert.deepEqual(restored, list.map(item => item.id));
+  for (const { id:topic } of computerVisualTopics) {
+    const href = computerVisualCatalogueHref({ topic, query: '二分查找 / BFS', codeOnly: true, page: 2 });
+    const segments = href.split('/').slice(3);
+    const filters = readComputerVisualCatalogue(segments);
+    assert.deepEqual(lightweight.readComputerVisualCatalogue(segments), filters);
+    assert.equal(lightweight.computerVisualCatalogueHref(filters), href);
+    assert.equal(lightweight.computerVisualPage({ catalogue:true, ...filters }), computerVisualPage({ catalogue:true, ...filters }));
+  }
+  assert.equal(lightweight.computerVisualPage({ catalogue:true, topic:'research' }), computerVisualPage({ catalogue:true, topic:'research' }));
+});
+
 test('实验目录在首绘恢复页码，科研面板只在科研主题露出', async () => {
   const list = availableComputerExperiments();
   const extract = source => [...source.matchAll(/data-cv-lab="([^"]+)"/gu)].map(match => match[1]);
@@ -47,11 +77,19 @@ test('实验目录在首绘恢复页码，科研面板只在科研主题露出',
   assert.deepEqual(extract(computerVisualPage({ catalogue:true,page:999 })),list.slice(final).map(item => item.id));
   assert.match(second,/data-cv-research-index hidden/u);
   const research = computerVisualPage({ catalogue:true,topic:'research' });
-  assert.match(research,/data-cv-research-index><details class="research-experiment-index" data-research-index/u);
-  assert.equal([...research.matchAll(/data-research-direction=/gu)].length,5);
+  assert.match(research,/data-cv-research-index><section class="research-experiment-index" data-research-index/u);
+  assert.match(research,/<h1 tabindex="-1">科研复现实验<\/h1>/u);
+  assert.ok(research.indexOf('data-research-index') < research.indexOf('cv-search-form'));
+  assert.equal([...research.matchAll(/data-research-direction=/gu)].length,6);
   assert.match(research,/class="cv-minor cv-result-graph" href="#\/map\/node\//u);
+  assert.match(research,/class="cv-open" href="#\/experiments\/searchBenchmark\/from\/[^/]+\/catalogue-back\//u);
   for (const asset of ['experiment-catalogue-shiji','experiment-catalogue-shiji-mobile']) {
     assert.ok(second.includes('assets/'+asset+'.webp'));
+    await access(new URL('../assets/'+asset+'.webp',import.meta.url));
+  }
+  for (const asset of ['research-landing-shiji','research-landing-shiji-mobile',
+    'research-card-algorithms','research-card-systems','research-card-graphics','research-card-reliability','research-card-ai-data']) {
+    assert.ok(research.includes('assets/'+asset+'.webp'));
     await access(new URL('../assets/'+asset+'.webp',import.meta.url));
   }
 });
@@ -78,6 +116,7 @@ test('系统系列按界面中的物理到软件顺序连接真实实验、课�
     ['cache-address', 'cacheAddress', 'direct-cache-trace'],
     ['virtual-pages', 'virtualMemoryTrace', 'page-fault-counter'],
     ['cpu-scheduling', 'scheduler', 'scheduler-log-metrics'],
+    ['bounded-buffer', 'boundedBuffer', 'bounded-buffer-wakeup'],
   ];
   assert.equal(steps.length, expected.length);
   assert.equal(catalogue, '#/computer-visual/catalogue/systems');
@@ -91,4 +130,17 @@ test('系统系列按界面中的物理到软件顺序连接真实实验、课�
     assert.ok(visualSeriesReturnLink(step.experiment).includes('href="#/computer-visual/series/systems/' + id + '"'));
     await access(new URL('../assets/series-' + id + '.webp', import.meta.url));
   }
+  assert.equal(steps.at(-1).lesson,'#/learn/cs-concurrent/cs-concurrent-bounded-buffer');
+  assert.equal(steps.at(-1).experiment,'#/experiments/boundedBuffer/from/n-cs-concurrent-bounded-buffer');
+});
+
+test('空间系列在投影与像素覆盖之间提供近面裁剪的实验、课程、代码和返回链接', () => {
+  const { steps } = visualExperimentSeries.spatial;
+  const index = steps.findIndex(step => step.id === 'clipping');
+  assert.deepEqual(steps.slice(index - 1, index + 2).map(step => step.id), ['projection', 'clipping', 'raster']);
+  const step = steps[index];
+  assert.equal(step.experiment, '#/experiments/nearClipping/from/n-cs-graphics-near-clipping');
+  assert.equal(step.lesson, '#/learn/cs-graphics/cs-graphics-near-clipping');
+  assert.equal(step.code, '#/code/near-plane-clip');
+  assert.match(visualSeriesReturnLink(step.experiment), /#\/computer-visual\/series\/spatial\/clipping/u);
 });

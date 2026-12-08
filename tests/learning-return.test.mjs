@@ -27,6 +27,14 @@ test('从已筛选的代码目录进入题目，保持带标点的查询和方�
   assert.equal(rememberLearningOrigin(code,catalogue+'/from/diffuse-lighting','代码工作台'),false);
 });
 
+test('从代码目录续写带实验参数的草稿，保留返回筛选',()=>{
+  const catalogue='#/code/catalogue/data/stage/algorithms/q/%E4%B8%BB%E5%85%83';
+  const code='#/code/pivot-linear-system/trace/v1.l.2.2.0iiy0jag0jag0jag0jag0k28.2/language/python';
+  assert.equal(rememberLearningOrigin(catalogue,code,'编程练习目录'),true);
+  assert.deepEqual(learningOrigin(code),{hash:catalogue,title:'编程练习目录'});
+  assert.equal(rememberLearningOrigin(catalogue,code+'/extra','编程练习目录'),false);
+});
+
 test('章节内跳转、全站目录、外部地址不成为任务来源',()=>{
   for(const [from,to]of [['#/learn/a/b','#/learn/a/c'],['#/courses','#/learn/b/a'],['#/learn/a/b','https://example.com/'],['#/learn/a/b','#/practice/<script>']])
     assert.equal(rememberLearningOrigin(from,to,'测试'),false);
@@ -98,4 +106,28 @@ test('从目标进入一门课后，同课翻页继续保留原来的目标路�
   assert.equal(rememberLearningOrigin(next, other, '最后一节'), false);
   assert.equal(goalLearningOrigin(other), null);
   assert.equal(rememberLearningOrigin(next, goal, '最后一节'), false);
+});
+
+test('课程总览到课章保留公式查询与页码', () => {
+  const keyword = encodeURIComponent("O(n log n) / 50% / A*");
+  const source = '#/computer/catalogue/core/q/' + keyword + '/page/2';
+  const lesson = '#/learn/cs-algorithms/catalogue-query-return';
+  const next = '#/learn/cs-algorithms/catalogue-query-return-next';
+  assert.equal(rememberLearningOrigin(source, lesson, '课程总览'), true);
+  assert.deepEqual(learningOrigin(lesson), { hash: source, title: '课程总览' });
+  assert.equal(rememberLearningOrigin(lesson, source, '算法课章'), false);
+  assert.equal(rememberLearningOrigin(lesson, next, '算法课章'), true);
+  assert.deepEqual(learningOrigin(next), { hash: source, title: '课程总览' });
+});
+
+test('课程总览的非法查询不会成为课章的返回入口', () => {
+  const base = '#/computer/catalogue/core/q/';
+  const lesson = '#/learn/cs-algorithms/catalogue-query-invalid';
+  for (const query of [
+    encodeURIComponent('<script>alert(1)</script>'),
+    encodeURIComponent('O(n)\n'),
+    'O(n)%FF',
+    'x'.repeat(1201),
+  ]) assert.equal(rememberLearningOrigin(base + query, lesson, '课程总览'), false);
+  assert.equal(learningOrigin(lesson), null);
 });

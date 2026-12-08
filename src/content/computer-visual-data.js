@@ -4,22 +4,11 @@ import { extensionDefinitions } from '../labs/extension-config.js';
 import { labLessons } from '../labs/course-labs.js';
 import { codingExercises } from './coding-exercises.js';
 import { computerKnowledgeIds, computerLabIds } from './computer-roadmap.js';
+import { computerVisualTopics, curatedComputerVisualTopics } from './computer-visual-filters.js';
+import { usabilityLabHref, usabilityLabTitle } from '../tools/usability-study.js';
 
-export const computerVisualTopics = [
-  {id:'all',label:'全部'},
-  {id:'start',label:'计算机入门'},
-  {id:'algorithm',label:'算法与数据结构'},
-  {id:'spatial',label:'二维／三维空间'},
-  {id:'systems',label:'系统与硬件'},
-  {id:'build',label:'开发与数据'},
-  {id:'math',label:'数学基础'},
-  {id:'research',label:'科研复现'},
-];
+export { computerVisualTopics, filterComputerExperiments } from './computer-visual-filters.js';
 
-const curatedTopics = {
-  spatial:['affine2D','spatial-computing','vector','matrix','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'],
-  research:['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','pca','trainingImputer','bootstrap','confidence','priorShift'],
-};
 const catalogueChapters = {groupedValidation:'validation-folds', gaussianElimination:'math-numerical-linear-pivoted-elimination'};
 const topicSearchTerms = {
   algorithm:'算法可视化',
@@ -34,7 +23,7 @@ const supportingExperiments = {
 };
 const startLabs = new Set(['textBytes','terminalFiles','studyMinutes','sliding']);
 const systemLabs = new Set(['cacheAddress','gates','instruction','paging','pipelineCycle','scheduler','virtualMemoryTrace','lru','retry','switchLearning','dnsCache',
-  'deadlockBench','embeddedSampling','prefixForwarding','queueFeedback','lostUpdate','parallelReduction',
+  'deadlockBench','boundedBuffer','embeddedSampling','prefixForwarding','queueFeedback','lostUpdate','parallelReduction',
   'distributedQuorum','replicaRead','reportSave','journalingRecovery','floatRounding']);
 const buildLabs = new Set(['pointingTargets','queryPlan','externalMerge','stateWorkflow','imageConvolution','affine2D','triangleRaster','depthBuffer','diffuseLighting','hash','eventDeduplication','compilerTrace','transactionReplay','sqlWorkbench','gitMerge']);
 const starterOrder = ['textBytes','terminalFiles','studyMinutes','binary','gates','pipelineCycle','cacheAddress','matrix','gaussianElimination','ruleInference','stateWorkflow','switchLearning','dnsCache','instruction','scheduler','virtualMemoryTrace','reportSave','sqlWorkbench','transactionReplay','gitMerge','compilerTrace','sort','dependencyOrder','intervalMerge','searchBenchmark','priorityQueue','hash','hashIndex','kmeans','thresholdEvaluation','circuit','queryPlan','taylor'];
@@ -52,7 +41,7 @@ function linkedCodingExercise(observation) {
 }
 
 function extraTopicsFor(id) {
-  const specialties = Object.keys(curatedTopics).filter(topic=>curatedTopics[topic].includes(id));
+  const specialties = Object.keys(curatedComputerVisualTopics).filter(topic=>curatedComputerVisualTopics[topic].includes(id));
   if(id==='compilerTrace') return ['systems',...specialties];
   return id==='hash' ? ['algorithm',...specialties] : specialties;
 }
@@ -73,6 +62,19 @@ export const spatialExperiment = Object.freeze({
   graph:'#/map/node/n-cs-graphics-coordinate-spaces',
   practice:'#/practice/concept/n-cs-graphics-coordinate-spaces',
   code:spatialCode?'#/code/'+spatialCode.id:null,
+});
+const usabilityConcept = 'n-cs-hci-evaluation-paired-retest';
+const usabilityExperiment = Object.freeze({
+  id:'usability-lab', label:usabilityLabTitle, topic:'build',
+  extraTopics:Object.freeze(extraTopicsFor('usability-lab')),
+  title:'用配对复测检查改动效果', course:'可用性评估与交互研究',
+  intro:'保留顺序和失败记录，只将两版均独立完成的观察纳入差值图。',
+  description:'科研复现 科研实验 科研向 可用性配对复测 人机交互 HCI 任务观察 配对差 用时中位数 可访问性 顺序效应',
+  concept:usabilityConcept, observation:usabilityLabHref,
+  chapter:'#/learn/cs-hci-evaluation/cs-hci-evaluation-paired-retest',
+  graph:'#/map/node/'+usabilityConcept,
+  practice:'#/practice/concept/'+usabilityConcept,
+  code:'#/code/paired-timing',
 });
 const subjectTopics = { math:'math', physics:'systems', data:'build', cs:'algorithm' };
 const aliases = {
@@ -106,12 +108,14 @@ const aliases = {
   dfsTimeline:'DFS 图搜索 回溯 时间戳', routingDijkstra:'Dijkstra 图搜索 最短路',
   cacheAddress:'CPU cache 地址分解 缓存命中 缓存替换',
   pipelineCycle:'CPU instruction pipeline forwarding CPU流水线 指令流水线 五级流水线 取指译码 转发 数据冒险 RAW 读后即用 load-use 端口冲突 分支冲刷 退休 CPI IF ID EX MEM WB',
+  boundedBuffer:'bounded buffer producer consumer condition variable pthread_cond_wait Mesa 有界缓冲区 生产者消费者 条件等待 条件变量 唤醒重检 广播 重新持锁 互斥 非空 未满 空取 满写 while if',
   paging:'virtual memory 页表 虚拟内存',
   scheduler:'CPU scheduling 进程调度 事件回放 时间片 轮转 RR FCFS 先来先服务 甘特图 就绪队列 就绪等待 I/O IO 阻塞 唤醒 首次响应 周转 操作系统',
   gates:'logic gates 数字电路 逻辑运算', queryPlan:'SQL explain 索引 执行计划',
   matrix:'linear algebra 线性代数 图形变换', affine2D:'affine 仿射 齐次坐标 旋转 缩放 平移 矩阵 顺序',
   gaussianElimination:'Gaussian elimination partial pivoting linear system 高斯消元 部分主元 换行 增广矩阵 消元倍数 回代 方程组 原方程残差 前向误差 有限精度 多解 无解',
   triangleRaster:'rasterization 栅格化 光栅化 图形渲染 三角形 像素覆盖',
+  nearClipping:'near clipping clip plane frustum perspective divide 近裁剪 近面裁剪 裁剪平面 正深度 视锥 线段插值 边与平面求交 透视除法 三角形扇分',
   depthBuffer:'depth buffer Z-buffer 深度缓冲 深度测试 三维遮挡 绘制顺序 片元 等深 光栅化 可见性 正交相机',
   diffuseLighting:'Lambert diffuse lighting Lambertian 漫反射 朗伯 光源 法线 点积 余弦 线性光量 sRGB 三维光照',
   taylor:'Taylor 泰勒级数 多项式近似 高等数学',
@@ -160,22 +164,5 @@ export function availableComputerExperiments() {
         code:exercise?'#/code/'+exercise.id:null,
       };
     }).sort((left,right)=>ordering(left.id)-ordering(right.id));
-  return [spatialExperiment,...registered];
-}
-
-export function filterComputerExperiments(entries, topic='all', search='', codeOnly=false) {
-  const words=normalizeSearch(search).trim().split(/\s+/u).filter(Boolean);
-  const results=entries.filter(item=>{
-    if(topic!=='all'&&item.topic!==topic&&!item.extraTopics?.includes(topic)) return false;
-    if(codeOnly&&!item.code) return false;
-    const description=normalizeSearch(item.description??[item.label,item.title,item.course,item.intro].join(' '));
-    return words.every(word=>description.includes(word));
-  });
-  const order=Object.hasOwn(curatedTopics,topic)?curatedTopics[topic]:null;
-  return order ? results.sort((left,right)=>order.indexOf(left.id)-order.indexOf(right.id)) : results;
-}
-
-function normalizeSearch(value) {
-  return String(value).normalize('NFKC').toLocaleLowerCase().replace(/[‐‑–—−]/gu,'-')
-    .replace(/(?:二维|2d)\s*(?:[/、与和]\s*)?(?:三维|3d)/gu,'二维/三维');
+  return [spatialExperiment,...registered,usabilityExperiment];
 }

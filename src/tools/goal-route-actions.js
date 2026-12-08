@@ -2,7 +2,7 @@ import { computerGraphCourses } from '../content/computer-roadmap.js';
 
 const scopedCourses = new Map(computerGraphCourses.map(course => [course.id, course]));
 const quickKinds = ['lab', 'code', 'project'];
-const labRoutes = new Set(['experiments', 'algorithm-workbench', 'spatial-computing', 'experiment-design']);
+const labRoutes = new Set(['experiments', 'algorithm-workbench', 'spatial-computing', 'experiment-design', 'usability-lab']);
 const groupLabels = {
   course: '课程讲解',
   lab: '可视化实验',

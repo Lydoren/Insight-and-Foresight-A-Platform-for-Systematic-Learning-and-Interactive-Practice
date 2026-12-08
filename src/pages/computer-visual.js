@@ -1,22 +1,24 @@
 import { esc, icon, link } from '../components/ui.js';
 import { exerciseSticker } from '../components/exercise-sticker.js';
-import { availableComputerExperiments, computerVisualTopics, filterComputerExperiments } from '../content/computer-visual-data.js';
+import { computerVisualEntries } from '../content/computer-visual-content.js';
+import { computerVisualTopics, filterComputerExperiments } from '../content/computer-visual-filters.js';
 import { visualSeriesHref } from '../content/visual-experiment-series.js';
 import { cacheAddress, textBytes, toHex } from '../labs/computer-observation-models.js';
 import { bindPlayback } from '../labs/playback.js';
 import { taylor } from '../labs/inquiry-models.js';
 import { algorithmTraces, readTraceInput } from '../tools/algorithm-workbench.js';
-import { normalizeComputerVisualQuery } from '../tools/computer-visual-route.js';
+import { normalizeComputerVisualQuery, researchExperimentHref } from '../tools/computer-visual-route.js';
 import { mountTraversalComparison, traversalComparison } from '../components/traversal-comparison.js';
 import { researchExperimentIndex } from '../components/research-experiment-index.js';
 
 const topicName = id => computerVisualTopics.find(topic=>topic.id===id)?.label;
-const directoryTitle = id => id==='all'?'全部实验':topicName(id);
+const directoryTitle = id => id==='all'?'全部实验':id==='research'?'科研实验目录':topicName(id);
 const initialState = (topic,query,codeOnly=false,page=0) => ({
   topic:topicName(topic)?topic:'all',query:normalizeComputerVisualQuery(query),codeOnly,page,
 });
-const landingState=initialState();
-const previewFrames=new Map();
+// Keep the portal selection when the full app takes over from the lightweight entry.
+const sessionKey=Symbol.for('shiji.computer-visual-session');
+const { landingState, previewFrames }=globalThis[sessionKey]??={landingState:initialState(),previewFrames:new Map()};
 const pageSize=12;
 const binaryFrames=algorithmTraces('search',readTraceInput('search','3,8,12,20,27,37,45,60,72','37'))[1];
 const sortingFrames=algorithmTraces('sort',readTraceInput('sort','4,2,6,3,5,2'))[0];
@@ -38,12 +40,14 @@ const resultScenes={
   kmeans:'kmeans-shiji-mobile',cableEcho:'cable-echo-shiji-mobile',
   pipelineCycle:'series-pipeline',dependencyOrder:'series-dependencies',
   gaussianElimination:'elimination-shiji-mobile',
+  nearClipping:'series-clipping',
+  boundedBuffer:'series-bounded-buffer',
   groupedValidation:'catalogue-grouped-validation',cacheAddress:'series-cache-address',
   gates:'series-logic-gates',scheduler:'scheduling-observatory-mobile',
   virtualMemoryTrace:'virtual-memory-observatory-mobile',sqlWorkbench:'sql-observatory-mobile',
   transactionReplay:'transaction-observatory-mobile',compilerTrace:'compiler-observatory-mobile',
   dnsCache:'dns-cache-observatory',affine2D:'series-transform',
-  'spatial-computing':'series-projection',
+  'spatial-computing':'series-projection','usability-lab':'research-card-hci',
   depthBuffer:'catalogue-depth-buffer',triangleRaster:'series-raster',intervalMerge:'interval-merge-shiji-mobile',
   ruleInference:'rule-inference-observatory',switchLearning:'switch-learning-observatory-mobile',
   binary:'series-search',sort:'series-sort',bfs:'series-traversal',routingDijkstra:'series-weighted',
@@ -127,7 +131,7 @@ const previews=[
     }},
 ];
 
-function resultCards(entries, standalone) {
+function resultCards(entries, standalone, filters) {
   if(!entries.length)return '<div class="cv-empty"><p>没有符合条件的实验。试试更短的关键词。</p>'
     +'<button type="button" data-cv-reset class="button">查看全部实验</button></div>';
   return entries.map(item=>{
@@ -138,7 +142,7 @@ function resultCards(entries, standalone) {
       :catalogueArt(topicArt[item.topic],'cv-result-art');
     const courseLine=esc(item.course)+(item.course!==item.title&&item.title?' · '+esc(item.title):'');
     const actions='<div class="cv-result-actions">'
-      +link(item.observation,standalone?icon('play')+'打开实验':'打开实验 '+icon('arrow'),'cv-open')
+      +link(researchExperimentHref(item.observation, filters),standalone?icon('play')+'打开实验':'打开实验 '+icon('arrow'),'cv-open')
       +(item.chapter?link(item.chapter,(standalone?icon('book'):'')+'看配套课','cv-minor'):'')
       +(item.code?link(item.code,icon('code')+'写代码','cv-minor cv-code-action'):'')
       +(item.practice&&(!standalone||!item.code)?link(item.practice,'做配套题','cv-minor'):'')
@@ -186,6 +190,7 @@ const launches = [
 const experimentShortcuts = [
   ['code','二分查找与代码','#/algorithm-workbench/search'],
   ['curve','排序过程对照','#/algorithm-workbench/sort'],
+  ['route','A* 寻路与启发式','#/algorithm-workbench/astar'],
   ['route','加权最短路','#/computer-visual/traversal/weighted'],
 ];
 
@@ -194,7 +199,7 @@ function visualLaunches() {
     const label='cv-launch-'+id;
     const heading=id==='spatial'?'二维／<wbr>三维空间':esc(title);
     return '<a href="'+href+'" class="cv-launch cv-launch-'+id+'" aria-labelledby="'+label+'" aria-describedby="'+label+'-description">'
-      +'<img class="cv-launch-art" src="assets/visual-portal-'+id+'.webp" width="260" height="260" alt="">'
+      +'<img class="cv-launch-art" src="assets/'+(id==='algorithms'?'shiji-door-algorithm':id==='spatial'?'shiji-door-spatial':'visual-portal-'+id)+'.webp" width="260" height="260" alt="">'
       +'<span class="cv-launch-copy"><strong id="'+label+'">'+heading+'</strong>'
       +'<span id="'+label+'-description">'+esc(subtitle)+'</span></span>'+icon('arrow','cv-launch-arrow')+'</a>';
   }).join('')+'</nav>';
@@ -220,31 +225,45 @@ function directory(entries, state, standalone=false) {
     +'<div class="cv-filters" role="group" aria-label="按实验主题筛选">'+topics+'</div></aside>'
     +'<section class="cv-directory" aria-labelledby="cv-dir-heading"'+(standalone?' data-cv-for-topic="'+state.topic+'"':'')+'>'
     +(standalone?'<div class="cv-directory-bar">'+resultHeader+codeSwitch+'</div>':resultHeader)
-    +(standalone?'<div class="cv-research-index" data-cv-research-index'+(state.topic==='research'?'':' hidden')+'>'
-      +researchExperimentIndex()+'</div>':'')
     +'<div data-cv-results class="cv-list">'
-    +resultCards(results.slice(page*pageSize,(page+1)*pageSize),standalone)+'</div>'
+    +resultCards(results.slice(page*pageSize,(page+1)*pageSize),standalone,standalone?{...state,page}:null)+'</div>'
     +'<nav class="cv-pages" aria-label="实验目录分页"><button class="button secondary" type="button" data-cv-page="-1">上一页</button>'
     +'<span data-cv-page-label></span><button class="button secondary" type="button" data-cv-page="1">下一页</button></nav></section></div>';
 }
 
+function catalogueHero(isResearch) {
+  if (isResearch) {
+    return '<header class="cv-catalogue-hero cv-research-hero">'
+      +'<h1 tabindex="-1">科研复现实验</h1>'
+      +'<picture><source media="(max-width:650px)" srcset="assets/research-landing-shiji-mobile.webp" width="650" height="415">'
+      +'<img src="assets/research-landing-shiji.webp" width="1224" height="584" alt="" fetchpriority="high"></picture></header>';
+  }
+  return '<header class="cv-catalogue-hero"><div>'
+    +'<h1>实验目录</h1><p>选主题，动手做实验。</p>'
+    +link('#/computer-visual','‹ 返回实验首页','cv-catalogue-return')+'</div>'
+    +'<picture><source media="(max-width:650px)" srcset="assets/experiment-catalogue-shiji-mobile.webp" width="545" height="308">'
+    +'<img src="assets/experiment-catalogue-shiji.webp" width="1350" height="450" alt="" fetchpriority="high"></picture></header>';
+}
+
 export function computerVisualPage({ catalogue=false, topic, query, codeOnly, page }={}) {
-  const entries=availableComputerExperiments();
+  const entries=computerVisualEntries();
   if(catalogue) {
+    const filters=initialState(topic,query,codeOnly,page);
+    const research=filters.topic==='research';
+    filters.page=boundedPage(filters.page,filterComputerExperiments(entries,filters.topic,filters.query,filters.codeOnly).length);
     return '<div class="page computer-visual cv-standalone" data-computer-visual>'
-      +'<header class="cv-catalogue-hero"><div>'
-      +'<h1>实验目录</h1><p>选主题，动手做实验。</p>'
-      +link('#/computer-visual','‹ 返回实验首页','cv-catalogue-return')+'</div>'
-      +'<picture><source media="(max-width:650px)" srcset="assets/experiment-catalogue-shiji-mobile.webp" width="545" height="308">'
-      +'<img src="assets/experiment-catalogue-shiji.webp" width="1350" height="450" alt="" fetchpriority="high"></picture></header>'
-      +directory(entries,initialState(topic,query,codeOnly,page),true)+'</div>';
+      +'<div data-cv-catalogue-hero>'+catalogueHero(research)+'</div>'
+      +'<div class="cv-research-index" data-cv-research-index'+(research?'':' hidden')+'>'
+      +researchExperimentIndex(filters)+'</div>'
+      +directory(entries,filters,true)+'</div>';
   }
   return '<div class="page computer-visual" data-computer-visual>'
     +'<header class="cv-hero"><div class="cv-hero-copy"><h1>可视化实验</h1><p>从一次预测开始，逐帧看见计算。</p></div>'
     +'<div class="cv-hero-art" aria-hidden="true"><picture><source media="(max-width:650px)" srcset="assets/visual-portal-hero-mobile.webp">'
     +'<img class="cv-hero-scene" src="assets/visual-portal-hero.webp" width="1800" height="600" alt="" fetchpriority="high"></picture>'
-    +exerciseSticker('try','cv-hero-shiji')+'</div>'
+    +exerciseSticker('hypothesis','cv-hero-shiji')+'</div>'
     +'<div class="cv-hero-actions"><button type="button" data-cv-jump>'+icon('graph')+'<span>开始图搜索</span></button>'
+    +link('#/algorithm-workbench/astar',icon('route')+'<span>A* 寻路</span>','cv-hero-research')
     +link('#/computer-visual/catalogue',icon('layers')+'<span>浏览实验目录</span>','cv-hero-browse')
     +link('#/computer-visual/catalogue/research',icon('flask')+'<span>科研复现</span>','cv-hero-research')+'</div></header>'
     +visualLaunches()
@@ -270,13 +289,15 @@ export function mountComputerVisual(host,{ scenarioId, scenarioStep, catalogue=f
   const root=host.matches?.('[data-computer-visual]') ? host : host.querySelector?.('[data-computer-visual]');
   if(!root)return ()=>{};
   const catalogueState=catalogue?initialState(topic,query,codeOnly,page):landingState;
-  const entries=availableComputerExperiments();
+  const entries=computerVisualEntries();
   const toolbar=Array.from(root.querySelectorAll('[data-cv-topic]'));
   const input=root.querySelector('#cv-search');
   const form=root.querySelector('.cv-search-form');
   const filterCode=root.querySelector('[data-cv-code-only]');
   const directoryHeading=root.querySelector('#cv-dir-heading');
+  const hero=root.querySelector('[data-cv-catalogue-hero]');
   const researchIndex=root.querySelector('[data-cv-research-index]');
+  const researchLinks=Array.from(researchIndex?.querySelectorAll('[data-research-experiment]')??[]);
   const list=root.querySelector('[data-cv-results]');
   const count=root.querySelector('[data-cv-count]');
   const featured=root.querySelector('[data-cv-featured]');
@@ -313,12 +334,17 @@ export function mountComputerVisual(host,{ scenarioId, scenarioStep, catalogue=f
     const pages=Math.max(1,Math.ceil(results.length/pageSize));
     catalogueState.page=boundedPage(catalogueState.page,results.length);
     const page=catalogueState.page;
-    list.innerHTML=resultCards(results.slice(page*pageSize,(page+1)*pageSize),catalogue);
+    list.innerHTML=resultCards(results.slice(page*pageSize,(page+1)*pageSize),catalogue,catalogue?catalogueState:null);
     count.textContent=countText(results.length,page);
     if(catalogue) {
       directoryHeading.textContent=directoryTitle(catalogueState.topic);
       directoryHeading.closest('[data-cv-for-topic]').dataset.cvForTopic=catalogueState.topic;
-      researchIndex.hidden=catalogueState.topic!=='research';
+      const research=catalogueState.topic==='research';
+      if(researchIndex.hidden===research) hero.innerHTML=catalogueHero(research);
+      researchIndex.hidden=!research;
+      if(research) {
+        for(const anchor of researchLinks) anchor.href=researchExperimentHref(anchor.dataset.researchExperiment,catalogueState);
+      }
     }
     pager.hidden=pages===1;
     previous.disabled=page===0;
@@ -364,6 +390,14 @@ export function mountComputerVisual(host,{ scenarioId, scenarioStep, catalogue=f
   }
 
   function selectTopic(event) {
+    const researchResources=event.target.closest('[data-research-resources]');
+    if(researchResources) {
+      const show=researchResources.getAttribute('aria-expanded')==='false';
+      researchResources.setAttribute('aria-expanded',String(show));
+      researchResources.closest('[data-research-index]').classList.toggle('rei-resources-open',show);
+      if(show) researchIndex.querySelector('[data-research-action="prerequisite"]')?.focus();
+      return;
+    }
     if(event.target.closest('[data-cv-jump]')) {
       if(traversal.hidden) resetFilters();
       focusHeading(traversal.querySelector('h2'));
@@ -393,7 +427,9 @@ export function mountComputerVisual(host,{ scenarioId, scenarioStep, catalogue=f
     }
     const button=event.target.closest('[data-cv-topic]');
     if(!button)return;
+    const opensResearch=catalogue&&catalogueState.topic!=='research'&&button.dataset.cvTopic==='research';
     changeFilters({topic:button.dataset.cvTopic});
+    if(opensResearch) focusHeading(hero.querySelector('h1'));
   }
   function search(event) {
     if(event.isComposing)return;

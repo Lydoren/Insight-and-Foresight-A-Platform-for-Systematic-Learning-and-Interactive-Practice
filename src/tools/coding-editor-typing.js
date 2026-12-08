@@ -153,9 +153,20 @@ export function bindCodingEditorTyping(source, { language, indentButton, outdent
     applyEdit(source, edit);
   }
 
+  function shiftIndentation(outdent) {
+    if (!canEdit()) return;
+    const edit = codingLineIndentEdit(source.value, source.selectionStart, source.selectionEnd, language(), outdent);
+    if (edit && fits(source, edit)) applyEdit(source, edit);
+  }
+
   source.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey && event.keyCode !== 229) {
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+    if (event.key === 'Enter' && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
       insertNewline(event);
+    }
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && ['[',']'].includes(event.key) && canEdit()) {
+      event.preventDefault();
+      shiftIndentation(event.key==='[');
     }
   }, options);
   source.addEventListener('beforeinput', event => {
@@ -167,9 +178,7 @@ export function bindCodingEditorTyping(source, { language, indentButton, outdent
       if (source.ownerDocument.activeElement === source && event.button === 0) event.preventDefault();
     }, options);
     button?.addEventListener('click', () => {
-      if (!canEdit()) return;
-      const edit = codingLineIndentEdit(source.value, source.selectionStart, source.selectionEnd, language(), outdent);
-      if (edit && fits(source, edit)) applyEdit(source, edit);
+      shiftIndentation(outdent);
     }, options);
   }
 }

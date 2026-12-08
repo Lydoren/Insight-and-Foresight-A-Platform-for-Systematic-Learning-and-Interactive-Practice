@@ -1,6 +1,7 @@
 import {state,view,esc,icon,link,button,learnHref,search} from '../core/context.js';
 import { computerGraphCourses as courses, computerGraphSubjects as subjects } from '../content/computer-roadmap.js';
-import {learningSystems,courseDependencies} from '../content/course-system.js';
+import { computerGraphSystems } from '../content/computer-graph-systems.js';
+import { courseDependencies } from '../content/course-system.js';
 import {getSubject} from '../core/subjects.js';
 import {buildPanorama} from '../tools/knowledge-panorama.js';
 
@@ -9,7 +10,7 @@ const entryHref = course => learnHref(course.id, course.chapters[0].id);
 
 export function panoramaGraph(modeSwitch) {
  const subject=subjects.some(s=>s.id===view.graphSubject)?view.graphSubject:'all';
- const model=buildPanorama(courses,learningSystems,courseDependencies,{subject,query:view.graphSearch||''});
+ const model=buildPanorama(courses,computerGraphSystems,courseDependencies,{subject,query:view.graphSearch||''});
  const selected=model.nodes.find(n=>n.id===view.panoramaCourse&&n.matches)||model.nodes.find(n=>n.matches);
  const active=selected?.id, zoom=[.8,1,1.2].includes(view.panoramaZoom)?view.panoramaZoom:1;
  const edgePaths=model.edges.map(({from,to})=>{

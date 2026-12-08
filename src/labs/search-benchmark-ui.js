@@ -1,6 +1,6 @@
 import { esc, icon, link } from '../components/ui.js';
 import { exerciseSticker } from '../components/exercise-sticker.js';
-import { downloadText } from '../core/storage.js';
+import { downloadText } from '../core/download.js';
 import { searchBenchmarkCodingHref } from '../tools/coding-lab-bridge.js';
 import {
   decodeSearchEvidence, encodeSearchEvidence, prepareSearchBenchmark, readSearchBenchmarkConfig,

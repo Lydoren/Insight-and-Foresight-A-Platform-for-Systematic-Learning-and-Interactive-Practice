@@ -1,110 +1,216 @@
+.cv-catalogue-hero.cv-research-hero {
+  min-height: clamp(164px, 16vw, 240px);
+  padding: clamp(18px, 4vw, 58px);
+  background: #0b1e2d;
+  border-color: #304c5c;
+}
+
+.cv-research-hero picture { inset: 0 0 0 auto; width: 82%; z-index: -2; }
+.cv-research-hero picture img { object-fit: cover; object-position: right 22%; mask-image: none; }
+.cv-research-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #071724dc, #07172495 26%, transparent 51%);
+}
+
+#main .cv-research-hero h1 {
+  justify-self: start;
+  margin: 0;
+  padding-inline-start: 0;
+  border: 0;
+  font-size: clamp(2rem, 4.05vw, 3.9rem);
+  color: #fff0cf;
+  text-shadow: 0 2px 10px #08131f;
+  scroll-margin-top: calc(8rem + env(safe-area-inset-top));
+}
+
+.cv-research-hero h1::after {
+  content: "";
+  display: block;
+  width: 1.55em;
+  height: 3px;
+  margin-top: .36em;
+  border-radius: 2px;
+  background: #ffcd69;
+}
+
 .research-experiment-index {
-  --rei-ink: #17344b;
-  --rei-rule: #dfc495;
-  --rei-paper: #fff9ee;
-  margin-block: 10px 14px;
+  --rei-ink: #172a38;
+  --rei-rule: #dec7a3;
+  margin-block: 12px 16px;
   min-width: 0;
-  border: 1px solid var(--rei-rule);
-  border-radius: 12px;
-  background: var(--rei-paper);
   color: var(--rei-ink);
 }
 
-.research-experiment-index > summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 50px;
-  padding: 6px 13px;
-  border-radius: inherit;
-  background: linear-gradient(115deg, #fdf2dc, #fffaf1 57%);
-  font-size: clamp(16px, 1.4vw, 19px);
-  cursor: pointer;
-  list-style: none;
-}
-
-.research-experiment-index > summary::-webkit-details-marker { display: none; }
-.research-experiment-index > summary:hover { background: #f8e8c9; }
-.research-experiment-index[open] > summary { border-radius: 11px 11px 0 0; }
-.research-experiment-index > summary .illustrated-icon { width: 30px; height: 30px; flex: none; }
-.research-experiment-index .rei-summary-directions {
-  display: flex;
-  margin-inline-start: auto;
-  color: #34536a;
-  font-size: 15px;
-}
-.research-experiment-index .rei-summary-directions > span { padding-inline: 10px; }
-.research-experiment-index .rei-summary-directions > span + span { border-inline-start: 1px solid #dcc9a9; }
-.research-experiment-index > summary .rei-arrow {
-  width: 18px;
-  height: 18px;
-  margin-inline-start: 4px;
-  transform: rotate(90deg);
-  flex: none;
-}
-.research-experiment-index[open] > summary .rei-arrow { transform: rotate(-90deg); }
-
-.research-experiment-index .rei-panel { padding: 10px; border-top: 1px solid var(--rei-rule); }
 .research-experiment-index .rei-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
+  gap: clamp(8px, 1vw, 16px);
 }
 
 .research-experiment-index .rei-card {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid #ebd8b8;
-  border-radius: 10px;
-  background: #fffdf7;
-}
-.research-experiment-index .rei-card > header { display: flex; align-items: center; gap: 7px; }
-.research-experiment-index .rei-card .illustrated-icon { width: 29px; height: 29px; flex: none; }
-.research-experiment-index .rei-card h3 { margin: 0; font-size: 17px; line-height: 1.4; }
-.research-experiment-index .rei-card p { margin: 0 0 auto; color: #3e5261; font-size: 15px; line-height: 1.55; }
-.research-experiment-index .rei-card nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-.research-experiment-index .rei-card nav a {
   display: grid;
-  place-items: center;
-  min-height: 44px;
-  padding: 3px 2px;
-  border: 1px solid #dfc495;
-  border-radius: 7px;
-  background: #fff5df;
-  color: var(--rei-ink);
-  text-align: center;
-  font-size: 15px;
-  font-weight: 670;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--rei-rule);
+  border-radius: 11px;
+  background: linear-gradient(155deg, #fffaf1, #f3e6d1);
+  box-shadow: 0 2px 3px #613e181c, inset 0 0 0 2px #fff9ebc9;
 }
-.research-experiment-index .rei-card nav a:hover { background: #f8dfad; }
-.research-experiment-index :is(.rei-route,.rei-template) {
+
+.research-experiment-index .rei-experiment {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "direction" "art" "experiment";
+  justify-items: center;
+  gap: 4px;
+  color: var(--rei-ink);
+  text-decoration: none;
+}
+
+.rei-experiment img {
+  grid-area: art;
+  display: block;
+  width: min(100%, 152px);
+  height: clamp(64px, 8vw, 110px);
+  object-fit: contain;
+}
+
+#main .rei-experiment h3 {
+  grid-area: direction;
+  margin: 0;
+  font: 740 clamp(1.1rem, 1.6vw, 1.52rem)/1.22 ZhiweiTitle, NotoSC, serif;
+  color: inherit;
+}
+
+.rei-experiment-title {
+  grid-area: experiment;
+  display: flex;
+  width: 100%;
+  min-height: 47px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid #b87b24;
+  border-radius: 7px;
+  background: linear-gradient(#9d5e10, #774010);
+  color: #fff9eb;
+  font: 700 clamp(.95rem, 1.35vw, 1.19rem)/1.28 ZhiweiTitle, NotoSC, serif;
+  box-shadow: inset 0 1px #ffd88a, 0 2px 4px #70431335;
+}
+
+.rei-experiment:hover .rei-experiment-title { background: #6b350d; }
+.rei-experiment-title .icon { width: 17px; height: 17px; flex: none; }
+.rei-experiment-title strong { overflow-wrap: anywhere; }
+.research-experiment-index .rei-card nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 4px;
+  align-items: center;
+}
+
+.research-experiment-index :is(.rei-card nav a, .rei-route, .rei-template) {
   display: inline-flex;
+  justify-content: center;
   align-items: center;
   gap: 5px;
   min-height: 44px;
-  color: #214f6c;
-  font-size: 15px;
+  color: #203d4f;
+  font-size: .95rem;
   font-weight: 650;
 }
-.research-experiment-index :is(.rei-route,.rei-template):hover { text-decoration: underline; text-underline-offset: 3px; }
-.research-experiment-index .rei-route { align-self: flex-start; }
-.research-experiment-index .rei-template { margin: 4px 2px 0; }
-.research-experiment-index :is(.rei-route,.rei-template) .icon { width: 16px; height: 16px; margin: 0; flex: none; }
-.research-experiment-index :is(summary,a):focus-visible { outline: 2px solid #96520c; outline-offset: 2px; }
 
-@media (min-width: 1200px) {
-  .research-experiment-index .rei-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.rei-card nav a + a { border-inline-start: 1px solid #d0b38a; }
+.research-experiment-index :is(.rei-card nav a, .rei-route, .rei-template):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-@media (max-width: 1000px) {
-  .research-experiment-index .rei-summary-directions { display: none; }
-  .research-experiment-index > summary .rei-arrow { margin-inline-start: auto; }
+
+.rei-more { display: flex; flex-wrap: wrap; justify-content: center; }
+#main .rei-more p { display: none; margin: 0; font-size: .95rem; line-height: 1.5; }
+.research-experiment-index .rei-template { min-height: 44px; padding-inline: 3px; }
+.research-experiment-index :is(.rei-route, .rei-template, .rei-resources-toggle) .icon { width: 15px; height: 15px; flex: none; }
+.research-experiment-index .rei-resources-toggle { display: none; }
+.research-experiment-index :is(a, button):focus-visible, .exp-research-return:focus-visible {
+  outline: 2px solid #88460a;
+  outline-offset: 2px;
 }
-@media (max-width: 760px) {
-  .research-experiment-index .rei-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.exp-research-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-inline-end: 12px;
+  min-height: 44px;
+  font-weight: 700;
 }
-@media (max-width: 520px) {
-  .research-experiment-index .rei-grid { grid-template-columns: minmax(0, 1fr); }
+
+@media (min-width: 970px) {
+  .research-experiment-index .rei-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+@media (max-width: 650px) {
+  .cv-catalogue-hero.cv-research-hero {
+    align-items: start;
+    min-height: clamp(110px, 30vw, 164px);
+    padding: 14px 12px;
+    border-radius: 10px;
+  }
+  .cv-research-hero picture { inset-inline-start: auto; width: 77%; }
+  .cv-research-hero picture img { object-position: right 37%; }
+  #main .cv-research-hero h1 { font-size: clamp(1.25rem, 5.7vw, 2.1rem); }
+  .cv-research-hero::before { background: linear-gradient(90deg, #061522e6, #06152275 36%, transparent 67%); }
+  .research-experiment-index { margin-block: 8px 12px; }
+  .research-experiment-index .rei-grid { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .research-experiment-index .rei-card { padding: 0; }
+  .research-experiment-index .rei-experiment {
+    grid-template-columns: 60px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas: "art direction" "art experiment";
+    gap: 0 8px;
+    align-items: center;
+    justify-items: start;
+    min-height: 58px;
+    padding: 4px 10px;
+    border-radius: inherit;
+  }
+  .rei-experiment img { width: 100%; height: 48px; }
+  #main .rei-experiment h3 { align-self: end; font: 670 .875rem/1.25 NotoSC, sans-serif; }
+  .rei-experiment-title {
+    min-height: 0;
+    align-self: start;
+    border: 0;
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: clamp(1rem, 4.6vw, 1.24rem);
+    box-shadow: none;
+  }
+  .rei-experiment:hover .rei-experiment-title { background: none; text-decoration: underline; }
+  .rei-experiment-title .icon { align-self: end; width: 17px; height: 17px; transform: translateY(-4px); }
+  .research-experiment-index .rei-resources-toggle {
+    display: inline-flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    min-height: 44px;
+    margin-block: 5px 0;
+    padding-inline: 10px;
+    border: 1px solid var(--rei-rule);
+    border-radius: 8px;
+    background: #fff7e8;
+    color: #203d4f;
+    text-align: start;
+    font-size: .95rem;
+    font-weight: 650;
+  }
+  .rei-resources-toggle .icon { transform: rotate(90deg); }
+  .rei-resources-toggle[aria-expanded=true] .icon { transform: rotate(-90deg); }
+  .research-experiment-index:not(.rei-resources-open) .rei-card :is(nav, .rei-more) { display: none; }
+  .research-experiment-index .rei-more { justify-content: flex-start; padding-inline: 10px; }
+  #main .rei-more p { display: block; flex-basis: 100%; }
 }

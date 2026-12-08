@@ -3,9 +3,10 @@ import { visualExperimentSeries } from '../content/visual-experiment-series.js';
 import { missing } from '../core/context.js';
 
 const indexIcons = {
-  search: 'search', sort: 'layers', traversal: 'graph', dependencies: 'layers', weighted: 'route', knapsack: 'table',
-  transform: 'graph', projection: 'cube', raster: 'table', depth: 'layers', lighting: 'sun',
-  'logic-gates': 'wave', 'stack-code': 'layers', pipeline: 'clock', 'cache-address': 'table', 'virtual-pages': 'route', 'cpu-scheduling': 'calendar',
+  search: 'search', sort: 'layers', traversal: 'graph', dependencies: 'layers', weighted: 'route', astar: 'route', knapsack: 'table',
+  transform: 'graph', projection: 'cube', clipping: 'layers', raster: 'table', depth: 'layers', lighting: 'sun',
+  'logic-gates': 'wave', 'stack-code': 'layers', pipeline: 'clock', 'cache-address': 'table', 'virtual-pages': 'route',
+  'cpu-scheduling': 'calendar', 'bounded-buffer': 'layers',
 };
 
 const asset = name => 'assets/series-' + name + '.webp';
@@ -24,7 +25,7 @@ function stageCard(step, index) {
           ${step.code ? `<a data-series-code href="${esc(step.code)}">${icon('code')} 写代码</a>` : ''}
         </div>
       </div>
-      <img src="${asset(step.id)}" alt="" width="545" height="147" loading="lazy" decoding="async">
+      <img src="${step.art || asset(step.id)}" alt="" width="545" height="147" loading="lazy" decoding="async">
     </div>
   </li>`;
 }

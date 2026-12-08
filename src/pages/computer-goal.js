@@ -127,7 +127,7 @@ export function mountComputerGoal(root) {
   const rows = new Map([...root.querySelectorAll('[data-goal-step]')].map(row => [row.dataset.goalStep,row]));
   if (state.goalPath !== path.id) {
     state.goalPath = path.id;
-    saveState(state);
+    saveState(state, { pathId: path.id });
   }
 
   function revealCurrent() {
@@ -168,7 +168,7 @@ export function mountComputerGoal(root) {
     });
     nextButton.hidden = !nextStepId;
     revealCurrent();
-    status.textContent = saveState(state) ? '' : '当前浏览器无法保存本次自查。';
+    status.textContent = saveState(state, { pathId: path.id, stepId: input.dataset.goalCheck, checked: input.checked }) ? '' : '当前浏览器无法保存本次自查。';
   }, options);
 
   nextButton.addEventListener('click', () => focusStep(goalRouteProgress(path,state).nextStepId), options);

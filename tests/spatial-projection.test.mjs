@@ -5,7 +5,7 @@ import { codingExercises } from '../src/content/coding-exercises.js';
 import { projectionCodingCase, projectionExerciseId } from '../src/tools/coding-lab-bridge.js';
 import { spatialComputingPage } from '../src/pages/spatial-computing.js';
 import {
-  cameraCoordinates, decodeProjection, encodeProjection, normalizeProjection, orbitCamera, rotateVertex, screenProjection, spatialProjection, viewportPlane,
+  cameraCoordinates, compareProjectionDistances, decodeProjection, encodeProjection, normalizeProjection, orbitCamera, rotateVertex, screenProjection, spatialProjection, viewportPlane,
 } from '../src/labs/spatial-projection.js';
 
 function near(actual, expected) {
@@ -43,6 +43,25 @@ test('perspective divides by vertex depth; orthographic preserves equal lateral 
   assert.deepEqual(screenProjection([1, 0.5, 6], { ...view, mode: 'orthographic' }), { x: 280, y: 115, scale: 70 });
   assert.equal(screenProjection([0, 0, 0.1], view), null);
   assert.equal(screenProjection([0, 0, -3], view), null);
+});
+
+test('screen-distance prediction compares equal camera parameters, including the center and equal depths', () => {
+  const scene = {
+    config: { vertex: 0 }, view: { distance: 10, focalLength: 120 }, points: [{ id: 'A', camera: [3, 4, 5] }],
+  };
+  for (const [camera, perspective, orthographic, comparison] of [
+    [[3, 4, 5], 120, 60, 1], [[3, 4, 20], 30, 60, -1], [[3, 4, 10], 60, 60, 0], [[0, 0, 8], 0, 0, 0],
+  ]) {
+    scene.points[0].camera = camera;
+    assert.deepEqual(compareProjectionDistances(scene), { point: 'A', perspective, orthographic, comparison, depth: camera[2] });
+  }
+});
+
+test('projection replay opens the selected stage and accepts links without a stage', () => {
+  assert.match(spatialComputingPage('yaw=31&stage=screen'), /data-spatial-current="screen"/);
+  assert.match(spatialComputingPage('yaw=31&stage=camera'), /data-spatial-camera-line>/);
+  assert.match(spatialComputingPage('yaw=31&stage=missing'), /data-spatial-current="world"/);
+  assert.match(spatialComputingPage('yaw=31'), /data-spatial-current="world"/);
 });
 
 test('displayed viewing-plane corners reach the corresponding pixel boundaries', () => {

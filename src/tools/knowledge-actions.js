@@ -6,6 +6,7 @@ import { labDefinitions } from '../labs/index.js';
 import { traversalScenarios, weightedTraversalId } from '../labs/traversal-comparison.js';
 import { traceModes } from './algorithm-workbench.js';
 import { chapterActionLinks } from './chapter-actions.js';
+import { studioMaterials } from './studio-materials.js';
 
 const nodesById = new Map(knowledge.map(node => [node.id,node]));
 const coursesById = new Map(courses.map(course => [course.id,course]));
@@ -60,7 +61,7 @@ export function knowledgeActions(node) {
   const selected = nodesById.get(node?.id);
   const course = coursesById.get(selected?.courseId);
   const chapter = course?.chapters.find(item => item.id === selected.chapterId);
-  if (!chapter) return {course:null,labs:[],code:[],practice:null,chapterLabs:[],chapterCode:[]};
+  if (!chapter) return {course:null,labs:[],code:[],studio:[],practice:null,chapterLabs:[],chapterCode:[]};
 
   const scope = computerKnowledgeIds.has(selected.id) ? 'computer' : 'all';
   const lesson = course.id + '/' + chapter.id;
@@ -75,7 +76,7 @@ export function knowledgeActions(node) {
   }
   const supportLabIds = supportLabsByLesson.get(lesson);
   for (const lab of chapterActions.labs) {
-    if (supportLabIds?.has(lab.id) && !labs.has(lab.id)) labs.set(lab.id,lab);
+    if ((supportLabIds?.has(lab.id) || lab.id === 'usability-lab') && !labs.has(lab.id)) labs.set(lab.id,lab);
   }
 
   const code = directExercises.map(({id,title}) => ({id,label:title,href:'#/code/' + id}));
@@ -84,6 +85,7 @@ export function knowledgeActions(node) {
     course: {href:'#/learn/' + lesson,label:chapter.title},
     labs: [...labs.values()],
     code,
+    studio: studioMaterials(chapter),
     practice: conceptsWithQuestions.has(selected.id)
       ? {href:'#/practice/concept/' + selected.id,label:'练习这个知识点'} : null,
     chapterLabs: chapterActions.labs.filter(({id}) => !labs.has(id)),

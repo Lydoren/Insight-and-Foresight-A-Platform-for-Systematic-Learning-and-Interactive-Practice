@@ -1,5 +1,5 @@
 import { esc, icon, link } from '../components/ui.js';
-import { downloadText } from '../core/storage.js';
+import { downloadText } from '../core/download.js';
 import { dnsCacheCodingHref } from '../tools/coding-lab-bridge.js';
 import { dnsCacheCases, dnsCacheDomain, dnsCachePlan, encodeDnsCacheConfig } from '../tools/dns-cache.js';
 import { bindPlayback } from './playback.js';

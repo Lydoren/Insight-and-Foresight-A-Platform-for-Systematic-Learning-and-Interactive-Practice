@@ -1,5 +1,5 @@
 import { esc, icon, link } from '../components/ui.js';
-import { downloadText } from '../core/storage.js';
+import { downloadText } from '../core/download.js';
 import { cableEchoCodingHref } from '../tools/coding-lab-bridge.js';
 import { cableEchoBounds, cableEchoConstants, cableEchoFrame, cableEchoPlan, cableEchoPresets, encodeCableEchoConfig } from '../tools/cable-echo.js';
 import { bindPlayback } from './playback.js';

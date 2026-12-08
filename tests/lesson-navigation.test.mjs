@@ -71,6 +71,7 @@ test('常规章节首屏在正文之前提供真实的实验、代码和知识�
   assert.ok(header);
   assert.match(header, /course-reading-shiji-mobile\.webp/u);
   assert.match(header, /course-reading-shiji\.webp/u);
+  assert.equal([...header.matchAll(/data-exercise-pose="think" src="assets\/shiji-stickers\/think\.webp"/gu)].length,1);
   assert.match(header, /<h1>条件与循环<\/h1>/u);
   const quick = header.match(/<div class="lesson-quick-actions">([\s\S]*?)<\/div>/u)?.[1];
   assert.match(quick, /data-lesson-jump="lesson-demonstration"/u);

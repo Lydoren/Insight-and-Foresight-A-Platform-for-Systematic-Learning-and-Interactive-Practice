@@ -1,5 +1,5 @@
 import { icon, link } from '../components/ui.js';
-import { downloadText } from '../core/storage.js';
+import { downloadText } from '../core/download.js';
 import {
   pipelineKinds, pipelineMaxInstructions, pipelinePracticeCodingHref, pipelinePracticeFrames,
   pipelinePracticePresets, pipelinePracticeReplayHref, pipelineStages, validPipelineInput,

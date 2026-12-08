@@ -1,4 +1,4 @@
-import { courses, saveState, exportJSON, downloadText, mountSimulation, state, view, main, navItems, labNames, current, courseBy, notify, persist, missing, applySettings, isSubjectId, nodeBy } from './core/context.js';
+import { courses, saveState, exportJSON, downloadText, mountSimulation, state, view, main, labNames, current, courseBy, notify, persist, missing, applySettings, nodeBy } from './core/context.js';
 import { pathCheckPage, handlePathCheck } from './pages/path-check.js';
 import { reproductionPage, handleReproductionClick, handleReproductionInput } from './pages/reproduction.js';
 import { openAssignmentsPage, handleOpenAssignmentClick, handleOpenAssignmentInput } from './pages/open-assignments.js';
@@ -6,7 +6,8 @@ import { repairPage, handleRepairChange, handleRepairClick, handleRepairSubmit }
 import { modelCheckPage, handleModelAction, handleModelChoice } from './pages/model-check.js';
 import { experimentDesignPage, handleDesignClick, handleDesignKey, handleDesignSubmit } from './pages/experiment-design.js';
 import { experimentDesignRecipe } from './tools/experiment-design.js';
-import { schedulingRecordKey, schedulingScenarioForChapter } from './labs/cpu-scheduling-ui.js';
+import { schedulingRecordKey } from './labs/cpu-scheduling-ui.js';
+import { simulationSessionKey } from './labs/simulation-session-key.js';
 import { algorithmWorkbenchPage, mountAlgorithmWorkbench } from './pages/algorithm-workbench.js';
 import { computerHome,computerRoadmapPage,computerGraphPage,mountComputerPath } from './pages/computer-path.js';
 import { computerGoalPage, mountComputerGoal } from './pages/computer-goal.js';
@@ -15,7 +16,7 @@ import { courseCataloguePage,mountCourseCatalogue } from './pages/course-catalog
 import { courseCatalogueHref,readCourseCatalogue } from './tools/course-catalogue.js';
 import { computerVisualPage,mountComputerVisual } from './pages/computer-visual.js';
 import { mountVisualExperimentSeries, revealVisualSeriesStep, visualExperimentSeriesPage } from './pages/visual-experiment-series.js';
-import { computerVisualCatalogueHref, readComputerVisualCatalogue } from './tools/computer-visual-route.js';
+import { computerVisualCatalogueHref, readComputerVisualCatalogue, readResearchExperimentReturn } from './tools/computer-visual-route.js';
 import { spatialComputingPage, mountSpatialComputing } from './pages/spatial-computing.js';
 import { computerStudioPage,mountComputerStudio } from './pages/computer-studio.js';
 import { mountShiji } from './components/shiji.js';
@@ -25,14 +26,15 @@ import { labs } from './pages/experiments.js';
 import { practice, syncPracticeRoute, handlePracticeAction, handlePracticeChange, setPracticeSearch } from './pages/practice.js';
 import { graph } from './pages/knowledge.js';
 import { transferCatalog, transferDetail, handleTransferAction, handleTransferInput } from './pages/transfer.js';
-import { treePath } from './tools/knowledge-tree.js';
+import { focusGraphPanel, mountKnowledgeController, recalledGraphPage, syncKnowledgeView } from './components/knowledge-controller.js';
 import { projectDetail, surveyData, saveProject, handleProjectAction, handleProjectInput } from './pages/projects.js';
 import { capturePage, restorePage, rememberPage, recalledPage, captureAssignmentStep, restoreAssignmentStep, captureTopicLink, restoreTopicLink, revealTopic } from './core/navigation.js';
-import { captureLearningLink, goalLearningOrigin, isCodingCatalogueHash, learningOrigin, mountLearningReturn } from './core/learning-return.js';
+import { captureLearningLink, goalLearningOrigin, learningOrigin, mountLearningReturn } from './core/learning-return.js';
 import { myLearning, handleAccountAction, handleAccountChange, handleAccountSubmit } from './pages/account.js';
 import { searchPage, analysisPage, handleToolsAction, handleToolsChange, handleToolsSubmit, syncSearchRoute } from './pages/tools.js';
-import { codingWorkspacePage, mountCodingWorkspace } from './pages/coding-workspace.js';
-import { codingCataloguePage, focusCodingCatalogueCard, mountCodingCatalogue, rememberCodingExercise } from './pages/coding-catalogue.js';
+import { mountCodingWorkspace } from './pages/coding-workspace.js';
+import { codingWorkspaceRoutePage } from './pages/coding-workspace-entry.js';
+import { codingCataloguePage, focusCodingCatalogueCard, mountCodingCatalogue } from './pages/coding-catalogue.js';
 import { codingCatalogueHref, readCodingCatalogue } from './tools/coding-catalogue.js';
 import { queueFeedbackReplayParameters, reductionReplayParameters, utf8ReplaySample } from './tools/coding-lab-bridge.js';
 import { readGraphTraversalReplay } from './tools/graph-coding-bridge.js';
@@ -48,6 +50,8 @@ import { readReportSaveReplay } from './tools/report-save-replay.js';
 import { readDependencyOrderReplay } from './tools/dependency-order.js';
 import { readPipelinePracticeReplay } from './tools/pipeline-practice.js';
 import { readEliminationReplay } from './tools/elimination-workbench.js';
+import { readNearClipReplay } from './tools/near-clipping.js';
+import { readBoundedBufferReplay } from './tools/bounded-buffer.js';
 import { decodeAffineConfig } from './tools/affine-transform.js';
 import { decodePriorityQueue } from './tools/priority-queue.js';
 import { decodeHashIndex } from './tools/hash-index.js';
@@ -76,8 +80,10 @@ import { practicumPage, handlePracticumAction, handlePracticumInput, handlePract
 import { walkthroughPage, handleWalkthroughAction, handleWalkthroughChange } from './pages/walkthrough.js';
 import { specialtyPage, handleSpecialtyAction, handleSpecialtySubmit, handleSpecialtyChange } from './pages/specialty.js';
 import { handleLessonInteraction, pauseWorkedPlayback } from './components/worked-steps.js';
-import { updateSiteNavigation, focusPageTitle } from './components/site-navigation.js';
+import { updateSiteNavigation, focusPageTitle, navItems } from './components/site-navigation.js';
 import { mountSiteLight } from './components/site-light.js';
+import { usabilityLabPage, mountUsabilityLab } from './pages/usability-lab.js';
+import { experimentSessions, rememberExperiment } from './core/experiment-sessions.js';
 import { worksheetRecord, updateWorksheet, checkWorksheet, workbookProgress, buildWorkbookReport } from './tools/assignment-workbook.js';
 
 mountSiteLight(document);
@@ -164,7 +170,6 @@ function handleWorkbookSubmit(event) {
 let cleanup = null;
 let simulationKey = null;
 let releaseWorkbench = null;
-const experimentSessions = new Map();
 const replayKey = id => id + '/replay';
 const replayParameterReaders={
   priorityQueue(token){
@@ -194,6 +199,8 @@ const replayParameterReaders={
   dependencyOrder:readDependencyOrderReplay,
   pipelineCycle:readPipelinePracticeReplay,
   gaussianElimination:readEliminationReplay,
+  nearClipping:readNearClipReplay,
+  boundedBuffer:readBoundedBufferReplay,
   affine2D:decodeAffineConfig,
   compilerTrace(token) {
     const project = decodeCompilerProjectState(token);
@@ -204,12 +211,7 @@ const replayParameterReaders={
     return scenario ? {scenario} : null;
   },
 };
-const replayWithEmbeddedStep = new Set(['triangleRaster', 'cacheAddress', 'virtualMemoryTrace', 'scheduler', 'gates', 'intervalMerge', 'groupedValidation', 'pca', 'reportSave', 'dependencyOrder', 'pipelineCycle', 'gaussianElimination']);
-function rememberExperiment(id, snapshot) {
-  experimentSessions.delete(id);
-  experimentSessions.set(id, snapshot);
-  if (experimentSessions.size > 24) experimentSessions.delete(experimentSessions.keys().next().value);
-}
+const replayWithEmbeddedStep = new Set(['triangleRaster', 'cacheAddress', 'virtualMemoryTrace', 'scheduler', 'gates', 'intervalMerge', 'groupedValidation', 'pca', 'reportSave', 'dependencyOrder', 'pipelineCycle', 'gaussianElimination', 'nearClipping', 'boundedBuffer']);
 let renderedHash = location.hash || '#/home';
 const isLab = id => Object.hasOwn(labNames, id);
 
@@ -218,6 +220,7 @@ function replaceComputerVisualCatalogue(state) {
   if (location.hash === href) return;
   history.replaceState(history.state,'',href);
   renderedHash = location.hash;
+  updateSiteNavigation(document.getElementById('header'), document.getElementById('footer'), navItems, 'computer-visual');
 }
 
 function replaceCodingCatalogue(state) {
@@ -231,12 +234,6 @@ function replacePageHash(href) {
   if (location.hash === href) return;
   history.replaceState(history.state, '', href);
   renderedHash = location.hash;
-}
-
-function focusGraphPanel(id) {
-  const panel = document.getElementById(id);
-  panel?.scrollIntoView({block:'start',behavior:'instant'});
-  panel?.focus({preventScroll:true});
 }
 
 function render(scroll=false,sync=false,recordVisit=false){
@@ -271,7 +268,7 @@ const legacyPca=route==='experiments'&&a==='pca'&&b==='classic';
 const expectedType=route==='learn'?displayedChapter?.simulation:route==='experiments'?(isLab(a)?a:view.lab):null;
 const nextKey=expectedType?[route,a,b,c,row,column,expectedType].join('/') : null;
 // 首屏动作和实验输入共享状态，局部重绘时一同重新绑定。
-const includesHeroControls=route==='experiments'&&!legacyPca&&['diffuseLighting','studyMinutes','groupedValidation','pca','reportSave','terminalFiles','dependencyOrder','pipelineCycle','gaussianElimination'].includes(expectedType);
+const includesHeroControls=route==='experiments'&&!legacyPca&&['diffuseLighting','studyMinutes','groupedValidation','pca','reportSave','terminalFiles','dependencyOrder','pipelineCycle','gaussianElimination','nearClipping','boundedBuffer'].includes(expectedType);
 const preserved=cleanup&&nextKey===simulationKey&&!includesHeroControls?document.querySelector('#simulation-host'):null;
 if(cleanup&&!preserved){cleanup();cleanup=null;simulationKey=null;}
 let section=route;
@@ -284,21 +281,7 @@ if(route==='review')section='me';
 if(['open-assignments','practicum'].includes(route))section='computer-studio/project';
 if(route==='repair'||route==='code')section='practice';
 if(sync){
-if(route==='map'){
-  view.graphSearch='';
-  if(['network','tree','route','neighborhood','matrix','panorama'].includes(a)){
-    view.graphMode=a;
-    view.graphSubject=isSubjectId(b)?b:'all';
-  }else if(a==='node'){
-    if(view.graphMode!=='tree')view.graphMode='neighborhood';
-    view.graphNode=b;
-    view.graphSubject='all';
-    if(view.graphMode==='tree')view.graphTreeOpen=[...new Set([...(view.graphTreeOpen||[]),...treePath(nodeBy(b))])];
-  }else if(isSubjectId(a)){
-    view.graphMode='network';
-    view.graphSubject=a;
-  }else view.graphSubject='all';
-}
+if(route==='map')syncKnowledgeView(segments);
 if(route==='experiments'&&isLab(a))view.lab=a;
 if(route==='practice')syncPracticeRoute(a||'cs',b);
 if(route==='search')syncSearchRoute(a,b);
@@ -310,20 +293,21 @@ const experiments = () => {
   if(isDesignRun&&!recipe) return missing('#/experiment-design','返回实验设计');
   if(savedScheduleRoute&&savedSchedule?.type!=='scheduler') return missing('#/me/experiments','返回实验记录');
   if(isLinkedReplay&&!linkedReplay) return missing('#/experiments/'+a,'返回'+labNames[a]);
-  return a&&!isLab(a)?missing('#/experiments','返回实验中心'):labs(b==='from'?c:undefined,{fromSavedRecord:savedScheduleRoute,legacyKmeans,legacyPca});
+  return a&&!isLab(a)?missing('#/experiments','返回实验中心'):labs(b==='from'?c:undefined,{
+    fromSavedRecord:savedScheduleRoute,legacyKmeans,legacyPca,researchReturnHref:readResearchExperimentReturn(segments.slice(2)),
+  });
 };
 const previousSeries={math:'calculus',physics:'hardware',data:'data'};
 const pages={home:computerHome,courses:()=>computerRoadmapPage(a),series:()=>computerRoadmapPage(previousSeries[a]),learn:()=>lesson(a,b,{recordVisit,goalReturn:goalLearningOrigin(location.hash)}),map:()=>a?graph():computerGraphPage(),experiments,practice:()=>practice(),transfer:()=>a?transferDetail(a):transferCatalog(),projects:()=>computerStudioPage('project'),project:()=>projectDetail(a),me:()=>myLearning(a),search:()=>searchPage(),analysis:()=>analysisPage()};
 pages.computer=()=>a==='path'?computerGoalPage(b):a==='catalogue'?courseCataloguePage(state,courseBrowse):computerRoadmapPage(a);
 pages['computer-visual']=()=>a==='series'?visualExperimentSeriesPage(b):computerVisualPage(catalogueOptions);
 pages['spatial-computing']=()=>spatialComputingPage(a==='replay'?(b||''):undefined);
+pages['usability-lab']=()=>usabilityLabPage(segments.slice(1));
 pages['computer-studio']=()=>computerStudioPage(a,b,c);
 pages.code=()=>{
   const source=learningOrigin(location.hash)?.hash;
   if (codingCatalogue) return codingCataloguePage(codeCatalogueState,{practiceSource:source});
-  const catalogueHref=isCodingCatalogueHash(source)
-    ? codingCatalogueHref({...readCodingCatalogue(source.split('/').slice(3)),from:a}) : undefined;
-  return codingWorkspacePage(a,b==='trace',c,{catalogueHref});
+  return codingWorkspaceRoutePage(a, segments.slice(2), location.hash);
 };
 Object.assign(pages,{reproduce:reproductionPage,'path-check':()=>pathCheckPage(a),pathways:()=>pathwayPage(a,b),routes:()=>courseRoutePage(a,b),practicum:()=>practicumPage(a,b),walkthrough:()=>walkthroughPage(a,b),specialty:()=>specialtyPage(a,b),validate:()=>validationPage(a),diagnose:()=>diagnosticPage(a,b),compare:()=>comparisonPage(a),studies:()=>studyCatalog(a==='subject'?b:'all'),study:()=>studyDetail(a,b),review:()=>reviewPage()});
 pages['open-assignments']=()=>openAssignmentsPage(a);
@@ -344,10 +328,7 @@ const disposers=[];
 if(workbench)disposers.push(mountAlgorithmWorkbench(workbench));
 if(studio)disposers.push(mountComputerStudio(studio));
 const coding=main.querySelector('[data-coding-workspace]');
-if(coding){
-  rememberCodingExercise(coding.dataset.codingWorkspace);
-  disposers.push(mountCodingWorkspace(coding));
-}
+if(coding)disposers.push(mountCodingWorkspace(coding));
 const codeCatalogueRoot=main.querySelector('[data-coding-catalogue]');
 if(codeCatalogueRoot)disposers.push(mountCodingCatalogue(codeCatalogueRoot,codeCatalogueState,replaceCodingCatalogue));
 if(route==='computer-visual'||(route==='experiments'&&!a))disposers.push(mountComputerVisual(main,{
@@ -358,7 +339,12 @@ if(route==='computer-visual'||(route==='experiments'&&!a))disposers.push(mountCo
 }));
 const spatial=main.querySelector('[data-spatial-computing]');
 if(spatial)disposers.push(mountSpatialComputing(spatial));
+if(route==='usability-lab')disposers.push(mountUsabilityLab(main));
 if(path)disposers.push(mountComputerPath(path));
+if(route==='map'&&a)disposers.push(mountKnowledgeController(main,{
+  render,
+  replaceHash(href,state) { history.replaceState(state,'',href); renderedHash=location.hash; },
+}));
 if(goal)disposers.push(mountComputerGoal(goal));
 if(visualSeries)disposers.push(mountVisualExperimentSeries(visualSeries));
 const catalogue=main.querySelector('[data-course-catalogue]');
@@ -370,11 +356,7 @@ mountLearningReturn(main,location.hash);
 const pageTitle=main.querySelector('h1')?.textContent;
 document.title=pageTitle && pageTitle!==siteName ? pageTitle+' · '+siteName : siteName;
 const simulation=route==='experiments'?view.lab:displayedChapter?.simulation;
-let modeSession=simulation;
-if(simulation==='scheduler')modeSession=simulation+'/'+schedulingScenarioForChapter(chapterId);
-if(simulation==='kmeans')modeSession=legacyKmeans?'kmeans/classic':simulation+'/'+(chapterId??'entry');
-if(legacyPca)modeSession='pca/classic';
-if(['compilerTrace','transactionReplay','sqlWorkbench','priorityQueue','hashIndex','searchBenchmark','thresholdEvaluation','gitMerge','dnsCache','replicaRead','depthBuffer','diffuseLighting','studyMinutes','cableEcho'].includes(simulation))modeSession=simulation+'/'+(chapterId??'entry');
+let modeSession=simulationSessionKey(simulation,chapterId,{legacyKmeans,legacyPca});
 const utf8Sample=route==='experiments'&&simulation==='textBytes'&&b==='sample'?utf8ReplaySample(c):null;
 const reductionSample=route==='experiments'&&simulation==='parallelReduction'&&b==='sample'?reductionReplayParameters(c):null;
 const sampleParameters=utf8Sample?{sample:utf8Sample}:reductionSample;
@@ -397,7 +379,7 @@ const host=document.querySelector('#simulation-host');if(host&&preserved){host.r
 if(scroll){
   window.scrollTo({top:0,behavior:'instant'});
   if(route==='map'&&a==='node'&&window.matchMedia('(max-width: 1100px)').matches
-    && main.querySelector('[data-ka-detail-first] #kg-node-detail')) focusGraphPanel('kg-node-detail');
+    && main.querySelector('[data-ka-detail-first] #kg-node-detail')) focusGraphPanel(main,'kg-node-detail');
   else focusPageTitle(main);
 }
 else if(continuity)restorePage(continuity);
@@ -425,39 +407,10 @@ if(handleProjectAction(action,el,render)||handleTransferAction(action,el,render)
 if(handlePracticeAction(action,el,render))return;
 if(handleValidationAction(action)||handleDiagnosticAction(action,el,render)||handleComparisonAction(action,el,render))return;
 if(handleStudyAction(action,el,render)||handleReviewAction(action,el,render)||handlePracticumAction(action)||handleWalkthroughAction(action,el,render)||handleSpecialtyAction(action,el,render))return;
-if(action==='panorama-course'){view.panoramaCourse=value;render();}
-else if(action==='panorama-zoom'){view.panoramaZoom=Number(value);render();}
-else if(action==='matrix-cell'){view.matrixFrom=el.dataset.from;view.matrixTo=el.dataset.to;render();}
-else if(action==='note-tab'){view.noteTab=value==='true';render();}
+if(action==='note-tab'){view.noteTab=value==='true';render();}
 else if(action==='complete'){if(!state.completed.includes(key))state.completed.push(key);persist('已记录本节完成情况');render();}
 else if(action==='bookmark'){state.bookmarks=state.bookmarks.includes(key)?state.bookmarks.filter(k=>k!==key):[...state.bookmarks,key];persist('收藏已更新');render();}
 else if(action==='save-note'){state.notes[key]=document.querySelector('#lesson-note').value;persist('笔记已保存');}
-else if(action==='graph-subject'){view.graphSubject=value;if(value!=='all')view.graphTreeOpen=[...(view.graphTreeOpen||[]),'subject:'+value];render();}
-else if(action==='graph-detail'){focusGraphPanel('kg-node-detail');}
-else if(action==='graph-canvas'){focusGraphPanel('kg-relationship-canvas');}
-else if(action==='graph-node'){
-  view.graphNode=value;
-  if(view.graphMode==='neighborhood'&&el.dataset.keepGraphSearch!=='true'){view.graphSearch='';view.graphSubject='all';}
-  if(view.graphMode==='tree')view.graphTreeOpen=[...new Set([...(view.graphTreeOpen||[]),...treePath(nodeBy(value))])];
-  const showDetail=window.matchMedia('(max-width: 1100px)').matches || Boolean(el.closest('.kg-detail-nav'));
-  if(current()[1]==='node'&&nodeBy(value)){
-    history.replaceState(history.state,'','#/map/node/'+encodeURIComponent(value));
-    renderedHash=location.hash;
-  }
-  render();
-  if(showDetail) focusGraphPanel('kg-node-detail');
-  else {
-    document.querySelector('#kg-relationship-canvas [data-action="graph-node"][data-value="'+CSS.escape(value)+'"]')
-      ?.focus({preventScroll:true});
-  }
-}
-else if(action==='graph-view'){view.graphMode=['tree','route','neighborhood','matrix','panorama'].includes(value)?value:'network';const scope=isSubjectId(view.graphSubject)?'/'+view.graphSubject:'';history.replaceState(null,'','#/map/'+view.graphMode+scope);renderedHash=location.hash;render();}
-else if(action==='tree-expand'){view.graphTreeOpen=[...new Set(courses.flatMap(course=>['subject:'+course.subject,'course:'+course.id]))];render();}
-else if(action==='tree-collapse'){view.graphTreeOpen=[...new Set(courses.map(course=>'subject:'+course.subject))];render();}
-else if(action==='graph-all'){view.graphAll=!view.graphAll;view.graphZoom=1;render();}
-else if(action==='zoom-in'){view.graphZoom=Math.min(2,view.graphZoom+.2);render();}
-else if(action==='zoom-out'){view.graphZoom=Math.max(.6,view.graphZoom-.2);render();}
-else if(action==='zoom-reset'){view.graphZoom=1;render();}
 else if(action==='lab'){location.hash='/experiments/'+value;}
 else if(action==='export-survey'){const r=state.projects.survey||{};downloadText('调查示例数据.csv','\uFEFF编号,学习时长（小时每周）,学习方式,满意度\n'+surveyData(r).map(row=>row.map(v=>v===null?'':v).join(',')).join('\n'),'text/csv');notify('数据已导出');}
 else if(action==='export-data'){if(!exportJSON(state))notify('当前浏览器无法下载，请稍后重试');else notify('学习记录已导出');}
@@ -471,7 +424,6 @@ handleStudyInput(event);handleReviewInput(event);handleComparisonInput(event);ha
 if(el.closest?.('#plan-form'))handleAccountChange(event);
 if(el.id==='global-search'){view.globalSearch=el.value;view.searchPageNumber=1;refreshInput(el.id);}
 if(el.id==='practice-search'){setPracticeSearch(el.value);refreshInput(el.id);}
-if(el.id==='graph-search'){view.graphSearch=el.value.trim();refreshInput(el.id);}
 if(el.id==='experiment-search'){view.experimentSearch=el.value;refreshInput(el.id);}
 if(el.id==='lesson-note'){const [,c,ch]=current();const chapter=courseBy(c)?.chapters.find(x=>x.id===ch)||courseBy(c)?.chapters[0];if(chapter){state.notes[c+'/'+chapter.id]=el.value;persist();}}
 if(el.id==='project-note'){const [,id]=current();saveProject(id);persist();}
@@ -488,7 +440,6 @@ if(el.name==='strategy'){const r=saveProject('survey');r.strategy=el.value;persi
 if(el.id==='survey-fill'){const r=saveProject('survey');persist();render();}
 });
 document.addEventListener('submit',event=>{if(handleToolsSubmit(event,replacePageHash)||handleDesignSubmit(event,render)||handleRepairSubmit(event,render)||handleWorkbookSubmit(event)||handlePathCheck(event,render)||handleSpecialtySubmit(event,render)||handlePracticumSubmit(event,render)||handleValidationSubmit(event,render)||handleDiagnosticSubmit(event,render)||handleComparisonSubmit(event,render))return;handleAccountSubmit(event,render);});
-document.addEventListener('toggle',event=>{const element=event.target;if(!element.isConnected||!element.matches?.('details[data-tree-key]')||view.graphSearch)return;const opened=new Set(view.graphTreeOpen||[]);if(element.open)opened.add(element.dataset.treeKey);else opened.delete(element.dataset.treeKey);view.graphTreeOpen=[...opened];},true);
 let focusSearch=false;
 document.addEventListener('keydown',event=>{
   if(handleDesignKey(event,render))return;
@@ -498,10 +449,6 @@ document.addEventListener('keydown',event=>{
     if(search)search.focus();
     else {focusSearch=true;location.hash='/search';}
   }
-  if((event.key==='Enter'||event.key===' ')&&event.target.classList.contains('graph-node')){
-    event.preventDefault();
-    event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
-  }
 });
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('hashchange', () => {
@@ -509,7 +456,7 @@ window.addEventListener('hashchange', () => {
   const [, lastRoute, lastSubject] = renderedHash.split('/');
   renderedHash = location.hash || '#/home';
   const [route, subject, stage] = current();
-  const previous = recalledPage(renderedHash, view);
+  const previous = recalledPage(renderedHash, view) || (route === 'map' ? recalledGraphPage(renderedHash) : null);
   const switchStage = (route === 'routes' || route === 'practicum' || route === 'walkthrough' || route === 'specialty') && stage
     && route === lastRoute && subject === lastSubject;
   const changingGoal = route === 'pathways' && lastRoute === 'pathways';

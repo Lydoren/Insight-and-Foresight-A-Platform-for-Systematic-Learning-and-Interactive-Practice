@@ -10,6 +10,7 @@ export const nativeJsonExerciseIds = Object.freeze([
   'parcel-hash-index',
   'knapsack-capacity-limit',
   'camera-grid-projection',
+  'near-plane-clip',
   'raster-coverage-audit',
   'depth-buffer-replay',
   'diffuse-lighting',
@@ -20,10 +21,14 @@ export const nativeJsonExerciseIds = Object.freeze([
   'direct-cache-trace',
   'page-fault-counter',
   'scheduler-log-metrics',
+  'bounded-buffer-wakeup',
   'group-split-audit',
   'pivot-linear-system',
   'sensor-pca-reconstruction',
   'report-save-recovery',
+  'study-service-query',
+  'study-service-retry',
+  'study-service-release',
 ]);
 export const nativeExerciseIds = Object.freeze([...integerExerciseIds, ...nativeJsonExerciseIds]);
 export const nativeLanguageFiles = Object.freeze({
@@ -92,6 +97,18 @@ const sensorPoint = value => entries(value, coordinate => integerIn(coordinate, 
 const direction = value => vector(value) && value.some(component => component !== 0);
 const realExercises = new Set(['camera-grid-projection','diffuse-lighting']);
 const affineOperations = ['scale','rotate','translate'];
+const textWithin = (value, min, max) => jsonText(value) && Array.from(value).length >= min
+  && Array.from(value).length <= max;
+
+function studyServiceReleaseInput({ version, checks, observations }) {
+  const name = value => textWithin(value, 1, 40);
+  const status = value => integerIn(value, 100, 599);
+  const validVersion = value => textWithin(value, 1, 40);
+  const isCheck = item => plainObject(item) && name(item.name) && status(item.status);
+  return validVersion(version) && entries(checks, isCheck, 1, 12)
+    && new Set(checks.map(item => item.name)).size === checks.length
+    && entries(observations, item => isCheck(item) && validVersion(item.version), 0, 40);
+}
 
 function affineInput({point,direction,scale,turn,translation,order}) {
   const pairIn = (pair, limit) => entries(pair, value=>integerIn(value,-limit,limit), 2,2);
@@ -214,6 +231,9 @@ const jsonInputs = {
   'knapsack-capacity-limit': ({ capacity, items }) => integerIn(capacity, 0, 160) && entries(items, item =>
     plainObject(item) && integerIn(item.weight, 1, 160) && integerIn(item.value, 0, 99), 0, 20),
   'camera-grid-projection': cameraGridInput,
+  'near-plane-clip': ({ near, vertices }) => integerIn(near,1,6)
+    && entries(vertices, vertex => entries(vertex, (value, axis) =>
+      axis === 2 ? integerIn(value,-8,16) : integerIn(value,-12,12), 3, 3), 3, 3),
   'raster-coverage-audit': ({ reference, hits }) => entries(reference, value => value === 0 || value === 1, 0, 64)
     && entries(hits, value => integerIn(value,0,8), reference.length, reference.length),
   'depth-buffer-replay': depthBufferInput,
@@ -230,6 +250,10 @@ const jsonInputs = {
   'page-fault-counter': ({ capacity, pages }) => integerIn(capacity, 1, 8)
     && entries(pages, value => integerIn(value, 0, 31), 0, 60),
   'scheduler-log-metrics': schedulerLogInput,
+  'bounded-buffer-wakeup': ({ capacity, initial, mode, schedule }) => integerIn(capacity,1,4)
+    && Array.isArray(initial) && initial.length <= capacity && [...initial].every(value => integerIn(value,0,20))
+    && (mode === 'while' || mode === 'if') && Array.isArray(schedule) && schedule.length <= 26
+    && [...schedule].every(actor => integerIn(actor,0,3)),
   'group-split-audit': groupSplitInput,
   'pivot-linear-system': ({ rows, strategy, digits }) => ['first','largest'].includes(strategy) && (digits === 2 || digits === 3)
     && entries(rows, row => entries(row, value => integerIn(value,-24000,24000), rows.length+1, rows.length+1), 2, 3),
@@ -237,6 +261,12 @@ const jsonInputs = {
     && sensorPoint(probe) && (components === 1 || components === 2) && (ddof === 0 || ddof === 1),
   'report-save-recovery': ({ method, stop }) => (method === 'overwrite' && integerIn(stop, 0, 5))
     || (method === 'replace' && integerIn(stop, 0, 6)),
+  'study-service-query': ({ records, query }) => textWithin(query, 0, 120)
+    && entries(records, item => plainObject(item) && textWithin(item.task, 0, 120)
+      && integerIn(item.minutes, 1, 1440), 0, 30),
+  'study-service-retry': ({ requests }) => entries(requests, item => plainObject(item)
+    && textWithin(item.key, 1, 30) && textWithin(item.task, 0, 160) && Number.isSafeInteger(item.minutes), 0, 30),
+  'study-service-release': studyServiceReleaseInput,
 };
 
 export function readNativeCaseInput(exercise, input) {

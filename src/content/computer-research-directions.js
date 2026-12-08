@@ -2,22 +2,22 @@ import { computerLearningPaths } from './computer-learning-paths.js';
 
 const directions = [
   {
-    id: 'research-algorithms', icon: 'graph', shortName: '算法',
+    id: 'research-algorithms', icon: 'graph', shortName: '算法性能',
     outcome: '记录相同输入的正确性用例、逐轮配对计时和复跑命令。',
     prerequisite: ['设定基线与少量小规模样例', '#/learn/cs-research-methods/cs-research-methods-baseline'],
     experimentStep: 'probability',
     report: ['写查找性能报告', '#/learn/cs-research-methods/cs-research-methods-claims'],
   },
   {
-    id: 'research-systems', icon: 'systems', shortName: '系统',
+    id: 'research-systems', icon: 'systems', shortName: '系统性能',
     outcome: '记录队列容量和服务上限，提交逐轮队长、交付量及丢弃量。',
     prerequisite: ['用守恒核对瓶颈队列', '#/learn/cs-network-performance/cs-network-performance-fifo-capacity'],
     experimentStep: 'networks',
     report: ['用系统读数写服务核查报告', '#/learn/cs-network-performance/cs-network-performance-service-audit'],
   },
   {
-    id: 'research-graphics', icon: 'lab', shortName: '图形',
-    outcome: '保存场景和采样规则，核对漏画、多画、重复覆盖与配对耗时。',
+    id: 'research-graphics', icon: 'lab', shortName: '图形评估',
+    outcome: '保存场景和采样规则，核对漏画、多画、重复覆盖与配对耗时。透视场景记录近面和裁剪结果。',
     prerequisite: ['给每个像素约定采样位置', '#/learn/cs-graphics-evaluation/cs-graphics-evaluation-sampling-contract'],
     experimentStep: 'graphics',
     report: ['组织可复跑的图形评估', '#/learn/cs-graphics-evaluation/cs-graphics-evaluation-reproducible-report'],
@@ -35,6 +35,13 @@ const directions = [
     prerequisite: ['学习交叉验证与分组边界', '#/learn/data-validation/validation-folds'],
     experimentStep: 'discrete',
     report: ['复核新站点的等待时间预测并导出报告', '#/open-assignments/station-audit'],
+  },
+  {
+    id: 'research-hci', icon: 'research', shortName: '交互与可用性',
+    outcome: '保留匿名任务记录、键盘与状态反馈核对表，报告配对复测的差值和失败。',
+    prerequisite: ['定义可观察的任务与完成条件', '#/learn/cs-hci-evaluation/cs-hci-evaluation-task-observation'],
+    experimentStep: 'research',
+    report: ['组织配对复测并写报告', '#/learn/cs-hci-evaluation/cs-hci-evaluation-paired-retest'],
   },
 ];
 

@@ -3,8 +3,10 @@ import { illustratedIcon } from '../components/illustrated-icon.js';
 import { computerChapterIds, computerModuleById } from '../content/computer-roadmap.js';
 import { courseDependencies } from '../content/course-system.js';
 import { chapterActionLinks } from '../tools/chapter-actions.js';
+import { chooseCourseContinuation } from '../tools/course-continuation.js';
 import { computerDirectionResources } from '../tools/computer-direction-resources.js';
 import { computerGroups, modulePrerequisitePath } from '../tools/computer-path.js';
+import { studioMaterials } from '../tools/studio-materials.js';
 
 const byCourse = new Map(courses.map(course=>[course.id,course]));
 const moduleHref = id => '#/computer/' + id;
@@ -71,25 +73,27 @@ function chapterLine(course, chapter) {
   const { labs, code } = chapterActionLinks(course,chapter,{scope:'computer'});
   const quick = (prefix, items) => items.map(item => '<a class="cd-chapter-action" href="' + esc(item.href)
     + '" aria-label="' + esc(prefix + ' · ' + item.label) + '">' + (items.length > 1 ? esc(item.label) : prefix) + '</a>').join('');
+  const studio = studioMaterials(chapter).map(({ href, label }) =>
+    link(href, esc(label), 'cd-chapter-action')).join('');
   return '<li>' + link(learnHref(course.id,chapter.id),icon('book') + esc(chapter.title),'cd-chapter')
-    + '<div>' + quick('实验',labs) + quick('写代码',code) + '</div></li>';
+    + '<div>' + quick('实验',labs) + quick('写代码',code) + studio + '</div></li>';
 }
 
-function courseCard(course, position) {
+function courseCard(course, position, completedKeys) {
   const chapters = course.chapters.filter(chapter => computerChapterIds.has(chapter.id));
-  const completed = chapters.filter(chapter => state.completed.includes(course.id + '/' + chapter.id)).length;
+  const { next, label, done } = chooseCourseContinuation(course.id, chapters, completedKeys, state.lastLesson);
   const prereqs = (courseDependencies[course.id] || []).map(id=>byCourse.get(id)).filter(Boolean);
   const focused = course.id === 'cs-graphics' ? chapters.find(chapter=>chapter.id === 'cs-graphics-diffuse-lighting') : chapters[1];
   const preview = position === 0 && chapters.length
     ? '<ul class="cd-preview">' + [...new Set([chapters[0], focused || chapters[0]])].map(chapter=>chapterLine(course,chapter)).join('') + '</ul>'
     : '';
-  const start = chapters[0] ? link(learnHref(course.id,chapters[0].id),icon('play') + '从第一章开始','cd-start-course') : '';
+  const start = next ? link(learnHref(course.id,next.id),icon('play') + (label === '开始课程' ? '从第一章开始' : label),'cd-start-course') : '';
   return '<article class="cd-course-card">' + start + '<details class="cd-course" id="direction-course-' + course.id + '">'
     + '<summary data-roadmap-course aria-label="查看课程 ' + esc(course.title) + '">'
     + '<span class="cd-course-name">' + illustratedIcon('course') + '<strong>' + esc(course.title) + '</strong></span>'
     + '<span class="cd-course-toggle">查看章节 ' + icon('arrow') + '</span></summary>'
     + '<div class="cd-course-body"><p>' + esc(course.outcome || course.summary) + '</p>'
-    + '<p><strong>已完成 ' + completed + ' / ' + chapters.length + ' 节</strong></p>'
+    + '<p><strong>已完成 ' + done + ' / ' + chapters.length + ' 节</strong></p>'
     + (prereqs.length ? '<div class="cd-course-prior"><strong>课程先修</strong>'
       + prereqs.map(prior=>link(learnHref(prior.id),esc(prior.title))).join('') + '</div>' : '')
     + '<ol>' + chapters.map(chapter=>chapterLine(course,chapter)).join('') + '</ol></div></details>' + preview + '</article>';
@@ -139,11 +143,12 @@ export function computerDirectionPage(module,{ support, bridges, reference, rese
   const resources = computerDirectionResources(module);
   const keys = ['courses', ...['labs','code','projects'].filter(key => resources[key].length), ...(research ? ['research'] : [])];
   const catalog = module.courseIds.map(id=>byCourse.get(id)).filter(Boolean);
+  const completedKeys = new Set(state.completed);
   return '<div class="page cs-main cs-roadmap cd-page" data-cs-module="' + module.id + '" data-direction-page>'
     + hero(module,resources) + '<nav class="cd-jump" aria-label="当前方向入口" data-direction-nav style="--cd-jump-count:'
     + keys.length + '">' + jumpItems(keys,true) + '</nav><div class="cd-workspace">' + directory(module,keys)
     + '<div class="cd-main rp-main">' + directionSection('courses',prerequisiteBand(module)
-      + '<div class="cd-course-list rp-course-list">' + catalog.map(courseCard).join('') + '</div>', 'cd-courses')
+      + '<div class="cd-course-list rp-course-list">' + catalog.map((course, position) => courseCard(course, position, completedKeys)).join('') + '</div>', 'cd-courses')
     + groupedSection('labs',resources.labs) + groupedSection('code',resources.code)
     + (resources.projects.length ? directionSection('projects','<ul class="cd-projects">'
       + resources.projects.map(item=>resourceCard(item,'projects')).join('') + '</ul>') : '')

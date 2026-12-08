@@ -5,8 +5,8 @@ import {
   availableComputerExperiments, computerVisualTopics, filterComputerExperiments,
 } from '../src/content/computer-visual-data.js';
 
-const spatial = ['affine2D','spatial-computing','vector','matrix','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'];
-const research = ['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','pca','trainingImputer','bootstrap','confidence','priorShift'];
+const spatial = ['affine2D','spatial-computing','vector','matrix','nearClipping','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'];
+const research = ['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','pca','trainingImputer','bootstrap','confidence','priorShift','usability-lab'];
 const ids = entries => entries.map(({id})=>id);
 
 test('空间与科研专题按学习动作组织，保留每个实验原有分类和锚点', () => {
@@ -26,6 +26,8 @@ test('空间与科研专题按学习动作组织，保留每个实验原有分�
     }
   }
   assert.equal(byId.get('spatial-computing').observation,'#/spatial-computing');
+  assert.equal(byId.get('nearClipping').observation,'#/experiments/nearClipping/from/n-cs-graphics-near-clipping');
+  assert.equal(byId.get('nearClipping').chapter,'#/learn/cs-graphics/cs-graphics-near-clipping');
   assert.equal(byId.get('triangleRaster').observation,'#/experiments/triangleRaster/from/n-cs-graphics-triangle-rasterization');
   assert.equal(byId.get('searchBenchmark').observation,'#/experiments/searchBenchmark/from/n-cs-research-methods-measurement');
   assert.equal(byId.get('thresholdEvaluation').observation,'#/experiments/thresholdEvaluation/from/n-data-evaluation-5');
@@ -43,7 +45,8 @@ test('实验代码链接指向实际题目，筛选与专题、搜索可共同�
   const entries = availableComputerExperiments();
   const routeKey = href=>href.split('/').slice(0,3).join('/');
   const exercises = new Map(codingExercises.map(exercise=>['#/code/'+exercise.id,exercise]));
-  const sharedLab = { sort:'#/algorithm-workbench/sort', bfs:'#/computer-visual/traversal', dfs:'#/computer-visual/traversal' };
+  const sharedLab = { sort:'#/algorithm-workbench/sort', bfs:'#/computer-visual/traversal', dfs:'#/computer-visual/traversal',
+    'usability-lab':'#/experiments/searchBenchmark' };
   for (const entry of filterComputerExperiments(entries,'all','',true)) {
     const relatedLab = sharedLab[entry.id] ?? routeKey(entry.observation);
     const exercise = exercises.get(entry.code);
@@ -54,7 +57,8 @@ test('实验代码链接指向实际题目，筛选与专题、搜索可共同�
   const matching = (topic,query) => filterComputerExperiments(entries,topic,query,true).map(item=>[item.id,item.code]);
   assert.deepEqual(matching('spatial',''),[
     ['affine2D','#/code/affine-transform-replay'],
-    ['spatial-computing','#/code/camera-grid-projection'],['triangleRaster','#/code/raster-coverage-audit'],
+    ['spatial-computing','#/code/camera-grid-projection'],['nearClipping','#/code/near-plane-clip'],
+    ['triangleRaster','#/code/raster-coverage-audit'],
     ['depthBuffer','#/code/depth-buffer-replay'],['diffuseLighting','#/code/diffuse-lighting'],
   ]);
   assert.deepEqual(matching('research',''),[
@@ -62,9 +66,10 @@ test('实验代码链接指向实际题目，筛选与专题、搜索可共同�
     ['replicaRead','#/code/replica-read-replay'],
     ['depthBuffer','#/code/depth-buffer-replay'],
     ['groupedValidation','#/code/group-split-audit'],
-    ['pca','#/code/sensor-pca-reconstruction'],
+    ['pca','#/code/sensor-pca-reconstruction'],['usability-lab','#/code/paired-timing'],
   ]);
   assert.deepEqual(matching('spatial','Z-buffer'),[['depthBuffer','#/code/depth-buffer-replay']]);
+  assert.deepEqual(matching('spatial','near clipping 线段插值'),[['nearClipping','#/code/near-plane-clip']]);
   assert.deepEqual(matching('spatial','漫反射'),[['diffuseLighting','#/code/diffuse-lighting']]);
   assert.deepEqual(matching('research','单调读'),[['replicaRead','#/code/replica-read-replay']]);
   assert.deepEqual(matching('research','GroupKFold 固定测试集'),[['groupedValidation','#/code/group-split-audit']]);
@@ -73,6 +78,10 @@ test('实验代码链接指向实际题目，筛选与专题、搜索可共同�
   assert.equal(entries.find(entry=>entry.id==='reportSave').observation,'#/experiments/reportSave/from/n-cs-file-systems-cache-and-flush');
   assert.deepEqual(matching('systems','流水线 读后即用'),[['pipelineCycle','#/code/audit-cpu-pipeline']]);
   assert.equal(entries.find(entry=>entry.id==='pipelineCycle').observation,'#/experiments/pipelineCycle/from/n-cs-architecture-5');
+  assert.deepEqual(matching('systems','生产者消费者 唤醒重检'),[['boundedBuffer','#/code/bounded-buffer-wakeup']]);
+  const buffer = entries.find(entry=>entry.id==='boundedBuffer');
+  assert.equal(buffer.observation,'#/experiments/boundedBuffer/from/n-cs-concurrent-bounded-buffer');
+  assert.equal(buffer.chapter,'#/learn/cs-concurrent/cs-concurrent-bounded-buffer');
   assert.deepEqual(matching('math','部分主元 原方程残差'),[['gaussianElimination','#/code/pivot-linear-system']]);
   const elimination = entries.find(entry=>entry.id==='gaussianElimination');
   assert.equal(elimination.observation,'#/experiments/gaussianElimination/from/n-math-numerical-linear-pivoted-elimination');

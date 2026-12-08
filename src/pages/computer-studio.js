@@ -49,20 +49,36 @@ function typingHero() {
     + '<img src="assets/studio-typing-shiji.webp" width="1350" height="450" alt="" fetchpriority="high"></picture></header>';
 }
 
-function projectHero(track) {
+function projectHero(track, challengeFirst) {
   const copy = {
     browser: ['浏览器任务看板','创建任务、更新状态，再用验收清单核对实际结果。'],
     service: ['学习记录服务','运行可重试的接口，并核对记录能否在重启后保留。'],
   };
-  const [title, description] = copy[track] ?? ['项目开发','打开现成项目，或从自己的方案开始。'];
-  return '<header class="studio-delivery-hero" data-shiji="deploy"><div><h1>' + title + '</h1>'
-    + '<p>' + description + '</p></div>'
-    + '<picture><source media="(max-width: 660px)" srcset="assets/studio-delivery-observatory-mobile.webp">'
-    + '<img src="assets/studio-delivery-observatory.webp" alt="" width="1050" height="328" fetchpriority="high"></picture>'
-    + '<img class="studio-delivery-mascot" data-shiji-still src="assets/shiji-stickers/' + (track === 'service' ? 'match' : 'try')
-    + '.webp" width="360" height="360" alt="' + (track === 'service' ? '拾迹检查交付清单' : '拾迹操作检测探针') + '">'
-    + '<img class="shiji-motion-art studio-delivery-mascot studio-delivery-reaction" src="assets/shiji-stickers/celebrate.webp" width="360" height="360" alt="" hidden>'
-    + '<span class="sr-only" role="status"></span></header>';
+  const [title, description] = copy[track] ?? ['项目开发',''];
+  const heading = track === 'browser' ? '<span class="studio-project-phrase">浏览器</span><wbr><span class="studio-project-phrase">任务看板</span>' : title;
+  const galleryActions = '<a class="studio-gold-action" data-studio-open-browser href="#/computer-studio/project/browser">'
+    + icon('play') + '运行任务看板</a><button class="studio-gold-action" type="button" data-studio-start-independent aria-controls="studio-independent-projects">'
+    + icon('code') + '启动自主项目</button>';
+  const browserActions = '<button class="studio-gold-action" type="button" data-studio-run-board aria-controls="studio-demo-title">'
+    + icon('play') + '运行看板</button>';
+  const serviceActions = challengeFirst
+    ? '<a class="studio-gold-action" href="assets/studio-study-service.zip" download="拾迹学习记录服务.zip">'
+      + icon('download') + '下载项目 ZIP</a><button class="studio-gold-action studio-quiet-action" type="button" data-studio-service-jump="challenge">'
+      + icon('code') + '对照 HTTP 响应</button>'
+    : '<a class="studio-gold-action" data-studio-filter-challenge href="#/computer-studio/project/service/filter">'
+      + icon('search') + '开始筛选挑战</a>';
+  const art = challengeFirst
+    ? '<picture><source media="(max-width:660px)" srcset="assets/studio-service-filter-shiji-mobile.webp" width="590" height="497">'
+      + '<img src="assets/studio-service-filter-shiji.webp" alt="" width="1280" height="674" fetchpriority="high"></picture>'
+    : '<picture><source media="(max-width:660px)" srcset="assets/studio-delivery-observatory-mobile.webp">'
+      + '<img src="assets/studio-delivery-observatory.webp" alt="" width="1050" height="328" fetchpriority="high"></picture>'
+      + '<img class="studio-delivery-mascot" data-shiji-still src="assets/shiji-stickers/' + (track === 'service' ? 'match' : 'try')
+      + '.webp" width="360" height="360" alt="' + (track === 'service' ? '拾迹检查交付清单' : '拾迹操作检测探针') + '">'
+      + '<img class="shiji-motion-art studio-delivery-mascot studio-delivery-reaction" src="assets/shiji-stickers/celebrate.webp" width="360" height="360" alt="" hidden>';
+  return '<header class="studio-delivery-hero" data-shiji="deploy"><div><h1>' + heading + '</h1>'
+    + (challengeFirst ? '<p class="studio-filter-subtitle">任务名筛选挑战</p>' : description ? '<p>' + description + '</p>' : '')
+    + '<div class="studio-delivery-actions">' + ({browser:browserActions,service:serviceActions}[track] ?? galleryActions) + '</div></div>'
+    + art + '<span class="sr-only" role="status"></span></header>';
 }
 
 function drillItem(drill, index, active, state) {
@@ -122,20 +138,18 @@ function typingLayout(state) {
 
 function projectLayout(state) {
   const count = projectSteps.filter(step => state.project[step.id]).length;
-  return '<div class="studio-grid studio-project-grid"><aside class="studio-directory"><h2>学习任务看板</h2>'
-    + '<p>完成一个能独立运行、能验收的浏览器应用。</p><div data-studio-project-navigation>'
+  const guideNavigation = '<div class="studio-project-guide-nav" data-studio-project-navigation>'
     + projectSteps.map((step, i) => '<button type="button" class="studio-picker" data-studio-project-view="' + step.id + '" aria-pressed="'
       + (i === 0) + '"><span class="studio-item-number" aria-hidden="true">' + (i + 1) + '</span><span>' + step.title + '</span></button>').join('')
-    + '</div>' + link('#/computer/development', '应用开发课程', 'studio-related')
-    + link('#/computer/engineering', '软件工程与交付', 'studio-related')
-    + link('#/computer-studio/typing', '回到打字训练', 'studio-related') + '</aside>'
-    + '<div class="studio-project-content"><div class="studio-project-pair"><section aria-labelledby="studio-source-title">'
+    + '</div>';
+  return '<div class="studio-project-content"><div class="studio-project-pair"><section class="studio-board-panel" data-studio-board-panel aria-labelledby="studio-demo-title">'
+    + '<h2 id="studio-demo-title">' + icon('play') + '运行预览</h2>'
+    + '<iframe class="studio-preview" data-studio-preview title="学习任务看板演示" src="' + projectFile + '"></iframe></section>'
+    + '<section class="studio-source-panel" aria-labelledby="studio-source-title">'
     + '<h2 id="studio-source-title">源码预览</h2><div class="studio-code-tabs" role="group" aria-label="源码类型">'
     + sourceTabs.map(([id, label], index) => '<button type="button" data-studio-source-tab="' + id + '" aria-pressed="' + (index === 0)
       + '">' + label + '</button>').join('') + '</div><pre class="studio-code studio-project-code" tabindex="0"><code data-studio-source>正在读取源码…</code></pre>'
-    + '<a class="studio-primary" href="' + projectFile + '" download="学习任务看板.html">下载可编辑 HTML</a></section>'
-    + '<section aria-labelledby="studio-demo-title"><h2 id="studio-demo-title">运行预览</h2>'
-    + '<iframe class="studio-preview" title="学习任务看板演示" src="' + projectFile + '"></iframe></section></div>'
+    + '<a class="studio-primary" href="' + projectFile + '" download="学习任务看板.html">下载可编辑 HTML</a></section></div>'
     + '<div class="studio-project-pair studio-project-details"><section aria-labelledby="studio-check-title"><h2 id="studio-check-title">验收清单</h2>'
     + '<p class="studio-progress" data-studio-project-progress aria-live="polite">已自查 ' + count + ' / ' + projectSteps.length + '</p>'
     + '<div class="studio-checklist">' + projectSteps.map(step => '<label><input type="checkbox" data-studio-project-step="' + step.id + '"'
@@ -144,10 +158,14 @@ function projectLayout(state) {
     + 'placeholder="写下你添加的功能、实际结果或部署网址。">' + esc(state.notes) + '</textarea>'
     + '<button type="button" class="studio-secondary" data-studio-export>导出验收记录</button>'
     + '<p class="studio-message" data-studio-project-message role="status"></p></section>'
-    + '<section aria-labelledby="studio-guide-title"><h2 id="studio-guide-title">操作手册</h2><h3 data-studio-guide-heading tabindex="-1"></h3>'
+    + '<section aria-labelledby="studio-guide-title"><h2 id="studio-guide-title">操作手册</h2>' + guideNavigation
+    + '<h3 data-studio-guide-heading tabindex="-1"></h3>'
     + '<p data-studio-guide></p><p data-studio-guide-source></p>'
     + '<ol class="studio-acceptance">' + projectChecks.map(([action, outcome]) => '<li><strong>' + action + '</strong><span>' + outcome + '</span></li>').join('')
-    + '</ol><p>编辑时将下载文件保存为 <code>index.html</code>。验收刷新保留时，请通过本地预览服务或已发布的网址打开。</p></section></div></div></div>';
+    + '</ol><p>编辑时将下载文件保存为 <code>index.html</code>。验收刷新保留时，请通过本地预览服务或已发布的网址打开。</p>'
+    + '<nav class="studio-project-learning" aria-label="关联学习">' + link('#/computer/development', '应用开发课程', 'studio-related')
+    + link('#/computer/engineering', '软件工程与交付', 'studio-related')
+    + link('#/computer-studio/typing', '回到打字训练', 'studio-related') + '</nav></section></div></div>';
 }
 
 export function computerStudioPage(mode = 'typing', track, token) {
@@ -160,11 +178,13 @@ export function computerStudioPage(mode = 'typing', track, token) {
   const state = readState();
   const training = mode === 'typing';
   const service = track === 'service';
+  const challengeFirst = service && token === 'filter';
   return '<div class="page computer-studio" data-computer-studio="' + mode + '"'
-    + (track ? ' data-studio-track="' + track + '"' : '') + '>'
-    + (training ? typingHero() + typingLayout(state) : projectHero(track)
+    + (track ? ' data-studio-track="' + track + '"' : '')
+    + (challengeFirst ? ' data-studio-service-filter' : '') + '>'
+    + (training ? typingHero() + typingLayout(state) : projectHero(track, challengeFirst)
       + projectIndex(track,{ gallery: !track })
-      + (service ? studyServiceProject() : projectLayout(state))) + '</div>';
+      + (service ? studyServiceProject({challengeFirst}) : track === 'browser' ? projectLayout(state) : '')) + '</div>';
 }
 
 function mountTyping(root, initial, signal) {
@@ -326,6 +346,7 @@ function mountProject(root, state, signal) {
   const by = selector => root.querySelector(selector);
   const message = by('[data-studio-project-message]');
   const code = by('[data-studio-source]');
+  const preview = by('[data-studio-preview]');
   let activeSource = 'html', sources;
 
   function openGuide(id, reveal = false) {
@@ -368,7 +389,12 @@ function mountProject(root, state, signal) {
   root.addEventListener('click', event => {
     const guide = event.target.closest('[data-studio-project-view]');
     const tab = event.target.closest('[data-studio-source-tab]');
-    if (guide) openGuide(guide.dataset.studioProjectView, true);
+    if (event.target.closest('[data-studio-run-board]')) {
+      by('[data-studio-board-panel]').scrollIntoView({block:'start'});
+      const input = preview.contentDocument?.getElementById('title');
+      if (input) input.focus({preventScroll:true});
+      else preview.focus({preventScroll:true});
+    } else if (guide) openGuide(guide.dataset.studioProjectView, true);
     else if (tab) showCode(tab.dataset.studioSourceTab);
     else if (event.target.closest('[data-studio-export]')) {
       message.textContent = downloadText('学习任务看板-验收记录.md', projectAcceptanceText(state), 'text/markdown')
@@ -391,6 +417,14 @@ function mountProject(root, state, signal) {
   openGuide(projectSteps[0].id);
 }
 
+function mountProjectGallery(root, signal) {
+  const heading = root.querySelector('#studio-independent-projects');
+  root.querySelector('[data-studio-start-independent]').addEventListener('click', () => {
+    heading.scrollIntoView({block:'start'});
+    heading.focus({preventScroll:true});
+  }, {signal});
+}
+
 export function mountComputerStudio(root) {
   if (!root) return () => {};
   if (root.dataset.studioTrack === 'sensor') return mountSensorProject(root);
@@ -401,7 +435,8 @@ export function mountComputerStudio(root) {
   }
   const controller = new AbortController();
   if (root.dataset.studioTrack === 'service') mountStudyServiceProject(root, controller.signal);
-  else if (root.dataset.computerStudio === 'project') mountProject(root, readState(), controller.signal);
+  else if (root.dataset.studioTrack === 'browser') mountProject(root, readState(), controller.signal);
+  else if (root.dataset.computerStudio === 'project') mountProjectGallery(root, controller.signal);
   else mountTyping(root, readState(), controller.signal);
   return () => controller.abort();
 }

@@ -5,6 +5,7 @@ const launchDeadlineMs = 5500;
 const runtimeFetchDeadlineMs = 10000;
 const limits = { source: 20000, input: 24000, result: 32000, log: 4800, error: 1600 };
 const messages = {
+  compile: '请检查代码语法。',
   input: '请选择运行语言，并检查程序与输入是否符合本题格式。',
   unavailable: '当前浏览器未能启动练习运行环境，请重试。',
   timeout: '运行超时。请检查循环的结束条件或缩小计算范围。',
@@ -49,7 +50,9 @@ function normalizeResponse(data) {
     }
   }
   const kind = Object.hasOwn(messages, data.kind) ? data.kind : 'unavailable';
-  return failure(kind, typeof data.error === 'string' ? data.error.slice(0, limits.error) : '', log);
+  const result = failure(kind, typeof data.error === 'string' ? data.error.slice(0, limits.error) : '', log);
+  if (Number.isSafeInteger(data.line) && data.line>0 && data.line<=limits.source) result.line=data.line;
+  return result;
 }
 
 function runInFrame(payload, signal) {

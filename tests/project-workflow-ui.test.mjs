@@ -8,6 +8,18 @@ const {state}=await import('../src/core/context.js');
 const {renderProjectWorkbook,saveProject,handleProjectInput,handleProjectAction}=await import('../src/pages/project-workbook.js');
 const originalSetTimeout=globalThis.setTimeout;
 
+test('自主项目首屏开始按钮直达当前工作表的第一项输入',()=>{
+ const markup=renderProjectWorkbook('learning-web',{});
+ assert.match(markup,/data-project-start aria-controls="pw-current-editor"/u);
+ assert.match(markup,/id="pw-current-editor"[\s\S]*data-project-field="goal"/u);
+ assert.ok(markup.indexOf('data-project-field="goal"')<markup.indexOf('data-studio-project-switch'));
+ const actions=[];
+ const input={scrollIntoView:()=>actions.push('scroll'),focus:()=>actions.push('focus')};
+ const element={closest:()=>({querySelector:selector=>selector==='#pw-current-editor [data-project-field]'?input:null})};
+ assert.equal(handleProjectAction('project-focus',element,()=>actions.push('render')),true);
+ assert.deepEqual(actions,['scroll','focus']);
+});
+
 test('editing a field persists a draft and revokes completed status without replacing legacy notes',()=>{
  state.projects['image-tool']={step:0,strategy:'keep',notes:{0:'保留旧记录'},complete:true};
  inputs=[{dataset:{projectField:'goal'},value:'把1200×800图像缩小到900宽'}];

@@ -1,0 +1,268 @@
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { computerVisualEntries, computerVisualLabLabels } from '../src/content/computer-visual-content.js';
+import { getStandaloneExperimentContent } from '../src/content/standalone-experiment-content.js';
+import { homeResumeData } from './home-resume-data.mjs';
+import { graphRuntimeSources } from './graph-runtime-data.mjs';
+import { lessonRuntimeData } from './lesson-runtime-data.mjs';
+import { curriculumRuntimeSources } from './curriculum-runtime-data.mjs';
+import { catalogueRuntimeData } from './catalogue-runtime-data.mjs';
+import { codingCatalogueRuntimeSources } from './coding-catalogue-runtime-data.mjs';
+import { codingWorkspaceRuntimeSources } from './coding-workspace-runtime-data.mjs';
+
+const projectRoot = fileURLToPath(new URL('../', import.meta.url));
+const outdir = join(projectRoot, 'assets', 'site-runtime');
+const tools = process.env.SHIJI_BUILD_TOOLS;
+const require = createRequire(tools ? resolve(tools, 'package.json') : import.meta.url);
+const { build, transform } = require('esbuild');
+const portable = path => path.split(sep).join('/');
+const styles = JSON.parse(await readFile(new URL('site-styles.json', import.meta.url), 'utf8'));
+const lessons = lessonRuntimeData();
+const lessonDir = join(outdir, 'lessons');
+const lessonFiles = new Set(Object.keys(lessons).map(id => id+'.json'));
+
+function stylesheetUrl(path, resolveDir) {
+  if (/^(?:[a-z][a-z\d+.-]*:|\/|#)/iu.test(path)) return { path, external: true };
+  const marker = path.search(/[?#]/u);
+  const name = marker < 0 ? path : path.slice(0, marker);
+  const suffix = marker < 0 ? '' : path.slice(marker);
+  const rebased = portable(relative(outdir, resolve(resolveDir, name)));
+  return { path: rebased + suffix, external: true };
+}
+
+const sourceFiles = {
+  name: 'site-source-files',
+  setup(plugin) {
+    const namespace = 'site-source';
+    // Project modules have explicit paths. Avoid package discovery above this static site.
+    plugin.onResolve({ filter: /.*/ }, ({ kind, path, resolveDir }) => {
+      if (kind === 'url-token') return stylesheetUrl(path, resolveDir);
+      const entry = kind === 'entry-point';
+      if (!entry && !path.startsWith('./') && !path.startsWith('../')) return null;
+      const target = resolve(entry ? projectRoot : resolveDir, path);
+      const local = relative(projectRoot, target);
+      if (isAbsolute(local) || local === '..' || local.startsWith('..' + sep)) return null;
+      return { path: target, namespace };
+    });
+    plugin.onLoad({ filter: /\.(css|[cm]?js)$/, namespace }, async ({ path }) => {
+      const source = await readFile(path, 'utf8');
+      const resolveDir = dirname(path);
+      if (path.endsWith('.css')) return { contents: source, loader: 'css', resolveDir };
+      if (!/\bimport\s*\.\s*meta\s*\.\s*url\b/u.test(source)) return { contents: source, loader: 'js', resolveDir };
+      // Keep each module's asset base while moving its code to the published entry point.
+      const sourceUrl = portable(relative(outdir, path));
+      const placeholder = '__shijiSourceModuleUrl';
+      const { code } = await transform(source, {
+        loader: 'js', sourcefile: portable(relative(projectRoot, path)),
+        define: { 'import.meta.url': placeholder },
+      });
+      return {
+        contents: `const ${placeholder} = new URL(${JSON.stringify(sourceUrl)}, import.meta.url).href;\n${code}`,
+        loader: 'js', resolveDir,
+      };
+    });
+  },
+};
+
+const staticVisualContent = {
+  name: 'static-visual-content',
+  setup(plugin) {
+    plugin.onResolve({ filter: /computer-visual-content\.js$/ }, () => ({
+      path: 'visual-content', namespace: 'static-visual-content',
+    }));
+    plugin.onLoad({ filter: /.*/, namespace: 'static-visual-content' }, () => ({
+      contents: 'const entries = ' + JSON.stringify(computerVisualEntries()) + ';\n'
+        + 'export const computerVisualEntries = () => entries;\n'
+        + 'export const computerVisualLabLabels = ' + JSON.stringify(computerVisualLabLabels) + ';',
+      loader: 'js',
+    }));
+  },
+};
+
+const staticExperimentContent = {
+  name: 'static-experiment-content',
+  setup(plugin) {
+    plugin.onResolve({ filter: /standalone-experiment-content\.js$/ }, () => ({
+      path: 'experiment-content', namespace: 'static-experiment-content',
+    }));
+    plugin.onLoad({ filter: /.*/, namespace: 'static-experiment-content' }, () => {
+      const types = ['terminalFiles', 'nearClipping', 'depthBuffer', 'boundedBuffer'];
+      const content = Object.fromEntries(types.map(type => [type, getStandaloneExperimentContent(type)]));
+      return {
+        contents: 'const content = '+JSON.stringify(content)+';\n'
+          +'export const getStandaloneExperimentContent = type => content[type];',
+        loader: 'js',
+      };
+    });
+  },
+};
+
+function projectedModules(namespace, sources, context) {
+  return {
+    name: namespace,
+    setup(plugin) {
+      plugin.onResolve({ filter: /\.js$/ }, ({ resolveDir, path }) => {
+        const file = portable(relative(projectRoot, resolve(resolveDir, path)));
+        if (context && file === 'src/core/context.js') return {
+          path: join(projectRoot, context), namespace: 'site-source',
+        };
+        return Object.hasOwn(sources, file) ? { path: file, namespace } : null;
+      });
+      plugin.onLoad({ filter: /.*/, namespace }, ({ path }) => ({
+        contents:sources[path], loader:'js', resolveDir:dirname(join(projectRoot,path)),
+      }));
+    },
+  };
+}
+
+const { sources: graphSources, routeArt } = graphRuntimeSources();
+const { sources: catalogueSources, searchFiles: catalogueSearchFiles } = catalogueRuntimeData();
+const staticGraphContent = projectedModules('static-graph-content', graphSources, 'src/core/graph-context.js');
+const staticCurriculumContent = projectedModules('static-curriculum-content', curriculumRuntimeSources(), 'src/core/curriculum-context.js');
+const staticCatalogueContent = projectedModules('static-catalogue-content', catalogueSources);
+const staticCodingCatalogueContent = projectedModules('static-coding-catalogue-content', codingCatalogueRuntimeSources());
+const staticCodingWorkspaceContent = projectedModules('static-coding-workspace-content', codingWorkspaceRuntimeSources());
+
+const staticLessonIndex = {
+  name: 'static-lesson-index',
+  setup(plugin) {
+    plugin.onResolve({ filter: /lesson-entry-index\.js$/ }, () => ({
+      path: 'lesson-index', namespace: 'static-lesson-index',
+    }));
+    plugin.onLoad({ filter: /.*/, namespace: 'static-lesson-index' }, () => ({
+      contents: 'export const lessonEntryCourseIds = '+JSON.stringify(Object.keys(lessons))+';\n'
+        +'export const lessonStyleOrder = '+JSON.stringify(styles)+';',
+      loader: 'js',
+    }));
+  },
+};
+
+const options = {
+  absWorkingDir: projectRoot, bundle: true, charset: 'utf8', legalComments: 'inline',
+  minify: true, plugins: [sourceFiles], target: 'es2022', write: false,
+};
+const [script, style, visual, workbenches, experiments, graph, lesson, lessonSimulation, lessonCoreSimulation,
+  curriculum, catalogue, codingWorkspace, codingCatalogue, codingTrace] = await Promise.all([
+  build({
+    ...options, entryPoints: ['src/app.js'], format: 'esm', platform: 'browser',
+    outfile: join(outdir, 'app.js'),
+  }),
+  build({
+    ...options,
+    stdin: { contents: styles.map(path => `@import ${JSON.stringify('./' + path)};`).join('\n'),
+      loader: 'css', resolveDir: projectRoot },
+    outfile: join(outdir, 'app.css'),
+  }),
+  build({
+    ...options, format: 'esm', platform: 'browser', plugins: [staticVisualContent, sourceFiles],
+    stdin: { contents: 'export { computerVisualPage, mountComputerVisual } from "./src/pages/computer-visual.js";\n'
+      + 'export { readComputerVisualCatalogue, computerVisualCatalogueHref } from "./src/tools/computer-visual-route.js";',
+      loader: 'js', resolveDir: projectRoot },
+    outfile: join(outdir, 'visual.js'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/workbench-entry.js'], format: 'esm', platform: 'browser',
+    outfile: join(outdir, 'workbenches.js'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/standalone-experiment.js'], format: 'esm', platform: 'browser',
+    plugins: [staticExperimentContent, sourceFiles],
+    outfile: join(outdir, 'experiments.js'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/graph-entry.js'], format: 'esm', platform: 'browser',
+    plugins: [staticGraphContent, sourceFiles], outfile: join(outdir, 'graph.js'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/lesson-entry.js'], format: 'esm', platform: 'browser',
+    plugins: [staticLessonIndex, sourceFiles], outfile: join(outdir, 'lesson.js'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/lesson-simulation.js'], format: 'esm', platform: 'browser',
+    outfile: join(outdir, 'lesson-simulation.js'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/lesson-core-simulation.js'], format: 'esm', platform: 'browser',
+    outfile: join(outdir, 'lesson-core-simulation.js'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/curriculum-entry.js'], format: 'esm', platform: 'browser',
+    plugins: [staticCurriculumContent, sourceFiles], outfile: join(outdir, 'curriculum.js'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/catalogue-entry.js'], format: 'esm', platform: 'browser',
+    plugins: [staticCatalogueContent, sourceFiles], outfile: join(outdir, 'catalogue.js'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/coding-workspace-entry.js'], format: 'esm', platform: 'browser',
+    plugins: [staticCodingWorkspaceContent, sourceFiles], outfile: join(outdir, 'coding-workspace.js'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/coding-catalogue-entry.js'], format: 'esm', platform: 'browser',
+    plugins: [staticCodingCatalogueContent, sourceFiles], outfile: join(outdir, 'coding-catalogue.js'),
+  }),
+  build({
+    ...options, format: 'esm', platform: 'browser',
+    stdin: { contents: 'export { codingCaseReplay, codingGraphFollowup, hasLinkedCodingCase, labCaseFor }'
+      +' from "./src/tools/coding-workspace-trace.js";', loader:'js', resolveDir:projectRoot },
+    outfile: join(outdir, 'coding-trace.js'),
+  }),
+]);
+
+const files = [
+  ...script.outputFiles,
+  ...style.outputFiles,
+  ...visual.outputFiles,
+  ...workbenches.outputFiles,
+  ...experiments.outputFiles,
+  ...graph.outputFiles,
+  ...lesson.outputFiles,
+  ...lessonSimulation.outputFiles,
+  ...lessonCoreSimulation.outputFiles,
+  ...curriculum.outputFiles,
+  ...catalogue.outputFiles,
+  ...codingWorkspace.outputFiles,
+  ...codingCatalogue.outputFiles,
+  ...codingTrace.outputFiles,
+  ...Object.entries(lessons).map(([id, data]) => ({
+    path: join(lessonDir, id+'.json'), contents: Buffer.from(JSON.stringify(data)+'\n'),
+  })),
+  { path: join(outdir, 'graph-route-art.json'), contents: Buffer.from(JSON.stringify(routeArt) + '\n') },
+  { path: join(outdir, 'home.json'), contents: Buffer.from(JSON.stringify(homeResumeData()) + '\n') },
+];
+const catalogueSearch = catalogueSearchFiles.map(({name,contents}) => ({path:join(outdir,name),contents}));
+const catalogueSearchNames = new Set(catalogueSearchFiles.map(({name})=>name));
+async function outputNames(directory) {
+  try { return await readdir(directory); }
+  catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    return [];
+  }
+}
+const [lessonNames, runtimeNames] = await Promise.all([outputNames(lessonDir),outputNames(outdir)]);
+const obsoleteLessons = lessonNames.filter(name => /^[a-z0-9-]+\.json$/u.test(name) && !lessonFiles.has(name));
+const obsoleteCatalogueSearch = runtimeNames.filter(name => (
+  name === 'catalogue-search.json' || /^catalogue-search-[a-z0-9-]+-[a-f0-9]{16}\.json$/u.test(name)
+) && !catalogueSearchNames.has(name));
+if (process.argv.includes('--check')) {
+  if (obsoleteLessons.length) throw new Error('请重新执行 npm run build 移除失效的课章数据');
+  if (obsoleteCatalogueSearch.length) throw new Error('请重新执行 npm run build 移除失效的课程检索数据');
+  for (const file of [...files,...catalogueSearch]) {
+    const existing = await readFile(file.path).catch(() => null);
+    if (!existing || !existing.equals(file.contents)) throw new Error('请重新执行 npm run build 更新 ' + portable(relative(projectRoot, file.path)));
+  }
+} else {
+  await mkdir(lessonDir, { recursive: true });
+  await Promise.all(catalogueSearch.map(file => writeFile(file.path, file.contents)));
+  await Promise.all(files.map(file => writeFile(file.path, file.contents)));
+  await Promise.all([
+    ...obsoleteLessons.map(name => rm(join(lessonDir,name))),
+    ...obsoleteCatalogueSearch.map(name => rm(join(outdir,name),{force:true})),
+  ]);
+}
+for (const { path, contents } of [...files,...catalogueSearch]) if (dirname(path) !== lessonDir) {
+  console.log(portable(relative(projectRoot, path)), contents.length + ' B');
+}
+console.log('assets/site-runtime/lessons/', lessonFiles.size + ' 个课章数据包');

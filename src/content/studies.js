@@ -68,7 +68,7 @@ export const studies = [
   },
   {
     id:'structure-cost',subject:'cs',title:'数据结构如何影响程序性能',summary:'从操作次数，理解结构的选择',
-    courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-graphs','cs-graph-algorithms','cs-algorithm-design','cs-complexity','cs-ai-foundations','cs-knowledge-reasoning','cs-data','cs-database','cs-db-internals','cs-file-systems','cs-distributed','cs-software-design','cs-engineering','cs-professional-practice','cs-research-methods','cs-graphics-evaluation'],
+    courseIds:['cs-algorithms','cs-sequences','cs-trees','cs-amortized-structures','cs-graphs','cs-graph-algorithms','cs-algorithm-design','cs-complexity','cs-ai-foundations','cs-knowledge-reasoning','cs-data','cs-database','cs-db-internals','cs-file-systems','cs-distributed','cs-software-design','cs-engineering','cs-professional-practice','cs-research-methods','cs-graphics-evaluation'],
     goal:'说明操作、规模和结构的关系，并用边界用例检验实现。',
     steps:[
       step('sequence','数组与链表','cs-sequences','cs-sequences-3','linkedList',
@@ -99,7 +99,7 @@ export const studies = [
   },
   {
     id:'program-machine',subject:'cs',title:'一条指令如何执行',summary:'从编写、运行命令行程序到处理器、内存与系统',
-    courseIds:['cs-computer-use','cs-programming','cs-cli-project','cs-program-design','cs-compilers','cs-language-types','cs-computability','cs-digital','cs-machine-numbers','cs-information-coding','cs-architecture','cs-floating-point','cs-memory','cs-systems','cs-protocols','cs-local-networks','cs-address-routing','cs-network-performance','cs-os','cs-embedded','cs-concurrent','cs-parallel','cs-web','cs-hci','cs-graphics','cs-image-processing','cs-security','cs-api-delivery'],
+    courseIds:['cs-computer-use','cs-programming','cs-cli-project','cs-program-design','cs-compilers','cs-language-types','cs-computability','cs-digital','cs-machine-numbers','cs-information-coding','cs-architecture','cs-floating-point','cs-memory','cs-systems','cs-protocols','cs-local-networks','cs-address-routing','cs-network-performance','cs-os','cs-io-systems','cs-embedded','cs-embedded-interfaces','cs-concurrent','cs-parallel','cs-web','cs-hci','cs-hci-evaluation','cs-graphics','cs-image-processing','cs-security','cs-api-delivery','cs-progressive-apps'],
     goal:'沿着执行和访存过程追踪状态，区分语义、地址与性能。',
     steps:[
       step('instruction','从表达式到状态变化','cs-architecture','cs-architecture-2','instruction',

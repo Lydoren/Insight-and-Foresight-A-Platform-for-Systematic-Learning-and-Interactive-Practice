@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computerVisualCatalogueHref, normalizeComputerVisualQuery, readComputerVisualCatalogue } from '../src/tools/computer-visual-route.js';
+import {
+  computerVisualCatalogueHref, normalizeComputerVisualQuery, readComputerVisualCatalogue,
+  readResearchExperimentReturn, researchExperimentHref,
+} from '../src/tools/computer-visual-route.js';
 
 const base = '#/computer-visual/catalogue';
 const defaultState = { topic: 'all', query: '', codeOnly: false, page: 0 };
@@ -82,4 +85,26 @@ test('查询上限与浏览器字段一致，截断后不会留下半个 Unicode
   assert.deepEqual(readComputerVisualCatalogue(['all', 'q', encodeURIComponent(within + '验')]), {
     ...defaultState, query: within,
   });
+});
+
+test('科研实验回程可从普通入口和带课入口恢复筛选，不接收其他页面', () => {
+  const state = { topic:'research', query:'对象 / + 50% # 🧪', codeOnly:true, page:1 };
+  const returnHref = computerVisualCatalogueHref(state);
+  for (const original of [
+    '#/experiments/queueFeedback', '#/experiments/searchBenchmark/from/n-cs-research-methods-measurement',
+  ]) {
+    const linked = researchExperimentHref(original, state);
+    assert.equal(linked, original + '/catalogue-back/' + encodeURIComponent(returnHref));
+    const readLinked = readResearchExperimentReturn(linked.split('/').slice(3));
+    assert.equal(readLinked, returnHref);
+    assert.deepEqual(readHref(readLinked), state);
+    assert.equal(researchExperimentHref(original, {...state, topic:'spatial'}), original);
+  }
+  assert.equal(researchExperimentHref('#/spatial-computing', state), '#/spatial-computing');
+  for (const value of ['https://example.com/', '#/home', base + '/all', base + '/research/unknown']) {
+    assert.equal(readResearchExperimentReturn(['catalogue-back', encodeURIComponent(value)]), '');
+  }
+  for (const segments of [[], ['from', 'source'], ['replay', 'case'], ['catalogue-back', '%E4']]) {
+    assert.equal(readResearchExperimentReturn(segments), '');
+  }
 });

@@ -1,5 +1,5 @@
 import { icon, link } from '../components/ui.js';
-import { downloadText } from '../core/storage.js';
+import { downloadText } from '../core/download.js';
 import {
   dependencyOrderCodingHref, dependencyOrderFrames, dependencyOrderMaxTasks,
   dependencyOrderPresets, dependencyOrderReplayHref, normalizeDependencyOrder,

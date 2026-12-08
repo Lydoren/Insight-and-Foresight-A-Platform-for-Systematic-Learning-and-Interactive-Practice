@@ -30,7 +30,7 @@ async function entriesOf(archive) {
 test('each native exercise carries its original cases, selected source and exact compiler assets', async () => {
   const source = '// 注释和换行保留\r\n';
   assert.equal(nativeExerciseIds.filter(id => nativeCaseFormat(id) === 'integer').length, 3);
-  assert.equal(nativeExerciseIds.filter(id => nativeCaseFormat(id) === 'json').length, 24);
+  assert.equal(nativeExerciseIds.filter(id => nativeCaseFormat(id) === 'json').length, 29);
   for (const id of nativeExerciseIds) {
     const exercise = codingExercises.find(item => item.id === id);
     for (const language of Object.keys(nativeLanguageFiles)) {
@@ -82,6 +82,19 @@ test('structured trace and custom snapshots keep Unicode, nested results and JSO
     assert.deepEqual(entry, { ...snapshot, extra: true });
     assert.deepEqual(JSON.parse(encodeNativeCaseInput(sample.exercise, entry.input)), input);
   }
+});
+
+test('bounded buffer download keeps the exact scheduled prefix and pending lock', async () => {
+  const exercise = 'bounded-buffer-wakeup';
+  const entry = {
+    label: '广播之后还未释放锁',
+    input: { capacity: 1, initial: [], mode: 'while', schedule: [0,0,1,1,2,2] },
+    expected: { buffer: [1], consumed: [], faults: [], owner: 2, phases: [3,3,5,0] },
+  };
+  const zip = await createNativeCodingArchive({ exercise, language: 'cpp', source: '', extraCase: entry }, { fetch: fileFetch });
+  const manifest = JSON.parse((await entriesOf(zip)).get('exercise.json'));
+  assert.deepEqual(manifest.cases.at(-1), { ...entry, extra: true });
+  assert.deepEqual(JSON.parse(encodeNativeCaseInput(exercise, manifest.cases.at(-1).input)), entry.input);
 });
 
 test('invalid input fails before fetching and a missing package component is reported', async () => {

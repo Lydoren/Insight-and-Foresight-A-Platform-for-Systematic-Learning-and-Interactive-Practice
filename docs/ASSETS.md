@@ -34,10 +34,9 @@
 | shiji-stickers/hash-probe.webp | 25,456，计入总数 | 拾迹用放大镜检查快递柜，360 × 240 透明贴纸。原图为「拾迹哈希索引实作」的 `图稿/拾迹-越过删除位.png` |
 | shiji-stickers/balance-threshold.webp | 22,030，计入总数 | 拾迹手持两类报告卡，360 × 240 透明贴纸。原图为「拾迹分类阈值评估」的 `图稿/拾迹-平衡误报与漏报.png` |
 | shiji-stickers/compare-replica-logs.webp | 57,946，计入总数 | 拾迹核对两叠副本日志并盖章，540 × 360 透明贴纸。原图和页面参考见「拾迹副本读取回放」准备目录 |
-| coding-console-observatory.webp | 79,616 | 代码工作台无角色观测站，角色另用透明贴纸。原图及桌面、手机参考见「拾迹代码工作台与表示实验」准备目录 |
-| coding-console-shiji-mobile.webp | 37,748 | 拾迹举起验收卡，裁自「拾迹手机代码工作台」准备目录的手机紧凑图稿 |
+| coding-journal-hero.jpg / coding-journal-hero-mobile.jpg | 53,679 / 47,952 | 拾迹记下代码实验结果。分别取自本轮桌面与手机工作台参考图 |
 | course-catalogue-observatory.webp / course-catalogue-observatory-mobile.webp | 132,418 / 26,662 | 桌面课程总览与手机专用的拾迹标注课程地图，来自 ImageGen 图版 |
-| course-reading-shiji.webp / course-reading-shiji-mobile.webp | 65,860 / 49,830 | 通用章节首图，拾迹打开课本定位本节内容，来自 ImageGen 图版 |
+| course-reading-shiji.webp / course-reading-shiji-mobile.webp | 29,702 / 14,436 | 通用章节的工作台布景，由 ImageGen 绘制，拾迹使用独立透明贴纸 |
 | studio-typing-shiji.webp / studio-typing-shiji-mobile.webp | 87,932 / 53,184 | 打字训练桌面与手机首图，拾迹用双爪点亮基准键，来自 ImageGen 图版 |
 | search-observatory.webp / search-observatory-mobile.webp / search-observatory-empty.webp | 67,060 / 52,804 / 32,774 | 搜索页桌面与手机首图、搜索无结果时的拾迹插画，来自 ImageGen 图版 |
 | search-binary-lesson.webp / search-binary-experiment.webp / search-binary-exercise.webp | 7,712 / 7,240 / 9,244 | 二分查找的课程、实验和题目预览图 |
@@ -51,28 +50,34 @@
 | study-minutes-shiji.webp / study-minutes-shiji-mobile.webp | 37,054 / 30,926 | 拾迹按下单步键并指认输入记录。分别裁自 ImageGen「第一段程序推演台-桌面.png」和「第一段程序推演台-手机.png」，原图与裁切记录在「拾迹第一段程序」准备目录 |
 | kmeans-shiji.webp / kmeans-shiji-mobile.webp | 30,060 / 31,306 | 拾迹用圆规比较点与质心的距离。来自 ImageGen 桌面及手机参考图，原图和裁切记录在「拾迹聚类质心推演」准备目录 |
 | cable-echo-shiji.webp / cable-echo-shiji-mobile.webp | 52,770 / 40,062 | 拾迹观察示波器与同轴插头，来自电缆回波实验桌面和手机图稿。原图和裁切记录在「拾迹电缆回波推演」准备目录 |
-| code-catalogue-shiji.webp / code-catalogue-shiji-mobile.webp | 60,072 / 60,572 | 拾迹敲键盘和翻题卡，分别裁自编程练习目录桌面和手机图稿 |
-| code-catalogue-{foundation,foundation-mobile,algorithms,data,graphics,systems,development}.webp | 7 张 | 供题卡按真实方向选择。原图、方向图集和裁切记录在「拾迹编程练习目录」准备目录 |
+| shiji-code-hero.webp | 56,358 | 编程练习目录横幅。拾迹手持键盘站在观测台，取自本轮目录参考图 |
 | learning-icons/*.webp | 19 张，共 179,352 | 原创学习入口和操作图标，源于三张 ImageGen 图板 |
 | learning-archive.webp / learning-archive-mobile.webp | 99,868 / 61,882 | 我的学习的桌面与手机记录室，拾迹整理记录并放入书签，来自 ImageGen 图版 |
 | learning-resume.webp | 15,858 | 概览续学卡片的玻璃记忆立方体，保留透明背景 |
 | course-rule-observatory.webp | 7,112 | 知识表示与规则推理课程的条件光路，来自 ImageGen 图版 |
 | course-switch-observatory.webp / course-switch-observatory-mobile.webp | 13,114 / 16,784 | 局域网与以太网课程的交换机装置，来自 ImageGen 图版 |
 | code-runner/ | 运行文件共 541,607 | MicroPython WebAssembly 及加载器，另附上游许可与来源说明 |
-| native-coding-shiji.webp / native-coding-shiji-mobile.webp | 53,030 / 40,468 | 拾迹探看黄铜代码终端。来自「拾迹五语言代码工作台」的桌面与手机整页图稿 |
 | native-coding/ | 本机判题源码 | 随学习者的 Java、C 或 C++ 源码与用例打包，只保留所选语言的适配器 |
 | java-browser/ | 约 8 MB | javac 与 TeaVM 浏览器编译资源，按需加载。[来源与许可](../assets/java-browser/NOTICE.md) |
 | clang-browser/ | 约 27.4 MB，C++ 头文件独立加载 | Clang、LLD、WASI 资源和宿主，常用文件预压缩。[来源与许可](../assets/clang-browser/NOTICE.md) |
 | bench-textBytes.jpg / bench-cacheAddress.jpg | 51,132 / 50,070 | 文本编码和缓存寻址实验的背景装置，来自 ImageGen 图版 |
-| shiji-observatory.webp / shiji-observatory-mobile.webp | 36,710 / 30,070 | 首页的桌面与手机投影观测站，角色使用独立贴纸，来自 ImageGen 图版 |
+| shiji-home-dome.webp / shiji-door-*.webp / shiji-compass.webp | 按页面裁切 | ImageGen 首页参考图的大厅、实验索引插画与罗盘标志，页面文字和控件由源码渲染 |
 | home-compare-observatory.webp | 21,984 | 首页算法对比入口的双玻璃图网络，来自 ImageGen 图版 |
-| visual-portal-*.webp | 6 张，共 314,536 | 响应式观测站与算法、空间、系统、推理四幅入口插画 |
+| visual-portal-*.webp | 4 张 | 响应式观测站与系统、推理入口插画 |
 | shiji-spatial-observer.webp | 14,236 | 空间实验室的三维坐标装置，角色使用独立贴纸，来自 ImageGen 图版 |
 | shiji-projection-observatory.webp / shiji-project-workbench.webp | 25,472 / 27,866 | 投影课的相机和平面以及项目工作簿的台面，来自 ImageGen 图版 |
 | roadmap-observatory.webp / roadmap-observatory-mobile.webp | 89,136 / 58,550 | 桌面与手机课程路线插画，拾迹展开路线图，来自 ImageGen 图版 |
 | dependency-order-shiji.webp / dependency-order-shiji-mobile.webp / series-dependencies.webp | 87,238 / 60,214 / 20,254 | 桌面与手机的任务依赖实验、算法系列卡片。拾迹逐一接好构建任务的连线，来自 ImageGen 图版 |
 | pipeline-shiji.webp / pipeline-shiji-mobile.webp / series-pipeline.webp | 108,286 / 66,208 / 23,304 | 五级流水线的桌面、手机和系列卡片。拾迹把指令片送过五级装置，来自 ImageGen 图版 |
 | elimination-shiji.webp / elimination-shiji-mobile.webp | 122,598 / 72,000 | 消元与主元的桌面及手机横幅，分别为 1350 × 450 和 570 × 343。拾迹在黄铜装置前交换方程行，来自 ImageGen「拾迹-交换方程行.png」。角色原图与页面参考位于 `准备/拾迹消元与主元/图稿/` |
+| near-clipping-shiji.webp / near-clipping-shiji-mobile.webp | 32,580 / 14,234 | 近裁剪桌面及手机布景，1260 × 663 / 590 × 427。青色近面与琥珀色三角片，搭配原有追踪贴纸 |
+| series-clipping.webp | 9,364 | 空间实验系列及目录缩略图，456 × 306，取自近裁剪布景 |
+| bounded-buffer-shiji.webp / bounded-buffer-shiji-mobile.webp | 36,142 / 18,290 | 条件等待桌面及手机布景，1250 × 630 / 610 × 460。缓冲槽、锁和状态灯，搭配原有修复贴纸 |
+| series-bounded-buffer.webp | 14,380 | 系统实验系列及目录的条件等待卡，469 × 384，取自条件等待布景 |
+| buffer-lesson-wait.webp / buffer-lesson-notify.webp / buffer-lesson-relock.webp / buffer-lesson-retry.webp | 5,614 / 5,278 / 4,534 / 4,358 | 课程中四个动作表情，224 × 103。真实持锁者与队列状态由实验模型计算 |
+| research-landing-shiji.webp / research-landing-shiji-mobile.webp | 106,216 / 65,450 | 科研复现目录独立顶部插画，1224 × 584 / 650 × 415，拾迹核对两套读数 |
+| research-card-algorithms.webp / research-card-systems.webp / research-card-graphics.webp / research-card-reliability.webp / research-card-ai-data.webp | 27,154 / 21,670 / 27,218 / 21,872 / 26,624 | 科研五方向的 256 × 256 图标，与桌面和手机目录参考图对应 |
+| learning-icons/home-research.webp | 16,230 | 208 × 208。首页科研直达的放大镜与报告图标，与同一图板的另外五枚图标同源 |
 | experiment-catalogue-shiji.webp / experiment-catalogue-shiji-mobile.webp | 104,084 / 59,584 | 实验目录桌面与手机首图，拾迹打开实验柜挑选标本，来自 ImageGen 图版 |
 | 其余 roadmap-*.webp | 5 张，共 50,484 | 课程方向插画，来自 ImageGen 图版 |
 | goal-route-shiji.webp / goal-route-shiji-mobile.webp | 117,456 / 82,236 | 按目标学的桌面与手机星空观测站。拾迹展开地图并指向下一站，画面取自原版布局的 ImageGen 还原参考。图稿、裁切记录与旧背景归档在「拾迹目标路径对图还原」准备目录 |
@@ -80,7 +85,8 @@
 | studio-task-board.html | 5,789 | 项目开发工作室的可运行、可下载教学样例 |
 | sensor-capture/sensor-capture.ino | 816 | 传感器记录实作的 Uno Rev3 可编辑采集示例 |
 | studio-delivery-observatory.webp / studio-delivery-observatory-mobile.webp | 41,388 / 26,130 | 项目开发页的终端、导线与存储设备，角色使用独立贴纸，来自 ImageGen 图版 |
-| studio-study-service.zip | 55,410 | 可解压编辑的本机学习记录服务，含教学前端、接口、测试与启动说明 |
+| studio-study-service.zip | 82,542 | 可解压编辑的本机学习记录服务，含教学前端、接口、基础测试、独立扩展验收与启动说明 |
+| studio-service-filter-shiji.webp / studio-service-filter-shiji-mobile.webp | 123,600 / 62,084 | 任务名筛选挑战的桌面和手机首图，1280 × 674 / 590 × 497，拾迹用放大镜查阅任务卡片，原图在 `准备/拾迹第一次独立交付/图稿/` |
 | study-cli/ | 四个练习文件 | 命令行程序课程的程序、样例数据、测试和运行说明 |
 | bench-nodeInterpolation.jpg / bench-pistonProcesses.jpg | 20,958 / 26,730 | 插值节点量具和对照活塞 |
 | bench-kruskalForest.jpg / bench-onlineVariance.jpg | 24,474 / 26,691 | 生成森林布线台和在线统计量具 |
@@ -100,18 +106,18 @@
 | practicum-route.jpg | 53,938 | 计算机课程路线的存储模块 |
 | experiment-scenes.png | 1,807,178 | 实验工作台及课程路线的四科实体图板 |
 | validation-scenes.png | 1,990,720 | 验证工作台、学习计划、数据分析的四科实体图板 |
-| course-cs-board.webp | 1,137,856 | 计算机课程插画；components/course-art.js |
-| course-data-board.webp | 993,976 | 数据课程插画；components/course-art.js |
-| course-math-board.webp | 948,906 | 数学课程插画；components/course-art.js |
+| course-cs-board.webp | 222,356 | 计算机课程插画；components/course-art.js |
+| course-data-board.webp | 198,092 | 数据课程插画；components/course-art.js |
+| course-math-board.webp | 134,410 | 数学课程插画；components/course-art.js |
 | course-advanced-board.jpg | 231,959 | 四科 12 门进阶课程的专用图板，课程中心和综合案例使用；components/course-art.js |
 | course-bridge-board.jpg | 199,341 | 数学证明、操作系统、物理测量、逻辑回归等 13 门课程的专用插画；components/course-art.js |
 | course-core-board.jpg | 233,089 | 四科新主干课程的 12 幅专用插画；components/course-art.js |
-| course-nov-board.webp | 1,427,420 | 新增12门课程独立插画；components/course-art.js |
-| course-physics-board.webp | 1,216,640 | 物理课程插画；components/course-art.js |
+| course-nov-board.webp | 321,796 | 新增12门课程独立插画；components/course-art.js |
+| course-physics-board.webp | 247,842 | 物理课程插画；components/course-art.js |
 | fonts/JetBrainsMono-OFL.txt | 4,399 | JetBrains Mono 许可，随字体分发 |
-| fonts/JetBrainsMono-Regular.woff2 | 92,380 | 公式和代码；styles.css |
+| fonts/JetBrainsMono-Regular.woff2 | 92,380 | 公式和代码，由 `src/styles/fonts.css` 加载 |
 | fonts/NotoSansSC-OFL.txt | 4,388 | Noto Sans SC 许可，随字体分发 |
-| fonts/NotoSansSC.woff2 | 8,490,924 | 中文正文与工作区标题；styles.css |
+| fonts/NotoSansSC-Site.woff2 | 551,004 | Noto Sans SC 可变字重子集，用于中文正文与工作区标题。缺字由系统字体补齐，重建脚本为 `scripts/subset-chinese-font.py` |
 | fonts/NotoSerifSC-Home600.ttf | 92,960 | 首页、实验入口及学习工作台标题字形子集 |
 | fonts/NotoSerifSC-OFL.txt | 4,350 | Noto Serif SC 子集许可，随字体分发 |
 | path-check-math.jpg | 34,926 | 数学路径自测页题头插画 |
@@ -142,7 +148,7 @@
 
 项目开发的桌面、手机索引和详情切换栏参考保存于 `准备/拾迹终端找文件/图稿/项目导航-桌面手机与详情切换.png`。页面索引中的项目卡调用原有发布插画，跳转与当前项目标记由路由确定。
 
-`shiji-graph-detail.webp`（840×280，14,798 字节）为 ImageGen 绘制的拾迹连接知识点横幅，供图谱概览和节点详情共用。课程、实验、代码和习题入口沿用已绘制的四类学习图标。桌面和手机参考、横幅原稿位于 `准备/拾迹知识图谱实作入口/图稿/`。
+`shiji-graph-detail.webp`（840×280，2,200 字节）是 ImageGen 绘制的知识关系布景，供图谱概览和节点详情共用。页面叠加已有的拾迹追踪贴纸，动手入口沿用原学习图标。布景原稿位于 `准备/拾迹知识图谱独立加载/图稿/`。
 
 `logic-gate-shiji.webp`（1280×427）和 `logic-gate-shiji-mobile.webp`（700×375）来自 ImageGen 绘制的拾迹拨动开关插画。逻辑门实验的桌面和手机参考及插画原稿位于 `准备/拾迹真值表实验/图稿/`。开关读数、连线明暗、真值表和播放状态来自当前实验数据。
 
@@ -193,3 +199,9 @@ PNG由image工具生成；logo、界面图标和教学SVG由代码定义。素�
 2026-11-08 的五张参考由 ImageGen 生成。运行版 JPG 取参考右侧无字装置区，整页参考、提示词与对照截图保存在项目外同级准备目录。原有站点导航与字体继续使用。
 
 本轮的代码语法颜色、并行归约落单项和拾迹放大镜动作均有对应图稿。代码工作台按所选语言显示实际源代码，配色图稿的双列用于比较两种语言。并行实验的树、传递路径和排程读数由当前数据生成。稳定排序沿用算法工作台的双列图稿，编号、优先级和回放帧来自同一组输入。图稿与浏览器截图对照、发布位图来源核对均在项目外的 `准备/拾迹代码阅读与并行实验/`。
+
+本轮 ImageGen 项目素材另包括 A* 双轨实验大厅（shiji-astar-hero.webp）、编程目录大厅（shiji-code-hero.webp）和拾迹动作表情（shiji-stickers 下的 hypothesis、focus-typing、surprised-branch、inspect-cube、compare-notes、celebrate-release）。原始参考图保存在同级准备目录。
+
+可用性配对复测使用 `shiji-usability-hero.webp` 与 `shiji-usability-hero-mobile.webp`。两张插图取自同版 ImageGen 页面参考，表格、任务与差值图由程序实时渲染。
+
+空间计算的桌面和手机布景分别使用 `shiji-spatial-prism.webp` 和 `shiji-spatial-prism-mobile.webp`，取自本轮 ImageGen 参考。三维场景、相机线及二维投影由同一数学模型渲染。

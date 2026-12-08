@@ -31,11 +31,13 @@ const sequence=[
   ['reflect','拾迹把走过的步骤记录下来。'],
 ];
 const stickers = {
-  welcome:'match', predict:'think', inspect:'try', connect:'retest',
-  compare:'contrast', research:'timing', debug:'retry', verify:'match',
-  type:'typing', 'read-code':'read-code', deploy:'celebrate', dock:'dock', reflect:'match',
+  welcome:'match', predict:'think', inspect:'inspect-cube', connect:'retest',
+  compare:'compare-notes', research:'timing', debug:'retry', verify:'match',
+  type:'focus-typing', 'read-code':'read-code', deploy:'celebrate-release', dock:'dock', reflect:'match',
 };
-const asset=pose=>stickerSrc(stickers[pose]??'try');
+const homeStickers = { predict:'hypothesis', debug:'surprised-branch', type:'focus-typing',
+  inspect:'inspect-cube', compare:'compare-notes', research:'inspect-cube', dock:'celebrate-release' };
+const asset=(pose,route)=>stickerSrc((route==='home' && homeStickers[pose]) || stickers[pose] || 'try');
 
 export function mountShiji(root,route,segment) {
   let host=root.querySelector('[data-shiji]');
@@ -49,7 +51,7 @@ export function mountShiji(root,route,segment) {
     const image=document.createElement('img');
     image.className='shiji-motion-art shiji-art';
     image.alt='';
-    image.src=asset(cue[0]);
+    image.src=asset(cue[0],route);
     const body=document.createElement('div');
     const title=document.createElement('strong');
     title.textContent=cue[1];
@@ -87,7 +89,7 @@ export function mountShiji(root,route,segment) {
   function show(pose,message='') {
     image.hidden=false;
     if(original)original.hidden=true;
-    image.src=asset(pose);
+    image.src=asset(pose,route);
     host.dataset.pose=pose;
     if(status)status.textContent=message;
     animation?.cancel();

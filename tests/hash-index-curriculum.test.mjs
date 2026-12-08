@@ -76,8 +76,13 @@ test('课内、实验和同组代码通过同一个知识点串联', () => {
   const actions = chapterActionLinks(trees, chapter, { scope: 'computer' });
   assert.equal(actions.labs[0].href, experiment);
   assert.equal(actions.code[0].href, code);
-  assert.deepEqual(labLessons('hashIndex').map(({ chapter }) => chapter.id),
-    [chapterId, 'cs-trees-6', 'cs-db-internals-index-selectivity']);
+  const related = labLessons('hashIndex');
+  const resizeId = 'cs-amortized-structures-shrink-with-headroom';
+  assert.deepEqual(related.map(({ chapter }) => chapter.id),
+    [chapterId, resizeId, 'cs-trees-6', 'cs-db-internals-index-selectivity']);
+  const resize = related.find(({ chapter }) => chapter.id === resizeId);
+  assert.ok(chapterActionLinks(resize.course, resize.chapter, { scope: 'computer' }).labs
+    .some(lab => lab.href === '#/experiments/hashIndex/from/n-' + resizeId));
   const step = computerLearningPaths.find(item => item.id === 'algorithms').steps.find(item => item.id === 'algorithms');
   const entries = step.resources.map(([, href]) => href);
   assert.ok(entries.includes(experiment));

@@ -1,0 +1,410 @@
+import { computerHomeMarkup, homeResumeLink } from './pages/computer-home.js';
+import { updateSiteNavigation, focusPageTitle, navItems } from './components/site-navigation.js';
+import { mountSiteLight } from './components/site-light.js';
+import { mountShiji } from './components/shiji.js';
+import { hasStoredCodeActivity, selectLatestCodingDraft } from './tools/coding-draft-resume.js';
+import { captureLearningLink, mountLearningReturn } from './core/learning-return.js';
+import { captureTopicLink, restoreTopicLink } from './core/navigation.js';
+import { siteName } from './core/brand.js';
+
+const main = document.getElementById('main');
+const header = document.getElementById('header');
+const footer = document.getElementById('footer');
+const homeStyles = [...document.querySelectorAll('[data-home-style]')];
+const visualStyles = [
+  'computer-visual.css', 'research-experiment-index.css', 'traversal-comparison.css',
+];
+const entryLinks = [];
+const entryModules = new Map();
+const entryStyles = new Map();
+const workbenchStyles = {
+  'algorithm-workbench': [['labs/advanced.css', 'styles/tools.css'], ['styles/algorithm-workbench.css', 'styles/computer.css']],
+  'spatial-computing': [['styles/spatial-computing.css']],
+  'usability-lab': [['styles/usability-lab.css']],
+};
+const graphStyles = [
+  ['styles/knowledge-v2.css', 'styles/tools.css'],
+  ['styles/knowledge-views.css', 'styles/reading.css'],
+  ['styles/knowledge-matrix.css', 'styles/reading.css'],
+  ['styles/subject-tactile.css', 'styles/site-light.css'],
+  ['styles/knowledge-panorama.css', 'styles/site-light.css'],
+  ['styles/knowledge-actions.css', 'styles/computer.css'],
+  ['styles/computer-graph.css'],
+];
+const experimentStyles = {
+  terminalFiles: 'terminal-files',
+  depthBuffer: 'depth-buffer',
+  nearClipping: 'near-clipping',
+  boundedBuffer: 'bounded-buffer',
+};
+const sourcePreview = new URLSearchParams(location.search).get('source') === '1';
+const initialTitle = document.title;
+const routeSegments = () => location.hash.replace(/^#\/?/u, '').split('/').filter(Boolean);
+const scrollPositions = new Map();
+let displayedHash;
+let releaseView;
+let releaseLight;
+let status;
+let startingApp;
+let loadingVisual;
+let routeChange = 0;
+let focusSearch = false;
+
+function readHomeState() {
+  try {
+    const data = JSON.parse(localStorage.getItem('zhiwei-learning-v1'));
+    if (data && (data.version === undefined || data.version === 1)) return data;
+  } catch {}
+  return {};
+}
+
+async function showHomeHistory(lastLesson, page) {
+  const lessonKey = typeof lastLesson === 'string' ? lastLesson
+    : lastLesson?.courseId && lastLesson?.chapterId ? lastLesson.courseId+'/'+lastLesson.chapterId : '';
+  const hasDraft = hasStoredCodeActivity();
+  if (!lessonKey && !hasDraft) return;
+
+  try {
+    const response = await fetch(new URL('../assets/site-runtime/home.json', import.meta.url));
+    if (!response.ok) return;
+    const { lessonKeys, codingExercises } = await response.json();
+    if (!page.isConnected || startingApp) return;
+    if (lessonKeys.includes(lessonKey)) {
+      main.querySelector('.cs-home-actions')?.insertAdjacentHTML('beforeend', homeResumeLink('#/learn/'+lessonKey));
+    }
+    const draft = hasDraft && selectLatestCodingDraft(codingExercises);
+    const entry = main.querySelector('[data-home-coding]');
+    if (draft && entry) {
+      entry.href = draft.href;
+      entry.querySelector('strong').textContent = '继续写代码';
+      const description = entry.querySelector('span > span');
+      description.textContent = draft.title+' · '+draft.languageLabel;
+      description.hidden = false;
+    }
+  } catch {
+    // The default entry links still work when history data cannot be loaded.
+  }
+}
+
+function showLoadStatus() {
+  if (status) return status;
+  status = document.createElement('div');
+  status.className = 'site-load-status';
+  status.setAttribute('role', 'status');
+  status.textContent = '正在载入学习页面…';
+  header.after(status);
+  main.setAttribute('aria-busy', 'true');
+  return status;
+}
+
+function finishLoading() {
+  main.removeAttribute('aria-busy');
+  status?.remove();
+  status = null;
+}
+
+function preloadModule(url) {
+  const link = document.createElement('link');
+  link.rel = 'modulepreload';
+  link.href = url;
+  document.head.append(link);
+  return link;
+}
+
+function loadStyles(url, { before = null, links } = {}) {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = url;
+  const ready = new Promise((resolve, reject) => {
+    link.addEventListener('load', resolve, { once: true });
+    link.addEventListener('error', reject, { once: true });
+  });
+  document.head.insertBefore(link, before);
+  links?.push(link);
+  return ready;
+}
+
+async function loadSourceStyles() {
+  const response = await fetch(new URL('../scripts/site-styles.json', import.meta.url));
+  if (!response.ok) throw new Error('Could not load site styles');
+  const files = await response.json();
+  await Promise.all(files.map(file => loadStyles(new URL('../'+file, import.meta.url))));
+}
+
+async function startApp(moveFocus) {
+  showLoadStatus();
+  const appUrl = new URL(sourcePreview ? './app.js' : '../assets/site-runtime/app.js', import.meta.url);
+  const preload = preloadModule(appUrl);
+  try {
+    if (sourcePreview) await loadSourceStyles();
+    else await loadStyles(new URL('../assets/site-runtime/app.css', import.meta.url));
+
+    releaseView?.();
+    releaseLight?.();
+    if (moveFocus) window.scrollTo({ top: 0, behavior: 'instant' });
+    await import(appUrl.href);
+    [...homeStyles, ...entryLinks].forEach(link => link.remove());
+    window.removeEventListener('hashchange', onHashChange);
+    document.removeEventListener('keydown', searchShortcut);
+    document.removeEventListener('click', captureEntryLink);
+    finishLoading();
+    if (moveFocus && (routeSegments()[0] || 'home') !== 'home') {
+      if (focusSearch) document.getElementById('global-search')?.focus();
+      else focusPageTitle(main);
+    }
+  } catch {
+    main.removeAttribute('aria-busy');
+    status.textContent = '学习页面暂时无法载入。';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.textContent = '重新加载';
+    retry.addEventListener('click', () => location.reload());
+    status.append(' ', retry);
+  } finally {
+    preload.remove();
+  }
+}
+
+function captureEntryLink(event) {
+  if (event.target.closest('.skip-link')) {
+    event.preventDefault();
+    main.focus();
+    return;
+  }
+  captureLearningLink(event, main, location.hash);
+  captureTopicLink(event);
+}
+
+function renderHome(hash) {
+  releaseView?.();
+  updateSiteNavigation(header, footer, navItems, 'home');
+  main.innerHTML = computerHomeMarkup();
+  document.title = initialTitle;
+  displayedHash = hash;
+  releaseView = mountShiji(main, 'home');
+  void showHomeHistory(readHomeState().lastLesson, main.firstElementChild);
+}
+
+function loadEntryModule(name) {
+  if (!entryModules.has(name)) {
+    entryModules.set(name, import(new URL('../assets/site-runtime/'+name+'.js', import.meta.url).href));
+  }
+  return entryModules.get(name);
+}
+
+function loadEntryStyle(path, beforePath, orderedBefore) {
+  if (!entryStyles.has(path)) {
+    const before = orderedBefore || homeStyles.find(link => link.getAttribute('href') === 'src/'+beforePath);
+    const ready = loadStyles(new URL('./'+path, import.meta.url), { before, links: entryLinks });
+    entryLinks.at(-1).dataset.siteStyle = 'src/'+path;
+    entryStyles.set(path, ready);
+  }
+  return entryStyles.get(path);
+}
+
+function loadOrderedStyles(paths, order) {
+  const positions = new Map(order.map((path,index) => [path,index]));
+  return Promise.all(paths.map(path => {
+    const before = [...document.head.querySelectorAll('link[rel="stylesheet"]')].find(link =>
+      positions.get(link.dataset.siteStyle || link.getAttribute('href')) > positions.get(path));
+    return loadEntryStyle(path.slice(4), null, before);
+  }));
+}
+
+function loadVisual() {
+  return Promise.all([loadEntryModule('visual'), ...visualStyles.map(path =>
+    loadEntryStyle('styles/'+path, 'styles/computer.css'))]).then(([visual]) => visual);
+}
+
+function renderVisual(visual, segments, hash) {
+  releaseView?.();
+  const catalogue = segments[1] === 'catalogue';
+  const options = catalogue
+    ? { catalogue, ...visual.readComputerVisualCatalogue(segments.slice(2)) }
+    : { catalogue };
+  updateSiteNavigation(header, footer, navItems, 'computer-visual');
+  main.innerHTML = visual.computerVisualPage(options);
+  displayedHash = hash;
+  const dispose = visual.mountComputerVisual(main, {
+    ...options,
+    onCatalogueChange: catalogue ? state => {
+      const href = visual.computerVisualCatalogueHref(state);
+      if (location.hash !== href) history.replaceState(history.state, '', href);
+      displayedHash = location.hash;
+      updateSiteNavigation(header, footer, navItems, 'computer-visual');
+    } : undefined,
+  });
+  const disposeShiji = mountShiji(main, 'computer-visual', segments[1]);
+  releaseView = () => {
+    dispose();
+    disposeShiji();
+  };
+  mountLearningReturn(main, hash);
+  document.title = main.querySelector('h1').textContent+' · '+siteName;
+}
+
+function isLightVisual([route, section]) {
+  return route === 'computer-visual' && (!section || section === 'catalogue');
+}
+
+function workbenchEntry([route, section]) {
+  if (route === 'code') {
+    if (!section || section === 'catalogue') return {
+      name:'coding-catalogue', styles:[['styles/coding-catalogue.css']], prepare:'prepareCodingCatalogueEntry',
+    };
+    return { name:'coding-workspace', styles:[], prepare:'prepareCodingWorkspaceEntry' };
+  }
+  if (route === 'computer') {
+    if (section === 'catalogue') return {
+      name:'catalogue', styles:[['styles/course-catalogue.css']], prepare:'prepareCatalogueEntry',
+    };
+    const styles = section === 'path' ? [['styles/computer-goal.css']]
+      : [['styles/computer-roadmap.css'],['styles/computer-direction.css'],['styles/course-catalogue.css']];
+    return { name:'curriculum', styles, prepare:'prepareCurriculumEntry' };
+  }
+  if (route === 'map') return { name: 'graph', styles: graphStyles, prepare: 'prepareGraphEntry' };
+  if (route === 'learn') return {
+    name: 'lesson', styles: [
+      ['styles/learning-v2.css', 'styles/tools.css'],
+      ['styles/subject-tactile.css', 'styles/site-light.css'],
+    ],
+    prepare: 'prepareLessonEntry',
+  };
+  if (Object.hasOwn(workbenchStyles, route)) {
+    return { name: 'workbenches', styles: workbenchStyles[route], prepare: 'prepareWorkbench' };
+  }
+  if (route === 'experiments' && Object.hasOwn(experimentStyles, section)) {
+    return {
+      name: 'experiments',
+      styles: [
+        ['labs/advanced.css', 'styles/tools.css'],
+        ['styles/experiments-v4.css', 'styles/reading.css'],
+        ...(section === 'terminalFiles' ? [] : [['styles/visual-experiment-series.css', 'styles/computer.css']]),
+        ['styles/'+experimentStyles[section]+'.css', 'styles/computer.css'],
+      ],
+      prepare: 'prepareStandaloneExperiment',
+    };
+  }
+  return null;
+}
+
+async function loadWorkbench(entry) {
+  const [module] = await Promise.all([loadEntryModule(entry.name), ...entry.styles.map(([path, before]) =>
+    loadEntryStyle(path, before))]);
+  return module[entry.prepare];
+}
+
+function renderWorkbench(workbench, [route, section], hash) {
+  releaseView?.();
+  updateSiteNavigation(header, footer, navItems, workbench.section ?? 'computer-visual');
+  main.innerHTML = workbench.html;
+  displayedHash = hash;
+  let disposeShiji;
+  function decorate() {
+    disposeShiji?.();
+    disposeShiji = mountShiji(main, route, section);
+    mountLearningReturn(main, location.hash);
+  }
+  const dispose = workbench.mount(main, {
+    onHashReplace: hash => {
+      displayedHash = hash;
+      updateSiteNavigation(header, footer, navItems, workbench.section ?? 'computer-visual');
+    },
+    decorate,
+    loadStyles: loadOrderedStyles,
+    openFullApplication() {
+      startingApp ??= startApp(false);
+    },
+  });
+  decorate();
+  releaseView = () => {
+    dispose?.();
+    disposeShiji();
+  };
+  document.title = (main.querySelector('h1')?.textContent || workbench.title)+' · '+siteName;
+}
+
+async function routeChanged(moveFocus = true) {
+  if (startingApp) return;
+  const transition = ++routeChange;
+  const hash = location.hash || '#/home';
+  if (displayedHash) {
+    scrollPositions.set(displayedHash, window.scrollY);
+    if (scrollPositions.size > 24) scrollPositions.delete(scrollPositions.keys().next().value);
+  }
+  const segments = routeSegments();
+  const route = segments[0] || 'home';
+  let afterNavigation;
+  if (route === 'home') {
+    if (displayedHash !== hash) renderHome(hash);
+  } else {
+    const visual = isLightVisual(segments);
+    const workbench = workbenchEntry(segments);
+    if (!visual && !workbench) {
+      startingApp = startApp(moveFocus);
+      return;
+    }
+    try {
+      showLoadStatus();
+      let page;
+      if (visual) {
+        loadingVisual ??= loadVisual();
+        [page] = await Promise.all([
+          loadingVisual,
+          segments[1] ? null : loadEntryStyle('labs/advanced.css', 'styles/tools.css'),
+        ]);
+      } else {
+        const prepare = await loadWorkbench(workbench);
+        if (transition !== routeChange || startingApp) return;
+        page = await prepare(segments);
+      }
+      if (transition !== routeChange || startingApp) return;
+      if (!page) {
+        startingApp = startApp(moveFocus);
+        return;
+      }
+      if (visual) renderVisual(page, segments, hash);
+      else {
+        renderWorkbench(page, segments, hash);
+        afterNavigation = page.afterNavigation;
+      }
+    } catch {
+      if (transition === routeChange && !startingApp) startingApp = startApp(moveFocus);
+      return;
+    }
+  }
+  finishLoading();
+  if (moveFocus) {
+    window.scrollTo({ top: scrollPositions.get(hash) ?? 0, behavior: 'instant' });
+    if (!scrollPositions.has(hash)) focusPageTitle(main);
+  }
+  afterNavigation?.();
+  if (route === 'learn') restoreTopicLink(hash);
+}
+
+const onHashChange = () => { void routeChanged(); };
+
+function searchShortcut(event) {
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    focusSearch = true;
+    location.hash = '/search';
+  }
+}
+
+const initialSegments = routeSegments();
+const [initialRoute = 'home'] = initialSegments;
+updateSiteNavigation(header, footer, navItems, initialRoute);
+if (!sourcePreview && (initialRoute === 'home' || isLightVisual(initialSegments) || workbenchEntry(initialSegments))) {
+  const { settings } = readHomeState();
+  document.body.classList.toggle('large-text', settings?.largeText === true);
+  document.body.classList.toggle('reduce-motion', settings?.reducedMotion === true);
+  releaseLight = mountSiteLight(document);
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('hashchange', onHashChange);
+  document.addEventListener('keydown', searchShortcut);
+  document.addEventListener('click', captureEntryLink);
+  void routeChanged(false);
+} else {
+  startingApp = startApp(false);
+}

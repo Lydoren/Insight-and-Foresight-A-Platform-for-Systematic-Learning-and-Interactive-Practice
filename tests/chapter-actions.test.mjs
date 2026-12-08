@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { computerGraphCourses, computerLabIds } from '../src/content/computer-roadmap.js';
-import { courses, knowledge } from '../src/content/index.js';
+import { courses, knowledge, questions } from '../src/content/index.js';
 import { labLessons, labsForChapter } from '../src/labs/course-labs.js';
 import { chapterActionLinks } from '../src/tools/chapter-actions.js';
 import { computerConceptFocus } from '../src/tools/computer-concept-graph.js';
+import { nearClipPresets, nearClipResult } from '../src/tools/near-clipping.js';
+import { boundedBufferFrames, boundedBufferPresets } from '../src/tools/bounded-buffer.js';
 
 function findChapter(courseId, chapterId) {
   const course = courses.find(item => item.id === courseId);
@@ -42,6 +44,26 @@ test('报告保存从持久化课开实验和代码，日志恢复课仍优先�
   assert.equal(benchmark.labs[0].href, '#/experiments/reportSave/from/n-cs-file-systems-storage-benchmark');
 });
 
+test('近面裁剪承接相机投影和线段插值，并连接光栅化及采样研究', () => {
+  const chapterId = 'cs-graphics-near-clipping';
+  const [course, chapter] = findChapter('cs-graphics', chapterId);
+  const focus = computerConceptFocus('n-' + chapterId);
+  const actions = chapterActionLinks(course, chapter, { scope: 'computer' });
+  assert.equal(actions.labs[0].href, '#/experiments/nearClipping/from/n-' + chapterId);
+  assert.equal(actions.code[0].href, '#/code/near-plane-clip');
+  assert.match(chapter.depth.steps.join(' '), /I=\(−1\.6,−2,2\).*J=\(−2\.75,−0\.5,2\)/u);
+  assert.match(chapter.depth.steps.join(' '), /输出 I、B、C、J.*\(I,B,C\).*\(I,C,J\)/u);
+  const [straddle] = nearClipPresets;
+  const { vertices, triangles } = nearClipResult(straddle.input);
+  assert.deepEqual(vertices, [[-1600,-2000,2000], [4000,-2000,6000], [-2000,4000,5000], [-2750,-500,2000]]);
+  assert.deepEqual(triangles, [[0,1,2], [0,2,3]]);
+  assert.deepEqual(focus.prerequisites.map(({ node }) => node.id), ['n-cs-graphics-projection', 'k-vector-direction']);
+  assert.ok(focus.successors.some(({ node }) => node.id === 'n-cs-graphics-triangle-rasterization'));
+  assert.ok(focus.related.some(({ node, edge }) => node.id === 'n-cs-graphics-evaluation-sampling-contract' && edge.type === '应用'));
+  const [, vector] = findChapter('math-geometry', 'vector-direction');
+  assert.ok(vector.body.some(paragraph => paragraph.includes('P+t(Q−P)')));
+});
+
 test('流水线的课程、性能补学和缓存图谱使用精确章节入口', () => {
   const courseId = 'cs-architecture';
   const chapterId = 'cs-architecture-5';
@@ -57,6 +79,45 @@ test('流水线的课程、性能补学和缓存图谱使用精确章节入口',
   assert.deepEqual(labLessons('pipelineCycle').map(({ chapter }) => chapter.id), [chapterId, 'cs-architecture-6']);
   const performance = chapterActionLinks(...findChapter(courseId, 'cs-architecture-6'), { scope: 'computer' });
   assert.ok(performance.labs.some(item => item.href === '#/experiments/pipelineCycle/from/n-cs-architecture-6'));
+});
+
+test('条件等待从死锁、线程状态及队列补学，串到消息因果及系统科研', () => {
+  const courseId = 'cs-concurrent';
+  const chapterId = 'cs-concurrent-bounded-buffer';
+  const [course, chapter] = findChapter(courseId, chapterId);
+  const chapterIndex = course.chapters.indexOf(chapter);
+  const chapterLinks = chapterActionLinks(course, chapter, { scope:'computer' });
+  assert.deepEqual(course.chapters.slice(chapterIndex - 1, chapterIndex + 2).map(({id}) => id), [
+    'cs-concurrent-locks-deadlock', chapterId, 'cs-concurrent-message-causality',
+  ]);
+  assert.deepEqual(chapterLinks.labs.map(({href}) => href), ['#/experiments/boundedBuffer/from/n-' + chapterId]);
+  assert.equal(chapterLinks.code[0].href,'#/code/bounded-buffer-wakeup');
+  const focus = computerConceptFocus('n-' + chapterId);
+  assert.deepEqual(focus.prerequisites.map(({ node }) => node.id), [
+    'n-cs-concurrent-locks-deadlock', 'n-cs-os-process-thread-states', 'n-cs-sequences-6',
+  ]);
+  assert.ok(focus.successors.some(({ node }) => node.id === 'n-cs-concurrent-message-causality'));
+  assert.ok(focus.related.some(({ node, edge }) => node.id === 'n-cs-network-performance-fifo-capacity' && edge.type === '关联'));
+  const [lockLab, bufferLab] = chapterActionLinks(...findChapter(courseId,'cs-concurrent-locks-deadlock'),{ scope:'computer' }).labs;
+  assert.equal(lockLab.id,'deadlockBench');
+  assert.equal(bufferLab.href,'#/experiments/boundedBuffer/from/n-cs-concurrent-locks-deadlock');
+  assert.match(chapter.depth.steps.join(' '), /广播这一帧 P 仍持锁.*B 第 11 步重新持锁.*第 12 步.*从空队列取出.*队列.*\[8\]/u);
+  for (const [id, notifyOwner, waitingActor, finalBuffer] of [
+    ['empty', 2, 1, []], ['full', 0, 3, [8]],
+  ]) {
+    const { input } = boundedBufferPresets.find(item => item.id === id);
+    const checked = boundedBufferFrames(input);
+    const unchecked = boundedBufferFrames({...input, mode:'if'});
+    assert.equal(checked[6].result.owner, notifyOwner);
+    assert.equal(checked[11].result.owner, waitingActor);
+    assert.equal(checked[12].event.type, 'again');
+    assert.deepEqual(checked[12].result.buffer, finalBuffer);
+    assert.deepEqual(unchecked[12].result.faults, [[12,waitingActor]]);
+    assert.deepEqual(unchecked[12].result.buffer, finalBuffer);
+  }
+  const answers = questions.filter(({id}) => id.startsWith('q-core-' + chapterId + '-'))
+    .map(({ choices, answer }) => choices[answer]);
+  assert.deepEqual(answers, ['0','准备竞争同一把互斥锁','继续等待非空','Q 继续等待空位，队列仍为 [8]']);
 });
 
 test('直接消元从方程组基础和残差章可达，并保留两种迭代实验', () => {
@@ -135,9 +196,16 @@ test('图谱范围内的每个实验入口都有对应章节，课内实验优�
   for (const course of computerGraphCourses) {
     for (const chapter of course.chapters) {
       const { labs } = chapterActionLinks(course, chapter, { scope: 'computer' });
-      assert.deepEqual(new Set(labs.map(lab => lab.id)), new Set(labsForChapter(chapter.id).filter(id => computerLabIds.has(id))));
+      const expected = new Set(labsForChapter(chapter.id).filter(id => computerLabIds.has(id)));
+      if (chapter.id === 'cs-hci-evaluation-paired-retest') expected.add('usability-lab');
+      assert.deepEqual(new Set(labs.map(lab => lab.id)), expected);
       if (computerLabIds.has(chapter.simulation)) assert.equal(labs[0].id, chapter.simulation);
       for (const lab of labs) {
+        if (lab.id === 'usability-lab') {
+          assert.equal(lab.href, '#/usability-lab');
+          assert.equal(chapter.id, 'cs-hci-evaluation-paired-retest');
+          continue;
+        }
         const [,, id, from, concept] = lab.href.split('/');
         assert.equal(id, lab.id);
         assert.equal(from, 'from');

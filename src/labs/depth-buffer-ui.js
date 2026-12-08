@@ -1,7 +1,6 @@
 import { esc, icon, link } from '../components/ui.js';
-import { downloadText } from '../core/storage.js';
-import { depthBufferCodingHref } from '../tools/coding-lab-bridge.js';
-import { depthBufferCases, depthBufferPlan, encodeDepthBufferConfig } from '../tools/depth-buffer.js';
+import { downloadText } from '../core/download.js';
+import { depthBufferCases, depthBufferCodingHref, depthBufferPlan, encodeDepthBufferConfig } from '../tools/depth-buffer.js';
 import { bindPlayback } from './playback.js';
 import { cameraCoordinates, orbitCamera, screenProjection } from './spatial-projection.js';
 

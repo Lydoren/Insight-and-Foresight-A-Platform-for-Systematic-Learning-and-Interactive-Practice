@@ -1,8 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { codingCatalogueRuntimeSources } from '../scripts/coding-catalogue-runtime-data.mjs';
 import { codingExercises } from '../src/content/coding-exercises.js';
 import { computerGraphCourses } from '../src/content/computer-roadmap.js';
+import { rememberLearningOrigin } from '../src/core/learning-return.js';
 import { labDefinitions } from '../src/labs/index.js';
+import { prepareCodingCatalogueEntry } from '../src/pages/coding-catalogue-entry.js';
+import { codingCataloguePage } from '../src/pages/coding-catalogue.js';
+import { recentDraftsKey, storageKey } from '../src/tools/coding-draft-resume.js';
 import { codingLanguages } from '../src/tools/coding-workspace.js';
 import {
   codingCatalogueEntries, codingCatalogueHref, codingCatalogueQueryLimit, codingCatalogueStages, codingCatalogueTopics,
@@ -38,10 +43,11 @@ test('目录从真实任务读取名称、章、语言、原始编辑地址与�
 });
 
 test('图形、数据、硬件和软件任务按真实主题归类，学习阶段独立',()=>{
-  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[46,5,10,5,14,8,4]);
-  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[46,6,15,15,10]);
+  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[51,5,10,6,15,8,7]);
+  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[51,6,17,18,10]);
   assert.deepEqual(ids(findCodingCatalogueEntries({topic:'graphics'})),
-    ['affine-transform-replay','camera-grid-projection','depth-buffer-replay','diffuse-lighting','raster-coverage-audit']);
+    ['affine-transform-replay','camera-grid-projection','near-plane-clip','depth-buffer-replay','diffuse-lighting','raster-coverage-audit']);
+  assert.equal(entryById('near-plane-clip').module.id,'graphics');
   assert.equal(entryById('sensor-log-audit').topic,'systems');
   assert.equal(entryById('sensor-log-audit').module.id,'embedded');
   assert.equal(entryById('cable-echo-check').topic,'systems');
@@ -50,6 +56,10 @@ test('图形、数据、硬件和软件任务按真实主题归类，学习阶�
   assert.equal(entryById('logic-gate-trace').module.id,'hardware');
   assert.equal(entryById('audit-cpu-pipeline').stage,'systems');
   assert.equal(entryById('audit-cpu-pipeline').module.id,'hardware');
+  assert.equal(entryById('bounded-buffer-wakeup').stage,'systems');
+  assert.equal(entryById('bounded-buffer-wakeup').topic,'systems');
+  assert.equal(entryById('bounded-buffer-wakeup').module.id,'systems-advanced');
+  assert.ok(ids(findCodingCatalogueEntries({topic:'systems',stage:'systems',query:'缓冲区 唤醒'})).includes('bounded-buffer-wakeup'));
   assert.equal(entryById('project-dependency-order').topic,'algorithms');
   assert.equal(entryById('project-dependency-order').module.id,'algorithms');
   assert.equal(entryById('device-occupancy-intervals').topic,'foundation');
@@ -91,7 +101,8 @@ test('按入门到科研的阶段呈现，每个阶段内先找先修课和前�
   assert.deepEqual(foundations,['utf8-byte-budget','study-minutes','filtered-study-minutes','valid-study-records',
     'device-occupancy-intervals','logic-gate-trace']);
   const graphics = ids(findCodingCatalogueEntries({topic:'graphics',stage:'algorithms'}));
-  assert.ok(graphics.indexOf('camera-grid-projection') < graphics.indexOf('depth-buffer-replay'));
+  assert.ok(graphics.indexOf('camera-grid-projection') < graphics.indexOf('near-plane-clip'));
+  assert.ok(graphics.indexOf('near-plane-clip') < graphics.indexOf('depth-buffer-replay'));
   assert.ok(graphics.indexOf('depth-buffer-replay') < graphics.indexOf('diffuse-lighting'));
 });
 
@@ -99,6 +110,7 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
   for (const [query,expected] of [
     ['深度缓冲Python','depth-buffer-replay'],
     ['三维遮挡、depth-buffer','depth-buffer-replay'],
+    ['裁剪跨越近面的三角形 Java','near-plane-clip'],
     ['LAMbert、法线','diffuse-lighting'],
     ['光照sRGB','diffuse-lighting'],
     ['软件工程 Git 合并','three-way-config-merge'],
@@ -110,6 +122,7 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
     ['配对计时','paired-timing'],
     ['真值表 XOR','logic-gate-trace'],
     ['流水线 Java','audit-cpu-pipeline'],
+    ['缓冲区 唤醒 Java','bounded-buffer-wakeup'],
     ['设备预约 半开区间','device-occupancy-intervals'],
     ['分组划分 同组泄漏','group-split-audit'],
     ['主成分 PCA','sensor-pca-reconstruction'],
@@ -129,8 +142,10 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
     assert.deepEqual(ids(findCodingCatalogueEntries({query})),[
       'study-minutes','filtered-study-minutes','device-occupancy-intervals','logic-gate-trace','first-sensor-reading','service-queue','stable-dispatch-queue',
       'parcel-hash-index','graph-route-bfs','graph-route-traversal','project-dependency-order','campus-route-costs','stable-work-order','knapsack-capacity-limit',
-      'affine-transform-replay','camera-grid-projection','depth-buffer-replay','diffuse-lighting',
-      'audit-cpu-pipeline','direct-cache-trace','scheduler-log-metrics','page-fault-counter','report-save-recovery','raster-coverage-audit','pivot-linear-system','sensor-pca-reconstruction','group-split-audit',
+      'study-service-query','affine-transform-replay','camera-grid-projection','near-plane-clip','depth-buffer-replay','diffuse-lighting',
+      'audit-cpu-pipeline','direct-cache-trace','scheduler-log-metrics','page-fault-counter',
+      'study-service-retry','study-service-release','bounded-buffer-wakeup','report-save-recovery',
+      'raster-coverage-audit','pivot-linear-system','sensor-pca-reconstruction','group-split-audit',
     ],query);
   }
 });
@@ -160,4 +175,61 @@ test('查询在字符边界截断，损坏的代理对和路径分隔符无法�
   assert.match(shortBroken,/%2F/u);
   assert.equal(readCodingCatalogue(hrefSegments(shortBroken)).query,'实验� / 结果');
   assert.deepEqual(readCodingCatalogue(['systems','q','%E0']),{topic:'systems',stage:'all',query:'',from:null});
+});
+
+test('语言与完成状态可组合，分享后恢复筛选并以选中语言打开练习', () => {
+  const browse = {topic:'development', stage:'all', query:'实测日志', language:'python', progress:'new', from:null};
+  const href = codingCatalogueHref(browse);
+  assert.deepEqual(readCodingCatalogue(hrefSegments(href)), browse);
+  const html = codingCataloguePage(browse);
+  assert.match(html,/data-codecat-language="python" aria-pressed="true"/u);
+  assert.match(html,/value="new" selected/u);
+  assert.match(html,/href="#\/code\/study-service-release\/language\/python"/u);
+  const java = findCodingCatalogueEntries({language:'java'});
+  assert.ok(java.length > 0 && java.every(item => item.languages.some(({id})=>id==='java')));
+});
+
+test('发布目录的检索和旧草稿数据只保留目录使用的真实字段',async()=>{
+  const sources = codingCatalogueRuntimeSources();
+  assert.deepEqual(Object.keys(sources),['src/content/coding-catalogue-data.js','src/content/coding-exercises.js']);
+  const importProjection = path => import('data:text/javascript,'+encodeURIComponent(sources[path]));
+  const [catalogue,drafts] = await Promise.all(Object.keys(sources).map(importProjection));
+  assert.deepEqual(catalogue.codingCatalogueEntries,codingCatalogueEntries);
+  assert.deepEqual(drafts.codingExercises,codingExercises.map(({id,title,starters})=>({id,title,starters})));
+});
+
+test('独立入口保留原目录的深链筛选、题卡来源、旧草稿位置和练习完成状态',context=>{
+  const entry = entryById('near-plane-clip');
+  const browse = {topic:'graphics',stage:'algorithms',query:'Java',from:entry.id};
+  const hash = codingCatalogueHref(browse);
+  const practiceSource = '#/practice/cs/os';
+  const draftId = entry.id;
+  const completedId = 'camera-grid-projection';
+  const draftSource = 'void setup() {}';
+  const snapshot = new Map([
+    [storageKey(draftId,'java'),draftSource],
+    [recentDraftsKey,JSON.stringify([{id:draftId,language:'java',sampleId:'clip-input'}])],
+    [storageKey(completedId,'java')+':passed','1'],
+  ]);
+  const globals = {location:{hash},localStorage:{getItem:key=>snapshot.get(key)??null}};
+  for (const [key,value] of Object.entries(globals)) {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis,key);
+    Object.defineProperty(globalThis,key,{configurable:true,value});
+    context.after(()=>{
+      if (descriptor) Object.defineProperty(globalThis,key,descriptor);
+      else delete globalThis[key];
+    });
+  }
+  assert.equal(rememberLearningOrigin(practiceSource,hash,'章节练习'),true);
+  const page = prepareCodingCatalogueEntry(hash.split('/').slice(1));
+  assert.equal(page.section,'practice');
+  assert.equal(page.html,codingCataloguePage(browse,{practiceSource}));
+  assert.match(page.html,/data-codecat-resume href="#\/code\/near-plane-clip\/trace\/clip-input\/language\/java"/u);
+  assert.match(page.html,/codecat-card codecat-origin" data-codecat-card="near-plane-clip"/u);
+  assert.match(page.html,/aria-label="再次练习 · [^"]+"/u);
+  assert.match(page.html,/data-codecat-practice href="#\/practice\/cs\/os"/u);
+  assert.doesNotMatch(page.html,/data-codecat-card="study-minutes"/u);
+  globalThis.location.hash = '#/code';
+  const all = prepareCodingCatalogueEntry(['code']);
+  assert.equal([...all.html.matchAll(/data-codecat-card=/gu)].length,codingExercises.length);
 });

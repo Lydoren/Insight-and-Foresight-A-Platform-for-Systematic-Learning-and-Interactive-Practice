@@ -7,7 +7,7 @@ import { illustratedIcon } from '../components/illustrated-icon.js';
 import { learningDashboard } from '../tools/learning-dashboard.js';
 import { backupSizeLimit, readLearningBackup } from '../tools/learning-backup.js';
 import { codingExercises } from '../content/coding-exercises.js';
-import { readCodingDashboardCounts } from '../tools/coding-workspace.js';
+import { latestCodingDraft, readCodingDashboardCounts } from '../tools/coding-workspace.js';
 import { getSubject } from '../core/subjects.js';
 import { siteName } from '../core/brand.js';
 import { advancedDefinitions } from '../labs/advanced-config.js';
@@ -23,6 +23,8 @@ import { reportSaveReplayHref } from '../tools/report-save-replay.js';
 import { dependencyOrderReplayHref } from '../tools/dependency-order.js';
 import { pipelinePracticeReplayHref } from '../tools/pipeline-practice.js';
 import { eliminationReplayHref } from '../tools/elimination-workbench.js';
+import { nearClipReplayHref } from '../tools/near-clipping.js';
+import { boundedBufferReplayHref } from '../tools/bounded-buffer.js';
 import { localDate, isDateOnly, weekDates, selectPlans, planStatistics, setPlanDone, removePlan, validatePlanDraft } from '../tools/planning.js';
 
 export const myLinks = [
@@ -238,6 +240,8 @@ function recordedReplayHref(record) {
   if (record.type === 'dependencyOrder') return dependencyOrderReplayHref(record.parameters?.input,record.result?.step);
   if (record.type === 'pipelineCycle') return pipelinePracticeReplayHref(record.parameters?.input,record.result?.step);
   if (record.type === 'gaussianElimination') return eliminationReplayHref(record.parameters?.input,record.result?.step);
+  if (record.type === 'nearClipping') return nearClipReplayHref(record.parameters?.input,record.result?.step);
+  if (record.type === 'boundedBuffer') return boundedBufferReplayHref(record.parameters?.input,record.result?.step);
   if (record.type === 'pca' && record.parameters?.input) {
     return pcaReplayHref(record.parameters.input,record.result?.step);
   }
@@ -323,9 +327,11 @@ function overviewHTML() {
     coding: readCodingDashboardCounts(codingExercises),
   });
   const codingPassed = coding.languages.reduce((total, language) => total + language.completed, 0);
+  const draft = latestCodingDraft();
   const todo = [
     ['practice', '复盘错题', '#/me/wrong', review.wrong ? review.wrong + ' 道' : ''],
-    ['code', '继续写代码', coding.href, codingPassed ? codingPassed + ' 次通过' : ''],
+    ['code', draft ? '续写 ' + draft.title : '继续写代码', draft?.href || coding.href,
+      draft?.languageLabel || (codingPassed ? codingPassed + ' 次通过' : '')],
     ['calendar', '查看学习计划', '#/me/plan', plan.items.length ? '今日 ' + plan.items.length + ' 项' : ''],
   ];
   return '<div class="av-overview-grid"><section class="av-card av-overview-continue">'
@@ -334,8 +340,8 @@ function overviewHTML() {
     + esc(resume.title) + '</h3><p>' + esc(resume.courseTitle) + '</p>'
     + link(resume.href, (resume.isFallback ? '进入课程 ' : '回到课程 ') + icon('arrow'), 'button primary') + '</div></section>'
     + '<section class="av-card av-overview-today"><h2>' + illustratedIcon('practice') + '待办</h2><ul>'
-    + todo.map(([glyph, label, href, count]) => '<li>' + link(href, illustratedIcon(glyph) + '<strong>' + label + '</strong>'
-      + (count ? '<span>' + count + '</span>' : '') + icon('arrow')) + '</li>').join('') + '</ul></section>'
+    + todo.map(([glyph, label, href, count]) => '<li>' + link(href, illustratedIcon(glyph) + '<strong>' + esc(label) + '</strong>'
+      + (count ? '<span>' + esc(count) + '</span>' : '') + icon('arrow')) + '</li>').join('') + '</ul></section>'
     + '<section class="av-card av-overview-progress"><h2>' + icon('chart') + '课程进度</h2><div>'
     + progressHTML(progress) + '</div></section>' + recentHTML(recent) + '</div>';
 }

@@ -40,7 +40,7 @@ function assertAction(pathId, [label, href]) {
   }
   else if (route === 'project') available = computerProjectIds.has(courseOrId);
   else if (route === 'algorithm-workbench') available = Object.hasOwn(traceModes, courseOrId);
-  else if (route === 'spatial-computing') available = !courseOrId;
+  else if (route === 'spatial-computing' || route === 'usability-lab') available = !courseOrId;
   else if (route === 'computer-visual' && courseOrId === 'traversal') {
     available = traversalScenarios.some(scenario => scenario.id === chapterId);
   }
@@ -48,7 +48,7 @@ function assertAction(pathId, [label, href]) {
     available = Object.hasOwn(visualExperimentSeries,chapterId);
   }
   else if (route === 'computer-studio') {
-    const html = computerStudioPage(courseOrId, chapterId);
+    const html = computerStudioPage(courseOrId, chapterId, sourceConcept);
     available = html.includes('data-computer-studio="' + courseOrId + '"') &&
       (!chapterId || html.includes('data-studio-track="' + chapterId + '"'));
   }
@@ -69,6 +69,43 @@ function reachableFrom(module, requiredOnly=false) {
   if (!requiredOnly) for (const prior of module.advancedPrerequisites || []) visit(prior);
   return ids;
 }
+
+test('图形实作路线按投影、近面裁剪、光栅化学习，科研路线固定裁后输入比较覆盖', () => {
+  const findPath = id => computerLearningPaths.find(path => path.id === id);
+  const practice = findPath('graphics').steps.find(step => step.id === 'graphics');
+  const graphicsLinks = practice.resources.map(([, href]) => href);
+  const projection = graphicsLinks.indexOf('#/code/camera-grid-projection');
+  assert.ok(projection >= 0);
+  const clipping = [
+    '#/learn/cs-graphics/cs-graphics-near-clipping',
+    '#/experiments/nearClipping/from/n-cs-graphics-near-clipping',
+    '#/code/near-plane-clip',
+  ];
+  assert.deepEqual(graphicsLinks.slice(projection + 1, projection + 5), [...clipping, '#/experiments/triangleRaster']);
+
+  const research = findPath('research-graphics');
+  const related = research.steps.flatMap(step => step.resources ?? []);
+  for (const href of clipping) assert.ok(related.some(([, resource]) => resource === href));
+  const report = research.steps.find(step => step.id === 'research');
+  assert.ok(report.checks.some(check => /原始顶点.*近面深度.*裁剪后的面片.*同一份面片/u.test(check)));
+});
+
+test('系统及系统科研路线共用队列实验，保留网络与副本研究的独立入口', () => {
+  const [system, research] = ['systems','research-systems'].map(id => computerLearningPaths.find(path => path.id === id));
+  const shared = [
+    '#/learn/cs-concurrent/cs-concurrent-bounded-buffer',
+    '#/experiments/boundedBuffer/from/n-cs-concurrent-bounded-buffer',
+    '#/code/bounded-buffer-wakeup',
+  ];
+  for (const path of [system, research]) {
+    const advanced = path.steps.find(step => step.id === 'systems-advanced');
+    assert.deepEqual(advanced.resources.slice(0, 3).map(([, href]) => href), shared);
+  }
+  assert.equal(research.steps.find(step => step.id === 'networks').action[1], '#/experiments/queueFeedback');
+  const advanced = research.steps.find(step => step.id === 'systems-advanced');
+  assert.ok(advanced.resources.some(([, href]) => href === '#/experiments/replicaRead/from/n-cs-distributed-read-guarantees'));
+  assert.ok(advanced.checks.some(check => /容量为 1.*重获锁.*while.*if/u.test(check)));
+});
 
 test('计算机课全部有归属且只归属一次，补充课不作为第二学科', () => {
   const moduleIds = new Set(computerModules.map(module => module.id));
@@ -206,6 +243,55 @@ test('分组包含每个模块一次，目标路线逐步覆盖必需先修', ()
   }
 });
 
+test('离线开发、外设驱动与交互研究的课程先修和实作入口均在计算机主线', () => {
+  const directions = [
+    ['embedded','cs-embedded-interfaces','cs-embedded','hardware'],
+    ['deployment','cs-progressive-apps','cs-api-delivery','offline-web'],
+    ['development','cs-hci-evaluation','cs-hci','research-hci'],
+  ];
+  for (const [moduleId, courseId, priorId, pathId] of directions) {
+    const module = computerModuleById.get(moduleId);
+    assert.equal(module.courseIds.indexOf(courseId), module.courseIds.indexOf(priorId) + 1);
+    const { chapters } = computerGraphCourses.find(course => course.id === courseId);
+    assert.equal(chapters.length, 3);
+    const firstConcept = chapters[0].concepts[0];
+    assert.ok(computerGraphEdges.some(edge => edge.type === '前置' && edge.to === firstConcept
+      && knowledge.find(node => node.id === edge.from)?.courseId === priorId));
+    const path = computerLearningPaths.find(path => path.id === pathId);
+    for (const { action, resources = [] } of path.steps) {
+      for (const link of [action, ...resources].filter(Boolean)) assertAction(path.id, link);
+    }
+  }
+});
+
+test('传输线入口要求串联阻抗，交流扫频与带宽保留课程直达入口', () => {
+  const firstChapter = 'physics-transmission-lines-energy-and-delay';
+  const retained = 'physics-ac-circuits-series-impedance';
+  const extra = 'physics-ac-circuits-bench-sweep-case';
+  assert.ok(computerGraphEdges.some(edge => edge.type === '前置' && edge.to === 'n-' + firstChapter && edge.from === 'n-' + retained));
+  assert.ok(chapter({ courseId: 'physics-ac-circuits', chapterId: extra }));
+  assert.ok(!computerChapterIds.has(extra));
+});
+
+test('设备 I/O 和动态容器各有顺序明确的图谱节点并保留实验回程', () => {
+  const variant = (id, topics) => [id, topics.map(([suffix, lab]) => [id+'-'+suffix, lab])];
+  for (const [courseId, lessons] of [
+    variant('cs-io-systems', [['registers-and-polling', null], ['interrupt-to-ready', 'scheduler'], ['dma-and-durable-completion', 'reportSave']]),
+    variant('cs-amortized-structures', [['count-appends', null], ['shrink-with-headroom', 'hashIndex'], ['benchmark-worst-and-total', 'searchBenchmark']]),
+  ]) {
+    assert.deepEqual(computerGraphCourses.find(course => course.id === courseId).chapters.map(chapter => chapter.id),
+      lessons.map(([chapterId]) => chapterId));
+    for (const [chapterId, labId] of lessons) {
+      if (labId) assertAction(courseId, [labId, '#/experiments/'+labId+'/from/n-'+chapterId]);
+      assert.ok(computerKnowledgeIds.has('n-'+chapterId));
+    }
+    for (let index = 1; index < lessons.length; index += 1) {
+      assert.ok(computerGraphEdges.some(edge => edge.type === '前置'
+        && edge.from === 'n-' + lessons[index-1][0] && edge.to === 'n-' + lessons[index][0]));
+    }
+  }
+});
+
 test('AI 方向的降维先修接续完整聚类课程，可从图谱、目录和搜索打开实验', async () => {
   const ai = computerModuleById.get('ai');
   const earlier = ai.courseIds.indexOf('data-dimension');
@@ -257,13 +343,15 @@ test('首次交付贯通基础、代码、实验、浏览器看板、本机服�
     '#/computer-studio/typing',
     '#/experiments/studyMinutes/from/k-programming-control',
     '#/learn/cs-data/data-structures',
-    '#/computer-studio/project',
+    '#/computer-studio/project/browser',
     '#/computer-studio/project/service',
-    '#/learn/cs-engineering/testing-reproduction',
+    '#/computer-studio/project/service/filter',
   ]);
   assert.ok(first.steps[0].resources.some(([,href]) => href.endsWith('cs-computer-use-files')));
   assert.ok(first.steps[3].resources.some(([,href]) => href === '#/experiments/stateWorkflow/from/k-web-state'));
-  assert.ok(first.steps.at(-1).resources.some(([,href]) => href === '#/computer-studio/project/service'));
+  const engineering = first.steps.at(-1);
+  assert.ok(engineering.resources.some(([,href]) => href === '#/learn/cs-api-delivery/cs-api-delivery-verification'));
+  assert.ok(engineering.resources.some(([,href]) => href === '#/learn/cs-engineering/testing-reproduction'));
   assert.ok(first.steps.at(-1).checks.some(item => item.includes('无命中')));
   assert.equal(advanced.steps.find(step => step.id === 'data').action[1], '#/learn/cs-database/database-transaction');
   assert.equal(advanced.steps.find(step => step.id === 'deployment').action[1], '#/learn/cs-api-delivery/cs-api-delivery-release');
@@ -274,6 +362,19 @@ test('首次交付贯通基础、代码、实验、浏览器看板、本机服�
       for (const action of [step.action, ...(step.resources ?? [])]) assertAction(path.id, action);
     }
   }
+});
+
+test('接口契约、服务验收与工程复现通过同一个可交付的实作汇合', () => {
+  const route = '#/computer-studio/project/service/filter';
+  for (const target of [
+    {courseId:'cs-api-delivery', chapterId:'cs-api-delivery-contract'},
+    {courseId:'cs-api-delivery', chapterId:'cs-api-delivery-verification'},
+    {courseId:'cs-engineering', chapterId:'testing-reproduction'},
+  ]) assert.ok(chapter(target).materials.some(({href}) => href === route));
+  const verification = computerGraphEdges.find(({from, to}) =>
+    from === 'k-testing-reproduction' && to === 'n-cs-api-delivery-verification');
+  assert.equal(verification?.type, '应用');
+  assert.match(verification.explanation, /返回顺序|响应顺序/u);
 });
 
 test('五个科研方向各有专项内容、能打开的实验与可复算的终点任务', () => {

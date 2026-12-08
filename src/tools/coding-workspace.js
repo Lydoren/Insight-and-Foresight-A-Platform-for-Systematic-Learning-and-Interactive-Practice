@@ -1,13 +1,13 @@
+import { codingExercises } from '../content/coding-exercises.js';
+import {
+  codingLanguages, sourceLimit, storageKey, recentDraftsKey, supportsLanguage,
+  isEditedSource, traceToken, readRecentDrafts, readStoredCodeDraft, selectLatestCodingDraft,
+} from './coding-draft-resume.js';
+
+export { codingLanguages, sourceLimit };
+
 export { sameNativeJson as sameResult } from '../../assets/native-coding/native-case.mjs';
 
-export const codingLanguages = Object.freeze({
-  javascript: 'JavaScript',
-  python: 'Python',
-  java: 'Java',
-  c: 'C',
-  cpp: 'C++',
-});
-export const sourceLimit = 16000;
 export const customInputLimit = 12000;
 export const customInputLimitFor = exercise => exercise === 'depth-buffer-replay' ? 160000 : customInputLimit;
 
@@ -27,44 +27,69 @@ export function readCustomCodeInput(text, exercise) {
   }
 }
 
-const cache = new Map();
-const completed = new Set();
-const storageKey = (id,language) => 'zhiwei:code:v1:'+id+':'+language;
+const codingSessionKey = Symbol.for('shiji.coding-session');
+const { unsavedDrafts, completed } = globalThis[codingSessionKey] ??= {
+  unsavedDrafts: new Map(),
+  completed: new Set(),
+};
+const exerciseById = new Map(codingExercises.map(exercise => [exercise.id, exercise]));
 
 export function readCodeDraft(id,language) {
   const key = storageKey(id,language);
-  if (cache.has(key)) return cache.get(key);
-  try {
-    const source = globalThis.localStorage.getItem(key);
-    return typeof source === 'string' ? source.slice(0,sourceLimit) : null;
-  } catch {
-    return null;
-  }
+  if (unsavedDrafts.has(key)) return unsavedDrafts.get(key);
+  return readStoredCodeDraft(id, language);
 }
 
-export function writeCodeDraft(id,language,source) {
+export function writeCodeDraft(id,language,source,{ sampleId } = {}) {
   const key = storageKey(id,language);
   const limited = String(source).slice(0,sourceLimit);
-  cache.set(key,limited);
+  const changed = unsavedDrafts.has(key) || limited !== readCodeDraft(id,language);
   try {
     globalThis.localStorage.setItem(key,limited);
-    return true;
+    unsavedDrafts.delete(key);
   } catch {
+    unsavedDrafts.set(key,limited);
     return false;
   }
+  const exercise = exerciseById.get(id);
+  if (changed && exercise && supportsLanguage(exercise, language)) {
+    const records = readRecentDrafts(exerciseById).filter(record => record.id !== id || record.language !== language);
+    if (isEditedSource(limited, exercise.starters[language])) {
+      records.unshift({ id, language, sampleId: traceToken(sampleId) });
+    }
+    try { globalThis.localStorage.setItem(recentDraftsKey, JSON.stringify(records)); } catch {}
+  }
+  return true;
 }
 
-export function readCodingLanguage(exercise) {
+export function readCodingLanguage(exercise, requested) {
+  if (supportsLanguage(exercise, requested)) return requested;
   try {
     const language = globalThis.localStorage.getItem('zhiwei:code:v1:language');
-    if (Object.hasOwn(codingLanguages,language) &&
-        (!exercise || Object.hasOwn(exercise.starters,language))) return language;
+    if (supportsLanguage(exercise, language)) return language;
   } catch {}
   return 'javascript';
 }
 
 export function writeCodingLanguage(language) {
   try { globalThis.localStorage.setItem('zhiwei:code:v1:language',language); } catch {}
+}
+
+export function readCodingWorkspaceRoute([section, value, suffix, language, ...rest] = []) {
+  if (section === 'trace') return {
+    showTrace: true,
+    sampleId: value,
+    language: suffix === 'language' && !rest.length ? language : undefined,
+  };
+  return { language: section === 'language' && suffix === undefined ? value : undefined };
+}
+
+export function hasCodeDraft(exercise,language) {
+  return isEditedSource(readCodeDraft(exercise.id,language), exercise.starters[language]);
+}
+
+export function latestCodingDraft() {
+  return selectLatestCodingDraft(codingExercises, readCodeDraft, exerciseById);
 }
 
 export function readCodingCompletion(id) {
@@ -88,8 +113,7 @@ export function readCodingDashboardCounts(exercises) {
     for (const language of Object.keys(exercise.starters)) {
       if (!Object.hasOwn(counts,language)) continue;
       if (completedLanguages.includes(language)) counts[language].completed += 1;
-      const draft = readCodeDraft(exercise.id, language)?.trim();
-      if (draft && draft !== exercise.starters[language].trim()) counts[language].drafts += 1;
+      if (hasCodeDraft(exercise,language)) counts[language].drafts += 1;
     }
   }
   return counts;

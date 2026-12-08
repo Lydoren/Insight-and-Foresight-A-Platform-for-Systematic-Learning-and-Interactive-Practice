@@ -1,5 +1,5 @@
 import { icon, link } from '../components/ui.js';
-import { downloadText } from '../core/storage.js';
+import { downloadText } from '../core/download.js';
 import { reportSaveCodingHref, reportSaveFrames, reportSaveReplayHref } from '../tools/report-save-replay.js';
 import { bindPlayback, playbackMarkup } from './playback.js';
 

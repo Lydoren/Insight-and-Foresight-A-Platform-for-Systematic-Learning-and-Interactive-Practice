@@ -8,6 +8,8 @@ import { availableComputerExperiments } from '../src/content/computer-visual-dat
 import { knowledge, projects } from '../src/content/index.js';
 import { labDefinitions } from '../src/labs/index.js';
 import { labsForChapter } from '../src/labs/course-labs.js';
+import { chooseCourseContinuation } from '../src/tools/course-continuation.js';
+import { computerStudioPage } from '../src/pages/computer-studio.js';
 
 const flatten = groups => groups.flatMap(group => group.entries);
 const resources = id => computerDirectionResources(computerModuleById.get(id));
@@ -43,7 +45,11 @@ test('方向资源枚举现有实验与双语编程题，使用真实范围内�
             shownExercises.add(entry.id);
           } else {
             if (entry.id === 'spatial-computing') assert.equal(entry.href,'#/spatial-computing');
-            else {
+            else if (entry.id === 'usability-lab') {
+              assert.equal(entry.href,'#/usability-lab');
+              assert.equal(entry.lessonHref,'#/learn/cs-hci-evaluation/cs-hci-evaluation-paired-retest');
+              assert.equal(entry.label, '可用性配对复测');
+            } else {
               assert.equal(labDefinitions[entry.id].label,entry.label);
               const [prefix,origin] = entry.href.split('/from/');
               assert.equal(prefix,'#/experiments/' + entry.id);
@@ -98,14 +104,51 @@ test('独立项目及进阶目标使用现有路径，科研专题入口独立�
         assert.equal(path.title,label);
         assert.ok(path.steps.some(step => step.id === module.id));
         assert.ok(path.id !== 'first-project' && path.steps.at(-1).id !== 'research');
-      } else assert.ok(['#/computer-studio/project','#/computer-studio/project/service','#/computer-studio/project/sensor',
+      } else assert.ok(['#/computer-studio/project/browser','#/computer-studio/project/service','#/computer-studio/project/sensor',
         '#/computer-studio/project/compiler'].includes(href));
     }
   }
   assert.ok(resources('deployment').projects.some(project => project.href === '#/computer-studio/project/service'));
   assert.ok(resources('embedded').projects.some(project => project.href === '#/computer-studio/project/sensor'));
   assert.ok(resources('theory').projects.some(project => project.href === '#/computer-studio/project/compiler'));
-  assert.ok(resources('engineering').projects.some(project => project.href === '#/computer-studio/project'));
+  assert.ok(resources('engineering').projects.some(project => project.href === '#/computer-studio/project/browser'));
+  assert.match(computerStudioPage('project','browser'), /data-studio-track="browser"/u);
   assert.deepEqual(resources('research').projects,[]);
   assert.deepEqual(computerDirectionResources(null),{labs:[],code:[],projects:[]});
+});
+
+test('方向卡和总览可共用从历史未完章继续、完成后复习的选择规则', () => {
+  const course = scoped.get('cs-computer-use');
+  const [first, second, third] = course.chapters;
+  const key = chapter => course.id+'/'+chapter.id;
+  const choose = (done,last) => chooseCourseContinuation(course.id,course.chapters,new Set(done.map(key)),last);
+  assert.deepEqual(choose([],null), { next:first, label:'开始课程', done:0 });
+  assert.deepEqual(choose([first],key(third)), { next:third, label:'继续学习', done:1 });
+  assert.deepEqual(choose([first],{courseId:course.id,chapterId:first.id}), { next:second, label:'继续学习', done:1 });
+  assert.deepEqual(choose([first],course.id+'/expired'), { next:second, label:'继续学习', done:1 });
+  assert.deepEqual(choose(course.chapters,key(third)), { next:first, label:'复习课程', done:course.chapters.length });
+});
+
+test('课程方向章节行直接给出当章已有的训练和项目入口', async () => {
+  const previousDocument = globalThis.document;
+  globalThis.document = { querySelector: () => null };
+  try {
+    const { computerDirectionPage } = await import('../src/pages/computer-direction.js');
+    const cases = [
+      ['foundations','cs-computer-use/cs-computer-use-keyboard', '#/computer-studio/typing'],
+      ['theory','cs-compilers/cs-compilers-6', '#/computer-studio/project/compiler'],
+      ['embedded','cs-embedded/cs-embedded-greenhouse-logger-case', '#/computer-studio/project/sensor'],
+      ['deployment','cs-api-delivery/cs-api-delivery-contract', '#/computer-studio/project/service/filter'],
+      ['engineering','cs-engineering/testing-reproduction', '#/computer-studio/project/service/filter'],
+    ];
+    for (const [moduleId, chapter, destination] of cases) {
+      const html = computerDirectionPage(computerModuleById.get(moduleId), {support:'', bridges:'', reference:''});
+      const chapters = html.match(/<li><a class="cd-chapter"[\s\S]*?<\/li>/gu);
+      const row = chapters?.find(item => item.startsWith('<li><a class="cd-chapter" href="#/learn/'+chapter+'"'));
+      assert.ok(row?.includes('<a class="cd-chapter-action" href="'+destination+'"'),chapter);
+    }
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
 });

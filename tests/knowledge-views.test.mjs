@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
 import { conceptNeighborhood, routeGroups } from '../src/tools/knowledge-views.js';
 import { courses, knowledge, edges } from '../src/content/index.js';
 import { learningSystems } from '../src/content/course-system.js';
+import { matchKnowledgeNodes } from '../src/tools/knowledge-search.js';
+import { computerGraphCourses, computerGraphNodes } from '../src/content/computer-roadmap.js';
+
+test('图谱检索按真实实作名称找到承载它的章节点', () => {
+  for (const [query, id] of [
+    ['表达式编译器实作', 'n-cs-compilers-6'],
+    ['任务名筛选挑战', 'n-cs-api-delivery-contract'],
+  ]) {
+    const ids = matchKnowledgeNodes(computerGraphNodes, computerGraphCourses, { query }).map(node => node.id);
+    assert.ok(ids.includes(id), query+' 未命中 '+id);
+  }
+});
 
 test('neighborhood separates direct prerequisites, uses and associations without invented transitive links', () => {
   const nodes = ['a', 'b', 'c', 'd', 'e'].map(id => ({ id }));
@@ -101,7 +113,19 @@ test('normalized multiword queries resolve all selectable neighborhood results a
       assert.match(graph(),/href="#\/experiments\/complex\/from\/n-math-complex-1"/u);
       globalThis.location.hash='#/map/route/physics';
       Object.assign(view,{graphMode:'route',graphSearch:'',graphSubject:'physics',graphNode:'n-physics-ac-circuits-series-resonance'});
-      assert.match(graph(),/建议先学：<a[^>]*href="#\/learn\/physics-circuits\//u);
+      const hardwareRoute = graph();
+      assert.match(hardwareRoute,/建议先学：<a[^>]*href="#\/learn\/physics-circuits\//u);
+      assert.match(hardwareRoute, />测量与标定</u);
+      assert.match(hardwareRoute, />电路与信号</u);
+      assert.doesNotMatch(hardwareRoute, /(?:运动与守恒|波动光学|工程与近代物理)/u);
+      globalThis.location.hash='#/map/panorama/physics';
+      Object.assign(view,{graphMode:'panorama',panoramaCourse:'physics-transmission-lines'});
+      const hardwarePanorama = graph();
+      assert.match(hardwarePanorama, />测量与标定</u);
+      assert.match(hardwarePanorama, />电路与信号</u);
+      assert.match(hardwarePanorama, /href="#\/series\/physics"/u);
+      assert.match(hardwarePanorama, /href="#\/learn\/physics-transmission-lines\//u);
+      assert.doesNotMatch(hardwarePanorama, /(?:运动与守恒|材料与传输|工程与近代物理)/u);
       globalThis.location.hash='#/map/node/n-physics-ac-circuits-sine-and-rms';
       Object.assign(view, {graphMode:'neighborhood', graphSearch:'', graphSubject:'physics', graphNode:'n-physics-ac-circuits-sine-and-rms'});
       const circuit = graph();
@@ -113,4 +137,37 @@ test('normalized multiword queries resolve all selectable neighborhood results a
       assert.match(archived, /href="#\/map\/node\/n-physics-electromagnetism-displacement-current"/u);
     } finally { Object.assign(view, snapshot); }
   } finally { globalThis.document = before; globalThis.location = beforeLocation; }
+});
+
+test('图谱内显示的课程领域名称在关系网、学习路线与概念邻域均能搜索', async () => {
+  const beforeDocument = globalThis.document;
+  const beforeLocation = globalThis.location;
+  globalThis.document = { querySelector: () => null };
+  globalThis.location = { hash: '#/map/network' };
+  const { view } = await import('../src/core/context.js');
+  const { graph } = await import('../src/pages/knowledge.js');
+  const { computerGraphNodes, computerGraphCourses, computerGraphSubjects } = await import('../src/content/computer-roadmap.js');
+  const previousView = { ...view };
+  try {
+    for (const { id, title } of computerGraphSubjects) {
+      const expectedNodes = computerGraphNodes.filter(node => node.subject === id).length;
+      const expectedCourses = computerGraphCourses.filter(course => course.subject === id).length;
+      Object.assign(view, { graphMode: 'network', graphSearch: title, graphSubject: id, graphNode: null });
+      const network = graph();
+      assert.equal((network.match(/class="graph-node kg-node/gu) ?? []).length, expectedNodes, title);
+      assert.match(network, new RegExp(title+' \\('+expectedNodes+'\\)'), title);
+      globalThis.location.hash = '#/map/route/'+id;
+      Object.assign(view, { graphMode: 'route', graphNode: null });
+      assert.equal((graph().match(/class="kv-route-course"/gu) ?? []).length, expectedCourses, title);
+      globalThis.location.hash = '#/map/neighborhood/'+id;
+      Object.assign(view, { graphMode: 'neighborhood', graphNode: null });
+      assert.equal((graph().match(/data-keep-graph-search="true"/gu) ?? []).length, expectedNodes, title);
+      globalThis.location.hash = '#/map/network';
+    }
+  } finally {
+    for (const key of Object.keys(view)) if (!Object.hasOwn(previousView, key)) delete view[key];
+    Object.assign(view, previousView);
+    globalThis.document = beforeDocument;
+    globalThis.location = beforeLocation;
+  }
 });

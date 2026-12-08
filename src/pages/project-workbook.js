@@ -148,8 +148,12 @@ export function renderProjectWorkbook(id, { surveyTable, surveyStats }) {
   const related = project.concepts.map(nodeBy).filter(Boolean);
   const art = id === 'learning-web'
     ? '<img src="assets/shiji-project-workbench.webp" width="748" height="248" alt="" fetchpriority="high">'
+      + '<img class="pw-workbook-mascot" src="assets/shiji-stickers/think.webp" width="360" height="360" alt="" decoding="async">'
     : projectArt(id);
   const material = id === 'survey' ? surveyMaterial(record, step, surveyTable, surveyStats) : '';
+  const featuredProject = computerProjectIds.has(id);
+  const startLabel = step === 0 && !workflowValue(record, 'goal').trim() ? '开始写需求' : '继续填写';
+  const start = featuredProject ? button('project-focus', icon('notes') + startLabel, 'pw-hero-start', 'data-project-start aria-controls="pw-current-editor"') : '';
   const old = Object.entries(record.notes || {}).filter(([key, value]) => /^\d+$/.test(key) && value?.trim());
   const legacy = old.length ? '<details class="pw-legacy"><summary>原阶段记录 · ' + old.length + ' 项</summary>'
     + old.map(([key, value]) => '<section><h3>' + esc(project.steps[Number(key)] || '原记录') + '</h3><p>'
@@ -159,16 +163,16 @@ export function renderProjectWorkbook(id, { surveyTable, surveyStats }) {
       + '<details class="pw-report"><summary>预览报告</summary><pre data-project-report>'
       + esc(projectRecordText(project, record)) + '</pre></details>'
     : '';
-  return '<div class="page wide projects-v4 project-workbook-v4 pw-workspace" data-project-workbook="' + id + '">'
-    + '<header class="pw-heading"><div><h1>' + esc(project.title) + '</h1><p>' + esc(brief.deliverable) + '</p></div>'
+  return '<div class="page wide projects-v4 project-workbook-v4 pw-workspace" data-project-workbook="' + id + '"'
+    + (featuredProject ? ' data-studio-independent' : '') + '>'
+    + '<header class="pw-heading"><div><h1>' + esc(project.title) + '</h1><p>' + esc(brief.deliverable) + '</p>' + start + '</div>'
     + '<div class="pw-art' + (id === 'learning-web' ? ' pw-art-wide' : '') + '" aria-hidden="true">' + art + '</div></header>'
-    + (computerProjectIds.has(id) ? projectIndex(id) : '')
-    + renderStageNav(id, step, status) + '<div class="pw-layout"><div class="pw-main"><article class="pw-editor">'
+    + renderStageNav(id, step, status) + '<div class="pw-layout"><div class="pw-main"><article class="pw-editor" id="pw-current-editor">'
     + '<header>' + icon(stageIcons[step]) + '<div><h2 tabindex="-1">' + stage.title + '</h2><p>' + esc(project.steps[step]) + '</p></div></header>'
     + material + (stage.id === 'verification' ? checks(record, status.rows, projectCheckGuides[id]) : editorFields(record, project, brief, step))
     + field(record, 'journal', '项目笔记', '可选。记录尝试过的方法、遇到的问题和下一步。', 'pw-journal')
     + ending + actionBar(id, step, record, status) + '</article>' + legacy + '</div>'
-    + guidePanel(project, brief, related, status, step) + '</div></div>';
+    + guidePanel(project, brief, related, status, step) + '</div>' + (featuredProject ? projectIndex(id) : '') + '</div>';
 }
 
 export function saveProject(id) {
@@ -249,6 +253,12 @@ export function handleProjectInput(event) {
 }
 
 export function handleProjectAction(action, el, render) {
+  if (action === 'project-focus') {
+    const input = el.closest('[data-project-workbook]')?.querySelector('#pw-current-editor [data-project-field]');
+    input?.scrollIntoView({block:'start'});
+    input?.focus({preventScroll:true});
+    return true;
+  }
   if (action === 'project-status') {
     view.projectStatus = el.dataset.value;
     render();

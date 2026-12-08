@@ -1,10 +1,12 @@
-import { esc, icon, link, learnHref, missing } from '../core/context.js';
+import { esc, icon, link, missing } from '../components/ui.js';
 import { algorithmTraces, readTraceInput, readTraceLink, traceLink, traceModes, traceNodes } from '../tools/algorithm-workbench.js';
 import { knapsackCodingHref, pathCodingHref, stableSortCodingHref, storeSearchCodingCase } from '../tools/coding-lab-bridge.js';
 import { bindPlayback } from '../labs/playback.js';
 import { visualSeriesReturnLink } from '../components/visual-series-return.js';
+import { astarWorkbenchPage, mountAstarWorkbench } from '../components/astar-workbench.js';
 
-const memories=new Map();
+const sessionKey = Symbol.for('shiji.algorithm-workbench');
+const memories = globalThis[sessionKey] ??= new Map();
 const checkpoints=[
   {id:'first',label:'开始'},
   {id:'left',label:'左侧完成'},
@@ -105,6 +107,7 @@ export function algorithmWorkbenchPage(mode='search',token) {
   const record=token?readTraceLink(mode,token):memories.get(mode);
   if(token&&!record)return missing('#/algorithm-workbench/'+mode,'返回示例输入');
   const input=record?.input||readTraceInput(mode,...spec.example);
+  if(mode==='astar')return astarWorkbenchPage(input,record?.step??0,token);
   const selectedSide=mode==='path'?1:0;
   const shortNames=panelLabels[mode]??spec.names;
   return '<div class="page trace-page" data-trace-mode="'+mode+'" data-trace-side="'+selectedSide+'"'
@@ -126,7 +129,7 @@ export function algorithmWorkbenchPage(mode='search',token) {
     +'<div class="trace-actions"><button type="button" class="button secondary" data-playback="reset">重播</button>'
     +'<label>速度<select data-playback-speed><option value="0.5">0.5×</option><option value="1" selected>1×</option>'
       +'<option value="2">2×</option></select></label>'
-    +link(spec.href||learnHref(spec.course,spec.chapter),'配套课程 '+icon('arrow'),'text-link')
+    +link(spec.href||'#/learn/'+spec.course+'/'+spec.chapter,'配套课程 '+icon('arrow'),'text-link')
     +'<button type="button" class="button secondary" data-trace-share>复制当前帧链接</button><input class="trace-share-url" aria-label="当前帧链接" hidden readonly><p class="trace-copy-status" role="status"></p></div></div>';
 }
 
@@ -134,6 +137,9 @@ export function mountAlgorithmWorkbench(root) {
   const mode=root.dataset.traceMode,spec=traceModes[mode],token=root.dataset.traceToken;
   const prior=token?readTraceLink(mode,token):memories.get(mode);
   let input=prior?.input||readTraceInput(mode,...spec.example);
+  if(mode==='astar')return mountAstarWorkbench(root,input,prior?.step??0,(step,nextInput)=>{
+    memories.set(mode,{input:nextInput,step});
+  });
   let pair=algorithmTraces(mode,input);
   const last=()=>Math.max(pair[0].length,pair[1].length)-1;
   const form=root.querySelector('form'), error=root.querySelector('.trace-error');

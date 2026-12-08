@@ -61,6 +61,7 @@ export function workerMain() {
 
     const stdout = language === 'python' ? pythonStream() : null;
     const stderr = language === 'python' ? pythonStream() : null;
+    let phase = 'definition';
     try {
       // A single disposable worker owns this invocation and its capability port.
       for (const name of ['Worker', 'SharedWorker', 'BroadcastChannel']) {
@@ -85,8 +86,9 @@ export function workerMain() {
       let valueJson;
       if (language === 'javascript') {
         const solve = new Function('"use strict";\n' + source +
-          '\n;return typeof solve === "function" ? solve : null;')();
+          '\n;return typeof solve === "function" ? solve : null;\n//# sourceURL=shiji-learner.js')();
         if (!solve) throw new Error('请定义 solve(input) 函数。');
+        phase = 'function';
         valueJson = encode(await solve(JSON.parse(inputJson)));
       } else {
         const moduleUrl = URL.createObjectURL(new Blob([python.module], { type: 'text/javascript' }));
@@ -105,6 +107,7 @@ export function workerMain() {
         }
         runtime.globals.set('__zhiwei_input_json', inputJson);
         runtime.runPython(source);
+        phase = 'function';
         runtime.runPython('import json as __zhiwei_json\n' +
           '__zhiwei_value_json = __zhiwei_json.dumps(solve(__zhiwei_json.loads(__zhiwei_input_json)))');
         const encoded = runtime.globals.get('__zhiwei_value_json');
@@ -117,7 +120,15 @@ export function workerMain() {
     } catch (error) {
       stdout?.flush();
       stderr?.flush();
-      reply({ ok: false, kind: 'runtime', error: String(error?.message || error).slice(0, limits.error), log: programLogs() });
+      const message = String(error?.message || error);
+      const javascriptLine = /\bshiji-learner\.js:(\d+):\d+/u.exec(String(error?.stack ?? ''))?.[1];
+      const pythonFrames = [...message.matchAll(/File "<stdin>", line (\d+)/gu)];
+      const localLine = language === 'javascript' ? Number(javascriptLine) - 3
+        : phase==='definition' || pythonFrames.length>1 ? Number(pythonFrames.at(-1)?.[1]) : NaN;
+      const line = Number.isInteger(localLine) && localLine>=1 && localLine<=source.split('\n').length ? localLine : undefined;
+      const kind = phase==='definition' && (error?.name==='SyntaxError' || /\b(?:IndentationError|SyntaxError):/u.test(message))
+        ? 'compile' : 'runtime';
+      reply({ ok: false, kind, error: message.slice(0, limits.error), line, log: programLogs() });
     }
   }, { once: true });
 }

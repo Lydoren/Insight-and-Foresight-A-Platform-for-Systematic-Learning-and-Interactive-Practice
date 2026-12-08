@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseSchedulingWorkload, schedulingScenarios, simulateScheduling } from '../src/tools/cpu-scheduling.js';
+import { nextSchedulingDispatch, parseSchedulingWorkload, schedulingFrameAtTime, schedulingScenarios, simulateScheduling } from '../src/tools/cpu-scheduling.js';
 import { scheduler } from '../src/labs/extension-models.js';
 
 const scenario = id => schedulingScenarios.find(item => item.id === id).tasks;
@@ -47,6 +47,25 @@ test('课内三任务案例的两种策略和指标符合手算', () => {
   assert.deepEqual(metrics(fcfs), [[0, 3, 0], [3, 5, 3], [5, 6, 5]]);
   assert.equal(fcfs.duration, 6);
   assert.equal(fcfs.switches, 2);
+});
+
+test('同一时刻对照新任务到达和时间片耗尽，区分队列与当前运行', () => {
+  const tasks = scenario('boundary');
+  const fcfs = simulateScheduling(tasks,{mode:'fcfs'});
+  const rr = simulateScheduling(tasks,{mode:'round-robin',quantum:2});
+  const atTwo = [schedulingFrameAtTime(fcfs,2), schedulingFrameAtTime(rr,2)];
+  assert.deepEqual(atTwo.map(({ running, ready }) => [running, ready]), [['A',['B','C']],['B',['C','A']]]);
+  assert.deepEqual(atTwo[1].events.map(({kind,task}) => [kind,task]), [['arrive','B'],['arrive','C'],['expire','A'],['run','B']]);
+  assert.equal(schedulingFrameAtTime(fcfs,4),atTwo[0]);
+  assert.equal(schedulingFrameAtTime(rr,999),rr.frames.at(-1));
+});
+
+test('找下一次派发时跳过单独到达或设备唤醒，记录末尾没有下一次派发', () => {
+  const fcfs = simulateScheduling(scenario('boundary'),{mode:'fcfs'});
+  assert.deepEqual(nextSchedulingDispatch(fcfs,0),{step:2,frame:fcfs.frames[2],task:'B'});
+  const io = simulateScheduling(scenario('io'),{mode:'fcfs'});
+  assert.equal(nextSchedulingDispatch(io,1).frame.time,10);
+  assert.equal(nextSchedulingDispatch(io,io.frames.length-1),null);
 });
 
 test('设备完成后先唤醒入队，既有 CPU 调度片可继续运行', () => {

@@ -48,7 +48,10 @@ test('实验轻入口与源码共享首绘和全部目录记录', async () => {
   assert.equal(typeof lightweight.mountComputerVisual, 'function');
   assert.equal(lightweight.computerVisualPage(), computerVisualPage());
   const list = availableComputerExperiments();
-  assert.equal(list.length, 116);
+  assert.equal(list.length, 118);
+  for (const id of ['residualMonitor', 'intervalCoverage']) {
+    assert.ok(list.find(item => item.id === id)?.extraTopics.includes('research'), id);
+  }
   const restored = [];
   for (let page = 0; page < Math.ceil(list.length / 12); page++) {
     const options = { catalogue:true, topic:'all', page };

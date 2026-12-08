@@ -24,14 +24,14 @@ function realConceptIds(ids, context) {
 
 test('学科、课程与章节规模明确，所有实体ID唯一', () => {
   assert.equal(subjects.length, 4);
-  assert.equal(courses.length, 154);
-  assert.equal(chapters.length, 914);
+  assert.equal(courses.length, 155);
+  assert.equal(chapters.length, 917);
   assert.equal(knowledge.length, chapters.length);
   assert.ok(questions.length >= 240);
   assert.equal(projects.length, 10);
   for (const subject of subjects) {
     const subjectCourses = courses.filter((item) => item.subject === subject.id);
-    assert.equal(subjectCourses.length, ({ math: 36, cs: 52, physics: 33, data: 33 })[subject.id], `${subject.id}课程不足`);
+    assert.equal(subjectCourses.length, ({ math: 36, cs: 52, physics: 33, data: 34 })[subject.id], `${subject.id}课程不足`);
     assert.equal(knowledge.filter((item) => item.subject === subject.id).length, subjectCourses.flatMap(course => course.chapters).length);
     assert.ok(questions.filter((item) => item.subject === subject.id).length >= 40);
   }
@@ -48,7 +48,7 @@ test('每章有充分正文、分步推演、误区、迁移任务及正确概�
     'cs-db-internals': 8, 'cs-parallel': 8, 'cs-trees': 7, 'cs-engineering': 8, 'cs-protocols': 7,
     'cs-graphics': 8, 'cs-concurrent': 7, 'cs-embedded-interfaces': 3, 'cs-hci-evaluation': 3, 'cs-progressive-apps': 3,
     'cs-io-systems': 3, 'cs-amortized-structures': 3,
-    'math-qr-calibration': 3, 'math-gradient-methods': 3,
+    'math-qr-calibration': 3, 'math-gradient-methods': 3, 'data-model-monitoring': 3,
   };
   for (const course of courses) {
     assert.equal(course.chapters.length, customCourseLengths[course.id] ?? 6, course.id);

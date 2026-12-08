@@ -1,4 +1,6 @@
-export const compilerProjectLimits = Object.freeze({ source: 120, bindings: 150 });
+import { compilerCaseInputLimits as compilerProjectLimits } from '../../assets/expression-cli/case-input.mjs';
+
+export { compilerProjectLimits };
 
 const projectHref = '#/computer-studio/project/compiler';
 const labHref = '#/experiments/compilerTrace';

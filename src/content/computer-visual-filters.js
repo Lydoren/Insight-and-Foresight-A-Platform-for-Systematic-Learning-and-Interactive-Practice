@@ -11,7 +11,7 @@ export const computerVisualTopics = [
 
 export const curatedComputerVisualTopics = {
   spatial:['affine2D','spatial-computing','vector','matrix','nearClipping','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'],
-  research:['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','pca','trainingImputer','bootstrap','confidence','priorShift','usability-lab'],
+  research:['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','residualMonitor','intervalCoverage','pca','trainingImputer','bootstrap','confidence','priorShift','usability-lab'],
 };
 
 export function filterComputerExperiments(entries, topic='all', search='', codeOnly=false) {

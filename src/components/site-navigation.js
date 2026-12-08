@@ -36,6 +36,7 @@ const sectionLinks = {
     ['浏览器任务看板', '#/computer-studio/project/browser', 'project'],
     ['学习记录服务', '#/computer-studio/project/service', 'practice'],
     ['传感器采集', '#/computer-studio/project/sensor', 'lab'],
+    ['表达式编译器实作', '#/computer-studio/project/compiler', 'code'],
   ],
   research: [
     ['复现实验目录', researchHref, 'lab'], ['可用性复测', '#/usability-lab', 'research'],

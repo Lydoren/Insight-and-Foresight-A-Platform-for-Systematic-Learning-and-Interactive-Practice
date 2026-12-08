@@ -26,7 +26,7 @@ export const learningSystems = {
     stage('collection','采集与整理','明确记录对象与采集方法，建立可复算的数据流程，再把原始字段变成可用特征。',['data-quality', 'data-collection', 'data-exploration', 'data-pipeline', 'data-features']),
     stage('comparison','统计与比较','从抽样、估计与调查权重出发，再用新证据更新概率，分析缺失并设计可检验的比较。',['data-inference', 'data-statistical-models', 'data-monte-carlo', 'data-survey-estimation', 'data-bayesian-inference', 'data-missing-inference', 'data-experiment-design', 'data-causality', 'data-time-to-event']),
     stage('prediction','模型与预测','先比较连续值、事件计数与分类的回归目标，再学习模型泛化、降维、神经网络、时空预测与排序。',['data-regression', 'data-measurement-error', 'data-count-rates', 'data-logistic', 'data-classification', 'data-model-training', 'data-dimension', 'data-neural', 'data-timeseries', 'data-seasonal-forecasting', 'data-spatial-modeling', 'data-clustering', 'data-recommendation']),
-    stage('evaluation','评价与表达','从独立验证和误差走到预测区间，再核对覆盖率、上线监测与回退条件。',['data-evaluation', 'data-validation', 'data-prediction-intervals', 'data-model-explanation', 'data-communication', 'data-operations']),
+    stage('evaluation','评价与表达','从独立验证和误差走到预测区间，再核对覆盖率、上线监测与回退条件。',['data-evaluation', 'data-validation', 'data-prediction-intervals', 'data-model-explanation', 'data-communication', 'data-operations', 'data-model-monitoring']),
 
   ] },
 };
@@ -115,6 +115,7 @@ export const courseDependencies = {
   'data-features': ['data-pipeline'],
   'data-logistic': ['data-regression', 'data-features'],
   'data-model-explanation': ['data-validation'],
+  'data-model-monitoring': ['data-validation', 'data-prediction-intervals', 'data-model-explanation'],
 'math-complex':['math-trigonometry'],
 'math-optimization':['math-spectral','math-calculus'],
 'cs-sequences':['cs-algorithms'],

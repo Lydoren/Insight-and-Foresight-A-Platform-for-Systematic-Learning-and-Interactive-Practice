@@ -5,10 +5,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { checkedCompilerSuite, compareCompilerCase } from '../case-input.mjs';
+import { analyzeExpression } from '../expression-compiler.mjs';
 
 // The archive installs this template at test/compiler.test.mjs.
 const cli = fileURLToPath(new URL('../compile.mjs', import.meta.url));
 const fixtures = JSON.parse(await readFile(new URL('../fixtures/expectations.json', import.meta.url), 'utf8'));
+const learnerCases = checkedCompilerSuite(JSON.parse(await readFile(new URL('../fixtures/learner-cases.json', import.meta.url), 'utf8')));
 
 async function compileFile(contents) {
   const folder = await mkdtemp(join(tmpdir(), 'shiji-compile-case-'));
@@ -45,6 +48,13 @@ for (const fixture of fixtures) {
       assert.deepEqual(variants.map(variant => variant.instructions.length), fixture.instructions);
       for (const { frames } of variants) assert.deepEqual(frames.at(-1).stack, [fixture.result]);
     }
+  });
+}
+
+for (const fixture of learnerCases) {
+  test('我的用例 · '+fixture.name,()=>{
+    const result=compareCompilerCase(fixture,analyzeExpression);
+    assert.ok(result.passed,'期望 '+fixture.expect.value+'；原始 '+result.raw.value+'，折叠 '+result.folded.value);
   });
 }
 

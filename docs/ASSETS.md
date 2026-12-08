@@ -21,7 +21,7 @@
 | virtual-memory-observatory.webp / virtual-memory-observatory-mobile.webp | 19,134 / 22,506 | 虚拟内存推演台的地址片和页框，来自 ImageGen 图版 |
 | scheduling-observatory.webp / scheduling-observatory-mobile.webp | 21,660 / 21,828 | 进程调度推演台的时间条与计时器，来自 ImageGen 图版 |
 | compiler-observatory.webp / compiler-observatory-mobile.webp | 16,488 / 26,492 | 表达式编译推演台的玻璃语法树，来自 ImageGen 图版 |
-| compiler-project-shiji.webp / compiler-project-shiji-mobile.webp | 54,206 / 52,256 | 拾迹用乘号连接语法树与指令栈，取自「拾迹编译器实作」的桌面和手机原稿 |
+| compiler-acceptance-shiji.jpg / compiler-acceptance-shiji-mobile.jpg | 45,108 / 59,465 | 拾迹将折叠后的常量压入指令栈，取自本轮表达式编译器桌面和手机参考图 |
 | series-*.webp | 新增 14 张，共 351,210 | 算法与二维／三维空间系列的桌面和手机横幅与十张实验示意图。取自「拾迹首页实验系列」准备目录的桌面、手机及进阶图稿 |
 | series-{systems,systems-mobile,logic-gates,stack-code,cache-address,virtual-pages,cpu-scheduling}.webp | 7 张，共 183,362 | 系统实验系列的拾迹与处理器桌面、手机横幅，以及门电路、指令栈、缓存行、页框和调度时间线五幅装置。横幅和双输入与门分别由 ImageGen 单独绘制，其余装置取自整页参考的无字区域。原稿位于 `准备/拾迹系统实验系列/图稿/` |
 | transaction-observatory.webp / transaction-observatory-mobile.webp | 38,318 / 51,006 | 事务并发推演台的双账册，来自 ImageGen 图版 |

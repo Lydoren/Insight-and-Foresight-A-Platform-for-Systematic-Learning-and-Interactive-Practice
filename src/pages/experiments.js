@@ -1,5 +1,5 @@
 import { subjectList, icon, esc, link, view, button, learnHref, nodeBy, search } from '../core/context.js';
-import { disciplineArt } from '../components/discipline-art.js';
+import { experimentEvidencePanel } from '../labs/experiment-workspace-ui.js';
 import { visualSeriesReturnLink } from '../components/visual-series-return.js';
 import { experimentCourseBack, experimentRelatedLinks } from '../components/experiment-course-links.js';
 import { labDefinitions } from '../labs/index.js';
@@ -112,7 +112,8 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false, l
       ? link('#/me/experiments',icon('book')+'返回实验记录','exp-return-lesson text-link') : back;
     return cpuSchedulingPage(returnLink + seriesBack,relatedChapters(view.lab));
   }
-  const instrument = advancedDefinitions[view.lab]?.instrument;
+  const advanced = advancedDefinitions[view.lab];
+  const instrument = advanced?.instrument;
   const intro = advancedDefinitions[view.lab]?.intro || extensionDefinitions[view.lab]?.intro || ({derivative:'让割线逐渐靠近切线，理解瞬时变化率。',vector:'改变两个向量的分量，观察合成结果。',function:'调节系数，看抛物线的形状与位置如何变化。',matrix:'把矩阵作用到平面，观察方向、长度与面积的变化。',binary:'逐步缩小查找范围，读懂每次比较的作用。',sort:'逐步比较元素，观察不同排序方法的过程。',motion:'改变初速度与加速度，对照位置和速度图像。',pendulum:'改变摆长与振幅，观察周期和近似条件。',circuit:'搭配电阻并切换连接方式，比较电压和电流。',regression:'把观测数据放进坐标系，比较拟合值与残差。',sampling:'用同一组观测，比较均值和两种方差口径。'}[view.lab]);
   const subject = subjectList.find(item => item.id === selected.subject);
   const stages = orderedLabStages(subject.id).map(stage => ({
@@ -125,23 +126,44 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false, l
     + stages.map(stage => '<optgroup label="' + esc(stage.title) + '">' + stage.items.map(({ id, lab }) =>
       '<option value="' + id + '"' + (id === view.lab ? ' selected' : '') + '>' + esc(lab.label) + '</option>'
     ).join('') + '</optgroup>').join('') + '</select></label>';
-  const directory = '<aside class="exp-directory" aria-label="按课程阶段排列的实验目录"><div class="exp-directory-heading">'
-    + '<span>实验目录</span></div><div class="exp-directory-search">' + searchExperiments() + '</div>' + mobileDirectory
-    + stages.map(stage => '<section class="exp-directory-group exp-directory-stage" aria-label="' + esc(stage.title) + '"><h2>'
-      + esc(stage.title) + '</h2><div class="exp-directory-items">'
-      + stage.items.map(({ id, lab }) => button('lab', esc(lab.label),
+  const directory = '<aside id="exp-workspace-directory" class="exp-directory" aria-label="按课程阶段排列的实验目录">'
+    + '<h2 class="exp-directory-heading">' + icon('layers') + '实验目录</h2><div class="exp-workspace-picker">' + mobileDirectory
+    + '<div class="exp-directory-search">' + searchExperiments() + '</div></div>'
+    + stages.map(stage => '<details class="exp-directory-group exp-directory-stage"'
+      + (stage.items.some(({ id }) => id === view.lab) ? ' open' : '') + '><summary>'
+      + esc(stage.title) + '</summary><div class="exp-directory-items">'
+      + stage.items.map(({ id, lab }) => button('lab', esc(lab.label) + icon('arrow'),
         'exp-lab-option' + (view.lab === id ? ' active' : ''),
         'data-value="' + id + '" aria-pressed="' + (view.lab === id) + '"')).join('')
-      + '</div></section>').join('') + '</aside>';
-
-  return '<div class="page experiments-v4 subject-' + selected.subject + (instrument ? ' exp-instrument' : '') + '" data-lab="' + view.lab + '">'
-    + '<div class="exp-layout">' + directory + '<div class="exp-main">'
-    + '<div class="exp-heading-tools">' + catalogLink + '<nav class="exp-heading-links" aria-label="实验工具">'
-    + link('#/algorithm-workbench','算法工作台','text-link') + link('#/experiment-design/cs','实验设计','text-link') + link('#/reproduce','实验复现','text-link') + link('#/me/experiments','实验记录','text-link') + '</nav></div>'
-    + back + seriesBack + '<header class="exp-page-heading"><div><p class="exp-heading-subject">' + esc(labLabel)
+      + '</div></details>').join('') + '</aside>';
+  const jump = (target, glyph, label, id) => '<button type="button" data-exp-jump="' + target
+    + '" aria-controls="' + id + '">' + icon(glyph) + label + '</button>';
+  const adjacent = relatedChapters(view.lab) + (selected.subject === 'data' ? '<nav class="exp-analysis-entry" aria-label="相关工具">'
+    + link('#/analysis', '分析自己的数据 ' + icon('arrow'), 'text-link') + '</nav>' : '');
+  const heroImage = view.lab === 'cacheAddress'
+    ? '<picture class="exp-workspace-cache-art"><source media="(max-width:760px)" srcset="./assets/lab-workspace-cache-mobile.webp">'
+      + '<img class="exp-workspace-hero-art" src="./assets/lab-workspace-cache.webp" alt="" width="768" height="207" decoding="async"></picture>'
+    : '<img class="exp-workspace-hero-art" src="./assets/lab-workspace-' + selected.subject
+      + '.webp" alt="" width="768" height="512" decoding="async">';
+  return '<div class="page experiments-v4 exp-lab-workspace subject-' + selected.subject + (instrument ? ' exp-instrument' : '')
+    + '" data-experiment-workspace data-lab="' + view.lab + '">'
+    + '<nav class="exp-workspace-context" aria-label="实验来源">' + catalogLink + back + seriesBack + '</nav>'
+    + '<header class="exp-page-heading exp-workspace-hero"><div class="exp-workspace-hero-copy"><p class="exp-heading-subject">' + esc(labLabel)
     + '</p><h1>' + esc(selected.label) + '</h1>' + (intro ? '<p>' + esc(intro) + '</p>' : '') + '</div>'
-    + (instrument ? '' : '<div class="curriculum-apparatus">' + disciplineArt(selected.subject, 'experiment') + '</div>') + '</header>'
-    + '<section class="exp-station" aria-label="' + esc(selected.label) + '工作台"><div id="simulation-host"></div></section>'
-    + relatedChapters(view.lab) + (selected.subject === 'data' ? '<nav class="exp-analysis-entry" aria-label="相关工具">'
-      + link('#/analysis', '分析自己的数据 ' + icon('arrow'), 'text-link') + '</nav>' : '') + '</div></div></div>';
+    + heroImage + '</header>'
+    + '<nav class="exp-workspace-bar" aria-label="工作区导航">'
+    + jump('directory', 'layers', '实验目录', 'exp-workspace-directory')
+    + link('#/experiment-design/' + selected.subject, icon('flask') + '实验设计', 'exp-workspace-nav-link')
+    + (adjacent ? jump('courses', 'book', '相关课程', 'exp-workspace-related') : '')
+    + jump('evidence', 'notes', '预测与核对', 'exp-evidence-start')
+    + link('#/me/experiments', icon('clock') + '实验记录', 'exp-workspace-nav-link') + '</nav>'
+    + '<div class="exp-layout">' + directory + '<div class="exp-main">'
+    + '<section class="exp-station" aria-labelledby="exp-station-title"><header class="exp-workspace-station-head">'
+    + '<h2 id="exp-station-title" tabindex="-1">' + icon('play') + esc(selected.label) + '实验台</h2>'
+    + '<button type="button" data-exp-jump="evidence" aria-controls="exp-evidence-start">' + icon('flask') + '记录对照</button></header>'
+    + '<div id="simulation-host"></div></section>' + (advanced ? '' : experimentEvidencePanel())
+    + (adjacent ? '<div class="exp-workspace-related" id="exp-workspace-related" tabindex="-1">' + adjacent + '</div>' : '')
+    + '<nav class="exp-workspace-extra" aria-label="更多实验工具">'
+    + link('#/algorithm-workbench', icon('graph') + '算法工作台', 'text-link')
+    + link('#/reproduce', icon('flask') + '实验复现', 'text-link') + '</nav></div></div></div>';
 }

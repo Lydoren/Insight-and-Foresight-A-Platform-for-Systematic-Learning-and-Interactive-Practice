@@ -1,3 +1,4 @@
+import { registerExperimentReading } from './experiment-evidence.js';
 import { bindPlayback, playbackMarkup } from './playback.js';
 import {labScene} from './scenes.js';
 import { extensionModels, BFS_EDGES, HASH_KEYS, HISTOGRAM_VALUES, CLASSIFICATION_DATA } from './extension-models.js';
@@ -69,6 +70,7 @@ export function mountExtension(host,type,{onSave}={}) {
   if(playbackField){const [key,,min,max,increment]=playbackField;playback=bindPlayback(root,{getMax:()=>Math.round((max-min)/increment),initialStep:Math.round((parameters[key]-min)/increment),interval:['projectile','cooling','lens','outlier','confusion'].includes(type)?80:350,onFrame:step=>{parameters[key]=Number((min+step*increment).toFixed(6));update();}});}
   const stopForControls=e=>{if(e.target.matches?.('[data-lab-param],[data-lab-select]')||e.target.closest?.('[data-lab-action="reset"],[data-lab-action="next"]')){playback?.pause();if(playbackField)playback?.seek(Math.round((parameters[playbackField[0]]-playbackField[2])/playbackField[4]));}};
   root.addEventListener('input',stopForControls);root.addEventListener('change',stopForControls);root.addEventListener('click',stopForControls);
-  return()=>{disposed=true;playback?.dispose();root.removeEventListener('input',stopForControls);root.removeEventListener('change',stopForControls);root.removeEventListener('click',stopForControls);root.removeEventListener('input',input);root.removeEventListener('change',change);root.removeEventListener('click',click);root.remove();};
+  const releaseReading = registerExperimentReading(host, () => ({ type, parameters, result }));
+  return()=>{disposed=true;releaseReading();playback?.dispose();root.removeEventListener('input',stopForControls);root.removeEventListener('change',stopForControls);root.removeEventListener('click',stopForControls);root.removeEventListener('input',input);root.removeEventListener('change',change);root.removeEventListener('click',click);root.remove();};
 }
 export function extensionMiniSVG(type){const config=extensionDefinitions[type];if(!config)return '';const p=Object.fromEntries(config.fields.map(([k,,,,,v])=>[k,v]));if(config.select)p[config.select[0]]=config.select[3];return `<div style="color:${colors[config.subject]}">${extensionVisual(type,p,extensionModels[type](p))}</div>`;}

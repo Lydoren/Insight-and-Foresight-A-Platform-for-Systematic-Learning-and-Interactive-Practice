@@ -34,7 +34,31 @@ export const schedulingScenarios = [
       { id: 'B', arrival: 0, bursts: [8] },
     ],
   },
+  {
+    id: 'boundary',
+    label: '到达与时间片同时发生',
+    description: '使用 2 ms 时间片，在 2 ms 对照新到达任务和刚被抢占的任务如何入队。',
+    tasks: [
+      { id: 'A', arrival: 0, bursts: [5] },
+      { id: 'B', arrival: 2, bursts: [1] },
+      { id: 'C', arrival: 2, bursts: [1] },
+    ],
+  },
 ];
+
+export function schedulingFrameAtTime(report, time) {
+  const index = report.frames.findLastIndex(frame => frame.time <= time);
+  return report.frames[Math.max(0, index)];
+}
+
+export function nextSchedulingDispatch(report, step) {
+  for (let index = step + 1; index < report.frames.length; index++) {
+    const frame = report.frames[index];
+    const dispatch = frame.events.find(event => event.kind === 'run');
+    if (dispatch) return { step: index, frame, task: dispatch.task };
+  }
+  return null;
+}
 
 function workloadError(tasks) {
   if (!Array.isArray(tasks) || tasks.length < 1 || tasks.length > MAX_TASKS) {

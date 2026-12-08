@@ -7,7 +7,7 @@ node compile.mjs --file case.json
 node --test
 ```
 
-`case.json` 保存下载时的源表达式和变量初值。测试读取 `fixtures/expectations.json`，可以在测试通过后继续修改 `case.json`，也可以用它保存一个诊断案例。
+`case.json` 保存下载时的源表达式和变量初值。测试会运行自带的 `fixtures/expectations.json` 和网页验收区保存的 `fixtures/learner-cases.json`。自写用例要求折叠前、折叠后都符合手写预期，包括 `-0` 或指定的诊断阶段。可以继续修改 `case.json` 单独运行新输入。
 
 ```json
 { "source": "2 + 3 * q", "bindings": "q=4" }

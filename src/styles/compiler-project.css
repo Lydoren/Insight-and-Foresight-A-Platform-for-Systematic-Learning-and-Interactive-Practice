@@ -20,7 +20,7 @@
   background: radial-gradient(ellipse at 78% -22%, #ffe2ac, #fff4e2 51%, #f7ecdc 100%);
 }
 
-.compiler-project-page [hidden] { display: none; }
+.compiler-project-page [hidden] { display: none !important; }
 .compiler-project-page :is(a, button, select, input, textarea, [tabindex]):focus-visible {
   outline: 3px solid #318880;
   outline-offset: 3px;
@@ -485,4 +485,129 @@
 
 @media (prefers-reduced-motion: reduce) {
   .compp-stack li { animation: none; }
+}
+
+/* Project flow: edit, inspect the two variants, then verify authored expectations. */
+.compiler-project-page {
+  --compp-ink:#142e44;--compp-navy:#102c42;--compp-dark:#0b273d;
+  --compp-cyan:#abf2df;--compp-display:NotoSC,system-ui,sans-serif;
+  padding-block:10px 28px;
+}
+.compiler-project-hero {min-height:clamp(118px,12vw,191px);margin-bottom:8px;border-radius:14px;background:#09293e;}
+.compiler-project-hero picture {width:63%;}
+.compiler-project-intro {width:61%;margin-left:clamp(12px,2vw,30px);padding:5px 10px 5px 14px;border-left:4px solid #f4c469;}
+#main .compiler-project-intro h1 {font-size:clamp(2.02rem,3.7vw,3.68rem);font-weight:830;}
+.compiler-project-intro h1 span {white-space:nowrap;}
+#main .compiler-project-intro p {margin:.42rem 0 0;font-size:clamp(.93rem,1.45vw,1.35rem);font-weight:660;}
+.compiler-project-location {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:3px 8px;margin:0 0 8px;}
+.compiler-project-location .studio-project-switch {margin:0;}
+.compiler-project-location .studio-project-switch > summary {min-height:36px;}
+.compiler-project-crumbs {padding:0;min-height:36px;}
+.compiler-project-grid {
+  grid-template-columns:minmax(250px,.74fr) minmax(0,1.26fr);
+  grid-template-areas:"steps steps" "editor output" "suite suite" "checks checks";
+  align-items:stretch;
+  gap:11px 12px;
+}
+.compiler-project-stages {
+  position:static;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;min-height:0;
+  padding:4px;color:#17354a;background:#fff0d6;border-color:#c8af83;border-radius:11px;
+}
+.compiler-project-stages h2 {display:none;}
+.compiler-project-stages button {
+  justify-content:center;gap:5px;min-width:0;min-height:43px;padding:5px;border:0;border-radius:8px;
+  font-size:clamp(1rem,1.66vw,1.3rem);text-align:center;
+}
+.compiler-project-stages button .icon {width:1.1em;}
+.compiler-project-stages button:hover {background:#f4dcad;}
+.compiler-project-stages button[aria-pressed=true] {border-radius:8px;background:#f6c875;}
+.compiler-project-editor form {
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "example" "source" "bindings" "run";align-items:end;gap:8px;
+}
+.compiler-project-example {
+  position:static;grid-area:example;display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);
+  gap:5px;align-items:center;font-weight:660;
+}
+.compiler-project-editor form label:not(.compiler-project-example) {
+  grid-template-columns:minmax(100px,1fr) minmax(0,2fr);align-items:center;
+}
+.compiler-project-editor textarea {min-height:44px;font-size:clamp(1rem,1.4vw,1.22rem);}
+.compiler-project-editor .compiler-project-run {min-height:44px!important;}
+.compiler-project-output {
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "visual" "reading";
+  gap:8px;color:#fff6e9;background:#0b2c42;border-color:#214d63;
+}
+#main .compiler-project-output h2 {color:#fff7e9;}
+#main .compiler-project-output :is(.compp-view-note,.compp-empty) {color:#fff6e8;}
+.compp-console {border-color:#83a7b6;background:#0a253a;}
+.compp-console h3 {background:#173d54;border-bottom-color:#83a7b6;color:#fff6e8;}
+.compp-console h3 span {color:#b9f0e0;}
+.compp-comparison {gap:8px;}
+.compp-console ol button {font-size:clamp(.96rem,1.45vw,1.16rem);}
+.compiler-project-reading {
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 13px;
+  padding:5px;border:0;border-radius:8px;background:#c4eddf;color:#163c39;
+}
+.compiler-project-reading div {display:flex;align-items:center;gap:5px;margin:0;padding:0;border:0;}
+.compiler-project-reading dt {margin:0;font-size:clamp(.9rem,1.15vw,1.08rem);}
+.compiler-project-reading dd {font-size:clamp(1.28rem,2.05vw,1.68rem);max-width:12ch;}
+.compp-result dd {min-width:2.3em;padding:2px 6px;background:#abdfd1;border-color:#85c8b8;color:#143d3e;}
+.compp-count .icon {color:#2a5c57;}
+.compiler-project-output .compp-frames > span {color:#fff6e8;}
+.compiler-project-output .compp-frames progress {accent-color:#b7eedc;}
+.compiler-project-suite {grid-area:suite;}
+.compiler-project-suite > header {display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;}
+.compiler-project-suite > header h2 {margin-right:auto;}
+.compiler-project-suite form {display:flex;align-items:end;gap:6px 9px;flex-wrap:wrap;margin:9px 0 5px;}
+.compiler-project-suite form label {display:grid;gap:3px;flex:1 1 135px;font-weight:710;min-width:0;}
+.compiler-project-suite form :is(input,select) {
+  width:100%;min-width:0;min-height:42px;padding:5px 8px;border:1px solid #bc9f75;border-radius:7px;background:#fffdf6;color:#15364a;font:inherit;
+}
+#main .compp-suite-note {margin:5px 0 7px;color:#304b5d;}
+.compiler-project-suite [data-compp-suite-status] {font-weight:700;color:#254b50;}
+.compp-suite-table {width:100%;border-collapse:collapse;text-align:left;font-size:.96rem;margin-top:6px;}
+.compp-suite-table :is(th,td) {padding:6px 9px;border:1px solid #d9bc94;overflow-wrap:anywhere;}
+.compp-suite-table thead {background:#f5e5ca;}
+#main .compp-suite-table thead th {background:#f5e5ca;}
+#main .compp-suite-table tbody th {background:#fff5e5;}
+.compp-suite-table tbody th {width:32%;font-weight:650;}
+#main .compp-suite-table p {margin:4px 0;}
+.compp-case-actions {display:flex;gap:4px;}
+.compp-case-actions button {
+  min-height:33px;padding:3px 7px;border-radius:6px;border:1px solid #c7ac86;background:#fcf1dd;color:#214051;font:inherit;font-weight:690;
+}
+.compp-suite-table [data-compp-case-state] {display:inline-flex;padding:2px 7px;border-radius:7px;background:#efe2ce;color:#4d422f;font-weight:730;white-space:nowrap;}
+.compp-suite-table [data-compp-case-state=passed] {background:#d1eddf;color:#1a513b;}
+.compp-suite-table [data-compp-case-state=failed] {background:#ffe2cc;color:#74351b;}
+
+@media(max-width:840px) {
+  .compiler-project-grid {grid-template-columns:minmax(0,1fr);grid-template-areas:"steps" "editor" "output" "suite" "checks";}
+}
+@media(max-width:680px) {
+  .compiler-project-hero {min-height:124px;}
+  .compiler-project-hero picture {width:67%;mask-image:linear-gradient(90deg,transparent,#000 26%);}
+  .compiler-project-hero img {object-fit:cover;object-position:48% center;}
+  .compiler-project-intro {width:53%;margin-left:11px;padding-left:6px;}
+  #main .compiler-project-intro h1 {font-size:clamp(1.49rem,6vw,2.34rem);}
+  #main .compiler-project-intro p {display:none;}
+  .compiler-project-stages button {font-size:.92rem;gap:3px;}
+  .compiler-project-editor form {
+    grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
+    grid-template-areas:"title title" "example example" "source bindings" "run run";
+  }
+  .compiler-project-editor form label:not(.compiler-project-example) {grid-template-columns:minmax(0,1fr);}
+  .compiler-project-example {grid-template-columns:auto minmax(0,1fr);}
+  .compp-console h3 {font-size:.9rem;padding:6px 4px;overflow-wrap:anywhere;}
+  .compp-console ol button {padding:3px;min-height:31px;}
+  .compiler-project-output .compp-comparison {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .compiler-project-suite > header :is(button,a) {padding-inline:8px;}
+  .compp-suite-table,.compp-suite-table tbody {display:block;}
+  .compp-suite-table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+  .compp-suite-table tr {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;border:1px solid #d9bc94;border-radius:8px;
+    margin-bottom:6px;padding:5px;background:#fffaf0;
+  }
+  .compp-suite-table tbody :is(th,td) {width:auto;border:0;padding:3px 5px;}
+  .compp-suite-table :is(th,td[colspan]) {grid-column:1/-1;}
+  .compp-suite-table td[data-label]::before {content:attr(data-label);display:block;font-weight:700;}
 }

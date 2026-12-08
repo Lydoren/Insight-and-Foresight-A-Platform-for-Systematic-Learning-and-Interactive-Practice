@@ -67,6 +67,11 @@ export function schedulingCodingHref(parameters, step) {
   return config ? codeRoute + configToken(config) : null;
 }
 
+export function schedulingReplayHref(parameters, step) {
+  const config = schedulingConfig(parameters ?? {},step);
+  return config ? replayRoute + configToken(config) : null;
+}
+
 export function schedulingCodingCase(token) {
   const config = decodeSchedulingConfig(token);
   if (!config) return null;

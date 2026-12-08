@@ -1,3 +1,4 @@
+import { registerExperimentReading } from './experiment-evidence.js';
 /** Browser-only experiments. No user-supplied Python or JavaScript is evaluated. */
 import {labScene} from './scenes.js';
 const GREEN = '#356953';
@@ -308,7 +309,8 @@ export function mountSimulation(host, type, { onSave } = {}) {
   } else {
     root.innerHTML = '<p>该实验暂未提供。请选择函数、导数、向量、矩阵、二分查找或排序实验。</p>';
   }
-  return () => { disposed = true; stop(); listeners.forEach(([event, fn]) => root.removeEventListener(event, fn)); root.remove(); };
+  const releaseReading = registerExperimentReading(host, () => snapshot);
+  return () => { disposed = true; releaseReading(); stop(); listeners.forEach(([event, fn]) => root.removeEventListener(event, fn)); root.remove(); };
 }
 
 /** Small self-contained SVG for course cards; it does not mount any listeners. */

@@ -283,17 +283,18 @@ export const computerModules = [
     support:[support('cs-db-internals','cs-db-internals-read-snapshots','同一批数据要按可复查的提交版本读取，再保存输入和转换规则。','transactionReplay')],
   },
   {
-    id:'ai', title:'人工智能与机器学习', category:'进阶方向', goal:'用搜索、规则或学习模型求解问题，逐步核对结论的依据。',
+    id:'ai', title:'人工智能与机器学习', category:'进阶方向', goal:'用搜索、规则或学习模型求解问题，复查上线前的预测与上线后的误差。',
     prerequisites:['algorithms','data-engineering'],
     courseIds:['cs-ai-foundations','cs-knowledge-reasoning','data-inference','data-statistical-models','data-regression',
       'data-logistic','data-classification','data-model-training','data-dimension','data-neural','data-evaluation',
-      'data-validation','data-clustering','data-model-explanation'],
+      'data-validation','data-clustering','data-prediction-intervals','data-model-explanation','data-model-monitoring'],
     start:start('cs-ai-foundations','cs-ai-foundations-state-space'), labId:'ruleInference', projectId:null, bridges:[],
     support:[
       support('math-proof','math-proof-implications','用蕴含与反例核对规则的方向。'),
       support('math-probability','probability-conditional','比较预测概率和分组表现时，先区分两种条件事件。'),
       support('data-bayesian-inference','data-bayesian-inference-hypotheses-and-odds','用贝叶斯更新说明证据的强弱，再比较概率判断和规则判定。'),
       support('data-missing-inference','data-missing-inference-missingness-audit','先比较缺失记录的来源，再判断独立验证是否真的覆盖上线对象。'),
+      support('data-model-monitoring','data-model-monitoring-visible-labels','固定第几步，查看已到标签、待到标签和当前可解释的误差。','residualMonitor'),
     ],
   },
   {

@@ -89,5 +89,6 @@
   "src/styles/observatory.css",
   "src/styles/usability-lab.css",
   "src/styles/prerequisite-network.css",
-  "src/styles/graph-atlas.css"
+  "src/styles/graph-atlas.css",
+  "src/styles/lab-workspace.css"
 ]

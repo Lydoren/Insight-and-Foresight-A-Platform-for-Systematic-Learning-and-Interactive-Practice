@@ -781,6 +781,33 @@ export const computerLearningPaths = [
     ],
   },
   {
+    id: 'monitor-live-model', title: '复验上线模型的误差与覆盖',
+    outcome: '交付一份可按时间重放的监测记录，依据真实标签、分组误差、覆盖和样本量判断何时继续观察或暂停推广。',
+    steps: [
+      checkpoint('foundations', '按日期保存原始预测、实际值和输出，核对文件名与 UTF-8 编码。', ['检查日志文件与编码', '#/learn/cs-computer-use/cs-computer-use-editor']),
+      checkpoint('programming', '分别表示已到、待到和未发生的记录，为空列表与截止边界准备测试。', ['练习记录输入与空值校验', '#/code/valid-study-records']),
+      checkpoint('data', '通过稳定记录标识保存预测时刻、标签写入时刻、渠道和模型版本。', ['确定记录字段', '#/learn/cs-data/data-structures']),
+      checkpoint('discrete', '把未发生、已到、待到分成互斥集合，复算它们的总数。', ['用集合检查不重不漏', '#/learn/math-discrete/logic-sets']),
+      checkpoint('algorithms', '让统计结果与记录读取顺序无关，复查相同时刻和空组的边界。', ['从穷举建立小样本参照', '#/learn/cs-algorithm-design/cs-algorithm-design-enumeration-baseline']),
+      checkpoint('linear-algebra', '用残差向量表示预测与真实值的差，再比较不同组的误差汇总。', ['观察正交拟合中的残差', '#/learn/math-spectral/math-spectral-orthogonal-fit']),
+      checkpoint('calculus', '用误差随时间的轨迹分开观察突变与逐步漂移，记录标签到达改变分母的时刻。', ['从连续变化读瞬时变化率', '#/learn/math-calculus/derivative']),
+      checkpoint('probability', '在两个渠道分别报告标签已到数与比例，给出小样本时的复验条件。', ['核对分组条件下的比例', '#/learn/math-probability/probability-conditional']),
+      checkpoint('data-engineering', '冻结预测日志和输入版本，以同份记录重放两个时间截面。', ['记录可复现的输入版本', '#/learn/data-pipeline/data-pipeline-reproducible-release']),
+      {
+        id: 'ai', title: '从标签窗口走到发布复验',
+        deliverable: '记录已发出、已到、待到与每组误差和。比较同批现用和候选，保留独立区间测试与退化后的复查动作。',
+        action: ['回放延迟标签与窗口报警', '#/experiments/residualMonitor/from/n-data-model-monitoring-visible-labels'],
+        resources: [
+          ['练习工单日志时点回放', '#/code/delayed-label-monitor'],
+          ['理解最少标签数与误差阈值', '#/learn/data-model-monitoring/data-model-monitoring-slice-evidence'],
+          ['对照区间覆盖与宽度', '#/experiments/intervalCoverage/from/n-data-prediction-intervals-finite-calibration'],
+          ['写出影子复验与回退条件', '#/learn/data-model-monitoring/data-model-monitoring-shadow-and-fallback'],
+        ],
+        checks: ['第 10 分钟网页分母为 2、误差和为 8，等于阈值继续观察。邮件只有 1 条已到，分母不足以应用阈值。', '使用同一组工单比较两版，复算总体平均差 −1/3 与邮件组 +3。分组边界触发后保留版本、输入与复验条件。'],
+      },
+    ],
+  },
+  {
     id: 'numerical-calibration', title: '做一次数值标定与误差验收',
     outcome: '交付标定矩阵、待测点误差和二维优化轨迹，让同伴复算参数、回溯步长和验收结论。',
     steps: [
@@ -891,7 +918,7 @@ const area = (code, label, moduleIds, level, detail) => ({ code, label, moduleId
 export const computerKnowledgeAreas = [
   area('AL', '算法基础', ['algorithms','theory'], '主干课程', '从代价、动态容器的摊还分析和树图到带权搜索、可计算性与归约。'),
   area('AR', '体系结构与组成', ['hardware','systems'], '主干课程', '覆盖位表示、组合逻辑、处理器、寄存器与内存层次。'),
-  area('AI', '人工智能', ['ai'], '主干课程', '覆盖状态搜索、事实与规则表示、推理证据、监督学习、神经网络和模型验证。'),
+  area('AI', '人工智能', ['ai'], '主干课程', '覆盖状态搜索、规则推理、监督学习、神经网络、预测区间和上线后的分组监测。'),
   area('DM', '数据管理', ['data','data-engineering'], '主干课程', '覆盖结构化数据、SQL 筛选与汇总、查询计划、事务隔离与可重复管道。'),
   area('FPL', '编程语言基础', ['programming','theory'], '主干课程', '覆盖语法、求值、类型和从源码到执行。'),
   area('GIT', '图形与交互技术', ['graphics'], '方向课程', '覆盖坐标、投影、光栅化、数字图像处理与覆盖质量和性能评估。'),

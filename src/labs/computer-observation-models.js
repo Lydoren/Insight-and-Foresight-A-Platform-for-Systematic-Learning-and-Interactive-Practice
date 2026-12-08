@@ -65,9 +65,9 @@ export const addressWorkloads={
 };
 
 export const cacheAddressDefinition = {
-  subject:'cs', label:'地址如何找到缓存',
+  subject:'cs', label:'缓存地址分解',
   courseId:'cs-memory', chapterId:'cs-memory-4', instrument:true,
-  intro:'拆开读地址的标签、行索引和偏移，逐步观察缓存命中和替换。',
+  intro:'拆开地址，找出缓存命中和冲突的原因。',
   fields:[['linePower','行内偏移位数',1,3,1,2,'位']],
   select:['workload','访问顺序',[['sequential','读取相邻地址'],['reuse','重复访问 4 和 5'],['stride','交替读取 0 和 16']],'sequential'],
   presets:[['四字节行冲突',{linePower:2,workload:'stride'}],['八字节行对照',{linePower:3,workload:'stride'}]],

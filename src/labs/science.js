@@ -1,3 +1,4 @@
+import { registerExperimentReading } from './experiment-evidence.js';
 import { motion, pendulum, circuit, regression, sampling } from './science-models.js';
 import {labScene} from './scenes.js';
 import { parseCSV, numericSummary } from '../tools/data-analysis.js';
@@ -233,7 +234,11 @@ export function mountScience(host, type, { onSave } = {}) {
     }
   });
   update();
-  return () => { disposed = true; stop(); listeners.forEach(([name, callback]) => root.removeEventListener(name, callback)); root.remove(); };
+  const releaseReading = registerExperimentReading(host, () => {
+    if (dirty || !snapshot) return null;
+    return applied ? { ...snapshot, parameters: { ...snapshot.parameters, samples: applied } } : snapshot;
+  });
+  return () => { disposed = true; releaseReading(); stop(); listeners.forEach(([name, callback]) => root.removeEventListener(name, callback)); root.remove(); };
 }
 
 export function scienceMiniSVG(type) {

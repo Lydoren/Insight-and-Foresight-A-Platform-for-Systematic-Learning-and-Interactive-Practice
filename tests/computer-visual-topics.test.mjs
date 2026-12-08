@@ -6,7 +6,7 @@ import {
 } from '../src/content/computer-visual-data.js';
 
 const spatial = ['affine2D','spatial-computing','vector','matrix','nearClipping','triangleRaster','depthBuffer','diffuseLighting','imageConvolution'];
-const research = ['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','pca','trainingImputer','bootstrap','confidence','priorShift','usability-lab'];
+const research = ['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','groupedValidation','residualMonitor','intervalCoverage','pca','trainingImputer','bootstrap','confidence','priorShift','usability-lab'];
 const ids = entries => entries.map(({id})=>id);
 
 test('空间与科研专题按学习动作组织，保留每个实验原有分类和锚点', () => {
@@ -66,6 +66,7 @@ test('实验代码链接指向实际题目，筛选与专题、搜索可共同�
     ['replicaRead','#/code/replica-read-replay'],
     ['depthBuffer','#/code/depth-buffer-replay'],
     ['groupedValidation','#/code/group-split-audit'],
+    ['residualMonitor','#/code/delayed-label-monitor'],
     ['pca','#/code/sensor-pca-reconstruction'],['usability-lab','#/code/paired-timing'],
   ]);
   assert.deepEqual(matching('spatial','Z-buffer'),[['depthBuffer','#/code/depth-buffer-replay']]);

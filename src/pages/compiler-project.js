@@ -6,8 +6,18 @@ import {
   compilerProjectHref, compilerProjectLimits, compilerReplayHref, decodeCompilerProjectState,
 } from '../tools/compiler-project-state.js';
 import { analyzeExpression, expressionCompilerCases } from '../tools/expression-compiler.js';
+import {
+  checkedCompilerExpectation, checkedCompilerSuite, compareCompilerCase, compilerCaseLimit,
+  compilerCaseNameLimit, compilerResultTextLimit,
+} from '../../assets/expression-cli/case-input.mjs';
 
-const defaultCase = { ...expressionCompilerCases.find(example => example.id === 'constant'), folded: true };
+const defaultCase = { id:'project-folding',label:'变量乘常量组',source:'x * (2 + 3)',bindings:'x=4',folded:true };
+const projectCases = [defaultCase,...expressionCompilerCases];
+const exampleChecks = [
+  {name:'负号优先级',input:{source:'-(2 + 3) * 4',bindings:''},expect:{kind:'number',value:'-20'}},
+  {name:'除零应报错',input:{source:'4 / (2 - 2)',bindings:''},expect:{kind:'diagnostic',value:'runtime'}},
+];
+const suiteKey = 'shiji-compiler-project-suite-v1';
 const lessonHref = '#/learn/cs-compilers/cs-compilers-6';
 const stages = [
   ['tokens', '源码分词', '分词', 'file'],
@@ -31,28 +41,22 @@ function instructionText({ op, arg }) {
 export function compilerProjectPage(token) {
   const restored = decodeCompilerProjectState(token);
   const initial = restored || defaultCase;
-  const selected = expressionCompilerCases.find(item => item.source === initial.source && item.bindings === initial.bindings);
+  const selected = projectCases.find(item => item.source === initial.source && item.bindings === initial.bindings);
   return `<div class="page compiler-project-page" data-computer-studio="project" data-studio-track="compiler" data-compiler-project
       data-compp-restored-folded="${initial.folded}">
+    <div class="compiler-project-location"><nav class="compiler-project-crumbs" aria-label="当前位置">
+      ${link('#/computer-studio/project', icon('home') + ' 项目开发')}${icon('arrow')}
+      ${link(lessonHref, '编译原理')}
+    </nav>${projectIndex('compiler')}</div>
     <header class="compiler-project-hero">
-      <picture><source media="(max-width: 680px)" srcset="assets/compiler-project-shiji-mobile.webp">
-        <img src="assets/compiler-project-shiji.webp" width="856" height="294" alt="" fetchpriority="high">
+      <picture><source media="(max-width: 680px)" srcset="assets/compiler-acceptance-shiji-mobile.jpg" width="648" height="274">
+        <img src="assets/compiler-acceptance-shiji.jpg" width="757" height="192" alt="" fetchpriority="high">
       </picture>
       <div class="compiler-project-intro">
         <h1><span>表达式</span><span>编译器实作</span></h1>
-        <p>从一行表达式走到一份可交付的程序。</p>
-        <div class="compiler-project-actions">
-          <button type="button" class="compp-primary" data-compp-download>${icon('download')} 下载项目 ZIP</button>
-          ${link(lessonHref, '回到编译原理', 'compp-hero-link')}
-        </div>
+        <p>一行表达式，走完分词、语法树和栈执行。</p>
       </div>
     </header>
-    <nav class="compiler-project-crumbs" aria-label="当前位置">
-      ${link('#/computer-studio/project', icon('home') + ' 项目开发')}${icon('arrow')}
-      <span aria-current="page">表达式编译器实作</span>
-      ${link(lessonHref, '编译原理', 'compp-mobile-lesson')}
-    </nav>
-    ${projectIndex('compiler')}
     <div class="compiler-project-grid">
       <nav class="compiler-project-stages" aria-label="编译步骤">
         <h2>编译步骤</h2>
@@ -66,7 +70,7 @@ export function compilerProjectPage(token) {
           <label class="compiler-project-example" for="compp-example"><span>示例</span>
             <select id="compp-example" data-compp-example aria-label="示例表达式">
               <option value="">自定义表达式</option>
-              ${expressionCompilerCases.map(item => `<option value="${item.id}"${item === selected ? ' selected' : ''}>${esc(item.label)}</option>`).join('')}
+              ${projectCases.map(item => `<option value="${item.id}"${item === selected ? ' selected' : ''}>${esc(item.label)}</option>`).join('')}
             </select>
           </label>
           <label class="compiler-project-source" for="compp-source"><span>源代码</span>
@@ -94,6 +98,26 @@ ${esc(initial.bindings)}</textarea>
           <div class="compp-count"><dt>指令条数</dt><dd><span data-compp-raw-count></span>${icon('arrow')}<span data-compp-folded-count></span></dd></div>
         </dl>
       </section>
+      <section class="compp-card compiler-project-suite" aria-labelledby="compp-suite-title">
+        <header><h2 id="compp-suite-title" tabindex="-1">${icon('notes')} 用例验收</h2>
+          <button type="button" class="compp-primary" data-compp-suite-run>${icon('play')} 运行全部用例</button>
+          <button type="button" class="compp-secondary" data-compp-download>${icon('download')} 下载项目 ZIP</button>
+        </header>
+        <form data-compp-suite-form novalidate>
+          <label><span>用例名称</span><input name="name" maxlength="${compilerCaseNameLimit}" placeholder="如：括号优先级" required></label>
+          <label><span>期望</span><select name="expect">
+            <option value="number">数值</option>${Object.entries(phaseNames).map(([id,title])=>`<option value="${id}">${title}</option>`).join('')}
+          </select></label>
+          <label data-compp-suite-number><span>期望数值</span><input name="number" inputmode="decimal" maxlength="${compilerResultTextLimit}" placeholder="如：20"></label>
+          <button type="submit" class="compp-primary" data-compp-suite-save>添加用例</button>
+          <button type="button" class="compp-secondary" data-compp-suite-cancel hidden>取消编辑</button>
+        </form>
+        <p class="compp-suite-note">用例读取当前编辑框的表达式和变量绑定。请先手算期望，再比较两版指令。</p>
+        <p class="compp-status" role="status" data-compp-suite-status></p>
+        <table class="compp-suite-table"><thead><tr><th scope="col">用例</th><th scope="col">期望</th>
+          <th scope="col">原始指令</th><th scope="col">折叠后</th><th scope="col">状态</th></tr></thead>
+          <tbody data-compp-suite-cases></tbody></table>
+      </section>
       <section class="compp-card compiler-project-acceptance" aria-labelledby="compp-delivery-title">
         <div class="compp-check-header">
           <h2 id="compp-delivery-title">${icon('check')} 交付验收</h2>
@@ -112,12 +136,10 @@ ${esc(initial.bindings)}</textarea>
         </nav>
         <details open class="compp-local-run">
           <summary>在本机运行并扩展</summary>
-          <p>解压项目，在该目录用 Node.js 运行。<code>case.json</code> 保存这次的源码和变量绑定。</p>
+          <p>解压项目，在该目录用 Node.js 运行。<code>case.json</code> 保存当前表达式，<code>fixtures/learner-cases.json</code> 保存你上方编写的用例。</p>
           <pre><code>node compile.mjs --file case.json
 node --test</code></pre>
-          <p>先在 <code>fixtures/expectations.json</code> 加一组带一元负号的优先级用例。再修改 <code>case.json</code>，记录两版指令的条数与计算结果。</p>
-          <button type="button" class="compp-secondary" data-compp-download>${icon('download')} 下载项目 ZIP</button>
-          <p class="compp-status" data-compp-download-status role="status"></p>
+          <p>先让自写用例在本机通过，再按 README 修改运算规则并添加一条能检出回归的用例。</p>
         </details>
       </section>
     </div>
@@ -213,6 +235,23 @@ function actionHref(anchor, href) {
   anchor.setAttribute('aria-disabled', String(!href));
 }
 
+function storedSuite() {
+  try {
+    const raw=globalThis.localStorage.getItem(suiteKey);
+    return raw===null ? [...exampleChecks] : checkedCompilerSuite(JSON.parse(raw));
+  } catch {return [...exampleChecks];}
+}
+
+function keepCompilerSuite(cases) {
+  try {globalThis.localStorage.setItem(suiteKey,JSON.stringify(cases));return true;} catch {return false;}
+}
+
+function outcomeText(result) {
+  if(!result)return '—';
+  if(result.kind==='number')return result.value;
+  return phaseNames[result.value] ?? '未取得结果';
+}
+
 export function mountCompilerProject(root, { signal } = {}) {
   const find = name => root.querySelector('[data-compp-' + name + ']');
   const source = find('source');
@@ -225,9 +264,87 @@ export function mountCompilerProject(root, { signal } = {}) {
   const downloadButtons = Array.from(root.querySelectorAll('[data-compp-download]'));
   const share = find('share');
   const variant = find('variant');
+  const suiteForm=find('suite-form');
+  const suiteStatus=find('suite-status');
+  const suiteRun=find('suite-run');
+  const suiteSave=find('suite-save');
+  const suiteCancel=find('suite-cancel');
+  const name=suiteForm.elements.namedItem('name');
+  const expect=suiteForm.elements.namedItem('expect');
+  const number=suiteForm.elements.namedItem('number');
+  let cases=storedSuite(), outcomes=[], editing=null;
   let folded = root.dataset.comppRestoredFolded === 'true';
   let stage = 'instructions', cursor = 0, diagnostic, model, current, downloading = false, dirty = false;
   const inputState = () => ({ source: source.value, bindings: bindings.value, folded });
+
+  function renderSuiteFields() {
+    find('suite-number').hidden=expect.value!=='number';
+    suiteSave.textContent=editing===null?'添加用例':'更新用例';
+    suiteSave.disabled=editing===null && cases.length>=compilerCaseLimit;
+    suiteCancel.hidden=editing===null;
+  }
+
+  function renderSuite() {
+    suiteRun.disabled=!cases.length;
+    find('suite-cases').innerHTML=cases.map((entry,index)=>{
+      const outcome=outcomes[index];
+      const state=outcome ? outcome.passed?'passed':'failed' : 'waiting';
+      const result=outcome ? outcome.passed?'通过':'待修改' : '待运行';
+      return '<tr><th scope="row"><strong>'+esc(entry.name)+'</strong>'
+        +'<p><code>'+esc(entry.input.source || '（空表达式）')+'</code>'
+        +(entry.input.bindings?' · <code>'+esc(entry.input.bindings)+'</code>':'')+'</p>'
+        +'<div class="compp-case-actions"><button type="button" data-compp-case-load="'+index+'" aria-label="编辑 '+esc(entry.name)+'">编辑</button>'
+        +'<button type="button" data-compp-case-delete="'+index+'" aria-label="删除 '+esc(entry.name)+'">删除</button></div></th>'
+        +'<td data-label="期望">'+esc(outcomeText(entry.expect))+'</td><td data-label="原始指令">'+esc(outcomeText(outcome?.raw))
+        +'</td><td data-label="折叠后">'+esc(outcomeText(outcome?.folded))+'</td><td data-label="状态"><span data-compp-case-state="'
+        +state+'">'+result+'</span></td></tr>';
+    }).join('') || '<tr><td colspan="5">填写期望后添加第一条用例。</td></tr>';
+    renderSuiteFields();
+  }
+
+  function resetSuiteEditor() {
+    editing=null;
+    suiteForm.reset();
+    renderSuiteFields();
+  }
+
+  function savedSuite(verb) {
+    outcomes=[];
+    const saved=keepCompilerSuite(cases);
+    resetSuiteEditor();
+    renderSuite();
+    suiteStatus.textContent=verb+'，已保存 '+cases.length+' / '+compilerCaseLimit+' 条。'
+      +(saved?'':' 当前浏览器无法保存，仍可下载本次用例。');
+  }
+
+  function saveSuiteCase() {
+    try {
+      const value=expect.value==='number'?{kind:'number',value:number.value}:{kind:'diagnostic',value:expect.value};
+      const item=checkedCompilerExpectation({name:name.value,input:inputState(),expect:value});
+      const next=[...cases];
+      if(editing===null)next.push(item);
+      else next[editing]=item;
+      cases=checkedCompilerSuite(next);
+      savedSuite(editing===null?'已添加用例':'已更新用例');
+      name.focus({preventScroll:true});
+    } catch (cause) {suiteStatus.textContent=cause.message;}
+  }
+
+  function editSuiteCase(index) {
+    const entry=cases[index];
+    if(!entry)return;
+    editing=index;
+    source.value=entry.input.source;
+    bindings.value=entry.input.bindings;
+    name.value=entry.name;
+    expect.value=entry.expect.kind==='number'?'number':entry.expect.value;
+    number.value=entry.expect.kind==='number'?entry.expect.value:'';
+    changeInput();
+    compile();
+    editStatus.textContent='正在编辑用例「'+entry.name+'」，修改后在验收区更新。';
+    renderSuiteFields();
+    source.focus();
+  }
 
   function renderActions() {
     actionHref(find('lab'), dirty ? null : compilerReplayHref(current));
@@ -272,7 +389,7 @@ export function mountCompilerProject(root, { signal } = {}) {
     dirty = source.value !== current.source || bindings.value !== current.bindings;
     editStatus.textContent = dirty ? '输入已更改，重新编译后更新读数与链接。' : '';
     error.hidden = dirty || !diagnostic;
-    const selected = expressionCompilerCases.find(item => item.source === source.value && item.bindings === bindings.value);
+    const selected = projectCases.find(item => item.source === source.value && item.bindings === bindings.value);
     example.value = selected?.id ?? '';
     renderActions();
   }
@@ -282,6 +399,7 @@ export function mountCompilerProject(root, { signal } = {}) {
     if (event.target === source || event.target === bindings) changeInput();
   });
   on('change', event => {
+    if (event.target===expect) {renderSuiteFields();return;}
     if (event.target === variant) {
       folded = variant.value === 'folded';
       if (!dirty) {
@@ -291,7 +409,7 @@ export function mountCompilerProject(root, { signal } = {}) {
       return;
     }
     if (event.target !== example) return;
-    const selected = expressionCompilerCases.find(item => item.id === example.value);
+    const selected = projectCases.find(item => item.id === example.value);
     if (!selected) { source.focus(); return; }
     source.value = selected.source;
     bindings.value = selected.bindings;
@@ -299,6 +417,11 @@ export function mountCompilerProject(root, { signal } = {}) {
     compile();
   });
   on('submit', event => {
+    if (event.target===suiteForm) {
+      event.preventDefault();
+      saveSuiteCase();
+      return;
+    }
     if (event.target !== find('form')) return;
     event.preventDefault();
     editStatus.textContent = '';
@@ -307,7 +430,24 @@ export function mountCompilerProject(root, { signal } = {}) {
   on('click', async event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
-    if (button.dataset.comppStage) {
+    if (button===suiteRun) {
+      outcomes=cases.map(entry=>compareCompilerCase(entry,analyzeExpression));
+      renderSuite();
+      suiteStatus.textContent=outcomes.filter(item=>item.passed).length+' / '+cases.length+' 条用例通过';
+    } else if(button===suiteCancel) {
+      resetSuiteEditor();
+      suiteStatus.textContent='已退出用例编辑。';
+      name.focus();
+    } else if(button.hasAttribute('data-compp-case-load')) {
+      editSuiteCase(Number(button.dataset.comppCaseLoad));
+    } else if(button.hasAttribute('data-compp-case-delete')) {
+      const index=Number(button.dataset.comppCaseDelete);
+      if(cases[index]) {
+        cases=cases.filter((_,position)=>position!==index);
+        savedSuite('已删除用例');
+        name.focus({preventScroll:true});
+      }
+    } else if (button.dataset.comppStage) {
       stage = button.dataset.comppStage;
       renderVisual();
     } else if (button.dataset.comppMove) {
@@ -324,10 +464,10 @@ export function mountCompilerProject(root, { signal } = {}) {
     } else if (button.hasAttribute('data-compp-download') && !downloading && !dirty) {
       downloading = true;
       renderActions();
-      const status = button.closest('.compiler-project-hero') ? editStatus : find('download-status');
+      const status = suiteStatus;
       status.textContent = '正在准备项目文件…';
       try {
-        if (!await downloadCompilerProject(current)) throw new Error('Archive not downloaded');
+        if (!await downloadCompilerProject(current,cases)) throw new Error('Archive not downloaded');
         status.textContent = '已生成项目 ZIP，解压后可运行随附测试。';
       } catch {
         status.textContent = '项目下载失败，请重试。';
@@ -338,4 +478,5 @@ export function mountCompilerProject(root, { signal } = {}) {
     }
   });
   compile();
+  renderSuite();
 }

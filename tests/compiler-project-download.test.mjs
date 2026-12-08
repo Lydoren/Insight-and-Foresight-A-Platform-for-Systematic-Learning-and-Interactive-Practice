@@ -9,7 +9,7 @@ import { createCompilerProjectArchive } from '../src/tools/compiler-project-down
 
 const files = [
   'README.md', 'compile.mjs', 'case-input.mjs', 'expression-compiler.mjs',
-  'fixtures/expectations.json', 'test/compiler.test.mjs', 'case.json',
+  'fixtures/expectations.json', 'test/compiler.test.mjs', 'case.json', 'fixtures/learner-cases.json',
 ];
 const fileFetch = async url => new Response(await readFile(url));
 
@@ -101,14 +101,20 @@ test('archive fetches a fixed whitelist and preserves exact compiler bytes and c
   assert.deepEqual([...entries.keys()], files);
   assert.deepEqual(entries.get('expression-compiler.mjs'), await readFile(new URL('../src/tools/expression-compiler.js', import.meta.url)));
   assert.deepEqual(JSON.parse(entries.get('case.json')), { source: sample.source, bindings: sample.bindings });
+  assert.deepEqual(JSON.parse(entries.get('fixtures/learner-cases.json')),[]);
   const again = await createCompilerProjectArchive(sample, { fetch: fileFetch });
   assert.deepEqual(Buffer.from(await again.arrayBuffer()), data);
 });
 
 test('an extracted package compiles downloaded input and its own tests use independent fixtures', async t => {
   const input = { source: '2 + 🌟', bindings: '' };
-  const archive = await createCompilerProjectArchive(input, { fetch: fileFetch });
+  const customCases=[
+    {name:'自写负零',input:{source:'-x',bindings:'x=0'},expect:{kind:'number',value:'-0'}},
+    {name:'我的除零预期',input:{source:'x / 0',bindings:'x=4'},expect:{kind:'diagnostic',value:'runtime'}},
+  ];
+  const archive = await createCompilerProjectArchive(input, { fetch: fileFetch, checks:customCases });
   const entries = readStoredZip(Buffer.from(await archive.arrayBuffer()));
+  assert.deepEqual(JSON.parse(entries.get('fixtures/learner-cases.json')),customCases);
   const project = await extractedProject(t, entries);
   const result = node(project, 'compile.mjs', '--file', 'case.json');
   assert.equal(result.status, 1);
@@ -118,6 +124,8 @@ test('an extracted package compiles downloaded input and its own tests use indep
   const packageTests = node(project, '--test');
   assert.equal(packageTests.status, 0, packageTests.stdout);
   assert.match(packageTests.stdout, /UTF-16 中星星占两个单元/u);
+  assert.match(packageTests.stdout, /我的用例 · 自写负零/u);
+  assert.match(packageTests.stdout, /我的用例 · 我的除零预期/u);
 
   await writeFile(join(project, 'case.json'), JSON.stringify({ source: 'price * 3 + 2', bindings: 'price=4.5' }));
   const custom = node(project, 'compile.mjs', '--file', 'case.json');
@@ -128,6 +136,11 @@ test('an extracted package compiles downloaded input and its own tests use indep
   const missing = node(project, 'compile.mjs', '--file', 'missing.json');
   assert.equal(missing.status, 2);
   assert.equal(JSON.parse(missing.stdout).diagnostic.phase, 'read');
+  customCases[0].expect.value='0';
+  await writeFile(join(project,'fixtures/learner-cases.json'),JSON.stringify(customCases));
+  const regression=node(project,'--test');
+  assert.notEqual(regression.status,0);
+  assert.match(regression.stdout,/期望 0；原始 -0，折叠 -0/u);
 });
 
 test('invalid shape and missing package assets fail atomically', async () => {
@@ -137,6 +150,8 @@ test('invalid shape and missing package assets fail atomically', async () => {
     await assert.rejects(createCompilerProjectArchive(input, { fetch: unused }), /source 和 bindings/u);
   }
   assert.equal(fetched, false, 'bad case is rejected before fetching package files');
+  await assert.rejects(createCompilerProjectArchive({source:'2',bindings:''},{checks:[{}],fetch:unused}),/用例名称/u);
+  assert.equal(fetched,false);
   await assert.rejects(
     createCompilerProjectArchive({ source: '2 + 3', bindings: '' }, {
       fetch: url => url.pathname.endsWith('/compile.mjs') ? new Response('', { status: 404 }) : fileFetch(url),

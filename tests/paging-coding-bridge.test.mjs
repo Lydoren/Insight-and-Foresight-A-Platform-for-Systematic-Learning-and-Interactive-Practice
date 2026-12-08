@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { codingExercises } from '../src/content/coding-exercises.js';
 import { computerLearningPaths } from '../src/content/computer-learning-paths.js';
-import { pagingCodingCase, pagingCodingHref, pagingExerciseId, readPagingReplay } from '../src/tools/paging-coding-bridge.js';
+import { pagingCodingCase, pagingCodingHref, pagingExerciseId, pagingReplayHref, readPagingReplay } from '../src/tools/paging-coding-bridge.js';
 import { parseMemoryTrace, simulateVirtualMemory, virtualMemoryScenarios } from '../src/tools/virtual-memory.js';
 
 const codeRoute = '#/code/page-fault-counter/trace/';
@@ -77,6 +77,22 @@ test('回放允许 24 项并拒绝非规范编码与超范围步骤', () => {
   assert.equal(pagingCodingHref({trace,frameCount:4,policy:'LRU'},25),null);
   assert.equal(pagingCodingHref({trace:trace+' R0',frameCount:4,policy:'LRU'},24),null);
   assert.equal(pagingCodingHref({trace:'',frameCount:3,policy:'LRU'},0),null);
+});
+
+test('同一链接记录两组 TLB 条数，代码仍核对同一条 FIFO 缺页记录', () => {
+  const {trace} = virtualMemoryScenarios.find(item => item.id === 'locality');
+  const baseline = {trace, frameCount:3, policy:'LRU'};
+  const parameters = { ...baseline, scenario:'locality', tlbCapacity:1, compareTlbCapacity:4 };
+  const token = '3.lru.6.tlb1c4.locality';
+  assert.equal(pagingReplayHref(parameters, 6), replayRoute + token);
+  assert.equal(pagingCodingHref(parameters, 6), codeRoute + token);
+  assert.deepEqual(readPagingReplay(token), {parameters, step:6});
+  assert.deepEqual(pagingCodingCase(token).expected, pagingCodingCase('3.lru.6.locality').expected);
+  assert.equal(pagingCodingCase(token).replay.href, replayRoute + token);
+  assert.equal(pagingReplayHref({...baseline, tlbCapacity:2, compareTlbCapacity:3}, 6), replayRoute + '3.lru.6.locality');
+  for (const malformed of ['3.lru.6.tlb2c2.locality', '3.lru.6.tlb5c2.locality', '3.lru.6.tlb2c3.locality']) {
+    assert.equal(readPagingReplay(malformed), null);
+  }
 });
 
 test('系统路线的实验系列保留缺页课，硬件路线保留原主操作与嵌入式项目', () => {

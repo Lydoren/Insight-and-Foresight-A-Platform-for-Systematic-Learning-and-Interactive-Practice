@@ -9,6 +9,7 @@ import { computerGraphPage, mountComputerGraph } from './computer-graph.js';
 import { graph } from './knowledge.js';
 import { mountPrerequisiteNetwork, prerequisiteNetworkPage } from './prerequisite-network.js';
 import { isPrerequisiteNetwork } from '../tools/prerequisite-network.js';
+import { atlasShareId } from '../tools/graph-atlas.js';
 
 let activePage;
 
@@ -24,7 +25,7 @@ export async function prepareGraphEntry(segments) {
   if (isPrerequisiteNetwork(segments)) {
     return { section:'map', html:prerequisiteNetworkPage(segments[3]), mount:mountPrerequisiteNetwork };
   }
-  if (!isSupported(segments)) return null;
+  if (!isSupported(segments) && !computerKnowledgeIds.has(atlasShareId(segments))) return null;
   if (segments[1] === 'route') await prepareCourseArt();
   const activeSegments = current();
   if (activeSegments.length !== segments.length
@@ -49,6 +50,7 @@ export async function prepareGraphEntry(segments) {
       }
       const dispose = index ? mountComputerGraph(main.querySelector('[data-cs-graph]')) : mountKnowledgeController(main, {
         render,
+        autoLocate: !restored,
         prepareMode: mode => mode === 'route' ? prepareCourseArt() : null,
         replaceHash(href, state) {
           history.replaceState(state,'',href);

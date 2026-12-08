@@ -1,10 +1,11 @@
 import { courses, current, isSubjectId, nodeBy, view } from '../core/context.js';
 import { capturePage } from '../core/navigation.js';
 import { treePath } from '../tools/knowledge-tree.js';
+import { atlasRelation, atlasShareHref, atlasShareId } from '../tools/graph-atlas.js';
 
 const graphModes = new Set(['network','tree','route','neighborhood','matrix','panorama']);
 const viewKeys = [
-  'graphSearch','graphSubject','graphZoom','graphNode','graphMode','graphAll','graphTreeOpen',
+  'graphSearch','graphSubject','graphCourse','graphRelation','graphZoom','graphNode','graphMode','graphAll','graphTreeOpen',
   'matrixFrom','matrixTo','panoramaCourse','panoramaZoom','computerGraphQuery','computerGraphPage',
   'computerGraphModule','computerGraphSelection','computerGraphFacet',
 ];
@@ -34,8 +35,18 @@ function revealTreePath(node) {
   view.graphTreeOpen = [...new Set([...(view.graphTreeOpen || []), ...treePath(node)])];
 }
 
-export function syncKnowledgeView([, mode, id]) {
+export function syncKnowledgeView(segments) {
+  const [, mode, id] = segments;
   view.graphSearch = '';
+  view.graphCourse = 'all';
+  view.graphRelation = 'all';
+  const shared = atlasShareId(segments);
+  if (shared) {
+    view.graphNode = shared;
+    view.graphMode = 'network';
+    view.graphSubject = 'all';
+    return;
+  }
   if (isGraphMode(mode)) {
     view.graphMode = mode;
     view.graphSubject = isSubjectId(id) ? id : 'all';
@@ -56,10 +67,25 @@ export function focusGraphPanel(root, id) {
   panel?.focus({preventScroll:true});
 }
 
-export function mountKnowledgeController(root, { render, replaceHash, prepareMode }) {
+export function locateAtlasSelection(root, { focus = true } = {}) {
+  const viewport = root.querySelector('[data-atlas-viewport]');
+  const node = viewport?.querySelector('.graph-node[aria-pressed="true"]');
+  if (!node) return;
+  const canvas = viewport.getBoundingClientRect();
+  const target = node.getBoundingClientRect();
+  viewport.scrollTo({
+    left:viewport.scrollLeft + target.left - canvas.left - (viewport.clientWidth - target.width) / 2,
+    top:viewport.scrollTop + target.top - canvas.top - (viewport.clientHeight - target.height) / 2,
+    behavior:'instant',
+  });
+  if (focus) node.focus({preventScroll:true});
+}
+
+export function mountKnowledgeController(root, { render, replaceHash, prepareMode, autoLocate = true }) {
   const controller = new AbortController();
   const options = { signal: controller.signal };
   let modeRequest = 0;
+  let pan = null;
 
   async function changeMode(value, control) {
     const mode = isGraphMode(value) ? value : 'network';
@@ -114,8 +140,11 @@ export function mountKnowledgeController(root, { render, replaceHash, prepareMod
       case 'matrix-cell': view.matrixFrom = from; view.matrixTo = to; break;
       case 'graph-subject':
         view.graphSubject = value;
+        if (value !== 'all' && courses.find(course => course.id === view.graphCourse)?.subject !== value) view.graphCourse = 'all';
         if (value !== 'all') view.graphTreeOpen = [...(view.graphTreeOpen || []), 'subject:'+value];
         break;
+      case 'atlas-locate': locateAtlasSelection(root); return;
+      case 'atlas-share': void shareAtlasSelection(); return;
       case 'graph-detail': focusGraphPanel(root,'kg-node-detail'); return;
       case 'graph-canvas': focusGraphPanel(root,'kg-relationship-canvas'); return;
       case 'graph-node': selectNode(control,value); return;
@@ -135,6 +164,28 @@ export function mountKnowledgeController(root, { render, replaceHash, prepareMod
     render();
   }
 
+  async function shareAtlasSelection() {
+    if (!nodeBy(view.graphNode)) return;
+    const url = new URL(location.href);
+    url.hash = atlasShareHref(view.graphNode);
+    const panel = root.querySelector('[data-atlas-share]');
+    if (!panel) return;
+    const status = panel.querySelector('[role="status"]');
+    const field = panel.querySelector('input');
+    try {
+      await navigator.clipboard.writeText(url.href);
+      if (signalActive()) status.textContent = '已复制当前知识点地址。';
+    } catch {
+      if (!signalActive()) return;
+      field.hidden = false;
+      field.value = url.href;
+      field.focus();
+      field.select();
+      status.textContent = '可通过选中的地址分享当前知识点。';
+    }
+    function signalActive() { return !controller.signal.aborted && panel.isConnected; }
+  }
+
   function refreshSearch(input) {
     const position = input.selectionStart;
     view.graphSearch = input.value.trim();
@@ -145,6 +196,36 @@ export function mountKnowledgeController(root, { render, replaceHash, prepareMod
   }
 
   root.addEventListener('click', handleClick, options);
+  root.addEventListener('change', event => {
+    const input = event.target;
+    if (input.id === 'atlas-course') {
+      view.graphCourse = courses.some(course => course.id === input.value) ? input.value : 'all';
+      view.graphZoom = 1;
+      render();
+      locateAtlasSelection(root, {focus:false});
+    } else if (input.id === 'atlas-relation') {
+      view.graphRelation = atlasRelation(input.value);
+      render();
+    }
+  }, options);
+  root.addEventListener('pointerdown', event => {
+    const viewport = event.target.closest?.('[data-atlas-viewport]');
+    if (!viewport || event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('.graph-node')) return;
+    pan = { viewport, pointer:event.pointerId, x:event.clientX, y:event.clientY, left:viewport.scrollLeft, top:viewport.scrollTop };
+    viewport.setPointerCapture(event.pointerId);
+    viewport.classList.add('is-panning');
+  }, options);
+  root.addEventListener('pointermove', event => {
+    if (!pan || pan.pointer !== event.pointerId) return;
+    pan.viewport.scrollLeft = pan.left - (event.clientX - pan.x);
+    pan.viewport.scrollTop = pan.top - (event.clientY - pan.y);
+  }, options);
+  function endPan(event) {
+    if (!pan || pan.pointer !== event.pointerId) return;
+    pan.viewport.classList.remove('is-panning');
+    pan = null;
+  }
+  root.addEventListener('lostpointercapture', endPan, options);
   root.addEventListener('input', event => {
     if (!event.isComposing && event.target.id === 'graph-search') refreshSearch(event.target);
   }, options);
@@ -166,5 +247,11 @@ export function mountKnowledgeController(root, { render, replaceHash, prepareMod
     event.preventDefault();
     event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
   }, options);
-  return () => controller.abort();
+  const initialLocation = autoLocate && root.querySelector('[data-atlas-viewport]')
+    && (atlasShareId(current()) || matchMedia('(max-width: 760px)').matches)
+    ? requestAnimationFrame(() => locateAtlasSelection(root, {focus:false})) : null;
+  return () => {
+    if (initialLocation !== null) cancelAnimationFrame(initialLocation);
+    controller.abort();
+  };
 }

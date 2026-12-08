@@ -106,6 +106,9 @@ export function connectCurriculumBridges(state) {
     edges.push({ from, to, type, explanation });
   }
   const applications = [
+    ['n-math-qr-calibration-rank-and-held-out-check', 'd-regularization', '先用同一组观测分开检查秩与留出误差，再比较加入正则化后对稳定性和预测的影响。'],
+    ['n-math-qr-calibration-orthogonalize-and-solve', 'n-cs-graphics-homogeneous-transforms', '为设备坐标的每个轴先用参考测点确定零点与比例，再用齐次矩阵表示并核对组合变换。'],
+    ['n-math-gradient-methods-gradient-and-stop-audit', 'n-data-model-training-objective-gradient', '先用固定输入的中央差分核对确定性梯度，再记下模型训练中真正触发的停止条件。'],
     ['n-cs-io-systems-interrupt-to-ready', 'n-cs-embedded-interrupts-and-polling', '用设备完成、唤醒和恢复运行的时间线比较轮询和中断，再把驱动通知与应用得到读数分开。'],
     ['n-cs-io-systems-dma-and-durable-completion', 'n-cs-file-systems-cache-and-flush', '用 DMA 完成与持久化确认的区别检查写入途中的中断，并在重启后验证实际文件版本。'],
     ['n-cs-amortized-structures-benchmark-worst-and-total', 'n-cs-research-methods-measurement', '将扩容的累计搬运和最慢一次分开，再为同一输入设计操作量和配对计时。'],

@@ -1,10 +1,18 @@
-const PAGE_SIZE = 16;
+export const memoryPageSize = 16;
 const ADDRESS_LIMIT = 128;
 const TRACE_ADDRESS_LIMIT = 255;
 const TRACE_LIMIT = 24;
 const MAPPED_PAGES = 5;
 const READ_ONLY_PAGE = 1;
-const TLB_CAPACITY = 2;
+export const defaultTlbCapacity = 2;
+export const tlbCapacities = Object.freeze([1, 2, 3, 4]);
+export const otherTlbCapacity = capacity => capacity === 3 ? 2 : 3;
+
+export function memoryForecast(snapshot) {
+  if (!snapshot?.access) return null;
+  const outcome = snapshot.outcome === 'resident' || snapshot.outcome === 'fault' ? snapshot.outcome : 'denied';
+  return { tlb: snapshot.tlbResult ?? 'skipped', outcome };
+}
 
 export const virtualMemoryScenarios = [
   { id: 'translation', title: '分页、缺页和写保护', trace: 'R2 R4 R18 W19 R34 R6 R50 R82 R3' },
@@ -33,10 +41,11 @@ export function parseMemoryTrace(text) {
   return { accesses, error: null };
 }
 
-export function simulateVirtualMemory(accesses, { frameCount = 3, policy = 'lru' } = {}) {
+export function simulateVirtualMemory(accesses, { frameCount = 3, policy = 'lru', tlbCapacity = defaultTlbCapacity } = {}) {
   if (!Number.isInteger(frameCount) || frameCount < 2 || frameCount > 4) {
     throw new RangeError('页框数须为 2 到 4。');
   }
+  if (!tlbCapacities.includes(tlbCapacity)) throw new RangeError('TLB 条数须为 1 到 4。');
   const replacement = typeof policy === 'string' ? policy.toLowerCase() : '';
   if (replacement !== 'fifo' && replacement !== 'lru') throw new RangeError('请选择 FIFO 或 LRU。');
   if (!Array.isArray(accesses) || accesses.length > TRACE_LIMIT) throw new RangeError('访存记录至多支持 24 次访问。');
@@ -50,7 +59,7 @@ export function simulateVirtualMemory(accesses, { frameCount = 3, policy = 'lru'
   let tlb = [];
 
   function rememberTranslation(page, frame) {
-    tlb = [{ page, frame }, ...tlb.filter(entry => entry.page !== page)].slice(0, TLB_CAPACITY);
+    tlb = [{ page, frame }, ...tlb.filter(entry => entry.page !== page)].slice(0, tlbCapacity);
   }
 
   function makeSnapshot(step, access, result = {}) {
@@ -78,8 +87,8 @@ export function simulateVirtualMemory(accesses, { frameCount = 3, policy = 'lru'
       return makeSnapshot(step, access, { outcome: 'range' });
     }
 
-    const page = Math.floor(address / PAGE_SIZE);
-    const offset = address % PAGE_SIZE;
+    const page = Math.floor(address / memoryPageSize);
+    const offset = address % memoryPageSize;
     const cached = tlb.find(entry => entry.page === page);
     const tlbResult = cached ? 'hit' : 'miss';
     const result = { page, offset, tlbResult };
@@ -117,7 +126,7 @@ export function simulateVirtualMemory(accesses, { frameCount = 3, policy = 'lru'
     return makeSnapshot(step, access, {
       ...result,
       outcome: fault ? 'fault' : 'resident',
-      physicalAddress: entry.frame * PAGE_SIZE + offset,
+      physicalAddress: entry.frame * memoryPageSize + offset,
       frame: entry.frame,
       evicted,
     });

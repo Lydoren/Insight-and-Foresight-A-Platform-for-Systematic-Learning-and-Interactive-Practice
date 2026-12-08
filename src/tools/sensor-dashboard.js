@@ -7,6 +7,7 @@ const sensorMarks = {
 };
 const sensorPageSize = 16;
 const sensorCsvHeader = 'timestamp_ms,adc_code';
+const sensorReviewFields = [['adc','独立 ADC 码',''],['measuredMv','实测电压（mV）',''],['toleranceMv','允许偏差（mV）','']];
 
 export function sensorInputCsv(samples) {
   return [sensorCsvHeader,...samples.map(row=>row.join(',')),''].join('\n');
@@ -17,20 +18,24 @@ function sensorField(name,label,unit) {
     + '" required>' + (unit && unit !== 'mV' ? '<span class="sn-unit">' + unit + '</span>' : '') + '</label>';
 }
 
-export function sensorDashboardMarkup({art='', related='', online=false, projectNavigation=''}={}) {
-  return '<header class="sn-hero"><div class="sn-hero-copy"><h1>传感器记录实作</h1>'
-    + '<p>把原始 ADC 记录核对成可交付的电压报告。</p><div class="sn-actions">'
-    + '<button type="button" class="sn-gold" data-sensor-import>导入 CSV</button>'
+export function sensorDashboardMarkup({art='', related='', online=false}={}) {
+  return '<header class="sn-hero"><div class="sn-hero-copy"><h1><span>传感器</span><wbr><span>记录实作</span></h1>'
+    + '<p>把原始 ADC 记录核对成可复验的电压报告。</p></div>' + art + '</header>'
+    + '<div class="sn-actions sn-project-actions" aria-label="记录文件">'
+    + '<button type="button" class="sn-gold" data-sensor-import>导入记录</button>'
+    + '<button type="button" data-sensor-example>载入教学样例</button>'
     + (online ? '<button type="button" class="sn-outline" data-sensor-project-download>下载离线实作</button>' : '')
-    + '<input type="file" accept=".csv,text/csv,text/plain" data-sensor-file hidden></div></div>' + art
-    + '<nav class="sn-stages" aria-label="记录核对步骤"><button type="button" data-sensor-jump="plan">采样计划</button>'
-    + '<button type="button" data-sensor-jump="raw">原始记录</button><button type="button" data-sensor-jump="voltage">校准电压</button></nav></header>' + projectNavigation
+    + '<button type="button" data-sensor-replay>导出复现记录</button>'
+    + '<input type="file" accept=".csv,.json,text/csv,text/plain,application/json" data-sensor-file hidden></div>'
+    + '<nav class="sn-stages" aria-label="记录核对步骤"><button type="button" data-sensor-jump="plan" aria-pressed="true">采样设置</button>'
+    + '<button type="button" data-sensor-jump="raw" aria-pressed="false">原始记录</button><button type="button" data-sensor-jump="review" aria-pressed="false">校准复验</button></nav>'
+    + '<p class="sn-feedback" role="status" data-sensor-feedback></p>'
     + '<div class="sn-workspace"><section class="sn-panel sn-settings"><h2 id="sensor-plan" tabindex="-1">采样与标定</h2>'
     + '<form id="sensor-audit-form" data-sensor-form novalidate><div class="sn-fields">' + sensorSettings.map(args=>sensorField(...args)).join('')
     + '</div><div class="sn-references">'
     + ['A','B'].map(id => '<fieldset><legend>参考点 ' + id + '</legend>'
       + sensorField('code'+id,'原始码','') + sensorField('millivolts'+id,'毫伏','mV') + '</fieldset>').join('')
-    + '</div><button class="sn-blue" type="submit">核对记录</button></form></section>'
+    + '</div><button class="sn-gold" type="submit">核对记录</button></form></section>'
     + '<section class="sn-panel sn-timeline" aria-labelledby="sensor-timeline"><header>'
     + '<h2 id="sensor-timeline" tabindex="-1">采样时间线</h2><dl class="sn-counts">'
     + '<div><dt>计划</dt><dd data-sensor-count="expected"></dd></div><div><dt>保留</dt><dd data-sensor-count="kept"></dd></div>'
@@ -39,11 +44,16 @@ export function sensorDashboardMarkup({art='', related='', online=false, project
     + '<button type="button" data-sensor-plot="timeline" aria-pressed="true">采样时刻</button>'
     + '<button type="button" data-sensor-plot="adc" aria-pressed="false">原始 ADC</button>'
     + '<button type="button" data-sensor-plot="voltage" aria-pressed="false">标定电压</button></div>'
-    + '<div class="sn-chart" data-sensor-chart></div><p class="sn-plot-note" data-sensor-selected></p>'
+    + '<div class="sn-chart" data-sensor-chart></div><p class="sn-plot-note" role="status" data-sensor-selected></p>'
+    + '<div class="sn-compare"><p data-sensor-compare-summary></p><button type="button" data-sensor-strict aria-pressed="false">对照零容差</button>'
+    + '<div class="sn-lost" data-sensor-lost></div></div>'
     + '<div class="sn-actions"><button type="button" class="sn-gold" data-sensor-jump="slots">逐槽核对</button>'
     + (online ? '<a class="sn-outline" data-sensor-code href="#/code/sensor-log-audit">写代码核对</a>' : '')
-    + '</div><p class="sn-code-note" data-sensor-code-note hidden></p></section></div>'
-    + '<p class="sn-feedback" role="status" data-sensor-feedback></p>'
+    + '</div><p class="sn-code-note" data-sensor-code-note hidden></p></section>'
+    + '<section class="sn-panel sn-review" aria-labelledby="sensor-review"><h2 id="sensor-review" tabindex="-1">独立测量复验</h2>'
+    + '<form data-sensor-review-form novalidate><div class="sn-review-fields">' + sensorReviewFields.map(args=>sensorField(...args)).join('')
+    + '</div><button type="submit" class="sn-gold">复验测量点</button></form>'
+    + '<p class="sn-review-result" data-sensor-review-result role="status"></p></section></div>'
     + '<section class="sn-panel sn-records"><header><h2 id="sensor-records" tabindex="-1">逐槽核对</h2>'
     + '<button type="button" data-sensor-report>导出核对 CSV</button></header>'
     + '<div class="sn-record-top"><div role="group" aria-label="记录表"><button type="button" data-sensor-table="slots" aria-pressed="true">计划槽位</button>'
@@ -54,9 +64,8 @@ export function sensorDashboardMarkup({art='', related='', online=false, project
     + '<button type="button" data-sensor-next>下一页</button></div>'
     + '<p class="sn-explain">缺样表示这个计划时刻没有可保留的记录。文件本身无法区分漏采、缓存溢出或写入失败。</p></section>'
     + '<section class="sn-panel sn-edit"><header><h2 id="sensor-raw" tabindex="-1">原始 CSV</h2>'
-    + '<div class="sn-actions"><button type="button" data-sensor-example>载入教学样例</button>'
-    + '<button type="button" data-sensor-raw-download>导出原始 CSV</button></div></header>'
-    + '<label for="sensor-log-input">粘贴记录后，点击「核对记录」。首行为 <code>timestamp_ms,adc_code</code>，每行是毫秒时间戳和 ADC 原始码。</label>'
+    + '<div class="sn-actions"><button type="button" data-sensor-raw-download>导出原始 CSV</button></div></header>'
+    + '<label for="sensor-log-input">粘贴记录后，点击「核对记录」。首行为 <code>timestamp_ms,adc_code</code>，每行是毫秒时间戳和 ADC 原始码。复现 JSON 可用「导入记录」打开。</label>'
     + '<textarea id="sensor-log-input" data-sensor-text rows="5" maxlength="524288" spellcheck="false" wrap="off"></textarea>'
     + '<button type="submit" form="sensor-audit-form" data-sensor-text-submit class="sn-blue">核对记录</button></section>'
     + '<section class="sn-panel sn-checks"><header><h2>交付自检</h2><button type="button" data-sensor-tests>运行自检</button></header>'
@@ -136,7 +145,12 @@ export function mountSensorDashboard(root,{model,initialInput,initialMessage='',
   const code = query('[data-sensor-code]');
   const downloadButton = query('[data-sensor-project-download]');
   const report = query('[data-sensor-report]');
+  const replay = query('[data-sensor-replay]');
   const raw = query('[data-sensor-raw-download]');
+  const reviewForm = query('[data-sensor-review-form]');
+  const reviewResult = query('[data-sensor-review-result]');
+  const reviewFields = [...reviewForm.querySelectorAll('input')];
+  const strictButton = query('[data-sensor-strict]');
   const contextualTip = query('[data-sensor-code-note]');
   const fields = [...form.querySelectorAll('input')];
   let plotMode = 'timeline';
@@ -145,18 +159,22 @@ export function mountSensorDashboard(root,{model,initialInput,initialMessage='',
   let selected = 0;
   let request = 0;
   let busy = false;
+  let strictActive = false;
 
-  function snapshot(text, config, source) {
+  function snapshot(text, config, source, verification) {
     const samples = model.parseSensorCsv(text);
     const audit = model.auditSensorLog({config,samples});
-    return {text,source,audit,input:{config:audit.config,samples}};
+    const input={config:audit.config,samples};
+    return {text,source,audit,input,comparison:model.compareSensorTolerance(input,audit),
+      review:verification?model.verifySensorPoint(audit.config,verification):null};
   }
   let current = initialInput
-    ? snapshot(sensorInputCsv(initialInput.samples),initialInput.config,'复现记录')
-    : snapshot(model.sensorExampleCsv,model.sensorDefaultConfig,'教学样例');
+    ? snapshot(sensorInputCsv(initialInput.samples),initialInput.config,'复现记录',initialInput.verification)
+    : snapshot(model.sensorExampleCsv,model.sensorDefaultConfig,'教学样例',model.sensorExampleReview);
 
   function fillInputs() {
     for (const field of fields) field.value = current.audit.config[field.name];
+    for (const field of reviewFields) field.value = current.review?.point[field.name] ?? '';
     textarea.value = current.text;
   }
   function readConfig() {
@@ -168,7 +186,11 @@ export function mountSensorDashboard(root,{model,initialInput,initialMessage='',
       || fields.some(field=>field.valueAsNumber !== current.audit.config[field.name]);
     report.disabled = changed;
     raw.disabled = changed;
-    if (downloadButton) downloadButton.disabled = changed || busy;
+    const reviewPending = reviewFields.some(field=>field.value!==String(current.review?.point[field.name] ?? ''));
+    replay.disabled = changed || reviewPending;
+    strictButton.disabled = changed;
+    reviewForm.querySelector('button').disabled=changed;
+    if (downloadButton) downloadButton.disabled = changed || busy || reviewPending;
     if (code) {
       const linked = makeCodeLink(current.input);
       contextualTip.hidden = linked.includes('/trace/') || changed;
@@ -186,12 +208,34 @@ export function mountSensorDashboard(root,{model,initialInput,initialMessage='',
   }
 
   function showChart() {
-    const slots = current.audit.slots;
+    const slots = (strictActive?current.comparison.strict:current.audit).slots;
     chart.innerHTML = sensorTimeChart(slots,plotMode,selected);
     const slot = slots[selected];
-    query('[data-sensor-selected]').textContent = '计划 ' + slot.scheduledMs + ' ms · '
+    query('[data-sensor-selected]').textContent = (strictActive?'零容差 · ':'')+'计划 ' + slot.scheduledMs + ' ms · '
       + (slot.sampleIndex===null ? '缺样' : '实际 ' + slot.timestampMs + ' ms · ADC ' + slot.adc + ' · '
         + slot.calibratedMv + ' mV' + (slot.extrapolated ? '（外推）' : ''));
+  }
+
+  function paintComparison() {
+    const {strict,lost}=current.comparison;
+    query('[data-sensor-compare-summary]').textContent='当前容差 '+current.audit.config.toleranceMs+' ms · 保留 '+current.audit.summary.kept
+      +' ｜ 零容差 · 保留 '+strict.summary.kept;
+    strictButton.setAttribute('aria-pressed',String(strictActive));
+    strictButton.textContent=strictActive?'返回当前容差':'对照零容差';
+    query('[data-sensor-lost]').innerHTML=lost.length
+      ? '<span>新增缺样</span>'+lost.slice(0,8).map(item=>'<button type="button" data-sensor-lost-slot="'+item.index+'">'
+        +item.scheduledMs+' ms</button>').join('')+(lost.length>8?'<span>另有 '+(lost.length-8)+' 槽</span>':'')
+      : '<span>收紧容差未新增缺样。</span>';
+  }
+
+  function paintReview() {
+    const item=current.review;
+    reviewResult.dataset.result=item ? (item.passed?'passed':'failed') : 'waiting';
+    const sign=item?.residualMv>0?'+':'';
+    reviewResult.textContent=item
+      ? '预测 '+item.predictedMv+' mV · 实测差 '+sign+item.residualMv+' mV · '+(item.passed?'通过':'超出允许偏差')
+        +(item.extrapolated?' · 该码位于参考区间外':'')+(current.source==='教学样例'?' · 教学示例值':'')
+      : '填写不同于 A、B 的 ADC 码和实测值，用来判断这条标定线能否预测新读数。';
   }
 
   function paintTable() {
@@ -236,20 +280,30 @@ export function mountSensorDashboard(root,{model,initialInput,initialMessage='',
       ['ADC 超限',summary.outOfRange], ['标定外推',summary.extrapolated],
     ].map(([label,count])=>'<li>' + label + ' <strong>' + count + '</strong></li>').join('');
     showChart();
+    paintComparison();
+    paintReview();
     paintTable();
     syncActions();
   }
 
-  function apply(text,settings,source) {
+  function apply(text,settings,source,verification) {
     try {
-      current = snapshot(text,settings,source);
+      current = snapshot(text,settings,source,verification);
       fillInputs();
       selected=0;
+      strictActive=false;
       page=0;
       paint();
       feedback.textContent = '已核对 ' + current.input.samples.length + ' 条原始记录。';
     } catch (error) {
-      feedback.textContent = error.message;
+      feedback.textContent = error.message+' 仍显示上次通过核对的记录。';
+      const line=Number(/^第 (\d+) 行/u.exec(error.message)?.[1]);
+      if(source==='粘贴或编辑' && Number.isInteger(line)) {
+        const rows=textarea.value.split('\n');
+        const start=rows.slice(0,line-1).reduce((offset,row)=>offset+row.length+1,0);
+        textarea.focus();
+        textarea.setSelectionRange(start,start+(rows[line-1]?.length ?? 0));
+      }
     }
   }
 
@@ -263,7 +317,8 @@ export function mountSensorDashboard(root,{model,initialInput,initialMessage='',
     event.preventDefault();
     ++request;
     const source = textarea.value === current.text.replace(/\r\n/gu,'\n') ? current.source : '粘贴或编辑';
-    apply(textarea.value,readConfig(),source);
+    const changed=syncActions();
+    apply(textarea.value,readConfig(),source,changed?null:current.review?.point);
   },options);
   function changed() {
     ++request;
@@ -271,20 +326,43 @@ export function mountSensorDashboard(root,{model,initialInput,initialMessage='',
   }
   form.addEventListener('input',changed,options);
   textarea.addEventListener('input',changed,options);
+  reviewForm.addEventListener('input',()=>{
+    ++request;
+    reviewResult.dataset.result='waiting';
+    reviewResult.textContent='复验数据已修改，请点击「复验测量点」。';
+    syncActions();
+  },options);
+  reviewForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(syncActions())return;
+    try {
+      const point=Object.fromEntries(reviewFields.map(field=>[field.name,field.valueAsNumber]));
+      current.review=model.verifySensorPoint(current.audit.config,point);
+      paintReview();
+    } catch (error) {
+      reviewResult.dataset.result='failed';
+      reviewResult.textContent=error.message;
+    }
+    syncActions();
+  },options);
   file.addEventListener('change',async()=>{
     const selectedFile = file.files[0];
     if (!selectedFile) return;
     const id = ++request;
     file.value='';
     if (selectedFile.size>524288) {
-      feedback.textContent='CSV 文件需小于 512 KB。';
+      feedback.textContent='CSV 与复现 JSON 文件需小于 512 KB。';
       return;
     }
     try {
-      const text = await selectedFile.text();
-      if (!handler.signal.aborted && id===request) apply(text,readConfig(),'本地 CSV · ' + selectedFile.name);
-    } catch {
-      if (!handler.signal.aborted && id===request) feedback.textContent='读取 CSV 失败。';
+      const text = (await selectedFile.text()).replace(/^\uFEFF/u,'');
+      if(handler.signal.aborted || id!==request)return;
+      if(/\.json$/iu.test(selectedFile.name) || text.trimStart().startsWith('{')) {
+        const imported=model.parseSensorReplay(text);
+        apply(sensorInputCsv(imported.samples),imported.config,'复现记录 · '+selectedFile.name,imported.verification);
+      } else apply(text,readConfig(),'本地 CSV · '+selectedFile.name);
+    } catch (error) {
+      if (!handler.signal.aborted && id===request) feedback.textContent=error.message+' 仍显示上次通过核对的记录。';
     }
   },options);
 
@@ -294,10 +372,13 @@ export function mountSensorDashboard(root,{model,initialInput,initialMessage='',
     if (target.matches('[data-sensor-import]')) file.click();
     if (target.matches('[data-sensor-example]')) {
       ++request;
-      apply(model.sensorExampleCsv,model.sensorDefaultConfig,'教学样例');
+      apply(model.sensorExampleCsv,model.sensorDefaultConfig,'教学样例',model.sensorExampleReview);
     }
     if (target.matches('[data-sensor-jump]')) {
       const key = target.dataset.sensorJump;
+      if(target.closest('.sn-stages'))for(const button of root.querySelectorAll('.sn-stages button')) {
+        button.setAttribute('aria-pressed',String(button===target));
+      }
       if (key === 'voltage') {
         plotMode='voltage';
         activate('plot',plotMode);
@@ -324,10 +405,20 @@ export function mountSensorDashboard(root,{model,initialInput,initialMessage='',
       activate('table',tableMode);
       paintTable();
     }
-    const position = target.dataset.sensorSlot ?? target.dataset.sensorDot;
+    if(target===strictButton) {
+      strictActive=!strictActive;
+      paintComparison();
+      showChart();
+    }
+    const position = target.dataset.sensorSlot ?? target.dataset.sensorDot ?? target.dataset.sensorLostSlot;
     if (position !== undefined) {
       const index = Number(position);
       if (current.audit.slots[index]) {
+        if(target.hasAttribute('data-sensor-lost-slot')&&!strictActive) {
+          strictActive=true;
+          strictButton.setAttribute('aria-pressed','true');
+          strictButton.textContent='返回当前容差';
+        }
         selected=index;
         showChart();
         if (tableMode==='slots') {
@@ -347,6 +438,11 @@ export function mountSensorDashboard(root,{model,initialInput,initialMessage='',
         exportRaw?current.text:model.sensorAuditCsv(current.audit),'text/csv;charset=utf-8');
       feedback.textContent=saved?'已导出 CSV。':'导出失败，请重试。';
     }
+    if (target===replay) {
+      const file=model.sensorReplayJson({...current.input,verification:current.review?.point});
+      feedback.textContent=download('sensor-replay.json',file,'application/json;charset=utf-8')
+        ? '已导出复现记录，可在本页重新导入。' : '导出失败，请重试。';
+    }
     if (target.matches('[data-sensor-tests]')) {
       const {total,failed} = runSensorSelfTests(model);
       query('[data-sensor-tests-result]').textContent = failed.length ? '未通过 · ' + failed.join('、') : '已通过 ' + total + ' 项自检。';
@@ -355,7 +451,7 @@ export function mountSensorDashboard(root,{model,initialInput,initialMessage='',
       busy=true;
       syncActions();
       try {
-        const saved=await projectDownload(current.input,handler.signal);
+        const saved=await projectDownload({...current.input,verification:current.review?.point},handler.signal);
         if (!handler.signal.aborted) feedback.textContent=saved?'已生成离线 HTML。':'下载失败，请重试。';
       } catch {
         if (!handler.signal.aborted) feedback.textContent='下载失败，请重试。';

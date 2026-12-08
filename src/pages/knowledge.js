@@ -14,6 +14,8 @@ import { alternateGraph } from './knowledge-views.js';
 import { matrixGraph } from './knowledge-matrix.js';
 import { panoramaGraph } from './knowledge-panorama.js';
 import { renderKnowledgeTree } from '../components/knowledge-tree.js';
+import { atlasConcepts, atlasRelation, atlasRelations, fitCourseHeading } from '../tools/graph-atlas.js';
+import { prerequisiteFocusHref } from '../tools/prerequisite-network.js';
 
 const fallbackColors = { accent: '#59705a', soft: '#e7ede1' };
 const statusNames = { new: '尚未学习', done: '章节已完成', review: '练习待复习' };
@@ -23,15 +25,18 @@ const subjectName = (id) => subjects.find((item) => item.id === id)?.title || '�
 function renderSVG(nodes, selected, layout, visibleEdges, expanded) {
   const connected = new Set([selected?.id, ...edges.filter((edge) => edge.from === selected?.id || edge.to === selected?.id).flatMap((edge) => [edge.from, edge.to])]);
   const zoom = Math.max(.6, Math.min(2, Number(view.graphZoom) || 1));
-  const markers = subjects.map((subject) => `<marker id="kg-arrow-${subject.id}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L6 3L0 6" fill="${visual(subject.id).accent}"/></marker>`).join('');
+  const arrowColors = [['prior','#ffc976'], ['application','#d7b1ff']];
+  const markers = arrowColors.map(([id,color]) => `<marker id="kg-arrow-${id}" markerWidth="7" markerHeight="7"
+    refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L7 3.5L0 7" fill="${color}"/></marker>`).join('');
   const symbols = { math: '∑', cs: '&lt;/&gt;', physics: 'φ', data: '▥' };
   const panels = layout.panels.map(({ subject, x, y, width, height, count, courseCount }) => `<g class="kg-cluster" data-subject="${subject.id}" style="--cluster-color:${visual(subject.id).accent}"><rect x="${x}" y="${y}" width="${width}" height="${height}" rx="19" fill="${visual(subject.id).soft}"/><circle cx="${x + 33}" cy="${y + 31}" r="18" fill="${visual(subject.id).accent}"/><text class="kg-cluster-symbol ${subject.id}" x="${x + 33}" y="${y + 37}" text-anchor="middle">${symbols[subject.id]}</text><text class="kg-cluster-title" x="${x + 61}" y="${y + 37}" fill="${visual(subject.id).accent}">${esc(subject.title)}</text><text class="kg-cluster-count" x="${x + width - 18}" y="${y + 36}" text-anchor="end">${count} 个知识点 / ${courseCount} 门课程</text></g>`).join('');
-  const groups = layout.groups.map(({ course, index, x, y, width, height }) => `<g class="kg-course-group" data-course="${course.id}" style="--course-color:${visual(course.subject).accent}"><title>${esc(course.title)}</title><rect x="${x}" y="${y}" width="${width}" height="${height}" rx="12"/><text x="${x + 10}" y="${y + 23}">${index}. ${esc(courseLabels[course.id] || course.title)}</text></g>`).join('');
+  const groups = layout.groups.map(({ course, x, y, width, height }) => `<g class="kg-course-group" data-course="${course.id}" style="--course-color:${visual(course.subject).accent}"><title>${esc(course.title)}</title><rect x="${x}" y="${y}" width="${width}" height="${height}" rx="12"/><text x="${x + 10}" y="${y + 23}">${esc(fitCourseHeading(courseLabels[course.id] || course.title,width))}</text></g>`).join('');
   const connections = [...visibleEdges].sort((a, b) => Number(a.from === selected?.id || a.to === selected?.id) - Number(b.from === selected?.id || b.to === selected?.id)).map((edge) => {
     const from = nodeBy(edge.from), to = nodeBy(edge.to);
     const active = edge.from === selected?.id || edge.to === selected?.id;
     const cross = from.subject !== to.subject;
-    return `<path class="kg-edge${active ? ' is-active' : ''}${cross ? ' is-cross' : ''}${from.courseId === to.courseId ? ' is-course' : ''}" data-from="${edge.from}" data-to="${edge.to}" d="${graphEdgePath(layout.points.get(edge.from), layout.points.get(edge.to))}" stroke="${visual(to.subject).accent}" ${edge.type === '关联' ? 'stroke-dasharray="4 4"' : `marker-end="url(#kg-arrow-${to.subject})"`}><title>${esc(from.label)}${edge.type === '关联' ? ' ↔ ' : ' → '}${esc(to.label)} · ${esc(edge.type)}${edge.explanation ? '：' + esc(edge.explanation) : ''}</title></path>`;
+    const relationNames = {前置:'prior',应用:'application',关联:'association'};
+    return `<path class="kg-edge${active ? ' is-active' : ''}${cross ? ' is-cross' : ''}${from.courseId === to.courseId ? ' is-course' : ''}" data-from="${edge.from}" data-to="${edge.to}" data-atlas-relation="${relationNames[edge.type]}" d="${graphEdgePath(layout.points.get(edge.from), layout.points.get(edge.to))}" ${edge.type === '关联' ? 'stroke-dasharray="4 4"' : `marker-end="url(#kg-arrow-${relationNames[edge.type]})"`}><title>${esc(from.label)}${edge.type === '关联' ? ' ↔ ' : ' → '}${esc(to.label)} · ${esc(edge.type)}${edge.explanation ? '：' + esc(edge.explanation) : ''}</title></path>`;
   }).join('');
   const items = nodes.map((node) => {
     const point = layout.points.get(node.id), colors = visual(node.subject);
@@ -71,7 +76,7 @@ function conceptRelations(selected, sourceEdges) {
   return groupsMarkup ? '<section class="ka-relations"><h3>直接关系</h3>' + groupsMarkup + '</section>' : '';
 }
 
-function renderDetail(selected, nodes, { showCanvas = true } = {}) {
+function renderDetail(selected, nodes, { showCanvas = true, atlas = false } = {}) {
   if (!selected) return '<aside class="graph-detail kg-detail"><div class="kg-detail-empty">'
     + icon('search') + '<h2>换个关键词试试</h2></div></aside>';
   const colors = visual(selected.subject);
@@ -85,9 +90,12 @@ function renderDetail(selected, nodes, { showCanvas = true } = {}) {
       'data-value="' + esc(nodes[(selectedIndex - 1 + nodes.length) % nodes.length].id) + '" aria-label="查看上一个知识点"')
     + button('graph-node', '下一个 ›', 'secondary',
       'data-value="' + esc(nodes[(selectedIndex + 1) % nodes.length].id) + '" aria-label="查看下一个知识点"') + '</div>' : '';
-  const topics = selected.topics?.length ? '<h3>本章深入推导</h3><ul>'
+  const topics = !atlas && selected.topics?.length ? '<h3>本章深入推导</h3><ul>'
     + selected.topics.map(topic => '<li>' + link(learnHref(selected.courseId, selected.chapterId) + '/' + topic.id,
       esc(topic.title) + ' ' + icon('arrow'), 'text-link') + '</li>').join('') + '</ul>' : '';
+  const atlasLink = atlas && inScope
+    ? link(prerequisiteFocusHref(selected.id), icon('graph') + '在先修关系网打开', 'ka-canvas-link') : '';
+  const description = atlas ? (selected.description || '').split(/(?<=[。！？])\s*/u).slice(0,2).join('') : selected.description;
   return '<aside class="graph-detail kg-detail ka-panel" id="kg-node-detail" tabindex="-1" aria-labelledby="kg-detail-heading"'
     + ' style="--detail-color:' + colors.accent + ';--detail-soft:' + colors.soft + '">'
     + knowledgeActionHeader(selected.label, { id: 'kg-detail-heading',
@@ -95,12 +103,13 @@ function renderDetail(selected, nodes, { showCanvas = true } = {}) {
       status: statusNames[knowledgeState(selected)],
     })
     + '<div class="ka-body">' + knowledgeActionPanel(resources)
-    + (showCanvas ? button('graph-canvas', icon('graph') + '查看关系图' + icon('arrow'), 'ka-canvas-link') : '')
-    + '<section class="kg-definition"><h3>概念定义</h3><p>' + esc(selected.description) + '</p>'
+    + atlasLink
+    + (!atlas && showCanvas ? button('graph-canvas', icon('graph') + '查看关系图' + icon('arrow'), 'ka-canvas-link') : '')
+    + '<section class="kg-definition"><h3>概念定义</h3><p>' + esc(description) + '</p>'
     + (chapter?.formula ? '<h3 class="kg-formula-label">核心公式</h3><div class="kg-formula">' + esc(chapter.formula) + '</div>' : '')
     + topics + '</section>'
     + conceptRelations(selected, inScope ? edges : archiveEdges)
-    + (chapter?.example ? '<section><h3>理解与应用</h3><p>' + esc(chapter.example) + '</p></section>' : '')
+    + (!atlas && chapter?.example ? '<section><h3>理解与应用</h3><p>' + esc(chapter.example) + '</p></section>' : '')
     + '<div class="ka-detail-footer">' + link('#/pathways/' + selected.subject + '/' + selected.id, '规划到这里的学习路径', 'text-link')
     + navigation + '</div></div></aside>';
 }
@@ -129,6 +138,43 @@ function treeGraph(activeSubject, query, detailFirst) {
   </div>`;
 }
 
+function atlasHero() {
+  return '<header class="atlas-hero"><div><h1>完整关系图</h1><p>按课程查看知识点和真实关系。</p></div>'
+    + '<picture><source media="(max-width: 760px)" srcset="assets/shiji-atlas-hero-mobile.webp">'
+    + '<img src="assets/shiji-atlas-hero.webp" width="872" height="214" alt="" fetchpriority="high"></picture></header>';
+}
+
+function atlasFilters(activeSubject, activeCourse, relation, tabs, modeButton) {
+  const filterCourses = courses.filter(course => activeSubject === 'all' || activeSubject === course.subject);
+  const opt = (id, label, active) => '<option value="' + esc(id) + '"' + (active === id ? ' selected' : '') + '>' + esc(label) + '</option>';
+  return '<div class="atlas-filters"><div class="kg-filter-bar">'
+    + search('graph-search','搜索知识点或课程',view.graphSearch || '')
+    + '<label><span id="atlas-course-label">课程</span><select id="atlas-course" aria-labelledby="atlas-course-label">' + opt('all','全部课程',activeCourse)
+    + filterCourses.map(course => opt(course.id,course.title,activeCourse)).join('') + '</select></label>'
+    + '<label><span id="atlas-relation-label">关系</span><select id="atlas-relation" aria-labelledby="atlas-relation-label">' + atlasRelations.map(([id,label]) => opt(id,label,relation)).join('') + '</select></label>'
+    + modeButton + '</div>' + pills(tabs,activeSubject,'graph-subject') + '</div>';
+}
+
+function atlasCommands({ hasSelection }) {
+  return '<div class="kg-map-footer"><div class="graph-legend kg-legend" aria-label="关系图例">'
+    + '<span><i class="atlas-prior"></i>前置</span><span><i class="atlas-use"></i>应用</span><span><i class="atlas-related"></i>关联</span></div>'
+    + '<div class="graph-tools kg-tools"><span class="kg-zoom-label">' + Math.round((view.graphZoom || 1)*100) + '%</span>'
+    + button('zoom-out',icon('minus'),'secondary','aria-label="缩小知识图谱"')
+    + button('zoom-in',icon('plus'),'secondary','aria-label="放大知识图谱"')
+    + button('zoom-reset',icon('expand'),'secondary','aria-label="重置知识图谱缩放"')
+    + (hasSelection ? button('atlas-locate',icon('target'),'secondary','aria-label="在图上定位当前知识点"') : '') + '</div></div>';
+}
+
+function atlasMobileGroup(nodes, selected) {
+  const currentCourse = nodes.filter(node => node.courseId === selected?.courseId);
+  if (!currentCourse.length) return '';
+  return '<details class="atlas-mobile-group"><summary>'
+    + esc(courseBy(selected.courseId)?.title || '当前课程') + '的可见知识点</summary><ul>'
+    + currentCourse.map(node => '<li>' + button('graph-node',esc(node.label),node.id===selected.id?'active':'',
+      'data-value="' + node.id + '" aria-pressed="' + (node.id===selected.id) + '"') + '</li>').join('')
+    + '</ul></details>';
+}
+
 export function graph() {
   const [,mode,concept]=typeof location==='undefined'?[]:current();
   const detailFirst = mode === 'node' && Boolean(concept);
@@ -146,29 +192,47 @@ export function graph() {
   if (['route','neighborhood'].includes(view.graphMode)) return alternateGraph(view.graphMode, graphModeSwitch(), renderDetail, detailFirst);
   if (view.graphMode === 'tree') return treeGraph(activeSubject, query, detailFirst);
   const allMatches = query ? matchKnowledgeNodes(knowledge, courses, { query, subjects }) : knowledge;
-  const matches = activeSubject === 'all' ? allMatches : allMatches.filter(node => node.subject === activeSubject);
+  const activeCourse = courses.find(course => course.id === view.graphCourse &&
+    (activeSubject === 'all' || course.subject === activeSubject))?.id || 'all';
+  const relation = atlasRelation(view.graphRelation);
+  const matches = atlasConcepts(allMatches, activeSubject, activeCourse);
   let selected = nodeBy(view.graphNode) || nodeBy('k-programming-variables') || knowledge[0];
   if (!matches.includes(selected)) selected = matches[0] || null;
   if (selected) view.graphNode = selected.id;
-  const expanded = Boolean(view.graphAll || query || activeSubject !== 'all');
+  const expanded = Boolean(view.graphAll || query || activeSubject !== 'all' || activeCourse !== 'all');
   const overview = selectOverviewNodes(knowledge, courses, edges, selected?.id);
   const nodes = expanded ? matches : overview;
   const visibleSubjects = subjects.filter((subject) => (activeSubject === 'all' || subject.id === activeSubject) && (!query || nodes.some(node => node.subject === subject.id)));
   const compact = typeof window !== 'undefined' && window.innerWidth < 1450;
   const layout = createGraphLayout(nodes, visibleSubjects, courses, { compact });
-  const relationView = selectVisibleEdges(edges, nodes, { full: expanded, selectedId: selected?.id });
+  const relationView = selectVisibleEdges(edges, nodes, { full: expanded, selectedId:selected?.id, relation });
   const display = nodes.length ? renderSVG(nodes, selected, layout, relationView.visible, expanded) : '<div class="kg-search-empty">' + icon('search') + '<h2>暂未找到相关知识点</h2><p>试试“进程”“矩阵”或“数据”，也可以切换课程类型。</p></div>';
-  const modeText = query ? '搜索结果' : activeSubject !== 'all' ? subjectName(activeSubject) : view.graphAll ? '完整图谱' : '课程脉络';
+  const modeText = query ? '搜索结果' : activeCourse !== 'all' ? '当前课程' : activeSubject !== 'all'
+    ? subjectName(activeSubject) : view.graphAll ? '完整图谱' : '课程脉络';
   const tabNodes = expanded ? allMatches : overview;
   const tabs = [['all', `整个体系 (${tabNodes.length})`], ...subjects.map(subject => [subject.id,
     `${subject.title} (${tabNodes.filter(node => node.subject === subject.id).length})`])];
-  const modeButton = button('graph-all', `<span>${query ? '全部匹配结果' : activeSubject !== 'all' ? '本学科已展开' : '完整图谱'}</span><i class="kg-switch${expanded ? ' is-on' : ''}"></i>`, 'secondary kg-mode', `aria-pressed="${expanded}" aria-label="${view.graphAll ? '收起为每门课程两个重点概念' : '展开全部' + knowledge.length + '个知识点'}" ${activeSubject !== 'all' || query ? 'disabled title="单学科和搜索结果已显示全部匹配知识点；切换整个体系并清空搜索后可使用此开关"' : 'title="关闭时显示每课2个概念；开启时显示全部知识点"'}`);
-  const canvas = `<div class="kg-map-column" id="kg-relationship-canvas" tabindex="-1"><div class="graph-canvas kg-canvas"><div class="kg-canvas-heading"><span><i></i>${modeText}${activeSubject !== 'all' && !query ? ' · 本类课程知识点已展开' : ''}</span><span>当前显示 <strong>${nodes.length}</strong> / ${knowledge.length} 个知识点 · ${layout.groups.length} 门课程</span></div><div class="kg-viewport" tabindex="0" role="region" aria-label="知识图谱画布，可横向和纵向滚动">${display}</div><div class="kg-map-footer"><div class="graph-legend kg-legend"><span><i class="kg-solid-line"></i>前置 / 应用</span><span><i class="kg-dashed-line"></i>关联</span><span><i class="kg-done-dot"></i>章节完成</span></div><div class="graph-tools kg-tools"><span class="kg-zoom-label">${Math.round((view.graphZoom || 1) * 100)}%</span>${button('zoom-out', icon('minus'), 'secondary', 'aria-label="缩小知识图谱"')}${button('zoom-in', icon('plus'), 'secondary', 'aria-label="放大知识图谱"')}${button('zoom-reset', icon('expand'), 'secondary', 'aria-label="重置知识图谱缩放"')}</div></div></div></div>`;
-  return `<div class="page wide knowledge-v2">
-    <header class="kg-page-heading"><div><h1>知识图谱</h1></div><div class="kg-total"><strong>${knowledge.length}</strong><span>个知识点<small>${courses.length} 门课程 · ${subjects.length} 类课程</small></span></div></header>
+  const fullyScoped = activeSubject !== 'all' || activeCourse !== 'all' || Boolean(query);
+  const modeButton = button('graph-all', `<span>${fullyScoped ? '已显示范围内全部' : view.graphAll ? '显示课程概览' : '展开全部知识点'}</span>`, 'secondary kg-mode',
+    `aria-pressed="${expanded}" ${fullyScoped ? 'disabled' : ''}`);
+  const share = selected ? '<div class="atlas-share" data-atlas-share>'
+    + button('atlas-share', icon('link') + '复制当前知识点地址', 'secondary')
+    + '<input type="url" readonly aria-label="当前知识点地址" hidden><p role="status"></p></div>' : '';
+  const canvas = '<div class="kg-map-column" id="kg-relationship-canvas" tabindex="-1">'
+    + '<div class="graph-canvas kg-canvas">' + atlasCommands({hasSelection:Boolean(selected)})
+    + '<div class="kg-canvas-heading"><span>' + esc(modeText)
+    + (activeSubject !== 'all' && !query ? ' · 本类课程知识点已展开' : '') + '</span>'
+    + '<span>' + nodes.length + ' / ' + knowledge.length + ' 个知识点 · ' + layout.groups.length + ' 门课 · '
+    + relationView.visible.length + ' 条关系</span></div>'
+    + '<div class="kg-viewport" data-atlas-viewport tabindex="0" role="region" aria-label="知识图谱画布，可横向和纵向滚动">'
+    + display + '</div>' + atlasMobileGroup(nodes,selected) + '</div>' + share + '</div>';
+  return `<div class="page wide knowledge-v2 network-atlas">
+    ${atlasHero()}
     <div class="kg-view-bar">${graphModeSwitch()}</div>
-    <div class="kg-filter-bar">${pills(tabs, activeSubject, 'graph-subject')}<div class="kg-filter-tools">${search('graph-search', '搜索知识点或课程', view.graphSearch || '')}${modeButton}</div></div>
-    ${knowledgeDetailJump(selected, detailFirst)}
-    <div class="graph-layout kg-layout" data-ka-layout${detailFirst ? ' data-ka-detail-first' : ''}>${knowledgeWorkspace(canvas, renderDetail(selected, nodes), detailFirst)}</div>
+    ${atlasFilters(activeSubject,activeCourse,relation,tabs,modeButton)}
+    ${knowledgeDetailJump(selected,detailFirst)}
+    <div class="graph-layout kg-layout" data-ka-layout${detailFirst ? ' data-ka-detail-first' : ''}>
+      ${knowledgeWorkspace(canvas,renderDetail(selected,nodes,{atlas:true}),detailFirst)}
+    </div>
   </div>`;
 }

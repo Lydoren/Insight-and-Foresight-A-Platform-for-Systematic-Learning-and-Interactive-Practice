@@ -19,7 +19,7 @@ const sectionLinks = {
     ['实验目录', '#/computer-visual/catalogue', 'course'],
     ['算法可视化', '#/computer-visual/series/algorithms', 'graph', '#/algorithm-workbench'],
     ['二维与三维', '#/spatial-computing', 'lab', '#/computer-visual/series/spatial'],
-    ['系统与硬件', '#/computer-visual/series/systems', 'course'],
+    ['系统与硬件', '#/computer-visual/series/systems', 'course', '#/experiments/virtualMemoryTrace'],
   ],
   computer: [
     ['路线总览', '#/computer', 'course'], ['计算机基础', '#/computer/foundations', 'home'],

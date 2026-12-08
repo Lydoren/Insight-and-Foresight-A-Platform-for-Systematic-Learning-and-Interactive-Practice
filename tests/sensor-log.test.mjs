@@ -7,7 +7,31 @@ import {
   sensorAuditResult,
   sensorDefaultConfig,
   sensorExampleCsv,
+  sensorExampleReview, verifySensorPoint, compareSensorTolerance, sensorReplayJson, parseSensorReplay,
 } from '../src/tools/sensor-log.js';
+
+test('独立测量复验报告有符号毫伏差，误差等于阈值时通过且指出外推',()=>{
+  assert.deepEqual(verifySensorPoint(sensorDefaultConfig,sensorExampleReview),{
+    point:sensorExampleReview,predictedMv:2500,residualMv:10,extrapolated:false,passed:true,
+  });
+  assert.equal(verifySensorPoint(sensorDefaultConfig,{adc:500,measuredMv:2479,toleranceMv:20}).passed,false);
+  assert.equal(verifySensorPoint(sensorDefaultConfig,{adc:500,measuredMv:2480,toleranceMv:20}).passed,true);
+  assert.equal(verifySensorPoint(sensorDefaultConfig,{adc:950,measuredMv:4750,toleranceMv:0}).extrapolated,true);
+  assert.throws(()=>verifySensorPoint(sensorDefaultConfig,{adc:100,measuredMv:500,toleranceMv:0}),/以外的 ADC 码/u);
+});
+
+test('收紧容差复用采样配置和原始顺序，复现 JSON 往返完整输入及独立测量点',()=>{
+  const input={config:sensorDefaultConfig,samples:parseSensorCsv(sensorExampleCsv),verification:sensorExampleReview};
+  const baseline=auditSensorLog(input);
+  const comparison=compareSensorTolerance(input,baseline);
+  assert.equal(baseline.summary.kept,5);
+  assert.equal(comparison.strict.summary.kept,3);
+  assert.deepEqual(comparison.lost,[{index:1,scheduledMs:20},{index:2,scheduledMs:40}]);
+  assert.deepEqual(parseSensorReplay(sensorReplayJson(input)),input);
+  assert.equal(parseSensorReplay(sensorReplayJson({...input,verification:null})).verification,null);
+  assert.throws(()=>parseSensorReplay('{}'),/第 1 版/u);
+  assert.throws(()=>parseSensorReplay(sensorReplayJson({...input,verification:{...input.verification,adc:900}})),/以外的 ADC 码/u);
+});
 
 test('默认记录保留原始行顺序，找出缺样、重复、容差外、窗口外和超出 ADC 范围', () => {
   const samples = parseSensorCsv(sensorExampleCsv);

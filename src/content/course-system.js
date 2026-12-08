@@ -5,7 +5,7 @@ export const learningSystems = {
     stage('quantity','数量与空间','用数量和证明表达关系，再用向量和矩阵描述空间变换。',['math-basics', 'math-proof', 'math-geometry', 'math-linear', 'math-spectral']),
     stage('change','连续变化与多变量','从周期和单变量变化进入多变量、曲率和向量场，再学习复积分与信号分解。',['math-trigonometry', 'math-complex', 'math-calculus', 'math-multivariable', 'math-local-approximation', 'math-vector-calculus', 'math-curves', 'math-complex-analysis', 'math-fourier']),
     stage('discrete','离散结构与随机','从计数、递推和生成函数进入离散结构，再从单次随机变量走向状态预测。',['math-discrete', 'math-number-theory', 'math-combinatorics', 'math-algebraic-structures', 'math-probability', 'math-random-variables', 'math-markov']),
-    stage('models','分析与建模','从收敛与积分进入函数空间和最佳逼近，再用数值求解、微分方程及反演检验模型。',['math-real-analysis', 'math-metric-topology', 'math-measure', 'math-function-spaces', 'math-numerical', 'math-fixed-points', 'math-numerical-linear', 'math-differential', 'math-pde', 'math-optimization', 'math-modeling', 'math-inverse-problems', 'math-network-flow']),
+    stage('models','分析与建模','从收敛与积分进入函数空间和最佳逼近，再用数值求解、正交分解、反演与优化检验模型。',['math-real-analysis', 'math-metric-topology', 'math-measure', 'math-function-spaces', 'math-numerical', 'math-fixed-points', 'math-numerical-linear', 'math-differential', 'math-pde', 'math-optimization', 'math-modeling', 'math-qr-calibration', 'math-gradient-methods', 'math-inverse-problems', 'math-network-flow']),
 
   ] },
   cs: { title: '从可执行步骤到可靠系统', description: '先写出可检查的程序，再理解数据、运行与通信，最后实现可以测试和维护的应用。', entry: ['能够使用浏览器与文本编辑器', '能把一个任务拆成清楚的步骤'], outcome: '完成一个有输入约定、数据结构、异常处理和回归用例的小应用。', stages: [
@@ -69,6 +69,8 @@ export const courseDependencies = {
   'physics-light-measurement': ['physics-modern', 'physics-measurement'],
   'data-time-to-event': ['data-inference', 'data-statistical-models'],
   'math-numerical-linear': ['math-numerical', 'math-spectral'],
+  'math-qr-calibration': ['math-spectral', 'math-numerical-linear', 'math-optimization'],
+  'math-gradient-methods': ['math-multivariable', 'math-local-approximation', 'math-optimization', 'math-numerical'],
   'cs-file-systems': ['cs-os', 'cs-db-internals'],
   'physics-ac-circuits': ['physics-circuits', 'physics-waves', 'physics-fields'],
   'data-seasonal-forecasting': ['data-timeseries', 'data-statistical-models'],

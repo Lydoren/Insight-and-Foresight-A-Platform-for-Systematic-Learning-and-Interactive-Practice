@@ -31,6 +31,7 @@ const graphStyles = [
   ['styles/knowledge-actions.css', 'styles/computer.css'],
   ['styles/computer-graph.css'],
   ['styles/prerequisite-network.css'],
+  ['styles/graph-atlas.css'],
 ];
 const experimentStyles = {
   terminalFiles: 'terminal-files',

@@ -46,7 +46,7 @@
 | depth-buffer-observatory.webp | 20,642 | 拾迹手持相交的两张三角片，取自 ImageGen「三维遮挡实验台-桌面与手机.png」。源图和导出记录在「拾迹三维遮挡实验」准备目录 |
 | diffuse-lighting-shiji.webp | 30,344 | 用户认可的二维拾迹调节台灯，取自 ImageGen「三维光照实验台-桌面参考.png」。原图、离线实作参考和导出记录在「拾迹三维光照实作」准备目录 |
 | direction-blueprint-shiji.webp / direction-blueprint-shiji-mobile.webp / direction-paper-contours.webp | 52,336 / 29,918 / 14,146 | 拾迹在蓝图上规划路线，以及课程页的纸面线稿，取自 ImageGen「课程方向-桌面.png」和「课程方向-手机.png」。原稿、旧版科研横幅和导出记录在「拾迹方向导航与动手入口」准备目录 |
-| sensor-project-shiji.webp / sensor-project-shiji-mobile.webp | 45,466 / 30,148 | 拾迹操作采集板的二维插画，分别裁自 ImageGen「传感器记录实作-桌面.png」和「传感器记录实作-手机.png」，原图与裁切记录在「拾迹传感器记录实作」准备目录 |
+| sensor-review-shiji.jpg / sensor-review-shiji-mobile.jpg | 44,771 / 40,047 | 拾迹用探针和示波器核对读数，分别裁自本轮实作的桌面和手机参考图 |
 | study-minutes-shiji.webp / study-minutes-shiji-mobile.webp | 37,054 / 30,926 | 拾迹按下单步键并指认输入记录。分别裁自 ImageGen「第一段程序推演台-桌面.png」和「第一段程序推演台-手机.png」，原图与裁切记录在「拾迹第一段程序」准备目录 |
 | kmeans-shiji.webp / kmeans-shiji-mobile.webp | 30,060 / 31,306 | 拾迹用圆规比较点与质心的距离。来自 ImageGen 桌面及手机参考图，原图和裁切记录在「拾迹聚类质心推演」准备目录 |
 | cable-echo-shiji.webp / cable-echo-shiji-mobile.webp | 52,770 / 40,062 | 拾迹观察示波器与同轴插头，来自电缆回波实验桌面和手机图稿。原图和裁切记录在「拾迹电缆回波推演」准备目录 |
@@ -208,3 +208,5 @@ PNG由image工具生成；logo、界面图标和教学SVG由代码定义。素�
 空间计算的桌面和手机布景分别使用 `shiji-spatial-prism.webp` 和 `shiji-spatial-prism-mobile.webp`，取自本轮 ImageGen 参考。三维场景、相机线及二维投影由同一数学模型渲染。
 
 先修关系网使用 `shiji-prerequisite-hero.webp`、`shiji-prerequisite-hero-mobile.webp`。稳定排序和背包取舍分别使用 `trace-stable-sort*.webp`、`trace-knapsack*.webp`。横幅取自各自桌面和手机 ImageGen 参考，关系图和算法状态由数据渲染。
+
+完整关系图使用 `shiji-atlas-hero.webp` 和 `shiji-atlas-hero-mobile.webp`。虚拟内存推演台使用 `virtual-memory-address-path.webp` 和 `virtual-memory-address-path-mobile.webp`。两组均取自本轮各自的桌面和手机参考图，实际图谱和地址轨迹由程序绘制。

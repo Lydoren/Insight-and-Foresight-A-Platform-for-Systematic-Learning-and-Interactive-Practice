@@ -781,6 +781,32 @@ export const computerLearningPaths = [
     ],
   },
   {
+    id: 'numerical-calibration', title: '做一次数值标定与误差验收',
+    outcome: '交付标定矩阵、待测点误差和二维优化轨迹，让同伴复算参数、回溯步长和验收结论。',
+    steps: [
+      checkpoint('foundations', '把训练测点、独立测点和输出各保存在可复查的文件中。', ['辨认记录文件与编码', '#/learn/cs-computer-use/cs-computer-use-editor']),
+      checkpoint('programming', '用函数读入多组记录，明确参数表、残差和失败状态如何表示。', ['练习函数输入与返回', '#/learn/cs-programming/programming-functions']),
+      checkpoint('discrete', '定义训练与独立检验两个不相交的测点集合，记录何时允许重新拟合。', ['用集合组织测点', '#/learn/math-discrete/logic-sets']),
+      checkpoint('linear-algebra', '手算向量的投影，并用原始矩阵核对拟合误差的方向。', ['学习正交投影与最小二乘', '#/learn/math-spectral/math-spectral-orthogonal-fit']),
+      checkpoint('calculus', '用等高线、梯度和中央差分核对沿坐标移动时的变化方向。', ['回放方向变化率', '#/experiments/surfaceGradient/from/n-math-multivariable-gradient-direction']),
+      checkpoint('hardware', '说明读数单位与有效分辨率，准备重复观测和一条接近相同输入的测试。', ['学习定点舍入边界', '#/learn/cs-machine-numbers/cs-machine-numbers-fixed-point']),
+      {
+        id: 'scientific-computing', title: '求标定系数，再复查步长与误差',
+        deliverable: '用课内程序求线性标定系数，再重跑二维回溯例子。保存输入、残差、试探步长、接受条件及终止状态。',
+        action: ['建立标定矩阵与残差', '#/learn/math-qr-calibration/math-qr-calibration-design-and-residual'],
+        resources: [
+          ['观察点的拟合残差', '#/experiments/leastSquares/from/n-math-qr-calibration-design-and-residual'],
+          ['运行 QR 回代示例', '#/learn/math-qr-calibration/math-qr-calibration-orthogonalize-and-solve'],
+          ['核对独立读数的误差限', '#/learn/math-qr-calibration/math-qr-calibration-rank-and-held-out-check'],
+          ['比较方向与曲率', '#/experiments/surfaceGradient/from/n-math-gradient-methods-curvature-and-step'],
+          ['运行回溯步长示例', '#/learn/math-gradient-methods/math-gradient-methods-backtracking'],
+          ['核对停止原因', '#/learn/math-gradient-methods/math-gradient-methods-gradient-and-stop-audit'],
+        ],
+        checks: ['复算截距 7/6、斜率 1/2，残差对两列的点积均为 0。独立点误差 2/15 超过 0.10，重复位置不能确定斜率。', '在 (0,1) 写出 t=1、1/2、1/4 的拒绝原因以及 t=1/8 的接受条件，再用差分查验 y 方向梯度 8。'],
+      },
+    ],
+  },
+  {
     id: 'device-io', title: '追踪设备 I/O 与数据保存',
     outcome: '交付一张从指令、设备请求到唤醒和可靠保存的时间线，附上采集日志、中断复查与修正结论。',
     steps: [
@@ -870,7 +896,7 @@ export const computerKnowledgeAreas = [
   area('FPL', '编程语言基础', ['programming','theory'], '主干课程', '覆盖语法、求值、类型和从源码到执行。'),
   area('GIT', '图形与交互技术', ['graphics'], '方向课程', '覆盖坐标、投影、光栅化、数字图像处理与覆盖质量和性能评估。'),
   area('HCI', '人机交互', ['development','security','research'], '方向课程', '覆盖任务观察、键盘和辅助技术、匿名记录与配对复测。'),
-  area('MSF', '数学与统计基础', ['discrete','linear-algebra','calculus','probability','scientific-computing'], '主干课程', '串联离散、向量矩阵、微积分、概率统计和数值计算。'),
+  area('MSF', '数学与统计基础', ['discrete','linear-algebra','calculus','probability','scientific-computing'], '主干课程', '串联离散、向量矩阵、微积分与概率统计，实作 QR 标定、步长回溯和数值误差复核。'),
   area('NC', '网络与通信', ['networks'], '主干课程', '覆盖以太网帧与检错、交换机地址学习、媒介访问、分层、路由、重传、拥塞和 HTTP。'),
   area('OS', '操作系统', ['systems','systems-advanced'], '主干课程', '覆盖进程、调度、内存、设备 I/O 与中断、文件系统和并发。'),
   area('PDC', '并行与分布式计算', ['systems-advanced'], '方向课程', '覆盖并发互斥、并行开销、复制与一致性。'),

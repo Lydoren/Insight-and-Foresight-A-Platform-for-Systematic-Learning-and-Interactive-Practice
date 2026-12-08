@@ -37,7 +37,7 @@ export const studies = [
   },
   {
     id: 'constrained-choice', subject:'math', title:'把约束变成可比较的方案', summary:'线性关系、边界与敏感性',
-    courseIds:['math-geometry','math-linear','math-spectral','math-discrete','math-number-theory','math-combinatorics','math-algebraic-structures','math-probability','math-random-variables','math-markov','math-optimization','math-modeling','math-inverse-problems','math-network-flow'],
+    courseIds:['math-geometry','math-linear','math-spectral','math-discrete','math-number-theory','math-combinatorics','math-algebraic-structures','math-probability','math-random-variables','math-markov','math-optimization','math-qr-calibration','math-gradient-methods','math-modeling','math-inverse-problems','math-network-flow'],
     goal:'把目标、可行域和条件变化分别说明，避免只给一个最优数值。',
     steps:[
       step('feasible','先检查方案能否成立','math-optimization','math-optimization-2','linearProgram',

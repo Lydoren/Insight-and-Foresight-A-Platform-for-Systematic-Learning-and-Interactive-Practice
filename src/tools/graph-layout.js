@@ -103,9 +103,10 @@ export function createGraphLayout(nodes, visibleSubjects, courses, { compact = f
 
 // In a full atlas, distant links are revealed only for the focused concept.
 // Course-internal prerequisites stay visible so reading order remains legible.
-export function selectVisibleEdges(edges, nodes, { full = false, selectedId } = {}) {
+export function selectVisibleEdges(edges, nodes, { full = false, selectedId, relation = 'all' } = {}) {
   const byId = new Map(nodes.map(node => [node.id, node]));
-  const candidates = edges.filter(edge => byId.has(edge.from) && byId.has(edge.to));
+  const candidates = edges.filter(edge => (relation === 'all' || edge.type === relation)
+    && byId.has(edge.from) && byId.has(edge.to));
   const visible = candidates.filter(edge => !full || byId.get(edge.from).courseId === byId.get(edge.to).courseId || edge.from === selectedId || edge.to === selectedId);
   return { visible, hidden: candidates.length - visible.length, candidates };
 }

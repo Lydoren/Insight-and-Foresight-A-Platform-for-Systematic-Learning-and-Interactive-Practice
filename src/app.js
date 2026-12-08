@@ -347,6 +347,7 @@ if(path)disposers.push(mountComputerPath(path));
 if(focusedNetwork)disposers.push(mountPrerequisiteNetwork(main));
 else if(route==='map'&&a)disposers.push(mountKnowledgeController(main,{
   render,
+  autoLocate:sync,
   replaceHash(href,state) { history.replaceState(state,'',href); renderedHash=location.hash; },
 }));
 if(goal)disposers.push(mountComputerGoal(goal));

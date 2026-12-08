@@ -16,12 +16,12 @@ export function sensorProjectPage(token) {
     + link('#/computer-studio/project','‹ 项目开发')
     + link('#/learn/cs-embedded/cs-embedded-greenhouse-logger-case','查看配套课程 '+icon('book'))
     + link('#/computer/path/hardware','硬件与嵌入式路线 '+icon('arrow')) + '</nav>';
-  const art = '<picture class="sn-hero-art"><source media="(max-width: 760px)" srcset="assets/sensor-project-shiji-mobile.webp" '
-    + 'width="420" height="246"><img src="assets/sensor-project-shiji.webp" alt="拾迹按下采集板上的按钮，查看传感器记录" '
-    + 'width="647" height="324" fetchpriority="high"></picture>';
+  const art = '<picture class="sn-hero-art"><source media="(max-width: 760px)" srcset="assets/sensor-review-shiji-mobile.jpg" '
+    + 'width="567" height="171"><img src="assets/sensor-review-shiji.jpg" alt="拾迹用探针和示波器核对采集板的读数" '
+    + 'width="668" height="184" fetchpriority="high"></picture>';
   return '<div class="page sensor-project" data-computer-studio="project" data-studio-track="sensor"'
-    + (token ? ' data-sensor-token="'+esc(token)+'"' : '') + '>' + links
-    + sensorDashboardMarkup({art,related:projectGuide,online:true,projectNavigation:projectIndex('sensor')}) + '</div>';
+    + (token ? ' data-sensor-token="'+esc(token)+'"' : '') + '><div class="sn-location">' + links + projectIndex('sensor') + '</div>'
+    + sensorDashboardMarkup({art,related:projectGuide,online:true}) + '</div>';
 }
 
 async function fetchSource(name,signal) {
@@ -64,7 +64,8 @@ function saveLocalSensorFile(name, contents, mime) {
   return true;
 }
 mountSensorDashboard(document.querySelector('.sn-offline'), {
-  model: {sensorDefaultConfig,sensorExampleCsv,parseSensorCsv,auditSensorLog,sensorAuditCsv},
+  model: {sensorDefaultConfig,sensorExampleCsv,sensorExampleReview,parseSensorCsv,auditSensorLog,sensorAuditCsv,
+    verifySensorPoint,compareSensorTolerance,sensorReplayJson,parseSensorReplay},
   initialInput: savedSensorInput,
   download: saveLocalSensorFile,
 });

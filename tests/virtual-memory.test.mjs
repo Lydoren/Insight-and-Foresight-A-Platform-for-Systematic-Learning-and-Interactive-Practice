@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseMemoryTrace, simulateVirtualMemory, virtualMemoryScenarios } from '../src/tools/virtual-memory.js';
+import { memoryForecast, parseMemoryTrace, simulateVirtualMemory, virtualMemoryScenarios } from '../src/tools/virtual-memory.js';
 
 function replay(text, options) {
   const { accesses, error } = parseMemoryTrace(text);
@@ -90,6 +90,29 @@ test('页换出使 TLB 条目失效，循环访问驻留页可持续未命中', 
   const last = replay(trace).at(-1);
   assert.equal(last.outcome, 'resident');
   assert.deepEqual(last.stats, { tlbHits: 0, tlbMisses: 9, faults: 3, denied: 0 });
+});
+
+test('只调 TLB 条数会改变命中，页框、缺页和物理地址保持一致', () => {
+  const { trace } = virtualMemoryScenarios.find(scenario => scenario.id === 'locality');
+  const baseline = replay(trace, { tlbCapacity: 2 });
+  assert.deepEqual(baseline.at(-1).stats, { tlbHits: 0, tlbMisses: 9, faults: 3, denied: 0 });
+  for (const tlbCapacity of [1, 3, 4]) {
+    const comparison = replay(trace, { tlbCapacity });
+    assert.ok(comparison.every(frame => frame.tlb.length <= tlbCapacity));
+    assert.deepEqual(comparison.map(({ frames, physicalAddress, outcome }) => [frames, physicalAddress, outcome]),
+      baseline.map(({ frames, physicalAddress, outcome }) => [frames, physicalAddress, outcome]));
+    assert.deepEqual(comparison.at(-1).stats, { tlbHits: tlbCapacity === 1 ? 0 : 6, tlbMisses: tlbCapacity === 1 ? 9 : 3, faults: 3, denied: 0 });
+  }
+  assert.throws(() => replay(trace, { tlbCapacity: 0 }), /TLB 条数/);
+});
+
+test('双项预测区分命中但拒绝、未命中但驻留与不查快表', () => {
+  const frames = replay(virtualMemoryScenarios[0].trace + ' R128');
+  assert.equal(memoryForecast(frames[0]), null);
+  assert.deepEqual(memoryForecast(frames[1]), { tlb: 'miss', outcome: 'fault' });
+  assert.deepEqual(memoryForecast(frames[4]), { tlb: 'hit', outcome: 'denied' });
+  assert.deepEqual(memoryForecast(frames[6]), { tlb: 'miss', outcome: 'resident' });
+  assert.deepEqual(memoryForecast(frames[10]), { tlb: 'skipped', outcome: 'denied' });
 });
 
 test('从早期快照回看结果稳定，各帧和各次重放无共享可变状态', () => {

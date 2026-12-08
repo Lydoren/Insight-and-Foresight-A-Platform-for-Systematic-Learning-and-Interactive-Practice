@@ -7,9 +7,9 @@ import { goalRouteProgress, setGoalStep } from '../tools/goal-route-progress.js'
 
 const rootHref = '#/computer/path';
 const groups = [
-  ['development', '入门与开发', 'code', ['first-project', 'command-line-tool', 'web-release', 'concurrent-reservation', 'browser-simulation']],
-  ['subjects', '学科专项', 'course', ['algorithms', 'compiler-pipeline', 'database-queries', 'systems', 'hardware', 'ai-data', 'graphics']],
-  ['research', '科研与复现', 'research', ['research', 'research-algorithms', 'research-systems', 'research-graphics', 'research-software-reliability', 'research-ai-data']],
+  ['development', '入门与开发', 'code', ['first-project', 'command-line-tool', 'web-release', 'offline-web', 'concurrent-reservation', 'browser-simulation']],
+  ['subjects', '学科专项', 'course', ['algorithms', 'compiler-pipeline', 'database-queries', 'systems', 'device-io', 'hardware', 'numerical-calibration', 'ai-data', 'graphics']],
+  ['research', '科研与复现', 'research', ['research', 'research-algorithms', 'research-systems', 'research-graphics', 'research-software-reliability', 'research-ai-data', 'research-hci']],
 ];
 const paths = new Map(computerLearningPaths.map(path => [path.id, path]));
 const compact = () => Boolean(globalThis.matchMedia?.('(max-width: 800px)').matches);

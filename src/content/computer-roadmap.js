@@ -264,13 +264,15 @@ export const computerModules = [
     ],
   },
   {
-    id:'scientific-computing', title:'数值计算与科学计算', category:'进阶方向', goal:'用浮点、数值近似和误差检验练习可靠计算。',
-    prerequisites:['calculus','discrete','hardware'], courseIds:['math-real-analysis','math-numerical','math-numerical-linear','math-optimization','cs-floating-point'],
+    id:'scientific-computing', title:'数值计算与科学计算', category:'进阶方向', goal:'用浮点、正交分解、步长选择和独立证据检验数值计算。',
+    prerequisites:['calculus','discrete','hardware'], courseIds:['math-real-analysis','math-numerical','math-numerical-linear','math-optimization','math-qr-calibration','math-gradient-methods','cs-floating-point'],
     start:start('math-real-analysis','math-real-analysis-real-completeness'), labId:'floatRounding', projectId:null, bridges:[],
     support:[
       support('math-multivariable','math-multivariable-gradient-direction','计算优化方向时先理解某点梯度。','surfaceGradient'),
       support('math-numerical','math-numerical-transfer','用不同节点和取样范围复查数值误差。','nodeInterpolation'),
       support('math-numerical-linear','math-numerical-linear-pivoted-elimination','比较同组方程的两种主元策略，用原方程的残差核对有限精度结果。','gaussianElimination'),
+      support('math-qr-calibration','math-qr-calibration-design-and-residual','从实际标定记录构建设计矩阵，观察拟合残差并保留独立测点。','leastSquares'),
+      support('math-gradient-methods','math-gradient-methods-curvature-and-step','从等高线认识下降方向，再用两方向曲率复算步长。','surfaceGradient'),
     ],
   },
   {

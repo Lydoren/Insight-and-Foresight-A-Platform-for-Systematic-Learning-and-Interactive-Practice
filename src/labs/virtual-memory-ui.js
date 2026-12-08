@@ -1,6 +1,7 @@
 import { esc, icon, link } from '../components/ui.js';
-import { parseMemoryTrace, simulateVirtualMemory, virtualMemoryScenarios } from '../tools/virtual-memory.js';
-import { pagingCodingHref, pagingExerciseId } from '../tools/paging-coding-bridge.js';
+import { defaultTlbCapacity, memoryForecast, memoryPageSize, otherTlbCapacity, parseMemoryTrace, simulateVirtualMemory,
+  tlbCapacities, virtualMemoryScenarios } from '../tools/virtual-memory.js';
+import { pagingCodingHref, pagingExerciseId, pagingReplayHref } from '../tools/paging-coding-bridge.js';
 import { bindPlayback } from './playback.js';
 
 const type = 'virtualMemoryTrace';
@@ -12,17 +13,18 @@ const outcomeLabels = {
   resident: '已驻留', fault: '缺页后访问', protected: '写入被拒绝',
   unmapped: '未映射', range: '地址越界',
 };
+const forecastTlb = { hit: '命中', miss: '未命中', skipped: '未查询' };
+const forecastAccess = { resident: '已驻留', fault: '缺页', denied: '拒绝访问' };
 
 export const virtualMemoryDefinition = { label: '虚拟内存推演台', subject: 'cs' };
 
 export function virtualMemoryPage(back, related) {
   return '<div class="page memory-page" data-lab="' + type + '">'
-    + '<nav class="vm-crumb" aria-label="实验位置">' + link('#/computer-visual', icon('flask') + '可视化实验', 'text-link')
-    + '<span aria-hidden="true">/</span><span aria-current="page">虚拟内存推演台</span>' + back + '</nav>'
     + '<header class="vm-hero"><div><h1>虚拟内存<wbr>推演台</h1>'
-    + '<p>逐步追踪一条地址<span class="vm-intro-wide">，区分查表、缺页与访问拒绝</span>。</p></div>'
-    + '<picture><source media="(max-width:600px)" srcset="assets/virtual-memory-observatory-mobile.webp">'
-    + '<img src="assets/virtual-memory-observatory.webp" width="986" height="225" alt="" fetchpriority="high"></picture></header>'
+    + '<p>拆分地址，分清快表未命中和缺页。</p></div>'
+    + '<picture><source media="(max-width:760px)" srcset="assets/virtual-memory-address-path-mobile.webp">'
+    + '<img src="assets/virtual-memory-address-path.webp" width="642" height="186" alt="" fetchpriority="high"></picture></header>'
+    + '<nav class="vm-crumb" aria-label="实验位置">' + link('#/computer-visual', icon('flask') + '可视化实验', 'text-link') + back + '</nav>'
     + '<div id="simulation-host"></div>' + related + '</div>';
 }
 
@@ -71,7 +73,7 @@ function stages(state) {
   }).join('');
 }
 
-function stateTables(state) {
+function stateTables(state, tlbCapacity) {
   const activePage = value => value === state.page ? 'vm-row-active' : '';
   const tlb = state.tlb.map(({page, frame}) => row([page, frame], activePage(page))).join('')
     || '<tr><td colspan="2">当前没有缓存条目</td></tr>';
@@ -79,7 +81,7 @@ function stateTables(state) {
     row([page, writable ? '读写' : '只读', frame ?? '未驻留'], activePage(page))).join('');
   const frames = state.frames.map((page, frame) =>
     row([frame, page ?? '空闲'], frame === state.frame ? 'vm-row-active' : '')).join('');
-  return '<section><h3>TLB 缓存</h3>' + tabular(['虚拟页', '页框'], tlb) + '</section>'
+  return '<section><h3>TLB（' + tlbCapacity + ' 条）</h3>' + tabular(['虚拟页', '页框'], tlb) + '</section>'
     + '<section><h3>页表</h3>' + tabular(['虚拟页', '权限', '页框'], pages) + '</section>'
     + '<section><h3>物理页框</h3>' + tabular(['页框', '驻留虚拟页'], frames) + '</section>';
 }
@@ -92,18 +94,35 @@ function historyRows(snapshots, step) {
   }).join('') || '<tr><td colspan="5">执行第一步后，这里会记录结果。</td></tr>';
 }
 
+const options = entries => entries.map(([key, label]) => '<option value="' + esc(key) + '">' + esc(label) + '</option>').join('');
+const selectable = (id, label, contents) => '<label for="' + id + '"><span>' + label + '</span><select id="' + id + '">' + contents + '</select></label>';
+
 function settings() {
-  return '<details class="vm-settings"><summary>' + icon('settings') + '<span>实验设置</span></summary>'
-    + '<form data-vm-form><label for="vm-scenario">访问记录</label><select id="vm-scenario">'
-    + virtualMemoryScenarios.map(({id, title}) => '<option value="' + esc(id) + '">' + esc(title) + '</option>').join('')
-    + '<option value="custom">自定义记录</option></select>'
-    + '<label class="sr-only" for="vm-trace">读写地址记录</label><textarea id="vm-trace" rows="2" maxlength="240" aria-describedby="vm-format vm-input-message" spellcheck="false"></textarea>'
+  return '<section class="vm-settings" aria-label="实验设置"><form data-vm-form>'
+    + selectable('vm-scenario', '访问记录', options([...virtualMemoryScenarios.map(({ id, title }) => [id, title]), ['custom', '自定义记录']]))
+    + selectable('vm-capacity', '页框数', options(capacities.map(count => [count, count])))
+    + selectable('vm-tlb-capacity', 'TLB 条数', options(tlbCapacities.map(count => [count, count])))
+    + selectable('vm-policy', '替换策略', options(policies.map(policy => [policy, policy])))
+    + '<details class="vm-custom"><summary>编辑读写地址</summary><div><label class="sr-only" for="vm-trace">读写地址记录</label>'
+    + '<textarea id="vm-trace" rows="2" maxlength="240" aria-describedby="vm-format vm-input-message" spellcheck="false"></textarea>'
     + '<p id="vm-format">R 表示读，W 表示写。例 R2 W18</p><button type="submit" data-vm-apply>应用访问记录</button>'
-    + '<p id="vm-input-message" class="vm-input-message" role="status"></p>'
-    + '<label for="vm-capacity">页框数</label><select id="vm-capacity">'
-    + capacities.map(count => '<option value="' + count + '">' + count + '</option>').join('') + '</select>'
-    + '<fieldset><legend>替换策略</legend><div>' + policies.map(policy => '<label><input type="radio" name="vm-policy" value="' + policy + '">' + policy + '</label>').join('') + '</div></fieldset>'
-    + '<button type="button" data-playback="reset">' + icon('refresh') + '重置实验</button></form></details>';
+    + '<p id="vm-input-message" class="vm-input-message" role="status"></p></div></details></form></section>';
+}
+
+function forecastControls() {
+  return '<section class="vm-forecast" aria-labelledby="vm-forecast-heading"><h2 id="vm-forecast-heading">预测下一次访问</h2>'
+    + '<p data-vm-forecast-question></p><form data-vm-forecast-form>'
+    + selectable('vm-forecast-tlb', 'TLB', options([['', '选择结果'], ...Object.entries(forecastTlb)]))
+    + selectable('vm-forecast-access', '访问结果', options([['', '选择结果'], ...Object.entries(forecastAccess)]))
+    + '<button type="submit" data-vm-forecast-check>核对</button><p class="vm-forecast-result" data-vm-forecast-result role="status"></p></form></section>';
+}
+
+function tlbControls() {
+  return '<section class="vm-tlb-compare" aria-labelledby="vm-tlb-compare-heading"><h2 id="vm-tlb-compare-heading">比较 TLB 条数</h2>'
+    + '<p>地址序列、页框数与页面替换策略相同，只改变 TLB 条数。</p>'
+    + '<div class="vm-compare-controls">' + selectable('vm-tlb-comparison-capacity', '对照条数', options(tlbCapacities.map(count => [count, count])))
+    + '<label class="vm-tlb-scope"><input type="checkbox" data-vm-full-trace>查看整条记录</label></div>'
+    + '<div class="vm-tlb-summary" data-vm-tlb-compare></div><p class="vm-compare-note" data-vm-tlb-note></p></section>';
 }
 
 function workspace(onSave) {
@@ -120,7 +139,9 @@ function workspace(onSave) {
     + '<dl class="vm-address-values">' + addressLabels.map((label, index) =>
       '<div><dt>' + label + '</dt><dd data-vm-address="' + index + '">—</dd></div>').join('') + '</dl>'
     + '<ol class="vm-stages" aria-label="地址访问过程" data-vm-stages></ol>'
-    + '<p class="vm-feedback" data-vm-feedback role="status"></p><div class="vm-state-tables" data-vm-tables></div></section>'
+    + '<p class="vm-feedback" data-vm-feedback role="status"></p><p class="vm-address-formula" data-vm-address-formula></p>'
+    + '<details class="vm-ledger"><summary>查看快表、页表和页框</summary><div class="vm-state-tables" data-vm-tables></div></details></section>'
+    + forecastControls() + tlbControls()
     + '<section class="vm-history" aria-labelledby="vm-history-heading"><h2 id="vm-history-heading">访问记录</h2>'
     + '<dl class="vm-metrics">' + metrics.map(([key,label]) =>
       '<div><dt>' + label + '</dt><dd data-vm-metric="' + key + '">0</dd></div>').join('') + '</dl>'
@@ -129,9 +150,11 @@ function workspace(onSave) {
     + '<p>下表重放完整记录。FIFO 淘汰最早装入的页，LRU 淘汰最长时间未使用的页。</p>'
     + '<div data-vm-comparison></div><p>练习采用 FIFO，用本次记录中允许访问的页核对缺页和淘汰次序。</p>'
     + '<a class="vm-code text-link" data-vm-code href="' + codingHref + '">用本次记录编写 FIFO 缺页计数器 ' + icon('arrow') + '</a></section>'
-    + '<section class="vm-notes"><h2>观察与记录</h2><p>每页 16 字节，TLB 保留最近使用的两个翻译。虚拟页 0–4 有映射，其中页 1 只读。</p>'
-    + '<p>在「分页、缺页和写保护」中对照第 3、4、6 步。哪两步查了页表，为什么只有一步缺页？</p>'
+    + '<section class="vm-notes"><h2>观察与记录</h2><p>每页 16 字节，TLB 按最近使用顺序保存地址翻译。虚拟页 0–4 有映射，其中页 1 只读。</p>'
+    + '<p>在「分页、缺页和写保护」使用 3 个页框和 2 条 TLB，比较第 3、4、6 步。哪两步查了页表，为什么只有一步缺页？</p>'
     + '<p>本实验采用单进程和单级页表，装页过程忽略外存读写延迟。</p>'
+    + '<div class="vm-share"><button type="button" data-vm-share>复制当前帧链接</button><button type="button" data-playback="reset">重置到第一步</button>'
+    + '<input data-vm-share-url aria-label="实验链接" readonly hidden><p data-vm-share-status role="status"></p></div>'
     + '<label for="vm-note">记录你的判断</label><textarea id="vm-note" rows="3" maxlength="800"></textarea>'
     + (onSave ? '<button type="button" data-vm-save>保存实验记录</button><span data-vm-save-status role="status"></span>' : '') + '</section></div>';
 }
@@ -146,29 +169,48 @@ export function mountVirtualMemory(host, {session, onSave, onSuspend} = {}) {
   }
   let frameCount = capacities.find(value => value === session?.parameters?.frameCount) ?? 3;
   let policy = policies.find(value => value === session?.parameters?.policy) ?? 'LRU';
-  let snapshots = simulateVirtualMemory(accesses, {frameCount, policy});
+  let tlbCapacity = tlbCapacities.find(value => value === session?.parameters?.tlbCapacity) ?? defaultTlbCapacity;
+  let compareTlbCapacity = tlbCapacities.find(value => value !== tlbCapacity && value === session?.parameters?.compareTlbCapacity)
+    ?? otherTlbCapacity(tlbCapacity);
+  const run = size => simulateVirtualMemory(accesses, { frameCount, policy, tlbCapacity: size });
+  let snapshots = run(tlbCapacity);
+  let comparisonSnapshots = run(compareTlbCapacity);
   let disposed = false;
+  let gradedForecast = null;
+  let forecastAtStep = null;
   host.innerHTML = '<div class="vm-lab">' + settings() + workspace(onSave) + '</div>';
   const root = host.firstElementChild;
+  const browser = root.ownerDocument.defaultView;
   const q = selector => root.querySelector(selector);
   const form = q('[data-vm-form]');
   const traceInput = q('#vm-trace');
   const scenarioInput = q('#vm-scenario');
   const capacityInput = q('#vm-capacity');
+  const tlbInput = q('#vm-tlb-capacity');
+  const policyInput = q('#vm-policy');
+  const compareInput = q('#vm-tlb-comparison-capacity');
+  const scope = q('[data-vm-full-trace]');
+  const forecastForm = q('[data-vm-forecast-form]');
+  const forecastTlbInput = q('#vm-forecast-tlb');
+  const forecastAccessInput = q('#vm-forecast-access');
+  const forecastStatus = q('[data-vm-forecast-result]');
   const note = q('#vm-note');
   const message = q('#vm-input-message');
   const codingLink = q('[data-vm-code]');
   const feedback = q('[data-vm-feedback]');
   const sequence = q('[data-vm-sequence]');
-  const details = q('.vm-settings');
-  const narrow = matchMedia('(max-width:780px)');
-  const setSettingsVisibility = () => { details.open = !narrow.matches; };
-  setSettingsVisibility();
-  narrow.addEventListener('change', setSettingsVisibility);
+  const details = q('.vm-custom');
+  const ledger = q('.vm-ledger');
+  const narrow = browser.matchMedia('(max-width:780px)');
+  const setLedgerVisibility = () => { ledger.open = !narrow.matches; };
+  setLedgerVisibility();
+  narrow.addEventListener('change', setLedgerVisibility);
   traceInput.value = trace;
   scenarioInput.value = trace === preset.trace ? preset.id : 'custom';
+  details.open = scenarioInput.value === 'custom';
   capacityInput.value = String(frameCount);
-  q('input[name="vm-policy"][value="' + policy + '"]').checked = true;
+  tlbInput.value = String(tlbCapacity);
+  policyInput.value = policy;
   note.value = typeof session?.observation === 'string' ? session.observation : '';
 
   function updateComparison() {
@@ -178,6 +220,53 @@ export function mountVirtualMemory(host, {session, onSave, onSuspend} = {}) {
     q('[data-vm-comparison]').innerHTML = tabular(['页框数', 'FIFO 缺页', 'LRU 缺页'], rows);
   }
 
+  function syncComparisonInput() {
+    for (const option of compareInput.options) option.disabled = Number(option.value) === tlbCapacity;
+    compareInput.value = String(compareTlbCapacity);
+  }
+
+  function renderTlbComparison(step) {
+    const index = scope.checked ? snapshots.length - 1 : step;
+    const groups = [[tlbCapacity, snapshots[index]], [compareTlbCapacity, comparisonSnapshots[index]]];
+    q('[data-vm-tlb-compare]').innerHTML = groups.map(([size, frame]) => '<section><h3>TLB ' + size + ' 条</h3><dl>'
+      + [['命中', 'tlbHits'], ['未命中', 'tlbMisses'], ['缺页', 'faults']].map(([label,key]) =>
+        '<div><dt>' + label + '</dt><dd data-vm-tlb-count="' + key + '">' + frame.stats[key] + '</dd></div>').join('')
+      + '</dl></section>').join('');
+    const [original, compare] = groups.map(([, frame]) => frame.stats.tlbMisses);
+    const delta = compare - original;
+    q('[data-vm-tlb-note]').textContent = (scope.checked ? '整条记录。' : '截至第 ' + step + ' 步。')
+      + (delta === 0 ? '两组 TLB 未命中次数相同。' : '对照组的 TLB 未命中' + (delta < 0 ? '少 ' : '多 ') + Math.abs(delta) + ' 次。')
+      + '缺页次数相同。';
+  }
+
+  function renderForecast(step) {
+    const next = snapshots[step + 1];
+    q('[data-vm-forecast-question]').textContent = next
+      ? '第 ' + next.step + ' 步是 ' + (next.access.op === 'W' ? '写入' : '读取') + '地址 ' + next.access.address + '。' : '已到末帧。回到前一步可以继续预测。';
+    if (forecastAtStep !== step) {
+      forecastAtStep = step;
+      forecastTlbInput.value = '';
+      forecastAccessInput.value = '';
+    }
+    for (const control of [forecastTlbInput, forecastAccessInput, q('[data-vm-forecast-check]')]) control.disabled = !next;
+    forecastStatus.textContent = gradedForecast?.step === step ? gradedForecast.text : '';
+  }
+
+  function answerForecast(event) {
+    event.preventDefault();
+    const next = snapshots[playback.state().step + 1];
+    if (!next) return;
+    if (!forecastTlbInput.value || !forecastAccessInput.value) {
+      forecastStatus.textContent = '请选择快表和访问的两个结果。';
+      return;
+    }
+    const actual = memoryForecast(next);
+    const correct = forecastTlbInput.value === actual.tlb && forecastAccessInput.value === actual.outcome;
+    gradedForecast = { step: next.step, text: '第 ' + next.step + ' 步' + (correct ? '预测正确。' : '预测有偏差。')
+      + 'TLB ' + forecastTlb[actual.tlb] + '，访问结果为' + forecastAccess[actual.outcome] + '。' };
+    playback.seek(next.step);
+  }
+
   function updateSequence() {
     sequence.innerHTML = accesses.map((access,index) => '<li><button type="button" data-vm-step="'
       + (index + 1) + '" aria-label="第 ' + (index + 1) + ' 步，' + (access.op === 'W' ? '写入' : '读取') + '地址 '
@@ -185,11 +274,12 @@ export function mountVirtualMemory(host, {session, onSave, onSuspend} = {}) {
   }
 
   const parameters = () => ({
-    scenario: virtualMemoryScenarios.find(item => item.trace === trace)?.id ?? 'custom', trace, frameCount, policy,
+    scenario: virtualMemoryScenarios.find(item => item.trace === trace)?.id ?? 'custom', trace, frameCount, policy, tlbCapacity, compareTlbCapacity,
   });
 
   updateSequence();
   updateComparison();
+  syncComparisonInput();
   const playback = bindPlayback(root, {
     getMax: () => snapshots.length - 1,
     interval: 1100,
@@ -200,25 +290,37 @@ export function mountVirtualMemory(host, {session, onSave, onSuspend} = {}) {
       for (const button of sequence.querySelectorAll('button')) {
         const position = Number(button.dataset.vmStep);
         button.classList.toggle('vm-visited-step', position < step);
-        if (position === step) button.setAttribute('aria-current', 'step');
+        if (position === step) {
+          button.setAttribute('aria-current', 'step');
+          const list = sequence.getBoundingClientRect(), active = button.getBoundingClientRect();
+          if (active.right > list.right) sequence.scrollLeft += active.right - list.right;
+          if (active.left < list.left) sequence.scrollLeft -= list.left - active.left;
+        }
         else button.removeAttribute('aria-current');
       }
       for (const [index, value] of [snapshot.access?.address, snapshot.page, snapshot.offset, snapshot.physicalAddress].entries()) {
         q('[data-vm-address="' + index + '"]').textContent = display(value);
       }
       q('[data-vm-stages]').innerHTML = stages(snapshot);
-      q('[data-vm-tables]').innerHTML = stateTables(snapshot);
+      q('[data-vm-tables]').innerHTML = stateTables(snapshot, tlbCapacity);
       feedback.dataset.outcome = snapshot.outcome ?? 'waiting';
       feedback.textContent = explanation(snapshot);
+      q('[data-vm-address-formula]').textContent = snapshot.physicalAddress === null ? '' :
+        '物理地址 = ' + snapshot.frame + ' × ' + memoryPageSize + ' + ' + snapshot.offset + ' = ' + snapshot.physicalAddress;
       for (const [key,value] of Object.entries(snapshot.stats)) q('[data-vm-metric="' + key + '"]').textContent = value;
       q('[data-vm-history]').innerHTML = tabular(['步', '地址', '结果', '换出页', '物理地址'], historyRows(snapshots,step));
+      renderTlbComparison(step);
+      renderForecast(step);
     },
   });
 
   function rebuild(step) {
     // Pause against the previous timeline before replacing its length.
     playback.pause();
-    snapshots = simulateVirtualMemory(accesses, {frameCount, policy});
+    snapshots = run(tlbCapacity);
+    comparisonSnapshots = run(compareTlbCapacity);
+    gradedForecast = null;
+    forecastAtStep = null;
     updateComparison();
     playback.seek(step);
   }
@@ -233,8 +335,10 @@ export function mountVirtualMemory(host, {session, onSave, onSuspend} = {}) {
       traceInput.focus();
       return;
     }
-    trace = traceInput.value.trim();
     accesses = result.accesses;
+    trace = accesses.map(accessLabel).join(' ');
+    traceInput.value = trace;
+    scenarioInput.value = virtualMemoryScenarios.find(item => item.trace === trace)?.id ?? 'custom';
     message.textContent = '已载入 ' + accesses.length + ' 次访问。';
     delete message.dataset.invalid;
     traceInput.removeAttribute('aria-invalid');
@@ -245,12 +349,15 @@ export function mountVirtualMemory(host, {session, onSave, onSuspend} = {}) {
   function change(event) {
     if (event.target === scenarioInput) {
       const scenario = virtualMemoryScenarios.find(item => item.id === scenarioInput.value);
-      if (!scenario) { traceInput.focus(); return; }
+      if (!scenario) { details.open = true; traceInput.focus(); return; }
       traceInput.value = scenario.trace;
       applyTrace();
-    } else if (event.target === capacityInput || event.target.name === 'vm-policy') {
+    } else if ([capacityInput, tlbInput, policyInput].includes(event.target)) {
       frameCount = Number(capacityInput.value);
-      policy = q('input[name="vm-policy"]:checked').value;
+      tlbCapacity = Number(tlbInput.value);
+      policy = policyInput.value;
+      if (tlbCapacity === compareTlbCapacity) compareTlbCapacity = otherTlbCapacity(tlbCapacity);
+      syncComparisonInput();
       rebuild(playback.state().step);
     }
   }
@@ -262,12 +369,43 @@ export function mountVirtualMemory(host, {session, onSave, onSuspend} = {}) {
     traceInput.removeAttribute('aria-invalid');
   }
 
+  function changeComparison() {
+    compareTlbCapacity = Number(compareInput.value);
+    comparisonSnapshots = run(compareTlbCapacity);
+    const step = playback.state().step;
+    codingLink.href = pagingCodingHref(parameters(), step) ?? codingHref;
+    renderTlbComparison(step);
+  }
+
+  const showComparisonScope = () => renderTlbComparison(playback.state().step);
+
+  async function copyShareLink() {
+    playback.pause();
+    const href = pagingReplayHref(parameters(), playback.state().step);
+    if (!href) return;
+    const address = new URL(href, browser.location.href).href;
+    const shareField = q('[data-vm-share-url]');
+    const shareStatus = q('[data-vm-share-status]');
+    try {
+      await browser.navigator.clipboard.writeText(address);
+      shareField.hidden = true;
+      shareStatus.textContent = '已复制当前帧和实验设置。';
+    } catch {
+      shareField.hidden = false;
+      shareField.value = address;
+      shareField.focus();
+      shareField.select();
+      shareStatus.textContent = '链接已选中，可以手动复制。';
+    }
+  }
+
   async function click(event) {
     const stepButton = event.target.closest('[data-vm-step]');
     if (stepButton) {
       playback.seek(Number(stepButton.dataset.vmStep));
       return;
     }
+    if (event.target.closest('[data-vm-share]')) { await copyShareLink(); return; }
     const save = event.target.closest('[data-vm-save]');
     if (!save || save.disabled) return;
     playback.pause();
@@ -291,14 +429,20 @@ export function mountVirtualMemory(host, {session, onSave, onSuspend} = {}) {
   form.addEventListener('change', change);
   traceInput.addEventListener('input', draft);
   root.addEventListener('click', click);
+  forecastForm.addEventListener('submit', answerForecast);
+  compareInput.addEventListener('change', changeComparison);
+  scope.addEventListener('change', showComparisonScope);
   return () => {
     onSuspend?.({parameters:parameters(), step:playback.state().step, observation:note.value});
     disposed = true;
     playback.dispose();
-    narrow.removeEventListener('change', setSettingsVisibility);
+    narrow.removeEventListener('change', setLedgerVisibility);
     form.removeEventListener('submit', applyTrace);
     form.removeEventListener('change', change);
     traceInput.removeEventListener('input', draft);
     root.removeEventListener('click', click);
+    forecastForm.removeEventListener('submit', answerForecast);
+    compareInput.removeEventListener('change', changeComparison);
+    scope.removeEventListener('change', showComparisonScope);
   };
 }

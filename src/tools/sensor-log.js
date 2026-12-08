@@ -32,6 +32,8 @@ export const sensorExampleCsv = [
   '',
 ].join('\n');
 
+export const sensorExampleReview = Object.freeze({adc:500, measuredMv:2510, toleranceMv:20});
+
 function integer(value, min, max, label) {
   if (!Number.isInteger(value) || value < min || value > max) {
     throw new RangeError(label + '必须是 ' + min + ' 到 ' + max + ' 的整数。');
@@ -113,6 +115,18 @@ function calibratedMillivolts(adc, config) {
   return millivoltsA + Math.floor((2 * numerator + span) / (2 * span));
 }
 
+export function verifySensorPoint(config, point) {
+  const settings=validateConfig(config);
+  const adc=integer(point?.adc,0,settings.adcMax,'独立测量 ADC 码');
+  if(adc===settings.codeA || adc===settings.codeB)throw new RangeError('请用参考点 A、B 以外的 ADC 码进行独立复验。');
+  const measuredMv=integer(point.measuredMv,minMillivolts,maxMillivolts,'独立实测毫伏值');
+  const toleranceMv=integer(point.toleranceMv,0,maxMillivolts,'允许偏差');
+  const predictedMv=calibratedMillivolts(adc,settings);
+  const residualMv=measuredMv-predictedMv;
+  const extrapolated=adc<Math.min(settings.codeA,settings.codeB) || adc>Math.max(settings.codeA,settings.codeB);
+  return {point:{adc,measuredMv,toleranceMv},predictedMv,residualMv,extrapolated,passed:Math.abs(residualMv)<=toleranceMv};
+}
+
 export function auditSensorLog({ config, samples } = {}) {
   const settings = validateConfig(config);
   if (!Array.isArray(samples) || samples.length > maxRows) {
@@ -188,4 +202,27 @@ export function sensorAuditCsv({ slots }) {
     return [scheduledMs, timestampMs, adc, calibratedMv, extrapolated].join(',');
   });
   return [header, ...lines, ''].join('\n');
+}
+
+export function compareSensorTolerance(input, current=auditSensorLog(input)) {
+  const strict=current.config.toleranceMs===0 ? current
+    : auditSensorLog({config:{...current.config,toleranceMs:0},samples:input.samples});
+  const lost=current.slots.flatMap((slot,index)=>slot.sampleIndex!==null && strict.slots[index].sampleIndex===null
+    ? [{index,scheduledMs:slot.scheduledMs}] : []);
+  return {strict,lost};
+}
+
+export function sensorReplayJson({config,samples,verification=null}) {
+  return JSON.stringify({format:'shiji-sensor-replay',version:1,config,samples,verification},null,2)+'\n';
+}
+
+export function parseSensorReplay(text) {
+  let data;
+  try {data=JSON.parse(text);} catch {throw new RangeError('复现记录应为有效的 JSON 文件。');}
+  if(data?.format!=='shiji-sensor-replay' || data.version!==1) {
+    throw new RangeError('请选择由本实作导出的第 1 版复现记录。');
+  }
+  const {config}=auditSensorLog(data);
+  const verification=data.verification==null?null:verifySensorPoint(config,data.verification).point;
+  return {config,samples:data.samples,verification};
 }

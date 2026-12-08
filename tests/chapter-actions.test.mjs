@@ -169,7 +169,7 @@ test('终端主章可内嵌练习，路径课可从自己的知识点打开同�
   assert.equal(chapterActionLinks(course, terminal, { scope:'computer' }).labs[0].href,
     '#/experiments/terminalFiles/from/n-cs-computer-use-terminal');
   assert.deepEqual(labLessons('terminalFiles').map(({chapter}) => chapter.id),
-    ['cs-computer-use-terminal', 'cs-computer-use-paths']);
+    ['cs-computer-use-terminal', 'cs-first-records-open-tsv', 'cs-computer-use-paths']);
   const paths = chapterActionLinks(...findChapter(courseId, 'cs-computer-use-paths'), { scope:'computer' });
   assert.equal(paths.labs[0].href, '#/experiments/terminalFiles/from/n-cs-computer-use-paths');
   assert.ok(terminal.depth.steps.some(step => /study\.json.*40 分钟/u.test(step)));
@@ -178,7 +178,8 @@ test('终端主章可内嵌练习，路径课可从自己的知识点打开同�
 test('第一段程序推演从基础课和循环不变量章返回各自课程', () => {
   const chapters = ['programming-control', 'programming-variables', 'programming-functions', 'programming-errors'];
   const invariant = 'cs-program-design-loop-invariants';
-  assert.deepEqual(labLessons('studyMinutes').map(({ chapter }) => chapter.id), [chapters[0], invariant, ...chapters.slice(1)]);
+  assert.deepEqual(labLessons('studyMinutes').map(({ chapter }) => chapter.id),
+    [chapters[0], 'cs-first-records-report-accepted', invariant, ...chapters.slice(1)]);
   const invariantActions = chapterActionLinks(...findChapter('cs-program-design', invariant), {scope:'computer'});
   assert.deepEqual(invariantActions.labs.map(item => item.href), ['#/experiments/studyMinutes/from/n-' + invariant]);
   for (const id of chapters) {

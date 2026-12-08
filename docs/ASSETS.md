@@ -37,7 +37,7 @@
 | coding-journal-hero.jpg / coding-journal-hero-mobile.jpg | 53,679 / 47,952 | 拾迹记下代码实验结果。分别取自本轮桌面与手机工作台参考图 |
 | course-catalogue-observatory.webp / course-catalogue-observatory-mobile.webp | 132,418 / 26,662 | 桌面课程总览与手机专用的拾迹标注课程地图，来自 ImageGen 图版 |
 | course-reading-shiji.webp / course-reading-shiji-mobile.webp | 29,702 / 14,436 | 通用章节的工作台布景，由 ImageGen 绘制，拾迹使用独立透明贴纸 |
-| studio-typing-shiji.webp / studio-typing-shiji-mobile.webp | 87,932 / 53,184 | 打字训练桌面与手机首图，拾迹用双爪点亮基准键，来自 ImageGen 图版 |
+| studio-first-typing*.webp / studio-typing-ready.webp、correct.webp、passed.webp | 5 张 | 打字训练桌面和手机参考图插画，拾迹在输入、纠错和完成状态下的动作 |
 | search-observatory.webp / search-observatory-mobile.webp / search-observatory-empty.webp | 67,060 / 52,804 / 32,774 | 搜索页桌面与手机首图、搜索无结果时的拾迹插画，来自 ImageGen 图版 |
 | search-binary-lesson.webp / search-binary-experiment.webp / search-binary-exercise.webp | 7,712 / 7,240 / 9,244 | 二分查找的课程、实验和题目预览图 |
 | catalogue-{search-benchmark,threshold-evaluation,replica-read,depth-buffer,grouped-validation,pca}.webp | 6 张，共 63,024 | 六件科研复现装置，分别对应配对计时、分类阈值、副本日志、深度遮挡、对象分组和主成分投影，来自 ImageGen 图版 |
@@ -146,7 +146,7 @@
 
 `report-save-shiji.webp`（1280×427）和 `report-save-shiji-mobile.webp`（690×368）为内置 ImageGen 绘制的拾迹暂存采集报告。桌面和手机参考、原稿存放在 `准备/拾迹报告可靠保存/图稿/`。实验卡片、步骤和读数由保存模型决定。
 
-`terminal-files-shiji.webp`（1280×427）和 `terminal-files-shiji-mobile.webp`（690×370）来自 ImageGen 的拾迹循路径找文件插画。双端参考和原稿存放于 `准备/拾迹终端找文件/图稿/`。终端历史、当前目录和文件树使用同一份虚拟目录数据。
+新终端首图 `terminal-files-repair.webp` 与 `terminal-files-repair-mobile.webp` 提取自桌面和手机 ImageGen 参考图，使用拾迹辨认路径断点的动作。索引缩略图仍使用 `terminal-files-shiji-mobile.webp`。终端历史、当前目录和文件树读取同一份虚拟目录数据。
 
 项目开发的桌面、手机索引和详情切换栏参考保存于 `准备/拾迹终端找文件/图稿/项目导航-桌面手机与详情切换.png`。页面索引中的项目卡调用原有发布插画，跳转与当前项目标记由路由确定。
 

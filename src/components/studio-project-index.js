@@ -2,6 +2,7 @@ import { computerProjectIds } from '../content/computer-roadmap.js';
 import { esc, icon, link } from './ui.js';
 
 export const runnableProjects = [
+  { id:'quiz', title:'答题学习页', deliverable:'写一道题，试答并交付离线网页。', cardArt:'assets/studio-quiz-hero-mobile.jpg' },
   { id:'browser', title:'浏览器任务看板', deliverable:'做出可添加任务、搜索和保存的网页。' },
   { id:'service', title:'学习记录服务', deliverable:'实现可重试、可验收的记录接口。' },
   { id:'image-tool', title:'图片尺寸工具', deliverable:'裁切、留边或拉伸，批量输出 PNG。' },
@@ -10,7 +11,7 @@ export const runnableProjects = [
 ].map(project => ({ ...project, href: '#/computer-studio/project/' + project.id }));
 
 const independentLabels = {
-  'learning-web': '答题学习页',
+  'learning-web': '答题页工作簿',
   schedule: '任务排程',
   dashboard: '数据筛选看板',
 };

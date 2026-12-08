@@ -61,6 +61,7 @@
   "src/styles/computer-studio.css",
   "src/styles/studio-service-challenge.css",
   "src/styles/study-service-handoff.css",
+  "src/styles/quiz-project.css",
   "src/styles/sensor-project.css",
   "src/styles/compiler-project.css",
   "src/styles/visual-experiment-series.css",
@@ -93,5 +94,6 @@
   "src/styles/prerequisite-network.css",
   "src/styles/graph-atlas.css",
   "src/styles/lab-workspace.css",
-  "src/styles/project-workspaces.css"
+  "src/styles/project-workspaces.css",
+  "src/styles/typing-studio.css"
 ]

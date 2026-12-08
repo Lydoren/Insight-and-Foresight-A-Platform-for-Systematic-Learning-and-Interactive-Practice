@@ -54,6 +54,7 @@ import { continuityDataCourses } from './continuity-data.js';
 import { transitionFoundationCourses } from './transition-foundations.js';
 import { computerPracticeCourses } from './computer-practice-courses.js';
 import { studyCliCourse } from './study-cli-course.js';
+import { firstRecordsCourse } from './first-records-course.js';
 import { knowledgeReasoningCourse } from './knowledge-reasoning-course.js';
 import { localNetworksCourse } from './local-networks-course.js';
 import { graphicsEvaluationCourse } from './graphics-evaluation-course.js';
@@ -79,7 +80,7 @@ export const coreCourses = [
   ...applicationMathCourses, ...applicationCsCourses, ...applicationPhysicsCourses, ...applicationDataCourses,
   ...dynamicMathCourses, ...dynamicCsCourses, ...dynamicPhysicsCourses, ...dynamicDataCourses,
   ...continuityMathCourses, ...continuityCsCourses, ...continuityPhysicsCourses, ...continuityDataCourses,
-  ...transitionFoundationCourses, ...computerPracticeCourses, studyCliCourse, knowledgeReasoningCourse, localNetworksCourse,
+  ...transitionFoundationCourses, ...computerPracticeCourses, firstRecordsCourse, studyCliCourse, knowledgeReasoningCourse, localNetworksCourse,
   graphicsEvaluationCourse, algorithmDesignCourse, machineNumbersCourse, ...computerExtendedCourses, ...systemsStructureCourses,
   ...numericalComputingCourses, modelMonitoringCourse, imageVerificationCourse,
 ];

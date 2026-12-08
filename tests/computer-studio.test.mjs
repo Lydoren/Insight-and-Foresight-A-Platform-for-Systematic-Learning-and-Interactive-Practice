@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  addTypingResult, measureTyping, nextTypingDrill, typingKeyGuidance, typingKeyRows,
+  addTypingResult, firstTypingMismatch, measureTyping, nextTypingDrill, typingKeyGuidance, typingKeyRows,
   normalizeStudioState, projectAcceptanceText, projectSteps, typingDrills,
 } from '../src/tools/computer-studio.js';
 
-test('四练所用字符都能定位，Shift 按既有键位选择另一只手', () => {
+test('六组练习的所有字符都能定位，Shift 按既有键位选择另一只手', () => {
   for (const { target } of typingDrills) {
     for (const char of target) {
       const guide = typingKeyGuidance(char);
@@ -30,6 +30,14 @@ test('打字准确率逐字符比较，保留空白、大小写和标点', () =>
   assert.equal(measureTyping('xyz', '', 2000).accuracy, null);
   assert.equal(measureTyping('xyz', 'xyz', 0).pace, null);
   assert.equal(measureTyping('xyz', 'xyz', 3600001).pace, null);
+});
+
+test('首个错字使用可准确选中的 UTF-16 范围，正确前缀仍可继续输入', () => {
+  assert.equal(firstTypingMismatch('ab\n', 'ab'), null);
+  assert.equal(firstTypingMismatch('ok', 'ok'), null);
+  assert.deepEqual(firstTypingMismatch('a(b)', 'a（b)'), {index:1,start:1,end:2,actual:'（',expected:'('});
+  assert.deepEqual(firstTypingMismatch('😀x', '😀😀'), {index:1,start:2,end:4,actual:'😀',expected:'x'});
+  assert.deepEqual(firstTypingMismatch('c\nd', 'c d'), {index:1,start:1,end:2,actual:' ',expected:'\n'});
 });
 
 test('建议练习按基础到代码推进，低分不覆盖较好的历史记录', () => {

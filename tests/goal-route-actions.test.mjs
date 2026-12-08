@@ -112,9 +112,9 @@ function isRealGoalDestination(href) {
   return false;
 }
 
-test('24 条路线的 200 步保留全部已写主动作和配套链接，每个目标都能解析', () => {
-  assert.equal(computerLearningPaths.length, 24);
-  assert.equal(computerLearningPaths.flatMap(path => path.steps).length, 200);
+test('25 条路线的 203 步保留全部已写主动作和配套链接，每个目标都能解析', () => {
+  assert.equal(computerLearningPaths.length, 25);
+  assert.equal(computerLearningPaths.flatMap(path => path.steps).length, 203);
   for (const path of computerLearningPaths) {
     for (const step of path.steps) {
       const module = computerModuleById.get(step.id);

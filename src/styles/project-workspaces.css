@@ -129,7 +129,6 @@
   list-style: none;
 }
 .pd-card { min-width: 0; grid-column: span 2; }
-.pd-card:nth-child(n+4) { grid-column: span 3; }
 #main [data-studio-project-index="gallery"] .pd-card > a {
   display: grid;
   align-items: stretch;
@@ -163,11 +162,6 @@
   font-weight: 700;
 }
 #main [data-studio-project-index="gallery"] .pd-card .pd-card-action .icon { color: currentColor; }
-#main [data-studio-project-index="gallery"] .pd-card:nth-child(n+4) > a {
-  grid-template-columns: minmax(0, 47%) minmax(0, 1fr);
-  align-items: stretch;
-}
-.pd-card:nth-child(n+4) img { height: 100%; min-height: 118px; }
 .pd-independent {
   display: flex;
   gap: 8px 18px;
@@ -395,12 +389,11 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
-  .pd-card, .pd-card:nth-child(n+4) { grid-column: auto; }
-  #main [data-studio-project-index="gallery"] .pd-card > a,
-  #main [data-studio-project-index="gallery"] .pd-card:nth-child(n+4) > a {
+  .pd-card { grid-column: auto; }
+  #main [data-studio-project-index="gallery"] .pd-card > a {
     grid-template-columns: minmax(0, 31%) minmax(0, 1fr);
   }
-  .pd-card:nth-child(n) img { height: 100%; min-height: 87px; }
+  .pd-card img { height: 100%; min-height: 87px; }
   .pd-card a > div { position: relative; padding: 8px 32px 7px 9px; }
   .pd-card h3 { font-size: 17px; }
   .pd-card p { font-size: 14px; margin: 4px 0 0; }

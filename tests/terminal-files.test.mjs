@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   runTerminalLine, terminalDataHref, terminalDataPath, terminalDataText, terminalDisplayPath,
-  terminalEntries, terminalInitialState,
+  terminalEntries, terminalInitialState, terminalRepairCases,
 } from '../src/tools/terminal-files.js';
 import { decodeStudyMinutesConfig, studyMinutesPlan } from '../src/tools/study-minutes-trace.js';
 
@@ -107,4 +107,62 @@ test('推演入口由真实训练文件内容编码，默认从第一步开始',
   assert.deepEqual(config.minutes, JSON.parse(terminalDataText));
   assert.equal(studyMinutesPlan(config).result, 40);
   assert.equal(terminalEntries.find(entry => entry.path === terminalDataPath).type, 'file');
+});
+
+test('相对路径的断点与绝对路径的每个目录都有可视化证据', () => {
+  const [wrong, right] = sequence('bash', [
+    'cat data/study.json', 'cat "/workspace/lesson files/data/study.json"',
+  ]);
+  assert.deepEqual(wrong.trace, {
+    origin:'relative', base:'/workspace', issue:'missing',
+    steps:[{ segment:'data', path:'/workspace/data', status:'missing' }],
+  });
+  assert.equal(wrong.state.cwd, '/workspace');
+  assert.equal(right.trace.origin, 'absolute');
+  assert.equal(right.trace.base, '/');
+  assert.equal(right.trace.issue, null);
+  assert.deepEqual(right.trace.steps.map(({segment,status}) => [segment,status]), [
+    ['workspace','matched'], ['lesson files','matched'], ['data','matched'], ['study.json','matched'],
+  ]);
+  assert.equal(right.operation, 'read');
+  assert.equal(right.target, terminalDataPath);
+  assert.deepEqual(right.lines, [terminalDataText.trim()]);
+});
+
+test('带空格的路径未正确分词时不会进入文件树，路径类型错误能定位到文件', () => {
+  const [unquoted, quoted, parent, blocked, directory] = sequence('bash', [
+    'cd lesson files', 'cd "lesson files"', 'cd ..',
+    'ls report.json/child', 'cat "lesson files"',
+  ]);
+  assert.deepEqual(unquoted.trace, { issue:'argument', steps:[] });
+  assert.equal(quoted.trace.steps[0].path, '/workspace/lesson files');
+  assert.deepEqual(parent.trace.steps, [{ segment:'..', path:'/workspace', status:'matched' }]);
+  assert.deepEqual(blocked.trace.steps.at(-1), { segment:'child', path:'/workspace/report.json', status:'blocked' });
+  assert.equal(blocked.trace.issue, 'not-directory');
+  assert.equal(directory.trace.issue, 'not-file');
+  assert.ok([unquoted,blocked,directory].every(result => result.state.cwd === '/workspace'));
+});
+
+test('修复场景的初始输入及修复命令可按 Bash 和 PowerShell 独立重复', () => {
+  const repairs = {
+    bash:['cat "/workspace/lesson files/data/study.json"','cd "lesson files"','cat study.json'],
+    powershell:[windows`Get-Content "C:\workspace\lesson files\data\study.json"`,'Set-Location "lesson files"','Get-Content study.json'],
+  };
+  for (const [dialect,lines] of Object.entries(repairs)) {
+    for (const [index,challenge] of terminalRepairCases.entries()) {
+      const start = { ...terminalInitialState(dialect), cwd:challenge.cwd };
+      const before = challenge.operation === 'change' ? 'cd' : 'cat';
+      const failure = runTerminalLine(start, before + ' ' + challenge.argument);
+      const success = runTerminalLine(failure.state, lines[index]);
+      assert.notEqual(failure.target, challenge.target);
+      assert.equal(success.target, challenge.target);
+      assert.equal(success.operation, challenge.operation);
+      assert.equal(success.state.progress, 0);
+      if (challenge.id === 'suffix') assert.equal(failure.ok, true);
+    }
+  }
+  const badDrive = runTerminalLine(terminalInitialState('powershell'), 'cd D:/workspace');
+  assert.deepEqual(badDrive.trace, { issue:'drive', steps:[] });
+  const badSeparator = runTerminalLine(terminalInitialState('bash'), windows`ls C:\workspace`);
+  assert.deepEqual(badSeparator.trace,{ issue:'separator', steps:[] });
 });

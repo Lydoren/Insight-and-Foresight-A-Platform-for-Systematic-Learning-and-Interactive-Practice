@@ -12,6 +12,7 @@ export const computerLearningPaths = [
         resources: [
           ['辨认文件后缀', '#/learn/cs-computer-use/cs-computer-use-files'],
           ['学习保存与编码', '#/learn/cs-computer-use/cs-computer-use-editor'],
+          ['打开第一份学习记录表', '#/learn/cs-first-records/cs-first-records-open-tsv'],
           ['观察 UTF-8 字节', '#/experiments/textBytes/from/n-cs-computer-use-editor'],
           ['终端找文件', '#/experiments/terminalFiles/from/n-cs-computer-use-terminal'],
           ['编写文本字节核算函数', '#/code/utf8-byte-budget'],
@@ -38,7 +39,10 @@ export const computerLearningPaths = [
         id: 'data', title: '组织并校验记录',
         deliverable: '给任务准备稳定编号、标题和完成状态，选三条样例说明同名任务如何分别更新。',
         action: ['学习表格、字段与记录', '#/learn/cs-data/data-structures'],
-        resources: [['动手校验学习记录', '#/code/valid-study-records']],
+        resources: [
+          ['先从原始表格提取记录', '#/code/import-study-tsv'],
+          ['继续校验已有学习记录', '#/code/valid-study-records'],
+        ],
         checks: ['两条同名任务有不同编号，完成第一条时第二条保持待办。', '给记录筛选函数传入空主题、数字字符串和整数用时，确认只保留合格记录。'],
       },
       {
@@ -77,6 +81,45 @@ export const computerLearningPaths = [
         ],
         checks: ['运行扩展验收，核对多条命中时的顺序和用时合计、特殊字符、无命中以及清空条件。确认查询前后的数据文件一致。',
           '同伴从新目录按 README 启动，运行原有测试和扩展验收，再在浏览器手动筛选和清空，核对旧列表与重发行为。'],
+      },
+    ],
+  },
+  {
+    id: 'first-record-import', title: '从文本生成第一份学习报告',
+    outcome: '把一份制表文本交给自己编写的程序，保留有效记录、总用时和便于修改的原文行号。',
+    steps: [
+      {
+        id: 'foundations', title: '找到并读懂文件',
+        deliverable: '创建自己的学习目录，下载原样例并核对完整文件名。确认约定的表头和后续记录。',
+        action: ['用终端定位输入', '#/experiments/terminalFiles/from/n-cs-first-records-open-tsv'],
+        resources: [
+          ['练习常用键与符号', '#/computer-studio/typing'],
+          ['按完整路径找出正确文件', '#/learn/cs-first-records/cs-first-records-open-tsv'],
+          ['看文字怎样存入 UTF-8', '#/experiments/textBytes/from/n-cs-first-records-parse-columns'],
+        ],
+        checks: ['能指给同伴看用于导入的目录和文件后缀。只含正确表头的文件有零条数据。'],
+      },
+      {
+        id: 'programming', title: '把一行文字整理成三列',
+        deliverable: '把编号、主题和分钟按顺序写成一条记录，解释哪些列保留文字、哪些列能算术。',
+        action: ['跟着例子拆分三列', '#/learn/cs-first-records/cs-first-records-parse-columns'],
+        resources: [
+          ['补变量、类型与输入', '#/learn/cs-programming/programming-variables'],
+          ['给错误与合格记录写分支', '#/learn/cs-programming/programming-control'],
+          ['练习函数的输入与返回', '#/learn/cs-programming/programming-functions'],
+          ['在实验中累计有效用时', '#/experiments/studyMinutes/from/n-cs-first-records-report-accepted'],
+        ],
+        checks: ['编号 0012 保留四位，主题中的逗号保留，用时 0 作为数值进入统计。'],
+      },
+      {
+        id: 'data', title: '运行第一份可核对的报告',
+        deliverable: '在代码工作台使用 JavaScript 或 Python 处理原文。修复一条坏记录，复核行号、保留记录和前后两个总用时。',
+        action: ['编写学习表格检查程序', '#/code/import-study-tsv'],
+        resources: [
+          ['复核错误行的标注方法', '#/learn/cs-first-records/cs-first-records-report-accepted'],
+          ['进入命令行的 JSON 项目', '#/learn/cs-cli-project/cs-cli-project-read-json'],
+        ],
+        checks: ['带错误的样例只保留第 2 行与第 6 行，合计 15。把第 4 行修成 10 后，再次运行并核对合计 25。'],
       },
     ],
   },

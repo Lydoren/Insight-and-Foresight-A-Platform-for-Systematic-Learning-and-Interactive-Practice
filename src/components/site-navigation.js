@@ -33,6 +33,7 @@ const sectionLinks = {
     ['课程全景', '#/map/panorama', 'course'], ['课程联系矩阵', '#/map/matrix', 'course']],
   'computer-studio/project': [
     ['项目总览', '#/computer-studio/project', 'project'],
+    ['答题学习页', '#/computer-studio/project/quiz', 'practice', '#/project/learning-web'],
     ['浏览器任务看板', '#/computer-studio/project/browser', 'project'],
     ['学习记录服务', '#/computer-studio/project/service', 'practice'],
     ['传感器采集', '#/computer-studio/project/sensor', 'lab'],

@@ -107,6 +107,8 @@ export function connectCurriculumBridges(state) {
     edges.push({ from, to, type, explanation });
   }
   const applications = [
+    ['n-cs-first-records-report-accepted', 'n-cs-cli-project-read-json', '把已验证的三列保存成带类型的记录，再用命令行核对 JSON 字段与输入错误。'],
+    ['n-cs-first-records-parse-columns', 'k-data-structures', '把制表文本里的编号、主题和数字分钟数写成字段，再为表格定义列的类型。'],
     ['n-cs-image-verification-partitioned-error', 'n-cs-graphics-evaluation-paired-cost', '用边框、内部与窄图共同验收滤波结果，通过后再比较两份实现的配对耗时。'],
     ['n-data-model-monitoring-slice-evidence', 'n-data-prediction-intervals-shift-and-groups', '按可见标签核对每组分母，再同时比较独立数据上的区间覆盖和宽度。'],
     ['n-data-model-monitoring-shadow-and-fallback', 'n-cs-api-delivery-release', '把触发复查的版本、输入与恢复条件写进发布记录，再验收回退是否可复做。'],

@@ -12,9 +12,9 @@ const stages = [
 const jump = (id, label) =>
   '<button type="button" data-gallery-jump="' + id + '" aria-controls="' + id + '">' + label + '</button>';
 
-function projectCard({ id, title, href, deliverable }) {
+function projectCard({ id, title, href, deliverable, cardArt = 'assets/studio-project-card-' + id + '.webp' }) {
   return '<li class="pd-card"><a href="' + esc(href) + '" data-studio-project-link="' + esc(id) + '">'
-    + '<img src="assets/studio-project-card-' + id + '.webp" alt="" width="404" height="131" decoding="async">'
+    + '<img src="' + esc(cardArt) + '" alt="" width="404" height="131" decoding="async">'
     + '<div><h3>' + esc(title) + '</h3><p>' + esc(deliverable) + '</p><span class="pd-card-action">'
     + '<span>进入项目</span>' + icon('arrow') + '</span></div></a></li>';
 }
@@ -24,7 +24,7 @@ export function projectGallery() {
     + '<header class="project-frame-hero"><picture><source media="(max-width:680px)" srcset="assets/studio-independent-hero-mobile.webp">'
     + '<img src="assets/studio-independent-hero.webp" width="897" height="283" alt="" fetchpriority="high"></picture>'
     + '<div><h1>项目开发</h1><p>从运行示例到独立交付。</p><div class="pd-hero-actions">'
-    + '<a data-studio-open-browser href="#/computer-studio/project/browser" class="project-action">' + icon('play') + '做第一个项目</a>'
+    + '<a data-studio-open-first-project href="#/computer-studio/project/quiz" class="project-action">' + icon('play') + '做第一个项目</a>'
     + jump('studio-pick-project', '挑选项目') + '</div></div></header>'
     + '<nav class="project-frame-nav" aria-label="项目总览导航">' + jump('studio-pick-project', '选一个项目')
     + jump('studio-delivery-route', '交付路线') + jump('studio-delivery-template', '验收模板') + '</nav>'

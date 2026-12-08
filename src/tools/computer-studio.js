@@ -12,10 +12,22 @@ export const typingDrills = [
     instruction: '练习空格、逗号和句号。首字母需要按住 Shift。',
   },
   {
+    id: 'file-names',
+    title: '文件与路径',
+    target: 'study.json\nstudy.json.txt\ndata/study.json',
+    instruction: '看清最后的后缀。用 Enter 换行，用正斜杠输入 data 目录下的文件。',
+  },
+  {
     id: 'punctuation',
     title: '代码符号',
     target: '[] {} () = + - : ; "x"',
     instruction: '切换到英文输入，观察成对符号出现的位置。',
+  },
+  {
+    id: 'terminal-command',
+    title: '终端命令',
+    target: 'cd "lesson files"\ncat data/study.json',
+    instruction: '目录名里有空格，成对的双引号把它作为一个路径交给 cd。',
   },
   {
     id: 'javascript',
@@ -102,6 +114,19 @@ export const projectChecks = [
 
 function boundedNumber(n, minimum, maximum) {
   return typeof n === 'number' && Number.isFinite(n) && n >= minimum && n <= maximum;
+}
+
+export function firstTypingMismatch(target, input) {
+  const expected = [...target];
+  let index = 0;
+  let start = 0;
+  for (const actual of input) {
+    const end = start + actual.length;
+    if (actual !== expected[index]) return { index, start, end, actual, expected: expected[index] ?? '' };
+    index++;
+    start = end;
+  }
+  return null;
 }
 
 export function measureTyping(target, input, elapsedMs) {

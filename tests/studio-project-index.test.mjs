@@ -4,6 +4,7 @@ import { projectIndex } from '../src/components/studio-project-index.js';
 import { computerStudioPage, mountComputerStudio } from '../src/pages/computer-studio.js';
 
 const routes = {
+  quiz:'#/computer-studio/project/quiz',
   browser:'#/computer-studio/project/browser',
   service:'#/computer-studio/project/service',
   sensor:'#/computer-studio/project/sensor',
@@ -21,26 +22,26 @@ function anchors(source) {
 test('项目总览首屏直达可运行项目、交付路线与模板', () => {
   const gallery = computerStudioPage('project');
   assert.ok(gallery.indexOf('data-studio-project-index="gallery"') > 0);
-  assert.match(gallery,/data-studio-open-browser href="#\/computer-studio\/project\/browser"/u);
+  assert.match(gallery,/data-studio-open-first-project href="#\/computer-studio\/project\/quiz"/u);
   assert.match(gallery,/data-gallery-jump="studio-pick-project" aria-controls="studio-pick-project"/u);
   assert.match(gallery,/data-gallery-jump="studio-delivery-route"/u);
   assert.match(gallery,/data-gallery-template/u);
   assert.doesNotMatch(gallery,/<iframe|data-studio-source|data-studio-project-notes/u);
   assert.deepEqual(Object.fromEntries(anchors(gallery).map(([,href,id])=>[id,href])),routes);
   assert.equal(anchors(gallery).some(match=>Boolean(match[3])),false);
-  assert.equal(new Set(anchors(gallery).map(([,href])=>href)).size,8);
+  assert.equal(new Set(anchors(gallery).map(([,href])=>href)).size,9);
 });
 
-test('实作页的切换索引默认收起，展开后保留八条路线且只标记当前页', () => {
+test('实作页的切换索引默认收起，展开后保留九条路线且只标记当前页', () => {
   for (const [id, workArea] of Object.entries({
-    browser:'board-workspace', service:'studio-service-flow', sensor:'sn-workspace', compiler:'compiler-project-grid', 'image-tool':'rz-workspace',
+    quiz:'quiz-project-grid', browser:'board-workspace', service:'studio-service-flow', sensor:'sn-workspace', compiler:'compiler-project-grid', 'image-tool':'rz-workspace',
   })) {
     const detail = computerStudioPage('project',id);
     assert.ok(detail.indexOf('data-studio-project-index="compact"') > 0, id);
     assert.match(detail,/<details class="studio-project-switch" data-studio-project-switch><summary>/u);
     assert.ok(detail.indexOf(workArea) > detail.indexOf('data-studio-project-link="dashboard"'), id);
     assert.deepEqual(anchors(detail).filter(match=>match[3]).map(([,href,id])=>[href,id]),[[routes[id],id]]);
-    assert.equal(anchors(detail).length,8);
+    assert.equal(anchors(detail).length,9);
   }
 });
 

@@ -82,7 +82,7 @@ export const computerModules = [
   },
   {
     id:'programming', title:'编程基础', category:'软件开发', goal:'把规则拆成变量、分支、循环和函数，在命令行读取数据并用测试核对结果。',
-    prerequisites:['foundations'], courseIds:['cs-programming','cs-cli-project','cs-program-design'],
+    prerequisites:['foundations'], courseIds:['cs-programming','cs-first-records','cs-cli-project','cs-program-design'],
     start:start('cs-programming','programming-variables'), labId:'studyMinutes', projectId:null,
     bridges:[bridge('explicit-conversion', '把输入框读数变成数字', '变量、类型与输入条件',
       '输入框里的 value 是字符串。先验证并转换输入，再做计算。对整数数量要同时约束是否为空、数值范围和整数性质。',

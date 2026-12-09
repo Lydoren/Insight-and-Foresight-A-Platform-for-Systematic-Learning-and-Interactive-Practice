@@ -44,6 +44,7 @@ const projectTerms = {
   'dashboard-studio':'数据看板 筛选 分组 指标 CSV TSV 数据面板 均值 数据质量',
   'render-stage':'三维 渲染器 软光栅 纹理 UV 像素 软件渲染 展台 深度 透视 3D PPM',
   prediction:'任务耗时 线性回归 模型预测 MAE 留出 训练 复现 学习率 特征缩放',
+  journal:'可恢复记录簿 事务提交 写入日志 应用日志 恢复前缀 CRC32 截断 原子 持久化 重启',
 };
 const destinations = [
   ['code', '学会编程基础', '#/computer/programming'],
@@ -76,6 +77,8 @@ const resultScenes = new Map([
   ['#/experiments/perspectiveUv', 'spatial-stage-texture'],
   ['#/experiments/gradientBacktrack', 'gradient-backtrack-shiji-mobile'],
   ['#/computer/calculus', 'calculus-observatory-mobile'],
+  ['#/computer/systems', 'os-direction-observatory-mobile'],
+  ['#/experiments/journalCommit', 'journal-commit-shiji-mobile'],
 ]);
 const scopedCourses = courses.filter(course => computerCurriculumCourseIds.has(course.id)).map(course => ({
   ...course,

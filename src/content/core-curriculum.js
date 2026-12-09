@@ -69,6 +69,7 @@ import { modelMonitoringCourse } from './model-monitoring-course.js';
 import { imageVerificationCourse } from './image-verification-course.js';
 import { cohortMetricsCourse } from './cohort-metrics-course.js';
 import { trainingReproductionCourse } from './training-reproduction-course.js';
+import { durableStorageCourse } from './durable-storage-course.js';
 
 export const coreCourses = [
   ...mathCore, ...csCore, ...physicsCore, ...pipelineCore, ...statisticsCore, ...trainingCore,
@@ -86,7 +87,7 @@ export const coreCourses = [
   ...continuityMathCourses, ...continuityCsCourses, ...continuityPhysicsCourses, ...continuityDataCourses,
   ...transitionFoundationCourses, ...computerPracticeCourses, firstRecordsCourse, studyCliCourse, knowledgeReasoningCourse, localNetworksCourse,
   textureMappingCourse, graphicsEvaluationCourse, algorithmDesignCourse, structureVerificationCourse, machineNumbersCourse, ...computerExtendedCourses, ...systemsStructureCourses,
-  ...numericalComputingCourses, modelMonitoringCourse, imageVerificationCourse, cohortMetricsCourse, trainingReproductionCourse,
+  ...numericalComputingCourses, modelMonitoringCourse, imageVerificationCourse, cohortMetricsCourse, trainingReproductionCourse, durableStorageCourse,
 ];
 export const coreCourseById = new Map(coreCourses.map(course => [course.id, course]));
 

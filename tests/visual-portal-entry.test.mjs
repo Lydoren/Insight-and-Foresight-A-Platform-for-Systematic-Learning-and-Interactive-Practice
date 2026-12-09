@@ -48,7 +48,10 @@ test('实验轻入口与源码共享首绘和全部目录记录', async () => {
   assert.equal(typeof lightweight.mountComputerVisual, 'function');
   assert.equal(lightweight.computerVisualPage(), computerVisualPage());
   const list = availableComputerExperiments();
-  assert.equal(list.length, 120);
+  assert.equal(list.length, 121);
+  const journal=list.find(item=>item.id==='journalCommit');
+  assert.equal(journal.topic,'systems');
+  assert.equal(journal.code,'#/code/journal-valid-prefix');
   const backtrack=list.find(item=>item.id==='gradientBacktrack');
   assert.equal(backtrack.topic,'math');
   assert.equal(backtrack.code,'#/code/gradient-backtrack-step');
@@ -126,6 +129,7 @@ test('系统系列按界面中的物理到软件顺序连接真实实验、课�
     ['virtual-pages', 'virtualMemoryTrace', 'page-fault-counter'],
     ['cpu-scheduling', 'scheduler', 'scheduler-log-metrics'],
     ['bounded-buffer', 'boundedBuffer', 'bounded-buffer-wakeup'],
+    ['durable-journal','journalCommit','journal-valid-prefix'],
   ];
   assert.equal(steps.length, expected.length);
   assert.equal(catalogue, '#/computer-visual/catalogue/systems');
@@ -137,10 +141,10 @@ test('系统系列按界面中的物理到软件顺序连接真实实验、课�
     assert.equal(step.code ?? null, exercise === null ? null : '#/code/' + exercise);
     if (exercise !== null) assert.ok(codingExercises.some(entry => entry.id === exercise));
     assert.ok(visualSeriesReturnLink(step.experiment).includes('href="#/computer-visual/series/systems/' + id + '"'));
-    await access(new URL('../assets/series-' + id + '.webp', import.meta.url));
+    await access(new URL('../' + (step.art ?? 'assets/series-' + id + '.webp'), import.meta.url));
   }
-  assert.equal(steps.at(-1).lesson,'#/learn/cs-concurrent/cs-concurrent-bounded-buffer');
-  assert.equal(steps.at(-1).experiment,'#/experiments/boundedBuffer/from/n-cs-concurrent-bounded-buffer');
+  assert.equal(steps.at(-2).lesson,'#/learn/cs-concurrent/cs-concurrent-bounded-buffer');
+  assert.equal(steps.at(-1).experiment,'#/experiments/journalCommit/from/n-cs-durable-storage-valid-prefix');
 });
 
 test('空间系列在投影与像素覆盖之间提供近面裁剪的实验、课程、代码和返回链接', () => {

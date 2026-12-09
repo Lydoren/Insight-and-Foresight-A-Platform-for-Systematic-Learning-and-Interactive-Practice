@@ -122,6 +122,11 @@
 | gradient-backtrack-shiji.webp / gradient-backtrack-shiji-mobile.webp | 25,220 / 21,354 | 拾迹对照损失地形上的候选步长，等高线与地形由实验模型计算 |
 | training-lesson-observatory.webp | 76,620 | 拾迹按用途摆放耗时量表，来自独立验证授课页设计图 |
 | studio-prediction-hero.jpg / studio-prediction-hero-mobile.jpg | 53,209 / 38,647 | 拾迹核对训练、验证和留出，来自任务耗时预测的双端参考图 |
+| os-direction-observatory.webp / os-direction-observatory-mobile.webp | 79,058 / 58,506 | 拾迹追踪 CPU、内存和磁盘之间的写入，裁自操作系统方向的双端参考图 |
+| os-direction-{schedule,memory,io,save}.webp | 共 15,188 | 调度、地址、设备和写入四个入口的独立图标 |
+| durable-storage-lesson-observatory.webp | 95,368 | 拾迹核对带有事务标记的日志卡，来自持久化课程参考图 |
+| journal-commit-shiji.webp / journal-commit-shiji-mobile.webp | 23,718 / 23,528 | 拾迹以标记区分完整提交和不完整尾部，来自事务日志双端参考图 |
+| studio-journal-hero.jpg / studio-journal-hero-mobile.jpg | 65,988 / 28,552 | 拾迹把已盖印记的记录放入记录簿，来自日志实作双端参考图 |
 | course-cs-board.webp | 222,356 | 计算机课程插画；components/course-art.js |
 | course-data-board.webp | 198,092 | 数据课程插画；components/course-art.js |
 | course-math-board.webp | 134,410 | 数学课程插画；components/course-art.js |
@@ -133,7 +138,7 @@
 | fonts/JetBrainsMono-OFL.txt | 4,399 | JetBrains Mono 许可，随字体分发 |
 | fonts/JetBrainsMono-Regular.woff2 | 92,380 | 公式和代码，由 `src/styles/fonts.css` 加载 |
 | fonts/NotoSansSC-OFL.txt | 4,388 | Noto Sans SC 许可，随字体分发 |
-| fonts/NotoSansSC-Site.woff2 | 554,480 | Noto Sans SC 可变字重子集，用于中文正文与工作区标题。缺字由系统字体补齐，重建脚本为 `scripts/subset-chinese-font.py` |
+| fonts/NotoSansSC-Site.woff2 | 554,548 | Noto Sans SC 可变字重子集，用于中文正文与工作区标题。缺字由系统字体补齐，重建脚本为 `scripts/subset-chinese-font.py` |
 | fonts/NotoSerifSC-Home600.ttf | 92,960 | 首页、实验入口及学习工作台标题字形子集 |
 | fonts/NotoSerifSC-OFL.txt | 4,350 | Noto Serif SC 子集许可，随字体分发 |
 | path-check-math.jpg | 34,926 | 数学路径自测页题头插画 |

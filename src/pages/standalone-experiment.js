@@ -12,6 +12,8 @@ import { perspectiveUvDefinition, perspectiveUvPage, mountPerspectiveUv } from '
 import { readPerspectiveUvReplay, uvFrameCount } from '../labs/perspective-uv.js';
 import { gradientBacktrackDefinition, gradientBacktrackPage, mountGradientBacktrack } from '../labs/gradient-backtrack-ui.js';
 import { gradientBacktrackReplayHref, readGradientBacktrackReplay } from '../labs/gradient-backtrack.js';
+import { journalCommitDefinition, journalCommitPage, mountJournalCommit } from '../labs/journal-commit-ui.js';
+import { readJournalCommitReplay } from '../labs/journal-commit.js';
 import { readNearClipReplay } from '../tools/near-clipping.js';
 import { readBoundedBufferReplay } from '../tools/bounded-buffer.js';
 import { decodeDepthBufferConfig } from '../tools/depth-buffer.js';
@@ -40,6 +42,10 @@ const workbenches = {
       if (!/^(0|[1-9]\d{0,2})$/u.test(frame??'') || !gradientBacktrackReplayHref(parameters,Number(frame))) return null;
       return { parameters,step:Number(frame) };
     },
+  },
+  journalCommit: {
+    definition:journalCommitDefinition, page:(back,related,series)=>journalCommitPage(back+series,related),
+    mount:mountJournalCommit, readReplay:readJournalCommitReplay, seriesLabel:'返回系统实验系列',
   },
   boundedBuffer: {
     definition: boundedBufferDefinition, page: boundedBufferPage, mount: mountBoundedBuffer,

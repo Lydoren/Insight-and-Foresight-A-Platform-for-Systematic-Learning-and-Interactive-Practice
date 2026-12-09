@@ -4,6 +4,7 @@ import { experimentScene } from '../components/experiment-scene.js';
 import { workedSteps } from '../components/worked-steps.js';
 import { coreTopicSection } from '../components/core-topic.js';
 import { projectionCheck, projectionFeedback, projectionLesson } from '../components/projection-lesson.js';
+import { traceJournalRecovery } from '../labs/journal-commit.js';
 
 const learnHref = (courseId, chapterId) => '#/learn/'+courseId+'/'+(chapterId || '');
 const lessonKey = (course, chapter) => course.id+'/'+chapter.id;
@@ -26,6 +27,10 @@ const shortChapterNav = {
   'data-training-reproduction-fit-transform': ['训练变换', 'table'],
   'data-training-reproduction-compare-rates': ['比较学习率', 'curve'],
   'data-training-reproduction-locked-holdout': ['独立留出', 'target'],
+  'cs-durable-storage-write-and-flush': ['写入与同步', 'layers'],
+  'cs-durable-storage-record-framing': ['记录格式', 'table'],
+  'cs-durable-storage-valid-prefix': ['有效日志前缀', 'code'],
+  'cs-durable-storage-recovery-acceptance': ['恢复验收', 'target'],
   'cs-concurrent-bounded-buffer': ['条件等待', 'layers'],
 };
 
@@ -37,6 +42,10 @@ function readingHeroArt(courseId,chapterId,scene) {
   if (courseId==='data-training-reproduction') {
     return '<div class="lesson-reading-hero-art lesson-texture-hero-art" aria-hidden="true"><picture>'
       + '<img src="assets/training-lesson-observatory.webp" width="918" height="308" alt="" fetchpriority="high"></picture></div>';
+  }
+  if (courseId==='cs-durable-storage') {
+    return '<div class="lesson-reading-hero-art lesson-texture-hero-art" aria-hidden="true"><picture>'
+      + '<img src="assets/durable-storage-lesson-observatory.webp" width="780" height="390" alt="" fetchpriority="high"></picture></div>';
   }
   if (chapterId==='cs-concurrent-bounded-buffer') {
     return experimentScene('boundedBuffer', { lesson:true });
@@ -146,6 +155,23 @@ function trainingHoldoutFigure() {
     +'</div>';
 }
 
+function journalRecoveryFigure() {
+  const first=[['BEGIN','T1'],['SET','T1','seat',3],['DEL','T1','queue'],['COMMIT','T1']];
+  const last=[['BEGIN','T2'],['SET','T2','seat',5]];
+  const log=[...first,...first,...last].map(frame=>JSON.stringify(frame)+'\n').join('');
+  const { result }=traceJournalRecovery({initial:{seat:1,queue:2},log});
+  return '<section class="lesson-journal-result" aria-labelledby="lesson-journal-title">'
+    +'<h2 id="lesson-journal-title">从十帧日志恢复一笔首次提交</h2>'
+    +'<div class="lesson-journal-table" tabindex="0" aria-label="事务日志恢复结果">'
+    +'<table><thead><tr><th scope="col">帧</th><th scope="col">记录</th><th scope="col">提交检查</th><th scope="col">恢复动作</th></tr></thead>'
+    +'<tbody><tr><th scope="row">1 至 4</th><td>首次 T1</td><td>完整提交</td><td>应用写入与移除</td></tr>'
+    +'<tr><th scope="row">5 至 8</th><td>重试 T1</td><td>操作相同</td><td>保留现有结果</td></tr>'
+    +'<tr><th scope="row">9 至 '+result.completeFrames+'</th><td>末尾 T2</td><td>缺少提交</td><td>丢弃暂存操作</td></tr></tbody></table></div>'
+    +'<p>恢复值 seat＝'+result.state.seat+'。首次提交 '+result.committed.join('、')+'，重复 '+result.duplicates.join('、')+'。</p>'
+    +'<div class="lesson-journal-actions">'+link('#/experiments/journalCommit/from/n-cs-durable-storage-valid-prefix',icon('flask')+' 打开事务实验','lesson-training-action')
+    +link('#/computer-studio/project/journal',icon('cube')+' 打开记录簿实作','lesson-training-action')+'</div></section>';
+}
+
 function reasoningSection(chapter, subject) {
   const depth = chapter.depth;
   if (!depth) return '';
@@ -186,6 +212,7 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
   const { labs:[primaryLab, ...additionalLabs], code } = actions;
   const trainingVisual=chapter.id==='data-training-reproduction-compare-rates' ? trainingRatesFigure()
     : chapter.id==='data-training-reproduction-locked-holdout' ? trainingHoldoutFigure() : '';
+  const journalVisual=chapter.id==='cs-durable-storage-valid-prefix' ? journalRecoveryFigure() : '';
   const previous = chapters[index - 1];
   const next = chapters[index + 1];
   const body = chapter.body.map(paragraph => '<p>' + esc(paragraph) + '</p>').join('');
@@ -333,7 +360,7 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     + (standardPage ? '<div class="lesson-opening">' + hero + quickJumps + '</div>' : '')
     + switchHero + '<article class="lesson-main"' + (isProjection ? ' data-projection-lesson' : '') + '>'
     + (isProjection ? projectionLesson() : isSwitchLesson ? lessonJump : '')
-    + trainingVisual + previewHtml
+    + trainingVisual + journalVisual + previewHtml
     + (isSwitchLesson ? '<p class="lesson-switch-statement">交换机先把帧的源地址和入口端口记入转发表，再查找目的地址，决定把帧从哪个端口送出。</p>' : '')
     + (hasInstrument || isSwitchLesson ? '' : readingBlock)
     + (hasInstrument || isProjection || isSwitchLesson ? '' : formula)

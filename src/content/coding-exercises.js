@@ -8,6 +8,7 @@ import { priorityQueueAudit } from './coding-structure-verification.js';
 import { reconcileCohortGroups } from './coding-cohort-metrics.js';
 import { perspectiveUvSample } from './coding-texture-mapping.js';
 import { gradientBacktrackStep } from './coding-gradient-backtrack.js';
+import { journalValidPrefix } from './coding-journal-valid-prefix.js';
 const clusterInput = (seedIds, ...coordinates) => ({
   points: coordinates.map(([id, x, y]) => ({ id, x, y })),
   seedIds,
@@ -2415,4 +2416,5 @@ export const codingExercises = [
   reconcileCohortGroups,
   perspectiveUvSample,
   gradientBacktrackStep,
+  journalValidPrefix,
 ];

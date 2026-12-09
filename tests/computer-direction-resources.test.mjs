@@ -105,15 +105,19 @@ test('独立项目及进阶目标使用现有路径，科研专题入口独立�
         assert.ok(path.steps.some(step => step.id === module.id));
         assert.ok(path.id !== 'first-project' && path.steps.at(-1).id !== 'research');
       } else assert.ok(['#/computer-studio/project/browser','#/computer-studio/project/service','#/computer-studio/project/sensor',
-        '#/computer-studio/project/compiler','#/computer-studio/project/prediction'].includes(href));
+        '#/computer-studio/project/compiler','#/computer-studio/project/prediction','#/computer-studio/project/journal'].includes(href));
     }
   }
   assert.ok(resources('deployment').projects.some(project => project.href === '#/computer-studio/project/service'));
   assert.ok(resources('embedded').projects.some(project => project.href === '#/computer-studio/project/sensor'));
   assert.ok(resources('theory').projects.some(project => project.href === '#/computer-studio/project/compiler'));
   assert.ok(resources('engineering').projects.some(project => project.href === '#/computer-studio/project/browser'));
+  assert.ok(resources('engineering').projects.some(project => project.href === '#/computer/path/journal-delivery'));
   for (const id of ['calculus', 'ai']) {
     assert.equal(resources(id).projects.find(project => project.id === 'studio-prediction')?.href, '#/computer-studio/project/prediction');
+  }
+  for (const id of ['systems', 'systems-advanced']) {
+    assert.equal(resources(id).projects.find(project => project.id === 'studio-journal')?.href, '#/computer-studio/project/journal');
   }
   assert.match(computerStudioPage('project','browser'), /data-studio-track="browser"/u);
   assert.deepEqual(resources('research').projects,[]);

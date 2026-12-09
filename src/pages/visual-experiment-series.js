@@ -7,6 +7,7 @@ const indexIcons = {
   search: 'search', sort: 'layers', traversal: 'graph', dependencies: 'layers', weighted: 'route', astar: 'route', knapsack: 'table',
   'logic-gates': 'wave', 'stack-code': 'layers', pipeline: 'clock', 'cache-address': 'table', 'virtual-pages': 'route',
   'cpu-scheduling': 'calendar', 'bounded-buffer': 'layers',
+  'durable-journal': 'save',
 };
 
 const asset = name => 'assets/series-' + name + '.webp';
@@ -34,6 +35,7 @@ export function visualExperimentSeriesPage(id, step) {
   if (!Object.hasOwn(visualExperimentSeries, id)) return missing('#/computer-visual', '查看可视化实验');
   if (id==='spatial') return spatialExperimentSeriesPage(visualExperimentSeries.spatial,step);
   const { title, description, catalogue, steps } = visualExperimentSeries[id];
+  const active = steps.some(item=>item.id===step) ? step : steps[0].id;
   const titleEnd = '系列';
   const titleStart = title.slice(0, -titleEnd.length);
   return `<div class="page visual-series-page" data-experiment-series="${id}">
@@ -54,7 +56,7 @@ export function visualExperimentSeriesPage(id, step) {
       <nav class="vs-index" data-series-index aria-labelledby="vs-index-title">
         <h2 id="vs-index-title">${icon('layers')} 学习顺序</h2>
         <div class="vs-index-buttons">
-          ${steps.map((step, index) => `<button type="button" data-series-jump="${step.id}" aria-controls="series-step-${step.id}"${step.indexTitle ? ` aria-label="${esc(step.title)}"` : ''}${index === 0 ? ' aria-current="location"' : ''}>
+          ${steps.map(step => `<button type="button" data-series-jump="${step.id}" aria-controls="series-step-${step.id}"${step.indexTitle ? ` aria-label="${esc(step.title)}"` : ''}${step.id === active ? ' aria-current="location"' : ''}>
             ${icon(indexIcons[step.id])}<span class="vs-index-name">${esc(step.title)}</span>${step.indexTitle ? `<span class="vs-index-short" aria-hidden="true">${esc(step.indexTitle)}</span>` : ''}</button>`).join('')}
         </div>
       </nav>

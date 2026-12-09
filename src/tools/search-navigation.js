@@ -39,6 +39,7 @@ const partnerByProject = new Map(Object.entries({
   'render-stage': ['#/experiments/perspectiveUv', '#/learn/cs-texture-mapping/cs-texture-mapping-render-audit', '#/code/perspective-uv-sample'],
   prediction: ['#/learn/data-training-reproduction/data-training-reproduction-locked-holdout', '#/experiments/gradientBacktrack',
     '#/code/gradient-backtrack-step'],
+  journal: ['#/learn/cs-durable-storage/cs-durable-storage-recovery-acceptance','#/experiments/journalCommit','#/code/journal-valid-prefix'],
 }));
 const workbookProjects = new Map([
   ['#/project/learning-web', 'quiz'],
@@ -111,6 +112,7 @@ export function searchTrail(item) {
     }
     if (item.id === 'perspectiveUv') candidates.push('#/computer-studio/project/render-stage', '#/computer-visual/series/spatial');
     if (item.id === 'gradientBacktrack') candidates.push('#/computer/calculus', '#/computer-studio/project/prediction');
+    if (item.id === 'journalCommit') candidates.push('#/computer/systems', '#/computer-studio/project/journal');
   }
   if (item.id === 'spatial-series') candidates.push('#/spatial-computing', '#/experiments/perspectiveUv', '#/computer-studio/project/render-stage');
 

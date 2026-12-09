@@ -44,6 +44,7 @@ const orderedStyles = [
   ['styles/near-clipping.css','nearClipping'],
   ['styles/perspective-uv.css','perspectiveUv'],
   ['styles/gradient-backtrack.css','gradientBacktrack'],
+  ['styles/journal-commit.css','journalCommit'],
   ['styles/bounded-buffer.css','boundedBuffer'],
   ['styles/terminal-files.css','terminalFiles'],
 ];

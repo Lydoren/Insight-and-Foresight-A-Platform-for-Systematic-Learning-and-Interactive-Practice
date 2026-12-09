@@ -247,10 +247,11 @@ export const computerModules = [
   },
   {
     id:'systems-advanced', title:'并发、存储与分布式', category:'进阶方向', goal:'核对并发等待与并行任务的性能变化，复现冲突、断电或重试时的一致性处理。',
-    prerequisites:['systems','networks','data'], courseIds:['cs-file-systems','cs-concurrent','cs-parallel','cs-distributed'],
+    prerequisites:['systems','networks','data'], courseIds:['cs-file-systems','cs-durable-storage','cs-concurrent','cs-parallel','cs-distributed'],
     start:start('cs-file-systems','cs-file-systems-disk-layout'), labId:'reportSave', projectId:null, bridges:[],
     support:[
       support('cs-file-systems','cs-file-systems-cache-and-flush','比较覆盖与临时文件替换，逐步核对采集报告在中断后的可恢复版本。','reportSave'),
+      support('cs-durable-storage','cs-durable-storage-valid-prefix','逐步核对应用日志的提交、截断和同编号重试，再用代码复算已恢复状态。','journalCommit'),
       support('cs-concurrent','cs-concurrent-bounded-buffer','复核线程在唤醒并重新持锁后，怎样检查缓冲区中的数据与空位。','boundedBuffer'),
       support('cs-parallel','cs-parallel-worker-utilization','沿归约树核对数值，再比较同一输入在不同工人数下的空闲槽。','parallelReduction'),
       support('cs-distributed','cs-distributed-read-guarantees','对照两台副本的应用进度，比较读己之写和单调读。','replicaRead'),

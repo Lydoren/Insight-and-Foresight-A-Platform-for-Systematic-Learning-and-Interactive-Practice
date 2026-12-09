@@ -39,6 +39,7 @@ import { avlRotationThumbnail, mountAvlRotation } from './avl-rotation-ui.js';
 import { huffmanLearningThumbnail, mountHuffmanLearning } from './huffman-learning-ui.js';
 import { mountPerspectiveUv, perspectiveUvDefinition, perspectiveUvThumbnail } from './perspective-uv-ui.js';
 import { gradientBacktrackDefinition, gradientBacktrackThumbnail, mountGradientBacktrack } from './gradient-backtrack-ui.js';
+import { journalCommitDefinition, journalCommitThumbnail, mountJournalCommit } from './journal-commit-ui.js';
 
 export const labDefinitions = Object.freeze({
   derivative: { label: '割线与切线', subject: 'math' },
@@ -76,6 +77,7 @@ export const labDefinitions = Object.freeze({
   nearClipping: nearClipDefinition,
   perspectiveUv: perspectiveUvDefinition,
   gradientBacktrack: gradientBacktrackDefinition,
+  journalCommit: journalCommitDefinition,
   boundedBuffer: boundedBufferDefinition,
   studyMinutes: studyMinutesDefinition,
   ...Object.fromEntries(Object.entries(advancedDefinitions).map(([key,value])=>[key,{label:value.label,subject:value.subject}])),
@@ -114,6 +116,7 @@ export function mountSimulation(host, type, options = {}) {
   if (type==='nearClipping') return mountNearClip(host,options);
   if (type==='perspectiveUv') return mountPerspectiveUv(host,options);
   if (type==='gradientBacktrack') return mountGradientBacktrack(host,options);
+  if (type==='journalCommit') return mountJournalCommit(host,options);
   if (type==='boundedBuffer') return mountBoundedBuffer(host,options);
   if (type==='stack') return mountStackQueue(host,options);
   if (type==='avlRotation' && host.closest('.avl-page')) return mountAvlRotation(host,options);
@@ -148,6 +151,7 @@ export function miniSVG(type) {
   if (type==='nearClipping') return nearClipThumbnail();
   if (type==='perspectiveUv') return perspectiveUvThumbnail();
   if (type==='gradientBacktrack') return gradientBacktrackThumbnail();
+  if (type==='journalCommit') return journalCommitThumbnail();
   if (type==='boundedBuffer') return boundedBufferThumbnail();
   if (type==='ruleInference') return ruleInferenceThumbnail();
   if (type==='switchLearning') return switchLearningThumbnail();

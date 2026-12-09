@@ -199,6 +199,16 @@ export const visualExperimentSeries = {
         lesson: '#/learn/cs-concurrent/cs-concurrent-bounded-buffer',
         code: '#/code/bounded-buffer-wakeup',
       },
+      {
+        id: 'durable-journal',
+        title: '从事务日志恢复应用记录',
+        indexTitle: '日志恢复',
+        description: '让写入中断在同一个提交边界，检查有效前缀、原子可见以及同编号重试。',
+        experiment: '#/experiments/journalCommit/from/n-cs-durable-storage-valid-prefix',
+        lesson: '#/learn/cs-durable-storage/cs-durable-storage-valid-prefix',
+        code: '#/code/journal-valid-prefix',
+        art: 'assets/journal-commit-shiji-mobile.webp',
+      },
     ],
   },
 };

@@ -107,6 +107,7 @@ export function connectCurriculumBridges(state) {
     edges.push({ from, to, type, explanation });
   }
   const applications = [
+    ['n-cs-durable-storage-recovery-acceptance', 'n-cs-distributed-quorum-replication', '先用本机日志验证确认和恢复，再比较多个副本分别保存与达成确认的条件。'],
     ['n-data-training-reproduction-locked-holdout', 'n-data-model-monitoring-visible-labels', '把冻结候选版本和原单位误差作为上线监测的基线，再核对真实标签多久能到。'],
     ['n-data-training-reproduction-locked-holdout', 'k-testing-reproduction', '用相同划分、变换和锁定参数复跑报告，核对独立留出逐行误差。'],
     ['n-cs-texture-mapping-render-audit', 'n-cs-graphics-evaluation-reproducible-report', '把固定探针、顶点、采样和可见面加入图形验收包，逐步复跑。'],

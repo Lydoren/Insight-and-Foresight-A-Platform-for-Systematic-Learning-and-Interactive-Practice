@@ -17,6 +17,7 @@ const routes = {
   'dashboard-studio':'#/computer-studio/project/dashboard',
   'render-stage':'#/computer-studio/project/render-stage',
   prediction:'#/computer-studio/project/prediction',
+  journal:'#/computer-studio/project/journal',
 };
 
 function anchors(source) {
@@ -38,7 +39,8 @@ test('项目总览首屏直达可运行项目、交付路线与模板', () => {
 
 test('实作页的切换索引默认收起，展开后保留所有项目且只标记当前页', () => {
   for (const [id, workArea] of Object.entries({
-    'dashboard-studio':'data-dashboard-workspace', 'render-stage':'render-stage-workspace', quiz:'quiz-project-grid', planner:'planner-workspace', browser:'board-workspace', service:'studio-service-flow', sensor:'sn-workspace', compiler:'compiler-project-grid', 'image-tool':'rz-workspace',
+    'dashboard-studio':'data-dashboard-workspace', 'render-stage':'render-stage-workspace', journal:'journal-workspace',
+    quiz:'quiz-project-grid', planner:'planner-workspace', browser:'board-workspace', service:'studio-service-flow', sensor:'sn-workspace', compiler:'compiler-project-grid', 'image-tool':'rz-workspace',
   })) {
     const detail = computerStudioPage('project', id === 'dashboard-studio' ? 'dashboard' : id);
     assert.ok(detail.indexOf('data-studio-project-index="compact"') > 0, id);

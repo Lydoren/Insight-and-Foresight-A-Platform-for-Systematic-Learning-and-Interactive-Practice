@@ -16,6 +16,7 @@ import { nearClipCodingCase, nearClipExercise } from './near-clipping.js';
 import { boundedBufferCodingCase, boundedBufferExercise } from './bounded-buffer.js';
 import { perspectiveUvCodingCase, perspectiveUvExerciseId } from '../labs/perspective-uv.js';
 import { gradientBacktrackCodingCase, gradientBacktrackExerciseId } from '../labs/gradient-backtrack.js';
+import { journalCommitCodingCase, journalCommitExerciseId } from '../labs/journal-commit.js';
 import {
   cableEchoCodingCase, cableEchoExerciseId,
   compilerCodingCase, compilerExerciseId,
@@ -80,6 +81,7 @@ const labInputLabels = {
   [boundedBufferExercise]:'本次容量、初始值与调度',
   [perspectiveUvExerciseId]:'本次所选像素与顶点数据',
   [gradientBacktrackExerciseId]:'本轮回溯起点与试探参数',
+  [journalCommitExerciseId]:'这次中断的落盘日志',
   [compilerExerciseId]:'本次编译指令',
   'snapshot-visible-value':'本次事务快照',
 };
@@ -112,6 +114,7 @@ const linkLabCases = {
   [boundedBufferExercise]: boundedBufferCodingCase,
   [perspectiveUvExerciseId]: perspectiveUvCodingCase,
   [gradientBacktrackExerciseId]: gradientBacktrackCodingCase,
+  [journalCommitExerciseId]: journalCommitCodingCase,
   [stableSortExerciseId]: stableSortCodingCase,
   [pathExerciseId]: pathCodingCase,
   [graphBfsExerciseId]: token => graphCodingCase(graphBfsExerciseId, token),

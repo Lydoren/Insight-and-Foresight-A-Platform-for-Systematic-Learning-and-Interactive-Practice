@@ -44,6 +44,7 @@ const sectionLinks = {
     ['数据看板实作', '#/computer-studio/project/dashboard', 'data', '#/project/dashboard'],
     ['三维展台渲染', '#/computer-studio/project/render-stage', 'lab'],
     ['任务耗时预测', '#/computer-studio/project/prediction', 'data'],
+    ['可恢复记录簿', '#/computer-studio/project/journal', 'practice'],
   ],
   research: [
     ['复现实验目录', researchHref, 'lab'], ['可用性复测', '#/usability-lab', 'research'],

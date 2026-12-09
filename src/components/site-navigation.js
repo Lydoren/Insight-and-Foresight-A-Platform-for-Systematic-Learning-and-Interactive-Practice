@@ -22,6 +22,7 @@ const sectionLinks = {
     ['二维与三维', '#/computer-visual/series/spatial', 'lab', '#/spatial-computing'],
     ['系统与硬件', '#/computer-visual/series/systems', 'course', '#/experiments/virtualMemoryTrace'],
     ['报文逐跳', '#/experiments/packetRoute', 'graph'],
+    ['保存点实验', '#/experiments/batchSavepoint', 'data'],
   ],
   computer: [
     ['路线总览', '#/computer', 'course'], ['计算机基础', '#/computer/foundations', 'home'],
@@ -30,6 +31,7 @@ const sectionLinks = {
     ['操作系统', '#/computer/systems', 'course'],
     ['组成与体系结构', '#/computer/hardware', 'lab'],
     ['计算机网络', '#/computer/networks', 'graph'],
+    ['数据库方向', '#/computer/data', 'data'],
     ['线性代数', '#/computer/linear-algebra', 'course'], ['微积分', '#/computer/calculus', 'course'],
   ],
   map: [['概念导航', '#/map', 'graph'], ['先修关系网', '#/map/network/focus', 'graph', '#/map/network'],
@@ -48,6 +50,7 @@ const sectionLinks = {
     ['任务耗时预测', '#/computer-studio/project/prediction', 'data'],
     ['可恢复记录簿', '#/computer-studio/project/journal', 'practice'],
     ['教学拓扑验收', '#/computer-studio/project/topology', 'graph'],
+    ['器材领用批次', '#/computer-studio/project/batch', 'data'],
   ],
   research: [
     ['复现实验目录', researchHref, 'lab'], ['可用性复测', '#/usability-lab', 'research'],

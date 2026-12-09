@@ -16,6 +16,8 @@ import { journalCommitDefinition, journalCommitPage, mountJournalCommit } from '
 import { readJournalCommitReplay } from '../labs/journal-commit.js';
 import { packetRouteDefinition, packetRoutePage, mountPacketRoute } from '../labs/packet-route-ui.js';
 import { readPacketRouteReplay } from '../labs/packet-route.js';
+import { batchSavepointDefinition, batchSavepointPage, mountBatchSavepoint } from '../labs/batch-savepoint-ui.js';
+import { readBatchSavepointReplay } from '../labs/batch-savepoint.js';
 import { readNearClipReplay } from '../tools/near-clipping.js';
 import { readBoundedBufferReplay } from '../tools/bounded-buffer.js';
 import { decodeDepthBufferConfig } from '../tools/depth-buffer.js';
@@ -52,6 +54,10 @@ const workbenches = {
   packetRoute: {
     definition:packetRouteDefinition, page:(back,related,series)=>packetRoutePage(back+series,related),
     mount:mountPacketRoute, readReplay:readPacketRouteReplay,
+  },
+  batchSavepoint: {
+    definition:batchSavepointDefinition, page:(back,related,series)=>batchSavepointPage(back+series,related),
+    mount:mountBatchSavepoint, readReplay:readBatchSavepointReplay,
   },
   boundedBuffer: {
     definition: boundedBufferDefinition, page: boundedBufferPage, mount: mountBoundedBuffer,

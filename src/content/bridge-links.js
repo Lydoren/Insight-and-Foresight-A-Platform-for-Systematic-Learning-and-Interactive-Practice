@@ -107,6 +107,7 @@ export function connectCurriculumBridges(state) {
     edges.push({ from, to, type, explanation });
   }
   const applications = [
+    ['n-cs-db-batch-delivery-batch-proof', 'n-cs-db-internals-inventory-plan-case', '固定同一批次输入和结果后，再比较索引怎样改变库存查找和写入的访问方案。'],
     ['n-cs-packet-delivery-topology-acceptance', 'n-cs-distributed-quorum-replication', '先固定拓扑核对节点间是否可达，再研究多个副本能够连接时的确认条件。'],
     ['n-cs-durable-storage-recovery-acceptance', 'n-cs-distributed-quorum-replication', '先用本机日志验证确认和恢复，再比较多个副本分别保存与达成确认的条件。'],
     ['n-data-training-reproduction-locked-holdout', 'n-data-model-monitoring-visible-labels', '把冻结候选版本和原单位误差作为上线监测的基线，再核对真实标签多久能到。'],

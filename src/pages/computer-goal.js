@@ -8,7 +8,7 @@ import { goalRouteProgress, setGoalStep } from '../tools/goal-route-progress.js'
 const rootHref = '#/computer/path';
 const groups = [
   ['development', '入门与开发', 'code', ['first-record-import', 'first-project', 'command-line-tool', 'web-release', 'offline-web', 'concurrent-reservation', 'browser-simulation']],
-  ['subjects', '学科专项', 'course', ['algorithms', 'verify-data-structure', 'compiler-pipeline', 'database-queries', 'cohort-dashboard-report', 'systems', 'topology-delivery', 'device-io', 'journal-delivery', 'hardware', 'numerical-calibration', 'ai-data', 'prediction-training', 'monitor-live-model', 'graphics', 'render-stage']],
+  ['subjects', '学科专项', 'course', ['algorithms', 'verify-data-structure', 'compiler-pipeline', 'database-queries', 'batch-acceptance', 'cohort-dashboard-report', 'systems', 'topology-delivery', 'device-io', 'journal-delivery', 'hardware', 'numerical-calibration', 'ai-data', 'prediction-training', 'monitor-live-model', 'graphics', 'render-stage']],
   ['research', '科研与复现', 'research', ['research', 'research-algorithms', 'research-systems', 'research-graphics', 'research-image-verification', 'research-software-reliability', 'research-ai-data', 'research-hci']],
 ];
 const paths = new Map(computerLearningPaths.map(path => [path.id, path]));

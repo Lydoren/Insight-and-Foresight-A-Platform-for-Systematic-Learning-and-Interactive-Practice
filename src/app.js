@@ -62,6 +62,7 @@ import { readPerspectiveUvReplay } from './labs/perspective-uv.js';
 import { gradientBacktrackReplayHref, readGradientBacktrackReplay } from './labs/gradient-backtrack.js';
 import { readJournalCommitReplay } from './labs/journal-commit.js';
 import { readPacketRouteReplay } from './labs/packet-route.js';
+import { readBatchSavepointReplay } from './labs/batch-savepoint.js';
 import { decodeAffineConfig } from './tools/affine-transform.js';
 import { decodePriorityQueue } from './tools/priority-queue.js';
 import { decodeHashIndex } from './tools/hash-index.js';
@@ -213,6 +214,7 @@ const replayParameterReaders={
   perspectiveUv:readPerspectiveUvReplay,
   journalCommit:readJournalCommitReplay,
   packetRoute:readPacketRouteReplay,
+  batchSavepoint:readBatchSavepointReplay,
   gradientBacktrack(token,frame) {
     const parameters=readGradientBacktrackReplay(token);
     return gradientBacktrackReplayHref(parameters,Number(frame)) ? parameters : null;
@@ -231,7 +233,7 @@ const replayParameterReaders={
     return scenario ? {scenario} : null;
   },
 };
-const replayWithEmbeddedStep = new Set(['triangleRaster', 'cacheAddress', 'virtualMemoryTrace', 'scheduler', 'gates', 'intervalMerge', 'groupedValidation', 'pca', 'reportSave', 'dependencyOrder', 'pipelineCycle', 'gaussianElimination', 'nearClipping', 'boundedBuffer', 'stack', 'journalCommit', 'packetRoute']);
+const replayWithEmbeddedStep = new Set(['triangleRaster', 'cacheAddress', 'virtualMemoryTrace', 'scheduler', 'gates', 'intervalMerge', 'groupedValidation', 'pca', 'reportSave', 'dependencyOrder', 'pipelineCycle', 'gaussianElimination', 'nearClipping', 'boundedBuffer', 'stack', 'journalCommit', 'packetRoute', 'batchSavepoint']);
 let renderedHash = location.hash || '#/home';
 const isLab = id => Object.hasOwn(labNames, id);
 

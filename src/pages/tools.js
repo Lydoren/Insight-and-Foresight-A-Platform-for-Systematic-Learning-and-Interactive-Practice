@@ -44,6 +44,7 @@ const projectTerms = {
   'dashboard-studio':'数据看板 筛选 分组 指标 CSV TSV 数据面板 均值 数据质量',
   'render-stage':'三维 渲染器 软光栅 纹理 UV 像素 软件渲染 展台 深度 透视 3D PPM',
   prediction:'任务耗时 线性回归 模型预测 MAE 留出 训练 复现 学习率 特征缩放',
+  batch:'器材领用 批次验收 SQLite 保存点 回执 条件扣减 回滚 WAL Node.js',
   topology:'教学拓扑 验收 路由表 逐跳路由 CIDR TTL 网络 主备 对照 Node.js',
   journal:'可恢复记录簿 事务提交 写入日志 应用日志 恢复前缀 CRC32 截断 原子 持久化 重启',
 };
@@ -82,6 +83,9 @@ const resultScenes = new Map([
   ['#/experiments/journalCommit', 'journal-commit-shiji-mobile'],
   ['#/computer/networks', 'network-direction-observatory-mobile'],
   ['#/experiments/packetRoute', 'packet-route-shiji-mobile'],
+  ['#/computer/data', 'database-direction-observatory-mobile'],
+  ['#/experiments/batchSavepoint', 'batch-savepoint-shiji-mobile'],
+  ['#/learn/cs-db-batch-delivery/cs-db-batch-delivery-savepoint', 'batch-savepoint-lesson-observatory'],
   ['#/learn/cs-packet-delivery/cs-packet-delivery-hop-by-hop', 'packet-delivery-lesson-observatory'],
 ]);
 const scopedCourses = courses.filter(course => computerCurriculumCourseIds.has(course.id)).map(course => ({

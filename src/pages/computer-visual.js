@@ -45,6 +45,7 @@ const resultScenes={
   gradientBacktrack:'gradient-backtrack-shiji-mobile',
   journalCommit:'journal-commit-shiji-mobile',
   packetRoute:'packet-route-shiji-mobile',
+  batchSavepoint:'batch-savepoint-shiji-mobile',
   boundedBuffer:'series-bounded-buffer',
   groupedValidation:'catalogue-grouped-validation',cacheAddress:'series-cache-address',
   gates:'series-logic-gates',scheduler:'scheduling-observatory-mobile',

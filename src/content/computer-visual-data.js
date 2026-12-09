@@ -20,7 +20,7 @@ const startLabs = new Set(['textBytes','terminalFiles','studyMinutes','sliding']
 const systemLabs = new Set(['cacheAddress','gates','instruction','paging','pipelineCycle','scheduler','virtualMemoryTrace','lru','retry','switchLearning','dnsCache',
   'deadlockBench','boundedBuffer','embeddedSampling','prefixForwarding','queueFeedback','lostUpdate','parallelReduction',
   'distributedQuorum','replicaRead','reportSave','journalingRecovery','journalCommit','packetRoute','floatRounding']);
-const buildLabs = new Set(['pointingTargets','queryPlan','externalMerge','stateWorkflow','imageConvolution','affine2D','triangleRaster','depthBuffer','diffuseLighting','hash','eventDeduplication','compilerTrace','transactionReplay','sqlWorkbench','gitMerge']);
+const buildLabs = new Set(['pointingTargets','queryPlan','externalMerge','stateWorkflow','imageConvolution','affine2D','triangleRaster','depthBuffer','diffuseLighting','hash','eventDeduplication','compilerTrace','transactionReplay','batchSavepoint','sqlWorkbench','gitMerge']);
 const starterOrder = ['textBytes','terminalFiles','studyMinutes','binary','gates','pipelineCycle','cacheAddress','matrix','gaussianElimination','ruleInference','stateWorkflow','switchLearning','dnsCache','instruction','scheduler','virtualMemoryTrace','reportSave','sqlWorkbench','transactionReplay','gitMerge','compilerTrace','sort','dependencyOrder','intervalMerge','searchBenchmark','priorityQueue','hash','hashIndex','kmeans','thresholdEvaluation','circuit','queryPlan','taylor'];
 const labRoute = href => href?.split('/').slice(0,3).join('/');
 
@@ -116,6 +116,7 @@ const aliases = {
   gradientBacktrack:'Armijo line search gradient descent 梯度下降 回溯线搜索 学习率 步长 充分下降 二元优化 曲率',
   journalCommit:'application journal commit WAL 日志恢复 日志前缀 应用事务 提交 持久化 日志回放 断点恢复 截断 幂等',
   packetRoute:'逐跳路由 路由追踪 TTL 报文路径 CIDR longest prefix 接口 网络',
+  batchSavepoint:'保存点 回执 批次事务 条件扣减 SQLITE SAVEPOINT ROLLBACK TO 放弃整批 重复编号',
   diffuseLighting:'Lambert diffuse lighting Lambertian 漫反射 朗伯 光源 法线 点积 余弦 线性光量 sRGB 三维光照',
   taylor:'Taylor 泰勒级数 多项式近似 高等数学',
   stateWorkflow:'状态机 FSM 流程设计 事务', retry:'ACK 重传 可靠传输',

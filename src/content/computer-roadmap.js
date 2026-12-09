@@ -160,11 +160,12 @@ export const computerModules = [
   },
   {
     id:'data', title:'数据库与数据处理', category:'软件开发', goal:'为记录选好标识和校验约定，再用查询、事务和版本追踪维护业务约束。',
-    prerequisites:['programming'], courseIds:['cs-data','cs-database','cs-db-internals'],
+    prerequisites:['programming'], courseIds:['cs-data','cs-database','cs-db-internals','cs-db-batch-delivery'],
     start:start('cs-data','data-structures'), labId:'transactionReplay', projectId:'dashboard', bridges:[],
     support:[
       support('cs-database','database-query','直接运行 SQLite 查询，逐行核对筛选、左连接和分组的结果。','sqlWorkbench'),
       support('cs-db-internals','cs-db-internals-index-selectivity','用读页模型比较索引与扫描的估算成本，再核对返回记录是否一致。','queryPlan'),
+      support('cs-db-batch-delivery','cs-db-batch-delivery-savepoint','用真实 SQLite 比较保留通过项和整批回滚，再核对库存与回执。','batchSavepoint'),
     ],
   },
   {

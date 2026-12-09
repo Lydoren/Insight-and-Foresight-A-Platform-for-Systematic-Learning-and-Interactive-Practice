@@ -242,3 +242,16 @@ PNG由image工具生成；logo、界面图标和教学SVG由代码定义。素�
 | studio-topology-hero.jpg / studio-topology-hero-mobile.jpg | 52,953 / 49,991 | 拾迹在主备线路之间核对四个节点，项目横幅与入口卡片 |
 
 桌面、手机和教材参考稿位于项目外 `准备/2026-12-09-网络路径与拓扑验收/设计稿/`。顶部导航仍采用站点共用组件，候选路由、TTL、拓扑与报告由模型生成。参考图里的装饰、示意地址与静态读数按实际学习交互调整。
+
+## 数据库事务与批次验收（2026-12-09）
+
+| 在用图像 | 字节 | 用途 |
+| --- | ---: | --- |
+| database-direction-observatory.webp / database-direction-observatory-mobile.webp | 70,092 / 62,164 | 数据库方向页的桌面和手机构图。拾迹夹出重复回执，旁边的铜制抽屉表现暂存和复查 |
+| database-direction-{guard,deduct,savepoint,audit}.webp | 51,682 | 约束、条件扣减、保存点、提交验收四个图卡 |
+| batch-savepoint-lesson-observatory.webp | 68,552 | 保存点课程横幅。拾迹在两个抽屉之间核对同一笔领用及其回执 |
+| batch-reader-lesson-observatory.webp | 55,762 | 读者可见性课程横幅。拾迹用两组读数窗口比较快照 |
+| batch-savepoint-shiji.webp / batch-savepoint-shiji-mobile.webp | 32,902 / 21,338 | 保存点实验桌面与手机横幅，用铜轨和返回线表现撤回 |
+| studio-batch-hero.jpg / studio-batch-hero-mobile.jpg | 60,480 / 42,646 | 器材领用批次验收的桌面、手机横幅及项目卡图 |
+
+ImageGen 参考稿位于项目外的 `准备/2026-12-09-数据库事务与批次验收/设计稿/`。整站导航继续使用共享组件。暂存、已提交、回执和库存读数根据输入和事务步骤生成。课程与方向页的录入选项随屏幕调整。

@@ -15,6 +15,7 @@ import { renderStageProjectHero, renderStageProjectLayout, mountRenderStageProje
 import { predictionProjectHero, predictionProjectLayout, mountPredictionProject } from './prediction-project.js';
 import { journalProjectHero, journalProjectLayout, mountJournalProject } from './journal-project.js';
 import { topologyProjectHero, topologyProjectLayout, mountTopologyProject } from './topology-project.js';
+import { batchProjectHero, batchProjectLayout, mountBatchProject } from './batch-project.js';
 
 const storageKey = 'zhiwei-computer-studio-v1';
 function readState() {
@@ -70,6 +71,10 @@ export function computerStudioPage(mode = 'typing', track, token) {
     return '<div class="page computer-studio prediction-project" data-computer-studio="project" data-studio-track="prediction">'
       + predictionProjectHero() + projectIndex('prediction') + predictionProjectLayout() + '</div>';
   }
+  if (mode === 'project' && track === 'batch') {
+    return '<div class="page computer-studio batch-project" data-computer-studio="project" data-studio-track="batch">'
+      + batchProjectHero() + projectIndex('batch') + batchProjectLayout() + '</div>';
+  }
   if (mode === 'project' && track === 'topology') {
     return '<div class="page computer-studio topology-project" data-computer-studio="project" data-studio-track="topology">'
       + topologyProjectHero() + projectIndex('topology') + topologyProjectLayout() + '</div>';
@@ -115,6 +120,7 @@ export function mountComputerStudio(root) {
   if (root.dataset.studioTrack === 'prediction') mountPredictionProject(root, controller.signal);
   if (root.dataset.studioTrack === 'journal') mountJournalProject(root, controller.signal);
   if (root.dataset.studioTrack === 'topology') mountTopologyProject(root, controller.signal);
+  if (root.dataset.studioTrack === 'batch') mountBatchProject(root, controller.signal);
   else if (root.dataset.studioTrack === 'planner') mountPlannerProject(root, controller.signal);
   else if (root.dataset.studioTrack === 'quiz') mountQuizProject(root, controller.signal);
   else if (root.dataset.studioTrack === 'image-tool') mountImageResize(root, controller.signal);

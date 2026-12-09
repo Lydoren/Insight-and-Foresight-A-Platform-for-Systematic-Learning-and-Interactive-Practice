@@ -550,6 +550,45 @@ export const computerLearningPaths = [
     ],
   },
   {
+    id: 'batch-acceptance', title: '交付可复查的库存批次',
+    outcome: '用真实 SQLite 复跑两种失败策略，提交逐笔原因、最终库存、有效回执和两连接验收证据。',
+    steps: [
+      checkpoint('foundations', '给批次输入、SQL 数据库和复跑报告分别保存文件，核对文件名与终端目录。', ['检查本机项目目录', '#/learn/cs-computer-use/cs-computer-use-terminal']),
+      checkpoint('programming', '用函数处理批次的输入与输出。先验证正整数数量，记录何时进入下一笔、何时返回。', ['复习函数参数和返回值', '#/learn/cs-programming/programming-functions']),
+      checkpoint('discrete', '用集合表示已提交的回执编号。遇到重复 A 时记录冲突，并保留首次通过的 A 回执。', ['用集合表达编号唯一性', '#/learn/math-discrete/logic-sets']),
+      checkpoint('algorithms', '从批次开头按顺序扫描。对已接受的编号和数量建立参照，预先写出最终余额与列表。', ['用循环和结果分析计数', '#/learn/cs-algorithms/algorithms-cost']),
+      {
+        id: 'data', title: '核对条件扣减、约束与保存点',
+        deliverable: '使用同一组输入对照两种失败策略。保存每笔扣减、回执是否成功、回滚位置和最终结果。',
+        action: ['逐笔运行真实 SQLite 保存点', '#/experiments/batchSavepoint/from/n-cs-db-batch-delivery-savepoint'],
+        resources: [
+          ['从库存字段推导条件写入', '#/learn/cs-db-batch-delivery/cs-db-batch-delivery-guarded-write'],
+          ['理解局部回滚与外层提交', '#/learn/cs-db-batch-delivery/cs-db-batch-delivery-savepoint'],
+          ['用 JavaScript 或 Python 复算批次结果', '#/code/verify-batch-savepoint'],
+        ],
+        checks: ['初值 5 且请求为 A3、A1、C1，保留通过项后余额 1、回执为 A3 和 C1。要求整批成功后余额 5、无回执，C1 未执行。'],
+      },
+      checkpoint('development', '让界面分别显示待提交的通过项、已提交回执、拒绝与未执行，避免把暂存结果写成外部确认。', ['为操作约定前置条件和返回', '#/learn/cs-software-design/cs-software-design-operation-contracts']),
+      {
+        id: 'deployment', title: '从两个连接核对提交边界',
+        deliverable: '对同一个 WAL 数据库使用写者和读者。记录内层释放后、外层提交后旧快照以及新快照的库存和回执。',
+        action: ['学习两连接如何观察批次', '#/learn/cs-db-batch-delivery/cs-db-batch-delivery-reader-visibility'],
+        resources: [['比较同一事务内的读快照', '#/experiments/transactionReplay/from/n-cs-db-internals-read-snapshots']],
+        checks: ['示例 A3 释放保存点后写者读到 2，外层提交后老读事务仍看 5。结束老事务后再查询，读者看见 2。'],
+      },
+      {
+        id: 'engineering', title: '交付批次和可重跑报告',
+        deliverable: '从项目导出输入、SQLite 验收与运行命令。把两种默认策略、库存刚好扣完和首笔失败写成回归记录。',
+        action: ['打开库存批次验收项目', '#/computer-studio/project/batch'],
+        resources: [
+          ['独立复算库存守恒与报告', '#/learn/cs-db-batch-delivery/cs-db-batch-delivery-batch-proof'],
+          ['复查固定输入与运行说明', '#/learn/cs-engineering/testing-reproduction'],
+        ],
+        checks: ['用新连接复算余额及回执数量。对后续未启动的请求写明未执行，提供两种策略各一条预期结果。'],
+      },
+    ],
+  },
+  {
     id: 'database-queries', title: '用 SQL 做一份可复核报表',
     outcome: '交付能复跑的工单报表，附 SQL 文件、输入数据说明、结果核对和索引前后的访问计划。',
     steps: [

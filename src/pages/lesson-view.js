@@ -6,6 +6,7 @@ import { coreTopicSection } from '../components/core-topic.js';
 import { projectionCheck, projectionFeedback, projectionLesson } from '../components/projection-lesson.js';
 import { traceJournalRecovery } from '../labs/journal-commit.js';
 import { packetDeliveryLesson } from '../components/packet-delivery-lesson.js';
+import { batchReaderLesson, batchSavepointLesson } from '../components/batch-savepoint-lesson.js';
 
 const learnHref = (courseId, chapterId) => '#/learn/'+courseId+'/'+(chapterId || '');
 const lessonKey = (course, chapter) => course.id+'/'+chapter.id;
@@ -36,6 +37,10 @@ const shortChapterNav = {
   'cs-packet-delivery-hop-by-hop': ['逐跳选路', 'route'],
   'cs-packet-delivery-packet-failures': ['判定失败', 'target'],
   'cs-packet-delivery-topology-acceptance': ['拓扑验收', 'check'],
+  'cs-db-batch-delivery-guarded-write': ['约束与扣减','table'],
+  'cs-db-batch-delivery-savepoint': ['保存点','layers'],
+  'cs-db-batch-delivery-reader-visibility': ['读者可见性','target'],
+  'cs-db-batch-delivery-batch-proof': ['批次验收','check'],
   'cs-concurrent-bounded-buffer': ['条件等待', 'layers'],
 };
 
@@ -47,6 +52,14 @@ function readingHeroArt(courseId,chapterId,scene) {
   if (courseId==='data-training-reproduction') {
     return '<div class="lesson-reading-hero-art lesson-texture-hero-art" aria-hidden="true"><picture>'
       + '<img src="assets/training-lesson-observatory.webp" width="918" height="308" alt="" fetchpriority="high"></picture></div>';
+  }
+  if (chapterId==='cs-db-batch-delivery-reader-visibility') {
+    return '<div class="lesson-reading-hero-art lesson-texture-hero-art lesson-batch-hero-art" aria-hidden="true"><picture>'
+      + '<img src="assets/batch-reader-lesson-observatory.webp" width="872" height="348" alt="" fetchpriority="high"></picture></div>';
+  }
+  if (courseId==='cs-db-batch-delivery') {
+    return '<div class="lesson-reading-hero-art lesson-texture-hero-art lesson-batch-hero-art" aria-hidden="true"><picture>'
+      + '<img src="assets/batch-savepoint-lesson-observatory.webp" width="938" height="346" alt="" fetchpriority="high"></picture></div>';
   }
   if (courseId==='cs-packet-delivery') {
     return '<div class="lesson-reading-hero-art lesson-texture-hero-art lesson-packet-hero-art" aria-hidden="true"><picture>'
@@ -223,6 +236,8 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     : chapter.id==='data-training-reproduction-locked-holdout' ? trainingHoldoutFigure() : '';
   const journalVisual=chapter.id==='cs-durable-storage-valid-prefix' ? journalRecoveryFigure() : '';
   const packetVisual=chapter.id==='cs-packet-delivery-hop-by-hop' ? packetDeliveryLesson() : '';
+  const batchVisual=chapter.id==='cs-db-batch-delivery-savepoint' ? batchSavepointLesson()
+    : chapter.id==='cs-db-batch-delivery-reader-visibility' ? batchReaderLesson() : '';
   const previous = chapters[index - 1];
   const next = chapters[index + 1];
   const body = chapter.body.map(paragraph => '<p>' + esc(paragraph) + '</p>').join('');
@@ -365,13 +380,14 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     + (hasInstrument ? ' lesson-instrument' : '') + (isSwitchLesson ? ' lesson-switch-page' : '')
     + (standardPage ? ' lesson-standard-page' : '')
     + (course.id==='cs-packet-delivery' ? ' lesson-packet-delivery' : '')
+    + (course.id==='cs-db-batch-delivery' ? ' lesson-batch-delivery' : '')
     + ' subject-' + esc(course.subject) + '" ' + subjectTheme(subjectVisual) + '>'
     + (isSwitchLesson ? switchBreadcrumb : isProjection ? hero : '')
     + '<div class="learning-layout' + (isSwitchLesson ? ' lesson-switch-workspace' : '') + '">' + outline
     + (standardPage ? '<div class="lesson-opening">' + hero + quickJumps + '</div>' : '')
     + switchHero + '<article class="lesson-main"' + (isProjection ? ' data-projection-lesson' : '') + '>'
     + (isProjection ? projectionLesson() : isSwitchLesson ? lessonJump : '')
-    + trainingVisual + journalVisual + packetVisual + previewHtml
+    + trainingVisual + journalVisual + packetVisual + batchVisual + previewHtml
     + (isSwitchLesson ? '<p class="lesson-switch-statement">交换机先把帧的源地址和入口端口记入转发表，再查找目的地址，决定把帧从哪个端口送出。</p>' : '')
     + (hasInstrument || isSwitchLesson ? '' : readingBlock)
     + (hasInstrument || isProjection || isSwitchLesson ? '' : formula)

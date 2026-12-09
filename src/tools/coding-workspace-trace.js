@@ -18,6 +18,7 @@ import { perspectiveUvCodingCase, perspectiveUvExerciseId } from '../labs/perspe
 import { gradientBacktrackCodingCase, gradientBacktrackExerciseId } from '../labs/gradient-backtrack.js';
 import { journalCommitCodingCase, journalCommitExerciseId } from '../labs/journal-commit.js';
 import { packetRouteCodingCase, packetRouteExerciseId } from '../labs/packet-route.js';
+import { batchSavepointCodingCase, batchSavepointExerciseId } from '../labs/batch-savepoint.js';
 import {
   cableEchoCodingCase, cableEchoExerciseId,
   compilerCodingCase, compilerExerciseId,
@@ -84,6 +85,7 @@ const labInputLabels = {
   [gradientBacktrackExerciseId]:'本轮回溯起点与试探参数',
   [journalCommitExerciseId]:'这次中断的落盘日志',
   [packetRouteExerciseId]:'本次合成拓扑与初始报文',
+  [batchSavepointExerciseId]:'本次保存点实验的真实批次',
   [compilerExerciseId]:'本次编译指令',
   'snapshot-visible-value':'本次事务快照',
 };
@@ -118,6 +120,7 @@ const linkLabCases = {
   [gradientBacktrackExerciseId]: gradientBacktrackCodingCase,
   [journalCommitExerciseId]: journalCommitCodingCase,
   [packetRouteExerciseId]: packetRouteCodingCase,
+  [batchSavepointExerciseId]: batchSavepointCodingCase,
   [stableSortExerciseId]: stableSortCodingCase,
   [pathExerciseId]: pathCodingCase,
   [graphBfsExerciseId]: token => graphCodingCase(graphBfsExerciseId, token),

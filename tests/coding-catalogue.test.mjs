@@ -43,8 +43,8 @@ test('目录从真实任务读取名称、章、语言、原始编辑地址与�
 });
 
 test('图形、数据、硬件和软件任务按真实主题归类，学习阶段独立',()=>{
-  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[60,6,11,8,17,11,7]);
-  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[60,7,23,18,12]);
+  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[61,6,11,8,17,12,7]);
+  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[61,7,24,18,12]);
   assert.deepEqual(ids(findCodingCatalogueEntries({topic:'graphics'})),
     ['affine-transform-replay','camera-grid-projection','near-plane-clip','depth-buffer-replay','diffuse-lighting','perspective-uv-sample','raster-coverage-audit','filter-reference-audit']);
   assert.equal(entryById('filter-reference-audit').module.id,'graphics');
@@ -133,7 +133,8 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
     ['拓扑排序 Java','project-dependency-order'],
     ['域名 DNS','dns-cache-replay'],
     ['电缆 TDR','cable-echo-check'],
-    ['事务 SQL','snapshot-visible-value'],
+    ['事务 SQL 快照','snapshot-visible-value'],
+    ['保存点 回执','verify-batch-savepoint'],
     ['配对计时','paired-timing'],
     ['真值表 XOR','logic-gate-trace'],
     ['流水线 Java','audit-cpu-pipeline'],
@@ -146,6 +147,7 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
     ['Ｋ－ＭＥＡＮＳ','kmeans-iteration'],
     ['KMeans','kmeans-iteration'],
   ]) assert.deepEqual(ids(findCodingCatalogueEntries({query})),[expected],query);
+  assert.deepEqual(ids(findCodingCatalogueEntries({query:'事务 SQL'})),['verify-batch-savepoint','snapshot-visible-value']);
   assert.deepEqual(ids(findCodingCatalogueEntries({query:'图搜索'})),[
     'graph-route-bfs','graph-route-traversal','campus-route-costs',
   ]);

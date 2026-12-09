@@ -10,6 +10,7 @@ import { perspectiveUvSample } from './coding-texture-mapping.js';
 import { gradientBacktrackStep } from './coding-gradient-backtrack.js';
 import { journalValidPrefix } from './coding-journal-valid-prefix.js';
 import { packetRouteTrace } from './coding-packet-route-trace.js';
+import { verifyBatchSavepoint } from './coding-verify-batch-savepoint.js';
 const clusterInput = (seedIds, ...coordinates) => ({
   points: coordinates.map(([id, x, y]) => ({ id, x, y })),
   seedIds,
@@ -2419,4 +2420,5 @@ export const codingExercises = [
   gradientBacktrackStep,
   journalValidPrefix,
   packetRouteTrace,
+  verifyBatchSavepoint,
 ];

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Rebuild the site font from the full Noto Sans SC variable WOFF2.
+"""Rebuild the common-character web font from Noto Sans SC variable WOFF2.
 
 Install fonttools[woff] (FontTools and Brotli), then run
     python scripts/subset-chinese-font.py /path/to/NotoSansSC-original.woff2
 """
 
 import argparse
+from collections import Counter
 from html import unescape
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile
 
 from fontTools import subset
 from fontTools.pens.recordingPen import DecomposingRecordingPen
@@ -19,34 +19,35 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / 'assets/fonts/NotoSansSC-Site.woff2'
-TEXT_EXTENSIONS = {'.c', '.cpp', '.css', '.csv', '.h', '.html', '.java', '.js',
-                   '.json', '.md', '.mjs', '.py', '.svg', '.txt'}
+COMMON_HAN_LIMIT = 420
+SHELL_TEXT = ('index.html', 'src/components/site-navigation.js', 'src/core/brand.js',
+              'src/pages/computer-home.js', 'src/pages/computer-visual.js')
 UNICODE_ESCAPE = re.compile(r'\\u(?:\{([0-9a-fA-F]{1,6})\}|([0-9a-fA-F]{4}))')
 PRESET_TEXT = '拾迹计算实验室 学习图谱课外笔记 透视纹理与条件等待 按任务名筛选 UTF-8 λΣπ×÷±≥≤→∑'
 
 
-def sample_texts():
-    yield (ROOT / 'index.html').read_text(encoding='utf-8-sig')
-    for folder in ('src', 'assets'):
-        for file in sorted((ROOT / folder).rglob('*')):
-            if file.is_file() and file.suffix.lower() in TEXT_EXTENSIONS:
-                yield file.read_text(encoding='utf-8-sig')
-    for file in sorted((ROOT / 'assets').glob('*.zip')):
-        with ZipFile(file) as archive:
-            for member in archive.namelist():
-                if Path(member).suffix.lower() in TEXT_EXTENSIONS:
-                    yield archive.read(member).decode('utf-8-sig')
+def document_text(file):
+    text = unescape(file.read_text(encoding='utf-8-sig'))
+    return UNICODE_ESCAPE.sub(lambda match: chr(int(match[1] or match[2], 16))
+                              if int(match[1] or match[2], 16) <= 0x10FFFF else '', text)
+
+
+def is_han(char):
+    return '\u3400' <= char <= '\u9fff'
 
 
 def site_characters():
     points = set(range(0x20, 0x7F)) | {0xA0, 0x3000, 0xFFFD}
     points.update(map(ord, PRESET_TEXT))
-    for content in sample_texts():
-        points.update(ord(char) for char in unescape(content) if char.isprintable())
-        for brace, short in UNICODE_ESCAPE.findall(content):
-            codepoint = int(brace or short, 16)
-            if codepoint <= 0x10FFFF and chr(codepoint).isprintable():
-                points.add(codepoint)
+    common_han = Counter()
+    for file in sorted((ROOT / 'src').rglob('*')):
+        if file.suffix in {'.js', '.css'} and file.is_file():
+            text = document_text(file)
+            common_han.update(char for char in text if is_han(char))
+            points.update(ord(char) for char in text if char.isprintable() and not is_han(char))
+    points.update(ord(char) for char, _ in common_han.most_common(COMMON_HAN_LIMIT))
+    for file in SHELL_TEXT:
+        points.update(ord(char) for char in document_text(ROOT / file) if char.isprintable())
     return points
 
 
@@ -101,7 +102,7 @@ def build(source, output):
                         raise ValueError(f'Preset glyph outlines or advances changed at weight {weight}.')
             result.replace(output)
     print(f'{output.name}: {output.stat().st_size:,} bytes (source {source.stat().st_size:,})')
-    print(f'{len(supported):,} source-supported site characters, {len(points - original_cmap):,} for system fallback')
+    print(f'{len(supported):,} common interface and notation characters; the system font covers remaining text.')
     print('Verified the original weight axis and preset glyphs at 100, 400, 650, and 900.')
 
 

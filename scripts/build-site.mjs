@@ -143,7 +143,7 @@ const options = {
   absWorkingDir: projectRoot, bundle: true, charset: 'utf8', legalComments: 'inline',
   minify: true, plugins: [sourceFiles], target: 'es2022', write: false,
 };
-const [script, style, visual, workbenches, experiments, graph, lesson, lessonSimulation, lessonCoreSimulation,
+const [script, style, boot, visual, visualSeries, analysis, workbenches, experiments, graph, lesson, lessonSimulation, lessonCoreSimulation,
   curriculum, catalogue, codingWorkspace, codingCatalogue, codingTrace] = await Promise.all([
   build({
     ...options, entryPoints: ['src/app.js'], format: 'esm', platform: 'browser',
@@ -156,11 +156,23 @@ const [script, style, visual, workbenches, experiments, graph, lesson, lessonSim
     outfile: join(outdir, 'app.css'),
   }),
   build({
+    ...options, entryPoints: ['src/boot.js'], format: 'esm', platform: 'browser',
+    outfile: join(outdir, 'boot.js'),
+  }),
+  build({
     ...options, format: 'esm', platform: 'browser', plugins: [staticVisualContent, sourceFiles],
     stdin: { contents: 'export { computerVisualPage, mountComputerVisual } from "./src/pages/computer-visual.js";\n'
       + 'export { readComputerVisualCatalogue, computerVisualCatalogueHref } from "./src/tools/computer-visual-route.js";',
       loader: 'js', resolveDir: projectRoot },
     outfile: join(outdir, 'visual.js'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/visual-series-entry.js'], format: 'esm', platform: 'browser',
+    outfile: join(outdir, 'visual-series.js'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/analysis-entry.js'], format: 'esm', platform: 'browser',
+    outfile: join(outdir, 'analysis.js'),
   }),
   build({
     ...options, entryPoints: ['src/pages/workbench-entry.js'], format: 'esm', platform: 'browser',
@@ -214,7 +226,10 @@ const [script, style, visual, workbenches, experiments, graph, lesson, lessonSim
 const files = [
   ...script.outputFiles,
   ...style.outputFiles,
+  ...boot.outputFiles,
   ...visual.outputFiles,
+  ...visualSeries.outputFiles,
+  ...analysis.outputFiles,
   ...workbenches.outputFiles,
   ...experiments.outputFiles,
   ...graph.outputFiles,

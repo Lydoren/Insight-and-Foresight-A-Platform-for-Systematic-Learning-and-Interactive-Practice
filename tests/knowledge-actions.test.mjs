@@ -146,3 +146,25 @@ test('课程方向明确声明的补学实验均可回到对应章节', () => {
     }
   }
 });
+
+test('生产图谱恢复每个知识点的公式和完整学习行动', async () => {
+  const { graphRuntimeSources } = await import('../scripts/graph-runtime-data.mjs');
+  const { sources } = graphRuntimeSources();
+  const moduleURL = source => 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
+  const roadmapURL = moduleURL(sources['src/content/computer-roadmap.js']);
+  const questionURL = moduleURL(sources['src/content/index.js']);
+  const actionURL = moduleURL(sources['src/tools/knowledge-actions.js']
+    .replace('../content/computer-roadmap.js',roadmapURL)
+    .replace('../content/index.js',questionURL));
+  const { computerGraphNodes: projected } = await import(roadmapURL);
+  const { knowledgeActions: projectedActions } = await import(actionURL);
+  const sourceNodes = new Map(knowledge.map(node => [node.id,node]));
+  const graphNodes = projected.filter(node => computerKnowledgeIds.has(node.id));
+  assert.equal(graphNodes.length,computerKnowledgeIds.size);
+  assert.equal(graphNodes.length,projected.length);
+  for (const node of graphNodes) {
+    const source = sourceNodes.get(node.id);
+    assert.equal(node.formula,source.formula,node.id);
+    assert.deepEqual(projectedActions({id:node.id}),knowledgeActions(source),node.id);
+  }
+});

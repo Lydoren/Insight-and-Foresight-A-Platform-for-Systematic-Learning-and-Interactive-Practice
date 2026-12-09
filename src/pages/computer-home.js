@@ -1,19 +1,19 @@
 import { esc, icon, link } from '../components/ui.js';
-import { illustratedIcon } from '../components/illustrated-icon.js';
 
 const experiments = '#/computer-visual';
 const research = experiments + '/catalogue/research';
 const studio = '#/computer-studio/';
+const deferredArt = ' loading="lazy" decoding="async" fetchpriority="low"';
 const doors = [
-  ['algorithm', '算法可视化', experiments + '/series/algorithms'],
-  ['spatial', '二维／三维', '#/spatial-computing'],
-  ['code', '动手编程', '#/code/catalogue'],
+  ['algorithm', '算法可视化', experiments + '/series/algorithms', 'visual-door-algorithms.webp', 228, 146],
+  ['spatial', '二维／三维', '#/spatial-computing', 'visual-door-spatial.webp', 230, 152],
+  ['code', '动手编程', '#/code/catalogue', 'shiji-door-code.webp', 235, 189],
 ];
 const tiles = [
-  ['keyboard', '键盘练习', studio + 'typing'],
-  ['course', '课程总览', '#/computer/catalogue'],
-  ['project', '独立项目', studio + 'project'],
-  ['research', '科研复现', research],
+  ['keyboard', '键盘练习', studio + 'typing', 'home-keyboard.webp', 208],
+  ['course', '课程总览', '#/computer/catalogue', 'course.webp', 128],
+  ['project', '独立项目', studio + 'project', 'project.webp', 128],
+  ['research', '科研复现', research, 'home-research.webp', 208],
 ];
 
 export function homeIcon(name) {
@@ -22,11 +22,12 @@ export function homeIcon(name) {
 
 export const homeResumeLink = href => link(href, '继续上次学习 '+icon('arrow'), 'cs-resume');
 
-function homeDoor([id, label, href], codingDraft) {
+function homeDoor([id, label, href, image, width, height], codingDraft) {
   const draft = id === 'code' && codingDraft;
   return '<a class="cs-home-entry cs-home-entry-'+id+'"'+(id === 'code' ? ' data-home-coding' : '')
     +' href="'+esc(draft ? draft.href : href)+'">'
-    +'<img src="assets/shiji-door-'+id+'.webp" alt="" width="224" height="189">'
+    +'<img src="assets/'+image+'" alt="" width="'+width+'" height="'+height+'"'
+    +(id === 'algorithm' ? ' decoding="async"' : deferredArt)+'>'
     +'<span><strong>'+esc(draft ? '继续写代码' : label)+'</strong>'
     +'<span'+(draft ? '' : ' hidden')+'>'+esc(draft ? draft.title+' · '+draft.languageLabel : '')+'</span></span>'
     +icon('arrow')+'</a>';
@@ -49,10 +50,11 @@ export function computerHomeMarkup({ lessonHref: resume = '', codingDraft } = {}
     + '<nav class="cs-home-experiences" aria-label="立即动手体验">'
     + doors.map(door => homeDoor(door, codingDraft)).join('') + '</nav></div>'
     + '<nav class="cs-home-entries" aria-label="计算机学习入口">'
-    + tiles.map(([name,title,href]) => '<a '+(name === 'research' ? 'data-home-research class="cs-home-research" ' : '')+'href="'+href+'">'
-      + (name === 'keyboard' || name === 'research' ? homeIcon(name) : illustratedIcon(name))
+    + tiles.map(([name,title,href,image,size]) => '<a '+(name === 'research' ? 'data-home-research class="cs-home-research" ' : '')+'href="'+href+'">'
+      + '<img class="'+(size === 208 ? 'cs-home-icon' : 'illustrated-icon')+'" src="assets/learning-icons/'+image+'" alt=""'
+      + ' width="'+size+'" height="'+size+'"'+deferredArt+'>'
       + '<strong>'+title+'</strong>'+icon('arrow')+'</a>').join('')+'</nav>'
     + '<section class="cs-home-feature"><div><h2>顺序查找和二分查找，谁先找到？</h2>'
     + link('#/algorithm-workbench/search','对照两种查找 '+icon('arrow'),'button cs-primary')
-    + '</div><img src="assets/home-compare-observatory.webp" alt="" width="840" height="202" loading="lazy"></section></div>';
+    + '</div><img src="assets/home-compare-observatory.webp" alt="" width="840" height="202"'+deferredArt+'></section></div>';
 }

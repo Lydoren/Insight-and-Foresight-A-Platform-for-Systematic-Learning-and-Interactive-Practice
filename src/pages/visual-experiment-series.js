@@ -1,6 +1,5 @@
-import { esc, icon, link } from '../components/ui.js';
+import { esc, icon, link, missing } from '../components/ui.js';
 import { visualExperimentSeries } from '../content/visual-experiment-series.js';
-import { missing } from '../core/context.js';
 import { mountSpatialExperimentSeries, spatialExperimentSeriesPage } from './spatial-experiment-series.js';
 
 const indexIcons = {

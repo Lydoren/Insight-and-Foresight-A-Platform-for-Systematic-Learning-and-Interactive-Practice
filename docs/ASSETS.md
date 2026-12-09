@@ -138,7 +138,7 @@
 | fonts/JetBrainsMono-OFL.txt | 4,399 | JetBrains Mono 许可，随字体分发 |
 | fonts/JetBrainsMono-Regular.woff2 | 92,380 | 公式和代码，由 `src/styles/fonts.css` 加载 |
 | fonts/NotoSansSC-OFL.txt | 4,388 | Noto Sans SC 许可，随字体分发 |
-| fonts/NotoSansSC-Site.woff2 | 554,548 | Noto Sans SC 可变字重子集，用于中文正文与工作区标题。缺字由系统字体补齐，重建脚本为 `scripts/subset-chinese-font.py` |
+| fonts/NotoSansSC-Site.woff2 | 227,900 | Noto Sans SC 常用字与公式符号的可变字重子集。其余字形使用系统字体。重建脚本为 `scripts/subset-chinese-font.py` |
 | fonts/NotoSerifSC-Home600.ttf | 92,960 | 首页、实验入口及学习工作台标题字形子集 |
 | fonts/NotoSerifSC-OFL.txt | 4,350 | Noto Serif SC 子集许可，随字体分发 |
 | path-check-math.jpg | 34,926 | 数学路径自测页题头插画 |

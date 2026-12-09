@@ -1,6 +1,8 @@
 import { analyzePair, pairDetailRows, prepareDataset, sampleCSV } from '../tools/analysis-model.js';
 import { csvExport } from '../tools/data-analysis.js';
-import { button, esc, icon, learnHref, link, state, saveState, downloadText, notify } from '../core/context.js';
+import { button, esc, icon, link } from '../components/ui.js';
+import { downloadText } from '../core/download.js';
+import { notify } from '../core/notify.js';
 
 const sample = { text: sampleCSV, name: '学习时长示例.csv' };
 const defaults = { header: true, delimiter: 'auto' };
@@ -11,7 +13,8 @@ const destinations = [
   ['aw-relation','散点与残差','plot'], ['aw-export','导出结果','export'],
 ];
 const tabs = [['preview','全部记录','全部'],['valid','有效配对','有效'],['excluded','排除记录','排除'],['stats','字段统计','字段']];
-const tool = {
+const analysisSession = Symbol.for('shiji.analysis-workbench');
+const tool = globalThis[analysisSession] ??= {
   applied: sample, options: { ...defaults }, pending: null, sourceOptions: { ...defaults },
   dataset: prepareDataset(sample.text, { ...defaults, name:sample.name }),
   x: 1, y: 2, selected: 1, tab: 'preview', page: 1, error: '', loadTicket: 0, reading: false,
@@ -204,8 +207,8 @@ export function analysisPage() {
     + button('analysis-pairs',icon('table')+'导出配对明细','aw-secondary',pair.valid?'':'disabled')
     + button('analysis-export','导出当前数据','aw-secondary')+button('analysis-save','保存分析摘要','aw-secondary',pair.model?'':'disabled')
     + '</div><nav class="aw-follow" aria-label="继续实作">'
-    + link(learnHref('data-quality','observation-unit'),'学习数据定义与质量')
-    + link(learnHref('data-cohort-metrics','data-cohort-metrics-reconcile-and-deliver'),'核对分组指标')
+    + link('#/learn/data-quality/observation-unit','学习数据定义与质量')
+    + link('#/learn/data-cohort-metrics/data-cohort-metrics-reconcile-and-deliver','核对分组指标')
     + link('#/computer-studio/project/dashboard','打开数据看板实作 '+icon('arrow'))+'</nav></section></div>';
 }
 
@@ -244,22 +247,22 @@ function makeReport(pair) {
     +'\n\n方法：含截距的一元最小二乘。空值与非数值配对被排除。残差等于实测值减拟合值。相关性不能证明因果。\n\n生成时间：'+new Date().toISOString()+'\n';
 }
 
-function saveSummary(pair) {
+function saveSummary(pair, saveRecord) {
   const dataset = tool.dataset;
   const m = pair.model;
-  state.analysisRecords.push({
+  const record = {
     id:'analysis-'+(globalThis.crypto?.randomUUID?.()||Date.now()),title:dataset.headers[tool.x]+' 与 '+dataset.headers[tool.y],
     at:new Date().toISOString(),sourceName:dataset.name,rowCount:dataset.rows.length,xColumn:dataset.headers[tool.x],yColumn:dataset.headers[tool.y],
     summary:makeReport(pair),parameters:{xIndex:tool.x,yIndex:tool.y,valid:pair.valid,excluded:pair.excluded,slope:m.slope,intercept:m.intercept,rSquared:m.rSquared},
-  });
-  notify(saveState(state)?'分析摘要已保存到我的作品':'保存失败，请导出报告保留结果');
+  };
+  notify(saveRecord(record)?'分析摘要已保存到我的作品':'保存失败，请导出报告保留结果');
 }
 
 const reportDownload = (file,body,mime) => {
   notify(downloadText(file,body,mime)?'已生成下载文件':'下载失败，请重试');
 };
 
-export function handleAnalysisAction(action, el, render) {
+export function handleAnalysisAction(action, el, render, saveRecord) {
   if (!action.startsWith('analysis-')) return false;
   const value=el.dataset.value;
   if (action==='analysis-jump') {
@@ -304,7 +307,7 @@ export function handleAnalysisAction(action, el, render) {
     reportDownload('数值配对明细.csv',csvExport(pairDetailRows(tool.dataset,pair,tool.x,tool.y),{bom:true}),'text/csv');
   } else if (action==='analysis-report' && pair.model) {
     reportDownload('数据分析报告.md',makeReport(pair),'text/markdown');
-  } else if (action==='analysis-save' && pair.model) saveSummary(pair);
+  } else if (action==='analysis-save' && pair.model) saveSummary(pair,saveRecord);
   return true;
 }
 

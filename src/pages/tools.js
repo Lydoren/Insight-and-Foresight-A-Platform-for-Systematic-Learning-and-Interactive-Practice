@@ -16,7 +16,7 @@ import { runnableProjects } from '../components/studio-project-index.js';
 import { searchTrail } from '../tools/search-navigation.js';
 import { computerModules, computerCurriculumCourseIds, computerChapterIds, computerKnowledgeIds, computerProjectIds, computerLabIds } from '../content/computer-roadmap.js';
 import { computerLearningPaths } from '../content/computer-learning-paths.js';
-import { courses, knowledge, questions, projects, state, view, labDefinitions, esc, icon, link, button, pills, subjectList } from '../core/context.js';
+import { courses, knowledge, questions, projects, state, saveState, view, labDefinitions, esc, icon, link, button, pills, subjectList } from '../core/context.js';
 import { analysisPage, handleAnalysisAction, handleAnalysisChange } from './analysis-workbench.js';
 
 export { analysisPage, handleAnalysisChange as handleToolsChange };
@@ -369,7 +369,10 @@ export function handleToolsAction(action,el,render,replaceSearchRoute){
     input?.select();
     return true;
   }
-  return handleAnalysisAction(action,el,render);
+  return handleAnalysisAction(action,el,render,record => {
+    state.analysisRecords.push(record);
+    return saveState(state);
+  });
 }
 
 export function handleToolsSubmit(event,replaceSearchRoute) {

@@ -11,9 +11,6 @@ const main = document.getElementById('main');
 const header = document.getElementById('header');
 const footer = document.getElementById('footer');
 const homeStyles = [...document.querySelectorAll('[data-home-style]')];
-const visualStyles = [
-  'computer-visual.css', 'research-experiment-index.css', 'traversal-comparison.css',
-];
 const entryLinks = [];
 const entryModules = new Map();
 const entryStyles = new Map();
@@ -53,7 +50,6 @@ let releaseView;
 let releaseLight;
 let status;
 let startingApp;
-let loadingVisual;
 let routeChange = 0;
 let focusSearch = false;
 
@@ -202,8 +198,13 @@ function loadEntryModule(name) {
 function loadEntryStyle(path, beforePath, orderedBefore) {
   if (!entryStyles.has(path)) {
     const before = orderedBefore || homeStyles.find(link => link.getAttribute('href') === 'src/'+beforePath);
-    const ready = loadStyles(new URL('./'+path, import.meta.url), { before, links: entryLinks });
-    entryLinks.at(-1).dataset.siteStyle = 'src/'+path;
+    const loaded = loadStyles(new URL('./'+path, import.meta.url), { before, links: entryLinks });
+    const link = entryLinks.at(-1);
+    link.dataset.siteStyle = 'src/'+path;
+    const ready = loaded.catch(() => {
+      link.remove();
+      entryStyles.delete(path);
+    });
     entryStyles.set(path, ready);
   }
   return entryStyles.get(path);
@@ -218,9 +219,16 @@ function loadOrderedStyles(paths, order) {
   }));
 }
 
-function loadVisual() {
-  return Promise.all([loadEntryModule('visual'), ...visualStyles.map(path =>
-    loadEntryStyle('styles/'+path, 'styles/computer.css'))]).then(([visual]) => visual);
+async function loadVisual(section) {
+  const styles = section === 'catalogue'
+    ? ['computer-visual.css', 'research-experiment-index.css']
+    : ['computer-visual.css', 'traversal-comparison.css'];
+  const [visual] = await Promise.all([
+    loadEntryModule('visual'),
+    ...styles.map(path => loadEntryStyle('styles/'+path, 'styles/computer.css')),
+    section ? null : loadEntryStyle('labs/advanced.css', 'styles/tools.css'),
+  ]);
+  return visual;
 }
 
 function renderVisual(visual, segments, hash) {
@@ -254,12 +262,24 @@ function isLightVisual([route, section]) {
   return route === 'computer-visual' && (!section || section === 'catalogue');
 }
 
-function workbenchEntry([route, section]) {
+function workbenchEntry([route, section, detail]) {
+  if (route === 'computer-visual' && section === 'series') return {
+    name: 'visual-series',
+    styles: [['styles/visual-experiment-series.css', 'styles/computer.css'],
+      ...(detail === 'spatial' ? [['styles/spatial-experiment-series.css', 'styles/computer.css']] : [])],
+    prepare: 'prepareVisualSeriesEntry',
+  };
+  if (route === 'analysis') return {
+    name: 'analysis',
+    styles: [['styles/analysis-workbench.css', 'styles/reading.css']],
+    prepare: 'prepareAnalysisEntry',
+  };
   if (route === 'code') {
     if (!section || section === 'catalogue') return {
       name:'coding-catalogue', styles:[['styles/coding-catalogue.css']], prepare:'prepareCodingCatalogueEntry',
     };
-    return { name:'coding-workspace', styles:[], prepare:'prepareCodingWorkspaceEntry' };
+    return { name:'coding-workspace', styles:[['styles/coding-workspace.css', 'styles/observatory.css']],
+      prepare:'prepareCodingWorkspaceEntry' };
   }
   if (route === 'computer') {
     if (section === 'catalogue') return {
@@ -356,13 +376,8 @@ async function routeChanged(moveFocus = true) {
     try {
       showLoadStatus();
       let page;
-      if (visual) {
-        loadingVisual ??= loadVisual();
-        [page] = await Promise.all([
-          loadingVisual,
-          segments[1] ? null : loadEntryStyle('labs/advanced.css', 'styles/tools.css'),
-        ]);
-      } else {
+      if (visual) page = await loadVisual(segments[1]);
+      else {
         const prepare = await loadWorkbench(workbench);
         if (transition !== routeChange || startingApp) return;
         page = await prepare(segments);

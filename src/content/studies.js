@@ -99,7 +99,7 @@ export const studies = [
   },
   {
     id:'program-machine',subject:'cs',title:'一条指令如何执行',summary:'从编写、运行命令行程序到处理器、内存与系统',
-    courseIds:['cs-computer-use','cs-programming','cs-first-records','cs-cli-project','cs-program-design','cs-compilers','cs-language-types','cs-computability','cs-digital','cs-machine-numbers','cs-information-coding','cs-architecture','cs-floating-point','cs-memory','cs-systems','cs-protocols','cs-local-networks','cs-address-routing','cs-network-performance','cs-os','cs-io-systems','cs-embedded','cs-embedded-interfaces','cs-concurrent','cs-parallel','cs-web','cs-hci','cs-hci-evaluation','cs-graphics','cs-image-processing','cs-texture-mapping','cs-security','cs-api-delivery','cs-progressive-apps'],
+    courseIds:['cs-computer-use','cs-programming','cs-first-records','cs-cli-project','cs-program-design','cs-compilers','cs-language-types','cs-computability','cs-digital','cs-machine-numbers','cs-information-coding','cs-architecture','cs-floating-point','cs-memory','cs-systems','cs-protocols','cs-local-networks','cs-address-routing','cs-network-performance','cs-packet-delivery','cs-os','cs-io-systems','cs-embedded','cs-embedded-interfaces','cs-concurrent','cs-parallel','cs-web','cs-hci','cs-hci-evaluation','cs-graphics','cs-image-processing','cs-texture-mapping','cs-security','cs-api-delivery','cs-progressive-apps'],
     goal:'沿着执行和访存过程追踪状态，区分语义、地址与性能。',
     steps:[
       step('instruction','从表达式到状态变化','cs-architecture','cs-architecture-2','instruction',

@@ -48,7 +48,10 @@ test('实验轻入口与源码共享首绘和全部目录记录', async () => {
   assert.equal(typeof lightweight.mountComputerVisual, 'function');
   assert.equal(lightweight.computerVisualPage(), computerVisualPage());
   const list = availableComputerExperiments();
-  assert.equal(list.length, 121);
+  assert.equal(list.length, 122);
+  const packet=list.find(item=>item.id==='packetRoute');
+  assert.equal(packet.topic,'systems');
+  assert.equal(packet.code,'#/code/packet-route-trace');
   const journal=list.find(item=>item.id==='journalCommit');
   assert.equal(journal.topic,'systems');
   assert.equal(journal.code,'#/code/journal-valid-prefix');

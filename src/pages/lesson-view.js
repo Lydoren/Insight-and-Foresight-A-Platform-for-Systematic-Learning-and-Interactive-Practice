@@ -5,6 +5,7 @@ import { workedSteps } from '../components/worked-steps.js';
 import { coreTopicSection } from '../components/core-topic.js';
 import { projectionCheck, projectionFeedback, projectionLesson } from '../components/projection-lesson.js';
 import { traceJournalRecovery } from '../labs/journal-commit.js';
+import { packetDeliveryLesson } from '../components/packet-delivery-lesson.js';
 
 const learnHref = (courseId, chapterId) => '#/learn/'+courseId+'/'+(chapterId || '');
 const lessonKey = (course, chapter) => course.id+'/'+chapter.id;
@@ -31,6 +32,10 @@ const shortChapterNav = {
   'cs-durable-storage-record-framing': ['记录格式', 'table'],
   'cs-durable-storage-valid-prefix': ['有效日志前缀', 'code'],
   'cs-durable-storage-recovery-acceptance': ['恢复验收', 'target'],
+  'cs-packet-delivery-local-or-gateway': ['本地或网关', 'layers'],
+  'cs-packet-delivery-hop-by-hop': ['逐跳选路', 'route'],
+  'cs-packet-delivery-packet-failures': ['判定失败', 'target'],
+  'cs-packet-delivery-topology-acceptance': ['拓扑验收', 'check'],
   'cs-concurrent-bounded-buffer': ['条件等待', 'layers'],
 };
 
@@ -42,6 +47,10 @@ function readingHeroArt(courseId,chapterId,scene) {
   if (courseId==='data-training-reproduction') {
     return '<div class="lesson-reading-hero-art lesson-texture-hero-art" aria-hidden="true"><picture>'
       + '<img src="assets/training-lesson-observatory.webp" width="918" height="308" alt="" fetchpriority="high"></picture></div>';
+  }
+  if (courseId==='cs-packet-delivery') {
+    return '<div class="lesson-reading-hero-art lesson-texture-hero-art lesson-packet-hero-art" aria-hidden="true"><picture>'
+      + '<img src="assets/packet-delivery-lesson-observatory.webp" width="1126" height="344" alt="" fetchpriority="high"></picture></div>';
   }
   if (courseId==='cs-durable-storage') {
     return '<div class="lesson-reading-hero-art lesson-texture-hero-art" aria-hidden="true"><picture>'
@@ -213,6 +222,7 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
   const trainingVisual=chapter.id==='data-training-reproduction-compare-rates' ? trainingRatesFigure()
     : chapter.id==='data-training-reproduction-locked-holdout' ? trainingHoldoutFigure() : '';
   const journalVisual=chapter.id==='cs-durable-storage-valid-prefix' ? journalRecoveryFigure() : '';
+  const packetVisual=chapter.id==='cs-packet-delivery-hop-by-hop' ? packetDeliveryLesson() : '';
   const previous = chapters[index - 1];
   const next = chapters[index + 1];
   const body = chapter.body.map(paragraph => '<p>' + esc(paragraph) + '</p>').join('');
@@ -354,13 +364,14 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
   return '<div class="page wide learning-v2 lesson-page lesson-observatory' + (isProjection ? ' lesson-projection' : '')
     + (hasInstrument ? ' lesson-instrument' : '') + (isSwitchLesson ? ' lesson-switch-page' : '')
     + (standardPage ? ' lesson-standard-page' : '')
+    + (course.id==='cs-packet-delivery' ? ' lesson-packet-delivery' : '')
     + ' subject-' + esc(course.subject) + '" ' + subjectTheme(subjectVisual) + '>'
     + (isSwitchLesson ? switchBreadcrumb : isProjection ? hero : '')
     + '<div class="learning-layout' + (isSwitchLesson ? ' lesson-switch-workspace' : '') + '">' + outline
     + (standardPage ? '<div class="lesson-opening">' + hero + quickJumps + '</div>' : '')
     + switchHero + '<article class="lesson-main"' + (isProjection ? ' data-projection-lesson' : '') + '>'
     + (isProjection ? projectionLesson() : isSwitchLesson ? lessonJump : '')
-    + trainingVisual + journalVisual + previewHtml
+    + trainingVisual + journalVisual + packetVisual + previewHtml
     + (isSwitchLesson ? '<p class="lesson-switch-statement">交换机先把帧的源地址和入口端口记入转发表，再查找目的地址，决定把帧从哪个端口送出。</p>' : '')
     + (hasInstrument || isSwitchLesson ? '' : readingBlock)
     + (hasInstrument || isProjection || isSwitchLesson ? '' : formula)

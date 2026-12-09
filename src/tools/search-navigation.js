@@ -39,6 +39,7 @@ const partnerByProject = new Map(Object.entries({
   'render-stage': ['#/experiments/perspectiveUv', '#/learn/cs-texture-mapping/cs-texture-mapping-render-audit', '#/code/perspective-uv-sample'],
   prediction: ['#/learn/data-training-reproduction/data-training-reproduction-locked-holdout', '#/experiments/gradientBacktrack',
     '#/code/gradient-backtrack-step'],
+  topology: ['#/learn/cs-packet-delivery/cs-packet-delivery-topology-acceptance','#/experiments/packetRoute','#/code/packet-route-trace'],
   journal: ['#/learn/cs-durable-storage/cs-durable-storage-recovery-acceptance','#/experiments/journalCommit','#/code/journal-valid-prefix'],
 }));
 const workbookProjects = new Map([
@@ -56,6 +57,7 @@ const additionalDestinations = new Map([
   ['#/spatial-computing',['lab','空间计算实验室']],
   ['#/computer-visual/series/spatial',['lab','二维／三维空间实验']],
   ['#/computer/calculus',['course','微积分']],
+  ['#/computer/networks',['course','计算机网络']],
   ['#/algorithm-workbench/knapsack',['lab','背包取舍']],
   ['#/algorithm-workbench/search',['lab','查找对照工作台']],
   ['#/computer-studio/typing',['practice','打字训练']],
@@ -113,6 +115,7 @@ export function searchTrail(item) {
     if (item.id === 'perspectiveUv') candidates.push('#/computer-studio/project/render-stage', '#/computer-visual/series/spatial');
     if (item.id === 'gradientBacktrack') candidates.push('#/computer/calculus', '#/computer-studio/project/prediction');
     if (item.id === 'journalCommit') candidates.push('#/computer/systems', '#/computer-studio/project/journal');
+    if (item.id === 'packetRoute') candidates.push('#/computer/networks', '#/computer-studio/project/topology');
   }
   if (item.id === 'spatial-series') candidates.push('#/spatial-computing', '#/experiments/perspectiveUv', '#/computer-studio/project/render-stage');
 

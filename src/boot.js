@@ -40,6 +40,7 @@ const experimentStyles = {
   perspectiveUv: 'perspective-uv',
   gradientBacktrack: 'gradient-backtrack',
   journalCommit: 'journal-commit',
+  packetRoute: 'packet-route',
   boundedBuffer: 'bounded-buffer',
 };
 const sourcePreview = new URLSearchParams(location.search).get('source') === '1';
@@ -265,7 +266,7 @@ function workbenchEntry([route, section]) {
     };
     const styles = section === 'path' ? [['styles/computer-goal.css']]
       : [['styles/computer-roadmap.css'],['styles/computer-direction.css'],
-        ...(section==='calculus'?[['styles/calculus-direction.css']]:section==='systems'?[['styles/os-direction.css']]:[]),
+        ...(section==='calculus'?[['styles/calculus-direction.css']]:section==='systems'?[['styles/os-direction.css']]:section==='networks'?[['styles/network-direction.css']]:[]),
         ['styles/course-catalogue.css']];
     return { name:'curriculum', styles, prepare:'prepareCurriculumEntry' };
   }

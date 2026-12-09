@@ -14,6 +14,8 @@ import { gradientBacktrackDefinition, gradientBacktrackPage, mountGradientBacktr
 import { gradientBacktrackReplayHref, readGradientBacktrackReplay } from '../labs/gradient-backtrack.js';
 import { journalCommitDefinition, journalCommitPage, mountJournalCommit } from '../labs/journal-commit-ui.js';
 import { readJournalCommitReplay } from '../labs/journal-commit.js';
+import { packetRouteDefinition, packetRoutePage, mountPacketRoute } from '../labs/packet-route-ui.js';
+import { readPacketRouteReplay } from '../labs/packet-route.js';
 import { readNearClipReplay } from '../tools/near-clipping.js';
 import { readBoundedBufferReplay } from '../tools/bounded-buffer.js';
 import { decodeDepthBufferConfig } from '../tools/depth-buffer.js';
@@ -46,6 +48,10 @@ const workbenches = {
   journalCommit: {
     definition:journalCommitDefinition, page:(back,related,series)=>journalCommitPage(back+series,related),
     mount:mountJournalCommit, readReplay:readJournalCommitReplay, seriesLabel:'返回系统实验系列',
+  },
+  packetRoute: {
+    definition:packetRouteDefinition, page:(back,related,series)=>packetRoutePage(back+series,related),
+    mount:mountPacketRoute, readReplay:readPacketRouteReplay,
   },
   boundedBuffer: {
     definition: boundedBufferDefinition, page: boundedBufferPage, mount: mountBoundedBuffer,

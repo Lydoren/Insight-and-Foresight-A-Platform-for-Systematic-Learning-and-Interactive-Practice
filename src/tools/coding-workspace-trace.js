@@ -17,6 +17,7 @@ import { boundedBufferCodingCase, boundedBufferExercise } from './bounded-buffer
 import { perspectiveUvCodingCase, perspectiveUvExerciseId } from '../labs/perspective-uv.js';
 import { gradientBacktrackCodingCase, gradientBacktrackExerciseId } from '../labs/gradient-backtrack.js';
 import { journalCommitCodingCase, journalCommitExerciseId } from '../labs/journal-commit.js';
+import { packetRouteCodingCase, packetRouteExerciseId } from '../labs/packet-route.js';
 import {
   cableEchoCodingCase, cableEchoExerciseId,
   compilerCodingCase, compilerExerciseId,
@@ -82,6 +83,7 @@ const labInputLabels = {
   [perspectiveUvExerciseId]:'本次所选像素与顶点数据',
   [gradientBacktrackExerciseId]:'本轮回溯起点与试探参数',
   [journalCommitExerciseId]:'这次中断的落盘日志',
+  [packetRouteExerciseId]:'本次合成拓扑与初始报文',
   [compilerExerciseId]:'本次编译指令',
   'snapshot-visible-value':'本次事务快照',
 };
@@ -115,6 +117,7 @@ const linkLabCases = {
   [perspectiveUvExerciseId]: perspectiveUvCodingCase,
   [gradientBacktrackExerciseId]: gradientBacktrackCodingCase,
   [journalCommitExerciseId]: journalCommitCodingCase,
+  [packetRouteExerciseId]: packetRouteCodingCase,
   [stableSortExerciseId]: stableSortCodingCase,
   [pathExerciseId]: pathCodingCase,
   [graphBfsExerciseId]: token => graphCodingCase(graphBfsExerciseId, token),

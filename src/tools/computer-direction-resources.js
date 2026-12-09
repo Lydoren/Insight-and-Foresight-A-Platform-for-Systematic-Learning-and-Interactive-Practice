@@ -16,6 +16,7 @@ const studioProjects = {
   theory:{id:'studio-compiler',label:'表达式编译器实作',href:'#/computer-studio/project/compiler'},
   calculus:{id:'studio-prediction',label:'任务耗时预测实作',href:'#/computer-studio/project/prediction'},
   ai:{id:'studio-prediction',label:'任务耗时预测实作',href:'#/computer-studio/project/prediction'},
+  networks:{id:'studio-topology',label:'教学拓扑验收实作',href:'#/computer-studio/project/topology'},
   systems:{id:'studio-journal',label:'可恢复记录簿实作',href:'#/computer-studio/project/journal'},
   'systems-advanced':{id:'studio-journal',label:'可恢复记录簿实作',href:'#/computer-studio/project/journal'},
 };

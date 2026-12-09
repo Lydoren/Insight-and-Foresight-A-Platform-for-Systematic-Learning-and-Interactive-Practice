@@ -14,6 +14,7 @@ import { dashboardProjectHero, dashboardProjectLayout, mountDashboardProject } f
 import { renderStageProjectHero, renderStageProjectLayout, mountRenderStageProject } from './render-stage-project.js';
 import { predictionProjectHero, predictionProjectLayout, mountPredictionProject } from './prediction-project.js';
 import { journalProjectHero, journalProjectLayout, mountJournalProject } from './journal-project.js';
+import { topologyProjectHero, topologyProjectLayout, mountTopologyProject } from './topology-project.js';
 
 const storageKey = 'zhiwei-computer-studio-v1';
 function readState() {
@@ -69,6 +70,10 @@ export function computerStudioPage(mode = 'typing', track, token) {
     return '<div class="page computer-studio prediction-project" data-computer-studio="project" data-studio-track="prediction">'
       + predictionProjectHero() + projectIndex('prediction') + predictionProjectLayout() + '</div>';
   }
+  if (mode === 'project' && track === 'topology') {
+    return '<div class="page computer-studio topology-project" data-computer-studio="project" data-studio-track="topology">'
+      + topologyProjectHero() + projectIndex('topology') + topologyProjectLayout() + '</div>';
+  }
   if (mode === 'project' && track === 'journal') {
     return '<div class="page computer-studio journal-project" data-computer-studio="project" data-studio-track="journal">'
       + journalProjectHero() + projectIndex('journal') + journalProjectLayout() + '</div>';
@@ -109,6 +114,7 @@ export function mountComputerStudio(root) {
   if (root.dataset.studioTrack === 'render-stage') mountRenderStageProject(root, controller.signal);
   if (root.dataset.studioTrack === 'prediction') mountPredictionProject(root, controller.signal);
   if (root.dataset.studioTrack === 'journal') mountJournalProject(root, controller.signal);
+  if (root.dataset.studioTrack === 'topology') mountTopologyProject(root, controller.signal);
   else if (root.dataset.studioTrack === 'planner') mountPlannerProject(root, controller.signal);
   else if (root.dataset.studioTrack === 'quiz') mountQuizProject(root, controller.signal);
   else if (root.dataset.studioTrack === 'image-tool') mountImageResize(root, controller.signal);

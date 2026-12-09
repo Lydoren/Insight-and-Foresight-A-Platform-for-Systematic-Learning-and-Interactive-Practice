@@ -9,6 +9,7 @@ import { reconcileCohortGroups } from './coding-cohort-metrics.js';
 import { perspectiveUvSample } from './coding-texture-mapping.js';
 import { gradientBacktrackStep } from './coding-gradient-backtrack.js';
 import { journalValidPrefix } from './coding-journal-valid-prefix.js';
+import { packetRouteTrace } from './coding-packet-route-trace.js';
 const clusterInput = (seedIds, ...coordinates) => ({
   points: coordinates.map(([id, x, y]) => ({ id, x, y })),
   seedIds,
@@ -2417,4 +2418,5 @@ export const codingExercises = [
   perspectiveUvSample,
   gradientBacktrackStep,
   journalValidPrefix,
+  packetRouteTrace,
 ];

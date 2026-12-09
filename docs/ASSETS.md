@@ -230,3 +230,15 @@ PNG由image工具生成；logo、界面图标和教学SVG由代码定义。素�
 先修关系网使用 `shiji-prerequisite-hero.webp`、`shiji-prerequisite-hero-mobile.webp`。稳定排序和背包取舍分别使用 `trace-stable-sort*.webp`、`trace-knapsack*.webp`。横幅取自各自桌面和手机 ImageGen 参考，关系图和算法状态由数据渲染。
 
 完整关系图使用 `shiji-atlas-hero.webp` 和 `shiji-atlas-hero-mobile.webp`。虚拟内存推演台使用 `virtual-memory-address-path.webp` 和 `virtual-memory-address-path-mobile.webp`。两组均取自本轮各自的桌面和手机参考图，实际图谱和地址轨迹由程序绘制。
+
+## 网络方向与拓扑验收（2026-12-09）
+
+| 在用图像 | 字节 | 用途 |
+| --- | ---: | --- |
+| network-direction-observatory.webp / network-direction-observatory-mobile.webp | 60,448 / 67,026 | 拾迹用放大镜沿着交换机和发光路段追踪报文；分为桌面和手机构图 |
+| network-direction-{frame,route,retry,queue}.webp | 30,616 | 交换端口、前缀分流、重传计时和待发队列入口 |
+| packet-delivery-lesson-observatory.webp | 87,452 | 四节逐跳课程的教材横幅 |
+| packet-route-shiji.webp / packet-route-shiji-mobile.webp | 23,624 / 26,160 | 逐跳实验桌面、手机横幅与目录缩略图 |
+| studio-topology-hero.jpg / studio-topology-hero-mobile.jpg | 52,953 / 49,991 | 拾迹在主备线路之间核对四个节点，项目横幅与入口卡片 |
+
+桌面、手机和教材参考稿位于项目外 `准备/2026-12-09-网络路径与拓扑验收/设计稿/`。顶部导航仍采用站点共用组件，候选路由、TTL、拓扑与报告由模型生成。参考图里的装饰、示意地址与静态读数按实际学习交互调整。

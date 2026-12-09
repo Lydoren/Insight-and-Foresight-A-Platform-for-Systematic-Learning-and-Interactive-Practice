@@ -287,7 +287,10 @@ export const computerLearningPaths = [
       },
       {
         ...checkpoint('networks', '区分一跳帧转发和端到端请求，再说明重传与响应的先后次序。', ['追踪交换机学习', '#/experiments/switchLearning']),
-        resources: [['物理层选读：区分单程到达和回波', '#/experiments/cableEcho/from/n-physics-transmission-lines-pulse-timing']],
+        resources: [
+          ['核对路由器逐跳选择', '#/experiments/packetRoute/from/n-cs-packet-delivery-hop-by-hop'],
+          ['物理层选读：区分单程到达和回波', '#/experiments/cableEcho/from/n-physics-transmission-lines-pulse-timing'],
+        ],
       },
       checkpoint('data', '保留分区标识和值，核对读取成功、空记录与分区漏报的差别。'),
       {
@@ -307,6 +310,42 @@ export const computerLearningPaths = [
         ],
         checks: ['保持七项输入，记录两名工人与四名工人的轮数和累计空闲槽。',
           '分别用空输入、单项和含负值的奇数项输入核对中间行与最终和。'],
+      },
+    ],
+  },
+  {
+    id: 'topology-delivery', title: '验收一份离线网络拓扑',
+    outcome: '用子网、转发表和链路记录交付可复算的正常路径、失败位置和复验结果。',
+    steps: [
+      checkpoint('foundations', '在终端找到拓扑文件、预期报告和复跑说明。核对目录及 JSON 的编码。', ['检查本机目录与文件名', '#/learn/cs-computer-use/cs-computer-use-terminal']),
+      checkpoint('programming', '把 IP 的四段字节和 TTL 写成可校验的输入。练习数组匹配和返回原因。', ['练习函数输入和返回', '#/learn/cs-programming/programming-functions']),
+      checkpoint('discrete', '用节点与无向边记录可用链路，核对倒置端点的边仍指向同一个连接。', ['用图表示节点与边', '#/learn/math-discrete/discrete-graphs']),
+      checkpoint('algorithms', '分开记录按图计算可选路径和按已有转发表推演本次经过的路径，保留各自的输入。', ['对照从图计算候选路径', '#/experiments/routingDijkstra']),
+      checkpoint('hardware', '从四段字节中划出前缀位，复算一个 /25 的块边界和一个 /32 单地址。', ['复习二进制位和数值', '#/learn/cs-digital/digital-binary']),
+      checkpoint('systems', '为路由日志区分当前设备、入 TTL、选项、出 TTL 和停止状态，并用明确理由解释未发送的事件。', ['核对系统通知与状态边界', '#/learn/cs-io-systems/cs-io-systems-interrupt-to-ready']),
+      {
+        id: 'networks', title: '从子网推演到逐跳转发',
+        deliverable: '用文档地址核对网关与 IP 目的地，逐跳保存匹配前缀、下一跳、TTL 和状态，再交给代码复算。',
+        action: ['逐跳观察 IPv4 分组转发', '#/experiments/packetRoute/from/n-cs-packet-delivery-hop-by-hop'],
+        resources: [
+          ['复核同网段与第一跳', '#/learn/cs-packet-delivery/cs-packet-delivery-local-or-gateway'],
+          ['复核最长前缀和本地表', '#/learn/cs-packet-delivery/cs-packet-delivery-hop-by-hop'],
+          ['用 JavaScript 或 Python 复算转发', '#/code/packet-route-trace'],
+          ['辨认失败位置与剩余 TTL', '#/learn/cs-packet-delivery/cs-packet-delivery-packet-failures'],
+        ],
+        checks: ['目的 198.51.100.42 初始 TTL=6，实验依次访问 R1、R2、R3，送达后还剩 3。再用相同输入分别触发无路由、断链和 TTL 耗尽。'],
+      },
+      checkpoint('data', '保存每个用例的网络版本、唯一变更、起点、目的、入 TTL、完整路径和停止状态。', ['用字段组织验收记录', '#/learn/cs-data/data-structures']),
+      checkpoint('development', '用直观反馈展示最近一次运行的第一处差异，保留运行前的预期记录。', ['复习操作与状态反馈', '#/learn/cs-web/web-state']),
+      {
+        id: 'engineering', title: '交付拓扑和独立复验',
+        deliverable: '提交可运行的离线拓扑、改动前后路径和固定条件的故障验收说明。',
+        action: ['打开拓扑验收工作台', '#/computer-studio/project/topology'],
+        resources: [
+          ['写出故障和修复的对照记录', '#/learn/cs-packet-delivery/cs-packet-delivery-topology-acceptance'],
+          ['复习独立复现步骤', '#/learn/cs-engineering/testing-reproduction'],
+        ],
+        checks: ['项目主表经过 R1、R2、R4，备表经过 R1、R3、R4。转发到 198.51.100.42 后都剩 3。保持目标和初值，用断链证明原路径停止，再验证明确切表后的结果。'],
       },
     ],
   },

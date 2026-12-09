@@ -134,10 +134,11 @@ export const computerModules = [
   },
   {
     id:'networks', title:'计算机网络', category:'硬件与系统', goal:'从一跳的成帧和交换追踪到端到端寻址、重传与拥塞。',
-    prerequisites:['systems'], courseIds:['cs-protocols','cs-local-networks','cs-address-routing','cs-network-performance'],
+    prerequisites:['systems'], courseIds:['cs-protocols','cs-local-networks','cs-address-routing','cs-network-performance','cs-packet-delivery'],
     start:start('cs-protocols','network-layers'), labId:'switchLearning', projectId:null, bridges:[],
     support:[
       support('cs-protocols','network-dns-cutover','比较直接切换与提前降 TTL，找两台解析器首次取得新地址的时刻。','dnsCache'),
+      support('cs-packet-delivery','cs-packet-delivery-hop-by-hop','逐跳对照目的地址、最长前缀和剩余 TTL，再解释断链或无路由。','packetRoute'),
       support('physics-ac-circuits','physics-ac-circuits-series-impedance','先理解电路阻抗如何随频率变化，再将阻抗与线路负载联系起来。','lineReflection'),
       support('physics-transmission-lines','physics-transmission-lines-reflection-and-load','硬件通信方向选读。用电缆反射解释传感器信号失真。','lineReflection'),
       support('physics-transmission-lines','physics-transmission-lines-pulse-timing','物理层选读。比较远端首次到达与近端首个回波的时间。','cableEcho'),

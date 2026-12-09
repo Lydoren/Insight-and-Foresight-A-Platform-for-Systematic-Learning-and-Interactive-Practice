@@ -9,6 +9,8 @@ import { computerGroups, modulePrerequisitePath } from '../tools/computer-path.j
 import { studioMaterials } from '../tools/studio-materials.js';
 import { calculusDirectionPreview, mountCalculusDirectionPreview } from './calculus-direction-preview.js';
 import { mountOsDirectionPreview, osDirectionPreview } from './os-direction-preview.js';
+import { mountNetworkDirectionPreview, networkDirectionPreview } from './network-direction-preview.js';
+import { packetRouteLab, topologyProject } from '../tools/network-direction-preview.js';
 
 const byCourse = new Map(courses.map(course=>[course.id,course]));
 const moduleHref = id => '#/computer/' + id;
@@ -132,20 +134,25 @@ function hero(module, resources) {
     : labs.find(item=>item.id === module.labId) || labs[0];
   const isCalculus = module.id==='calculus';
   const isSystems = module.id==='systems';
+  const isNetwork = module.id==='networks';
   const [categoryTitle = module.category] = computerGroups.find(([,items])=>items.includes(module)) || [];
   return '<header class="cd-hero"><div class="cd-hero-copy"><nav aria-label="当前课程位置">'
     + link('#/computer','课程路线') + '<span aria-hidden="true">/</span><span>' + esc(categoryTitle) + '</span></nav>'
     + '<h1>' + esc(module.title) + '</h1><p>' + esc(isCalculus?'从变化率到模型优化'
-      : isSystems?'追踪任务怎样运行、等待并写入磁盘':module.goal) + '</p><div class="cd-hero-actions">'
+      : isSystems?'追踪任务怎样运行、等待并写入磁盘':isNetwork?'从一跳转发走到端到端':module.goal) + '</p><div class="cd-hero-actions">'
     + (primary ? link(primary,icon('play') + (module.id === 'foundations' ? '开始打字训练' : '开始课程'),'cd-play') : '')
-    + (demo && !isCalculus && !isSystems ? link(demo.href,icon('flask') + '动手实验','cd-experiment') : '')
+    + (demo && !isCalculus && !isSystems && !isNetwork ? link(demo.href,icon('flask') + '动手实验','cd-experiment') : '')
     + (isCalculus ? link('#/experiments/gradientBacktrack/from/n-math-gradient-methods-backtracking',icon('curve')+' 步长回溯实验','cd-experiment') : '')
     + (isSystems ? link('#/computer-studio/project/journal',icon('cube')+' 恢复实作','cd-experiment') : '')
+    + (isNetwork ? link(packetRouteLab,icon('flask')+' 逐跳实验','cd-experiment') : '')
+    + (isNetwork ? link(topologyProject,icon('cube')+' 拓扑实作','cd-experiment cd-network-project') : '')
     + '</div></div>'
     + (isCalculus ? '<picture class="cd-hero-art"><source media="(max-width:800px)" srcset="assets/calculus-observatory-mobile.webp" width="680" height="321">'
       + '<img src="assets/calculus-observatory.webp" alt="" width="930" height="255" fetchpriority="high"></picture>'
       : isSystems ? '<picture class="cd-hero-art"><source media="(max-width:800px)" srcset="assets/os-direction-observatory-mobile.webp" width="579" height="339">'
         + '<img src="assets/os-direction-observatory.webp" alt="" width="895" height="256" fetchpriority="high"></picture>'
+      : isNetwork ? '<picture class="cd-hero-art"><source media="(max-width:800px)" srcset="assets/network-direction-observatory-mobile.webp" width="622" height="410">'
+        + '<img src="assets/network-direction-observatory.webp" alt="" width="944" height="262" fetchpriority="high"></picture>'
       : '<picture class="cd-hero-art"><source media="(max-width: 800px)" srcset="assets/direction-blueprint-shiji-mobile.webp" '
         + 'width="433" height="195"><img src="assets/direction-blueprint-shiji.webp" alt="拾迹用尺子在蓝图上画出学习路线" '
         + 'width="630" height="258" fetchpriority="high"></picture>') + '</header>';
@@ -158,11 +165,12 @@ export function computerDirectionPage(module,{ support, bridges, reference, rese
   const completedKeys = new Set(state.completed);
   const isCalculus=module.id==='calculus';
   const isSystems=module.id==='systems';
-  return '<div class="page cs-main cs-roadmap cd-page'+(isCalculus?' cd-calculus':isSystems?' cd-os':'')+'" data-cs-module="' + module.id + '" data-direction-page>'
+  const isNetwork=module.id==='networks';
+  return '<div class="page cs-main cs-roadmap cd-page'+(isCalculus?' cd-calculus':isSystems?' cd-os':isNetwork?' cd-network':'')+'" data-cs-module="' + module.id + '" data-direction-page>'
     + hero(module,resources) + '<nav class="cd-jump" aria-label="当前方向入口" data-direction-nav style="--cd-jump-count:'
     + keys.length + '">' + jumpItems(keys,true) + '</nav>' + (isCalculus?calculusDirectionPreview():isSystems?osDirectionPreview():'')
     + '<div class="cd-workspace">' + directory(module,keys)
-    + '<div class="cd-main rp-main">' + directionSection('courses',prerequisiteBand(module)
+    + '<div class="cd-main rp-main">' + (isNetwork?networkDirectionPreview():'') + directionSection('courses',prerequisiteBand(module)
       + '<div class="cd-course-list rp-course-list">' + catalog.map((course, position) => courseCard(course, position, completedKeys)).join('') + '</div>', 'cd-courses')
     + groupedSection('labs',resources.labs) + groupedSection('code',resources.code)
     + (resources.projects.length ? directionSection('projects','<ul class="cd-projects">'
@@ -220,4 +228,5 @@ export function mountComputerDirection(root, options) {
   queueUpdate();
   mountCalculusDirectionPreview(root,options);
   mountOsDirectionPreview(root,options);
+  mountNetworkDirectionPreview(root,options);
 }

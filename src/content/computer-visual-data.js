@@ -4,17 +4,12 @@ import { extensionDefinitions } from '../labs/extension-config.js';
 import { labLessons } from '../labs/course-labs.js';
 import { codingExercises } from './coding-exercises.js';
 import { computerKnowledgeIds, computerLabIds } from './computer-roadmap.js';
-import { computerVisualTopics, curatedComputerVisualTopics } from './computer-visual-filters.js';
+import { curatedComputerVisualTopics } from './computer-visual-filters.js';
 import { usabilityLabHref, usabilityLabTitle } from '../tools/usability-study.js';
 
 export { computerVisualTopics, filterComputerExperiments } from './computer-visual-filters.js';
 
 const catalogueChapters = {groupedValidation:'validation-folds', gaussianElimination:'math-numerical-linear-pivoted-elimination'};
-const topicSearchTerms = {
-  algorithm:'算法可视化',
-  research:'科研实验 科研向',
-};
-
 const supportingExperiments = {
   circuit:'systems', rc:'systems', twoPointCalibration:'systems', windowSpectrum:'systems', lineReflection:'systems', cableEcho:'systems',
   countingProducts:'math', matrix:'math', derivative:'math', function:'math', projection:'math',
@@ -24,7 +19,7 @@ const supportingExperiments = {
 const startLabs = new Set(['textBytes','terminalFiles','studyMinutes','sliding']);
 const systemLabs = new Set(['cacheAddress','gates','instruction','paging','pipelineCycle','scheduler','virtualMemoryTrace','lru','retry','switchLearning','dnsCache',
   'deadlockBench','boundedBuffer','embeddedSampling','prefixForwarding','queueFeedback','lostUpdate','parallelReduction',
-  'distributedQuorum','replicaRead','reportSave','journalingRecovery','journalCommit','floatRounding']);
+  'distributedQuorum','replicaRead','reportSave','journalingRecovery','journalCommit','packetRoute','floatRounding']);
 const buildLabs = new Set(['pointingTargets','queryPlan','externalMerge','stateWorkflow','imageConvolution','affine2D','triangleRaster','depthBuffer','diffuseLighting','hash','eventDeduplication','compilerTrace','transactionReplay','sqlWorkbench','gitMerge']);
 const starterOrder = ['textBytes','terminalFiles','studyMinutes','binary','gates','pipelineCycle','cacheAddress','matrix','gaussianElimination','ruleInference','stateWorkflow','switchLearning','dnsCache','instruction','scheduler','virtualMemoryTrace','reportSave','sqlWorkbench','transactionReplay','gitMerge','compilerTrace','sort','dependencyOrder','intervalMerge','searchBenchmark','priorityQueue','hash','hashIndex','kmeans','thresholdEvaluation','circuit','queryPlan','taylor'];
 const labRoute = href => href?.split('/').slice(0,3).join('/');
@@ -120,6 +115,7 @@ const aliases = {
   perspectiveUv:'perspective correct UV 透视纹理 纹理映射 重心权重 仿射 插值 纹素 采样',
   gradientBacktrack:'Armijo line search gradient descent 梯度下降 回溯线搜索 学习率 步长 充分下降 二元优化 曲率',
   journalCommit:'application journal commit WAL 日志恢复 日志前缀 应用事务 提交 持久化 日志回放 断点恢复 截断 幂等',
+  packetRoute:'逐跳路由 路由追踪 TTL 报文路径 CIDR longest prefix 接口 网络',
   diffuseLighting:'Lambert diffuse lighting Lambertian 漫反射 朗伯 光源 法线 点积 余弦 线性光量 sRGB 三维光照',
   taylor:'Taylor 泰勒级数 多项式近似 高等数学',
   stateWorkflow:'状态机 FSM 流程设计 事务', retry:'ACK 重传 可靠传输',
@@ -152,14 +148,11 @@ export function availableComputerExperiments() {
       const intro=item.intro??advancedDefinitions[id]?.intro??extensionDefinitions[id]?.intro??'';
       const topic=topicOf(id,item.subject);
       const extraTopics=extraTopicsFor(id);
-      const topicLabels=[topic,...extraTopics].flatMap(id=>[
-        computerVisualTopics.find(item=>item.id===id).label, topicSearchTerms[id],
-      ]);
       const lessonNames=[...new Set(lessons.flatMap(entry=>[entry.course.title,entry.chapter.title]))]
         .filter(name=>name!==course&&name!==title);
       const observation=concept?'#/experiments/'+id+'/from/'+concept:'#/experiments/'+id;
       const exercise=linkedCodingExercise(observation);
-      const description=[...topicLabels,computerExperimentAliases(id),...lessonNames,exercise?.title].filter(Boolean).join(' ');
+      const description=[computerExperimentAliases(id),...lessonNames,exercise?.title].filter(Boolean).join(' ');
       return {
         id, label:item.label, topic, extraTopics, title, course, intro, concept, description, observation,
         chapter:anchor?'#/learn/'+anchor.course.id+'/'+anchor.chapter.id:null,

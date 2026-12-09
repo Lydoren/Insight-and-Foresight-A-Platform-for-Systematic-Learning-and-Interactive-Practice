@@ -88,7 +88,7 @@ const staticExperimentContent = {
       path: 'experiment-content', namespace: 'static-experiment-content',
     }));
     plugin.onLoad({ filter: /.*/, namespace: 'static-experiment-content' }, () => {
-      const types = ['terminalFiles', 'nearClipping', 'perspectiveUv', 'gradientBacktrack', 'journalCommit', 'depthBuffer', 'boundedBuffer'];
+      const types = ['terminalFiles', 'nearClipping', 'perspectiveUv', 'gradientBacktrack', 'journalCommit', 'packetRoute', 'depthBuffer', 'boundedBuffer'];
       const content = Object.fromEntries(types.map(type => [type, getStandaloneExperimentContent(type)]));
       return {
         contents: 'const content = '+JSON.stringify(content)+';\n'

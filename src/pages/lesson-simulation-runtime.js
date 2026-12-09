@@ -45,6 +45,7 @@ const orderedStyles = [
   ['styles/perspective-uv.css','perspectiveUv'],
   ['styles/gradient-backtrack.css','gradientBacktrack'],
   ['styles/journal-commit.css','journalCommit'],
+  ['styles/packet-route.css','packetRoute'],
   ['styles/bounded-buffer.css','boundedBuffer'],
   ['styles/terminal-files.css','terminalFiles'],
 ];

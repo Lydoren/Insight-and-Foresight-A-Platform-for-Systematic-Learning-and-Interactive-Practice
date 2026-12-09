@@ -216,17 +216,6 @@
   .aw-plots { grid-template-columns:1fr; }
 }
 @media (max-width:760px) {
-  .site-section-frame:has(.data-workbench) #site-section-rail nav {
-    display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-  }
-  .site-section-frame:has(.data-workbench) #site-section-rail a {
-    justify-content:center;
-    gap:4px;
-    padding-inline:2px;
-    font-size:clamp(13px,3.6vw,15px);
-  }
-  .site-section-frame:has(.data-workbench) #site-section-rail .illustrated-icon { width:20px; height:20px; }
   .aw-hero { min-height:171px; }
   .aw-hero picture { width:100%; }
   .aw-hero::after { background:linear-gradient(90deg,#071f2ef5 3%,#081f2ecf 28%,#081f2e44 58%,#081f2e00 78%); }

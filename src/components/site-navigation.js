@@ -1,5 +1,6 @@
 import { esc, icon, link } from './ui.js';
 import { illustratedIcon } from './illustrated-icon.js';
+import { visualSeriesLocation } from './visual-series-return.js';
 import { siteName, shortSiteName } from '../core/brand.js';
 
 const researchHref = '#/computer-visual/catalogue/research';
@@ -13,17 +14,26 @@ const navIcons = { home:'home', computer:'course', 'computer-visual':'lab', map:
 const compactLabels = { home:'首页', 'computer-visual':'实验', computer:'课程', map:'图谱',
   practice:'编程', 'computer-studio/project':'项目', research:'科研' };
 
+const visualOverview = '#/computer-visual';
+const visualCatalogue = visualOverview + '/catalogue';
+const visualRailGroups = [
+  ['浏览实验', [
+    ['实验总览', visualOverview, 'play'],
+    ['实验目录', visualCatalogue, 'book'],
+  ]],
+  ['专题系列', [
+    ['算法可视化', visualOverview + '/series/algorithms', 'graph', '#/algorithm-workbench'],
+    ['二维与三维', visualOverview + '/series/spatial', 'cube', '#/spatial-computing'],
+    ['系统与硬件', visualOverview + '/series/systems', 'settings'],
+  ]],
+  ['独立工作台', [
+    ['数据分析台', '#/analysis', 'chart'],
+    ['报文逐跳', '#/experiments/packetRoute', 'route'],
+    ['保存点实验', '#/experiments/batchSavepoint', 'save'],
+  ]],
+];
 const sectionLinks = {
-  'computer-visual': [
-    ['实验总览', '#/computer-visual', 'lab'],
-    ['数据分析台', '#/analysis', 'data'],
-    ['实验目录', '#/computer-visual/catalogue', 'course'],
-    ['算法可视化', '#/computer-visual/series/algorithms', 'graph', '#/algorithm-workbench'],
-    ['二维与三维', '#/computer-visual/series/spatial', 'lab', '#/spatial-computing'],
-    ['系统与硬件', '#/computer-visual/series/systems', 'course', '#/experiments/virtualMemoryTrace'],
-    ['报文逐跳', '#/experiments/packetRoute', 'graph'],
-    ['保存点实验', '#/experiments/batchSavepoint', 'data'],
-  ],
+  'computer-visual': visualRailGroups.flatMap(([, links]) => links),
   computer: [
     ['路线总览', '#/computer', 'course'], ['计算机基础', '#/computer/foundations', 'home'],
     ['全部课程与章节', '#/computer/catalogue', 'search'],
@@ -68,6 +78,56 @@ function navigationLink(id, label, displayLabel = label) {
 
 const matchesRoute = (hash, href) => hash === href || hash.startsWith(href + '/');
 
+function currentSectionLink(links, hash) {
+  return links.filter(([, href,, alias]) => matchesRoute(hash, href) || alias && matchesRoute(hash, alias))
+    .reduce((best, candidate) => !best || candidate[1].length > best[1].length ? candidate : best, null);
+}
+
+export function visualRailCurrentHref(hash) {
+  if (matchesRoute(hash, researchHref)) return null;
+  const active = currentSectionLink(sectionLinks['computer-visual'], hash)?.[1];
+  if (active && active !== visualOverview) return active;
+  const series = visualSeriesLocation(hash);
+  if (series) return series.section;
+  if (hash === '#/experiments') return visualOverview;
+  if (hash.startsWith('#/experiments/')) return visualCatalogue;
+  return active ?? null;
+}
+
+function mountVisualRail(rail, title) {
+  const groups = visualRailGroups.map(([name, links], index) => {
+    const label = 'lab-rail-group-' + index;
+    return '<div class="lab-rail-group" role="group" aria-labelledby="' + label + '">'
+      + '<p id="' + label + '">' + esc(name) + '</p><ul>' + links.map(([text, href, art]) =>
+        '<li><a href="' + href + '">' + icon(art) + '<span>' + esc(text) + '</span></a></li>').join('') + '</ul></div>';
+  }).join('');
+  rail.innerHTML = '<nav class="lab-rail-nav" aria-label="' + esc(title) + '页面索引">'
+    + '<div class="lab-rail-title" aria-hidden="true">' + icon('flask') + '<strong>' + esc(title) + '</strong></div>'
+    + '<button type="button" class="lab-rail-toggle" aria-expanded="false" aria-controls="lab-rail-links">'
+    + icon('layers') + '<strong>实验索引</strong><span class="lab-rail-current"></span><span class="lab-rail-chevron" aria-hidden="true"></span></button>'
+    + '<div class="lab-rail-groups" id="lab-rail-links">' + groups + '</div>'
+    + '<div class="lab-rail-guide" aria-hidden="true"><img src="assets/shiji-stickers/lab-observe.webp" alt="" width="235" height="250" decoding="async"></div></nav>';
+  const nav = rail.querySelector('nav');
+  const toggle = nav.querySelector('.lab-rail-toggle');
+  const isExpanded = () => toggle.getAttribute('aria-expanded') === 'true';
+  const setExpanded = expanded => toggle.setAttribute('aria-expanded', String(expanded));
+  const isOpenOnCompactLayout = () => isExpanded() && toggle.getClientRects().length > 0;
+  const close = () => {
+    setExpanded(false);
+    toggle.focus({ preventScroll: true });
+  };
+  toggle.addEventListener('click', () => setExpanded(!isExpanded()));
+  nav.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !isOpenOnCompactLayout()) return;
+    event.preventDefault();
+    close();
+  });
+  nav.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.target.closest('a') && isOpenOnCompactLayout()) close();
+  });
+}
+
 function updateSectionRail(header, section, hash) {
   const doc = header.ownerDocument;
   const rail = doc.getElementById('site-section-rail');
@@ -78,15 +138,23 @@ function updateSectionRail(header, section, hash) {
   if (rail.dataset.section !== section) {
     const title = navItems.find(([id]) => id === section)[1];
     rail.dataset.section = section;
-    rail.innerHTML = '<nav aria-label="' + esc(title) + '页面索引"><p>' + illustratedIcon(navIcons[section])
+    if (section === 'computer-visual') mountVisualRail(rail, title);
+    else rail.innerHTML = '<nav aria-label="' + esc(title) + '页面索引"><p>' + illustratedIcon(navIcons[section])
       + '<strong>' + esc(title) + '</strong></p>' + links.map(([label, href, art]) =>
         '<a href="' + href + '">' + illustratedIcon(art) + '<span>' + esc(label) + '</span></a>').join('') + '</nav>';
   }
-  const active = links.filter(([, href,, alias]) => matchesRoute(hash, href) || alias && matchesRoute(hash, alias))
-    .reduce((best, candidate) => !best || candidate[1].length > best[1].length ? candidate : best, null);
+  const isVisual = section === 'computer-visual';
+  const activeHref = isVisual ? visualRailCurrentHref(hash) : currentSectionLink(links, hash)?.[1];
   for (const anchor of rail.querySelectorAll('a')) {
-    if (anchor.getAttribute('href') === active?.[1]) anchor.setAttribute('aria-current', 'location');
+    if (anchor.getAttribute('href') === activeHref) anchor.setAttribute('aria-current', 'location');
     else anchor.removeAttribute('aria-current');
+  }
+  if (isVisual) {
+    rail.querySelector('.lab-rail-current').textContent = links.find(([, href]) => href === activeHref)?.[0] ?? '';
+    if (rail.dataset.visualRoute !== hash) {
+      rail.querySelector('.lab-rail-toggle').setAttribute('aria-expanded', 'false');
+      rail.dataset.visualRoute = hash;
+    }
   }
 }
 

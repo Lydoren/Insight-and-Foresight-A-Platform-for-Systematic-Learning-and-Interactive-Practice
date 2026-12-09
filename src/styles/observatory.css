@@ -96,7 +96,6 @@ body[data-learning-section="research"] { background-image: radial-gradient(ellip
 }
 #site-section-rail a:hover { background: #ebf4ed; }
 #site-section-rail a[aria-current] { background: #f8d79e; color: #0a233c; }
-body[data-learning-section="computer-visual"] #site-section-rail a[aria-current] { background: #a3f0ee; }
 #site-section-rail .illustrated-icon { width: 27px; height: 27px; flex: 0 0 auto; }
 #site-section-rail :focus-visible { outline: 3px solid #8d5617; outline-offset: 2px; }
 
@@ -332,4 +331,176 @@ body.reduce-motion .cs-dome-home .cs-home-entry { transition: none; }
     inset: 0 0 0 auto;
     mask-image: linear-gradient(90deg, transparent, #000 70%);
   }
+}
+
+#site-section-rail[data-section="computer-visual"] {
+  --lab-rail-gold: #ffd58a;
+  --lab-rail-paper: #f9eddc;
+  --lab-rail-aqua: #a1e5df;
+  padding: 12px;
+  border: 1px solid #304c63;
+  border-radius: 18px;
+  background: linear-gradient(159deg, #172c44 8%, #102339 58%, #123943);
+  box-shadow: 0 8px 21px #17274526;
+  color: var(--lab-rail-paper);
+}
+#site-section-rail .lab-rail-nav { display: block; }
+.lab-rail-title {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 9px;
+  padding: 4px 7px 12px;
+  border-bottom: 1px solid #d6ad6266;
+  font-size: clamp(17px, 1.45vw, 22px);
+  white-space: nowrap;
+}
+#site-section-rail .lab-rail-title .icon { width: 23px; height: 23px; color: var(--lab-rail-gold); flex: none; }
+.lab-rail-group + .lab-rail-group { margin-block-start: 9px; }
+.lab-rail-group > p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 7px 4px;
+  color: var(--lab-rail-gold);
+  font-size: 14px;
+  font-weight: 680;
+}
+.lab-rail-group > p::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #ffd58a69, #ffd58a15);
+}
+.lab-rail-group ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.lab-rail-group li { min-width: 0; margin: 0; }
+#site-section-rail .lab-rail-group a {
+  position: relative;
+  justify-content: flex-start;
+  min-height: 42px;
+  padding: 6px 8px 6px 12px;
+  gap: 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--lab-rail-paper);
+  font-size: 15px;
+  line-height: 1.3;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+#site-section-rail .lab-rail-group a .icon { width: 18px; height: 18px; flex: none; color: var(--lab-rail-aqua); }
+#site-section-rail .lab-rail-group a:hover { background: #224358; border-color: #547989; }
+#site-section-rail .lab-rail-group a[aria-current] {
+  background: linear-gradient(95deg, #bce8df, #9bd7df);
+  border-color: #bbece2;
+  color: #112b43;
+  font-weight: 800;
+}
+#site-section-rail .lab-rail-group a[aria-current] .icon { color: #224c62; }
+#site-section-rail .lab-rail-group a[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset-block: 7px;
+  inset-inline-start: -2px;
+  width: 4px;
+  border-radius: 4px;
+  background: #eab355;
+  box-shadow: 0 0 0 1px #7d5125;
+}
+#site-section-rail .lab-rail-nav :focus-visible { outline-color: var(--lab-rail-gold); outline-offset: 1px; }
+.lab-rail-guide {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  isolation: isolate;
+  place-items: center;
+  margin: 4px -10px -9px;
+  min-height: 140px;
+  border-radius: 0 0 17px 17px;
+  background: radial-gradient(ellipse at 50% 92%, #4caebe4f, transparent 68%);
+}
+.lab-rail-guide::before,
+.lab-rail-guide::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 124%;
+  height: 48%;
+  inset: auto 0 -16% -12%;
+  border: 1px solid #81d1d04d;
+  border-radius: 50%;
+  transform: rotate(-13deg);
+}
+.lab-rail-guide::after { inset-block-end: -3%; transform: rotate(12deg); }
+.lab-rail-guide img { width: min(72%, 128px); height: auto; }
+#site-section-rail .lab-rail-toggle { display: none; }
+@media (min-width: 1181px) {
+  #site-section-rail[data-section="computer-visual"]:not([hidden]) {
+    top: 84px;
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #6fa2aa #133043;
+  }
+}
+@media (min-width: 1181px) and (max-height: 735px) {
+  .lab-rail-guide { display: none; }
+}
+@media (max-width: 1180px) {
+  #site-section-rail[data-section="computer-visual"] {
+    margin: 10px clamp(8px, 2vw, 24px) 0;
+    padding: 0 6px;
+    border-radius: 12px;
+  }
+  #site-section-rail .lab-rail-toggle {
+    display: flex;
+    width: 100%;
+    min-height: 46px;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--lab-rail-paper);
+    text-align: start;
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  #site-section-rail .lab-rail-toggle .icon { width: 17px; height: 17px; color: var(--lab-rail-gold); }
+  .lab-rail-current { margin-inline-start: auto; color: var(--lab-rail-aqua); text-align: end; font-weight: 650; }
+  .lab-rail-chevron {
+    width: 8px;
+    height: 8px;
+    margin: -4px 3px 0 2px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .lab-rail-toggle[aria-expanded="true"] .lab-rail-chevron { transform: translateY(4px) rotate(225deg); }
+  .lab-rail-title, .lab-rail-guide { display: none; }
+  .lab-rail-toggle[aria-expanded="false"] + .lab-rail-groups { display: none; }
+  .lab-rail-groups {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 9px 4px 8px;
+    border-top: 1px solid #bfdcde47;
+  }
+  .lab-rail-group + .lab-rail-group { margin-block-start: 0; }
+}
+@media (max-width: 600px) {
+  .lab-rail-groups { grid-template-columns: 1fr; gap: 9px; }
+  .lab-rail-group ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+  #site-section-rail .lab-rail-group a { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #site-section-rail .lab-rail-group a { transition: none; }
+}
+body.reduce-motion #site-section-rail .lab-rail-group a { transition: none; }
+@media (forced-colors: active) {
+  #site-section-rail .lab-rail-group a[aria-current] { border: 2px solid Highlight; }
+  #site-section-rail .lab-rail-nav :focus-visible { outline-color: Highlight; }
 }

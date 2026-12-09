@@ -20,15 +20,25 @@ test('the first lab navigation links directly to four thematic workspaces', asyn
     ['rules','规则推理','#/experiments/ruleInference'],
   ]) {
     assert.ok(nav.includes('href="'+href+'" class="cv-launch cv-launch-'+id+'"'));
-    assert.ok(nav.replaceAll('<wbr>','').includes('id="cv-launch-'+id+'">'+title+'</strong>'));
+    assert.ok(nav.replaceAll('<wbr>','').replace(/<svg[^>]*>.*?<\/svg>/gu,'').includes('id="cv-launch-'+id+'">'+title+'</strong>'));
     assert.ok(nav.includes('aria-labelledby="cv-launch-'+id+'"'));
-    const image = nav.match(new RegExp('cv-launch-'+id+'"[^>]*><img[^>]*src="([^"]+)"', 'u'))?.[1];
-    assert.ok(image, 'Missing image for '+id);
-    await access(new URL('../'+image,import.meta.url));
+    const imageBase = 'assets/visual-door-'+id;
+    const art = nav.match(new RegExp('cv-launch-'+id+'"[^>]*><picture[^>]*>(.*?)</picture>', 'u'))?.[1];
+    assert.ok(art, 'Missing responsive art for '+id);
+    for (const [attribute, variant] of [['src', '.webp'], ['srcset', '-mobile.webp']]) {
+      assert.ok(art.includes(attribute+'="'+imageBase+variant+'"'));
+      await access(new URL('../'+imageBase+variant,import.meta.url));
+    }
   }
   assert.match(markup,/data-cv-jump>.*开始图搜索/u);
   assert.match(markup,/href="#\/computer-visual\/catalogue"[^>]*>.*浏览实验目录/u);
+  assert.match(markup,/<nav class="cv-jumpbar" aria-label="本页导航">/u);
   assert.match(markup,/data-cv-featured-jump/u);
+  assert.match(markup,/data-cv-directory-jump/u);
+  const mainActions = markup.match(/<div class="cv-hero-actions">(.*?)<\/div>/u)?.[1];
+  assert.ok(mainActions.indexOf('data-cv-jump') < mainActions.indexOf('href="#/computer-visual/catalogue"'));
+  assert.match(markup,/assets\/shiji-stickers\/lab-discover[.]webp/u);
+  await access(new URL('../assets/shiji-stickers/lab-discover.webp',import.meta.url));
   assert.ok(markup.includes('assets/visual-portal-hero-mobile.webp'));
 });
 

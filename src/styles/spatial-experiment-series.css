@@ -208,9 +208,6 @@
   .ss-view svg { height: clamp(138px,20vw,200px); }
 }
 @media (max-width:720px) {
-  .site-section-frame:has(.spatial-series) #site-section-rail nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .site-section-frame:has(.spatial-series) #site-section-rail a { justify-content:center; padding-inline:2px; font-size:clamp(13px,3.6vw,15px); }
-  .site-section-frame:has(.spatial-series) #site-section-rail .illustrated-icon { width:19px; height:19px; }
   .page.spatial-series { padding: 6px 8px 21px; background: #0b2a3a; }
   .ss-hero { min-height: clamp(172px,48vw,240px); }
   .ss-hero picture { width:90%; }

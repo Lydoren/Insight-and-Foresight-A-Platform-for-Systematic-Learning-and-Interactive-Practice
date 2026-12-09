@@ -147,7 +147,3 @@
   .bs-hero img { object-fit:cover; object-position:48% center; }
   .bs-breadcrumb .exp-return-lesson { margin-inline-start:0; }
 }
-
-@media (max-width:760px) {
-  .site-section-frame:has(.bs-page) #site-section-rail { display:none; }
-}

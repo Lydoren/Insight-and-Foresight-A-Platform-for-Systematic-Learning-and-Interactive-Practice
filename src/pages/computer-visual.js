@@ -1,5 +1,4 @@
 import { esc, icon, link } from '../components/ui.js';
-import { exerciseSticker } from '../components/exercise-sticker.js';
 import { computerVisualEntries } from '../content/computer-visual-content.js';
 import { computerVisualTopics, filterComputerExperiments } from '../content/computer-visual-filters.js';
 import { visualSeriesHref } from '../content/visual-experiment-series.js';
@@ -187,10 +186,10 @@ const countText=(total,page)=>{
 };
 
 const launches = [
-  { id:'algorithms', title:'算法可视化', subtitle:'从查找、排序做到图上选路', href:visualSeriesHref('algorithms') },
-  { id:'spatial', title:'二维／三维空间', subtitle:'从坐标变换做到纹理与光照', href:visualSeriesHref('spatial') },
-  { id:'systems', title:'系统与硬件', subtitle:'从逻辑门走到缓存、缺页与调度', href:visualSeriesHref('systems') },
-  { id:'rules', title:'规则推理', subtitle:'沿已知事实推到结论', href:'#/experiments/ruleInference' },
+  { id:'algorithms', title:'算法可视化', subtitle:'用动画看懂查找、排序与选路', iconName:'graph', href:visualSeriesHref('algorithms') },
+  { id:'spatial', title:'二维／三维空间', subtitle:'从坐标变换到纹理与光照', iconName:'cube', href:visualSeriesHref('spatial') },
+  { id:'systems', title:'系统与硬件', subtitle:'从逻辑门走到缓存与调度', iconName:'settings', href:visualSeriesHref('systems') },
+  { id:'rules', title:'规则推理', subtitle:'沿事实与规则推到结论', iconName:'route', href:'#/experiments/ruleInference' },
 ];
 const experimentShortcuts = [
   ['code','二分查找与代码','#/algorithm-workbench/search'],
@@ -200,14 +199,38 @@ const experimentShortcuts = [
 ];
 
 function visualLaunches() {
-  return '<nav class="cv-launches" aria-label="直达可视化实验">'+launches.map(({id,title,subtitle,href})=>{
+  return '<nav class="cv-launches" aria-label="直达可视化实验">'+launches.map(({id,title,subtitle,iconName,href})=>{
     const label='cv-launch-'+id;
+    const image='assets/visual-door-'+id;
     const heading=id==='spatial'?'二维／<wbr>三维空间':esc(title);
     return '<a href="'+href+'" class="cv-launch cv-launch-'+id+'" aria-labelledby="'+label+'" aria-describedby="'+label+'-description">'
-      +'<img class="cv-launch-art" src="assets/'+(id==='algorithms'?'shiji-door-algorithm':id==='spatial'?'shiji-door-spatial':'visual-portal-'+id)+'.webp" width="260" height="260" alt="">'
-      +'<span class="cv-launch-copy"><strong id="'+label+'">'+heading+'</strong>'
-      +'<span id="'+label+'-description">'+esc(subtitle)+'</span></span>'+icon('arrow','cv-launch-arrow')+'</a>';
+      +'<picture class="cv-launch-art"><source media="(max-width:650px)" srcset="'+image+'-mobile.webp" width="384" height="120">'
+      +'<img src="'+image+'.webp" width="248" height="150" alt="" decoding="async"></picture>'
+      +'<span class="cv-launch-copy"><strong id="'+label+'">'+icon(iconName)+heading+'</strong>'
+      +'<span id="'+label+'-description">'+esc(subtitle)+'</span></span></a>';
   }).join('')+'</nav>';
+}
+
+function visualOverviewHero() {
+  return '<header class="cv-hero">'
+    +'<div class="cv-hero-art" aria-hidden="true"><picture><source media="(max-width:650px)" srcset="assets/visual-portal-hero-mobile.webp">'
+    +'<img class="cv-hero-scene" src="assets/visual-portal-hero.webp" width="1400" height="496" alt="" fetchpriority="high"></picture>'
+    +'<img class="cv-hero-shiji" src="assets/shiji-stickers/lab-discover.webp" width="660" height="641" alt="" decoding="async"></div>'
+    +'<div class="cv-hero-copy"><h1>可视化实验</h1><p>从一次预测开始，逐帧看见计算。</p></div>'
+    +'<div class="cv-hero-actions"><button type="button" data-cv-jump>'+icon('graph')+'<span>开始图搜索</span></button>'
+    +link('#/computer-visual/catalogue',icon('layers')+'<span>浏览实验目录</span>','cv-hero-browse')+'</div>'
+    +'<div class="cv-hero-shortcuts">'
+    +link('#/algorithm-workbench/astar',icon('route')+'<span>A* 寻路</span>'+icon('arrow','cv-hero-shortcut-arrow'))
+    +link('#/computer-visual/catalogue/research',icon('flask')+'<span>科研复现</span>'+icon('arrow','cv-hero-shortcut-arrow'))
+    +'</div></header>';
+}
+
+function visualOverviewJumpbar() {
+  return '<nav class="cv-jumpbar" aria-label="本页导航">'
+    +'<button type="button" data-cv-jump data-cv-section="cv-traversal-title" aria-current="location">'+icon('graph')+'图搜索对比</button>'
+    +'<button type="button" data-cv-featured-jump data-cv-section="cv-feat-heading">'+icon('curve')+'精选实验</button>'
+    +'<button type="button" data-cv-directory-jump data-cv-section="cv-dir-heading">'+icon('layers')+'页内实验目录</button>'
+    +'</nav>';
 }
 
 function directory(entries, state, standalone=false) {
@@ -262,28 +285,15 @@ export function computerVisualPage({ catalogue=false, topic, query, codeOnly, pa
       +researchExperimentIndex(filters)+'</div>'
       +directory(entries,filters,true)+'</div>';
   }
-  return '<div class="page computer-visual" data-computer-visual>'
-    +'<header class="cv-hero"><div class="cv-hero-copy"><h1>可视化实验</h1><p>从一次预测开始，逐帧看见计算。</p></div>'
-    +'<div class="cv-hero-art" aria-hidden="true"><picture><source media="(max-width:650px)" srcset="assets/visual-portal-hero-mobile.webp">'
-    +'<img class="cv-hero-scene" src="assets/visual-portal-hero.webp" width="1800" height="600" alt="" fetchpriority="high"></picture>'
-    +exerciseSticker('hypothesis','cv-hero-shiji')+'</div>'
-    +'<div class="cv-hero-actions"><button type="button" data-cv-jump>'+icon('graph')+'<span>开始图搜索</span></button>'
-    +link('#/algorithm-workbench/astar',icon('route')+'<span>A* 寻路</span>','cv-hero-research')
-    +link('#/computer-visual/catalogue',icon('layers')+'<span>浏览实验目录</span>','cv-hero-browse')
-    +link('#/computer-visual/catalogue/research',icon('flask')+'<span>科研复现</span>','cv-hero-research')+'</div></header>'
-    +visualLaunches()
-    +'<div class="cv-observation-layout"><nav class="cv-page-index" aria-label="本页导航"><h2>实验索引</h2>'
-    +'<button type="button" data-cv-jump data-cv-section="cv-traversal-title" aria-current="location">'+icon('graph')+'图搜索对比</button>'
-    +'<button type="button" data-cv-featured-jump data-cv-section="cv-feat-heading">'+icon('curve')+'精选实验</button>'
-    +'<button type="button" data-cv-directory-jump data-cv-section="cv-dir-heading">'+icon('layers')+'实验目录</button>'
-    +'<div class="cv-index-experiments"><h3>算法专题</h3>'
+  return '<div class="page computer-visual cv-overview" data-computer-visual>'
+    +visualOverviewHero()+visualLaunches()+visualOverviewJumpbar()
+    +'<div class="cv-observation-content">'+traversalComparison(entries)
+    +'<details class="cv-index-experiments"><summary>更多算法练习</summary><div>'
     +experimentShortcuts.map(([symbol,title,href])=>link(href,icon(symbol)+esc(title))).join('')
-    +'</div></nav>'
-    +'<div class="cv-observation-content">'
-    +traversalComparison(entries)
+    +'</div></details>'
     +'<section class="cv-featured" data-cv-featured aria-labelledby="cv-feat-heading"><h2 id="cv-feat-heading" tabindex="-1">精选实验</h2>'
     +'<div class="cv-feature-grid">'+previewCards(entries)+'</div></section>'
-    +directory(entries,landingState)+'</div></div></div>';
+    +directory(entries,landingState)+'</div></div>';
 }
 
 function boundedPage(page,total) {

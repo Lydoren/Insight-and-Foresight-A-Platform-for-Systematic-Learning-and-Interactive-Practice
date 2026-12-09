@@ -17,14 +17,17 @@ const seriesByExperiment = new Map(Object.entries(visualExperimentSeries).flatMa
   series.steps.map(step => [
     experimentRoute(step.experiment),
     {
+      section: visualSeriesHref(id),
       href: visualSeriesHref(id) + '/' + step.id,
       title: '返回' + series.title + ' · ' + step.title,
     },
   ]).filter(([route]) => route !== null),
 ));
 
+export const visualSeriesLocation = experimentHref => seriesByExperiment.get(experimentRoute(experimentHref));
+
 export function visualSeriesReturnLink(experimentHref, label) {
-  const entry = seriesByExperiment.get(experimentRoute(experimentHref));
+  const entry = visualSeriesLocation(experimentHref);
   if (!entry) return '';
   return '<a class="text-link" data-series-return href="' + esc(entry.href) + '">'
     + '<span aria-hidden="true">‹</span><span>' + esc(label ?? entry.title) + '</span></a>';

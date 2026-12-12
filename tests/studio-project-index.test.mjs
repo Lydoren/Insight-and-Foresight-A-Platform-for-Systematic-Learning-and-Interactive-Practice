@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { projectIndex } from '../src/components/studio-project-index.js';
 import { computerStudioPage, mountComputerStudio } from '../src/pages/computer-studio.js';
+import { prepareProjectGalleryEntry } from '../src/pages/project-gallery-entry.js';
 
 const routes = {
   quiz:'#/computer-studio/project/quiz',
@@ -37,6 +38,33 @@ test('项目总览首屏直达可运行项目、交付路线与模板', () => {
   assert.deepEqual(Object.fromEntries(anchors(gallery).map(([,href,id])=>[id,href])),routes);
   assert.equal(anchors(gallery).some(match=>Boolean(match[3])),false);
   assert.equal(new Set(anchors(gallery).map(([,href])=>href)).size,Object.keys(routes).length);
+});
+
+test('轻入口仅接管项目总览，保留完整索引和首行配图，离开时释放点击事件', () => {
+  const entry = prepareProjectGalleryEntry(['computer-studio', 'project']);
+  assert.equal(entry.html, computerStudioPage('project'));
+  assert.equal(entry.section, 'computer-studio/project');
+  const cards = [...entry.html.matchAll(/<li class="pd-card"><a [^>]*>(<img [^>]*>)/gu)].map(match => match[1]);
+  assert.equal(cards.length, Object.values(routes).filter(href => href.startsWith('#/computer-studio/project/')).length);
+  assert.ok(cards.slice(0, 3).every(image => !image.includes('loading="lazy"')));
+  assert.ok(cards.slice(3).every(image => image.includes('loading="lazy"')));
+  for (const route of [...Object.values(routes), '#/computer-studio/typing', '#/computer-studio/project/service/filter']) {
+    assert.equal(prepareProjectGalleryEntry(route.split('/').slice(1)), null, route);
+  }
+  let signal;
+  const dispose = entry.mount({
+    querySelector(selector) {
+      assert.equal(selector, '[data-computer-studio="project"]');
+      return { addEventListener(type, handler, options) {
+        assert.equal(type, 'click');
+        assert.equal(typeof handler, 'function');
+        signal = options.signal;
+      } };
+    },
+  });
+  assert.equal(signal.aborted, false);
+  dispose();
+  assert.equal(signal.aborted, true);
 });
 
 test('实作页的切换索引默认收起，展开后保留所有项目且只标记当前页', () => {

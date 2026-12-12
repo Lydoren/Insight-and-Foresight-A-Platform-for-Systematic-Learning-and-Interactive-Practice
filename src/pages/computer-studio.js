@@ -2,8 +2,8 @@ import { icon, link } from '../components/ui.js';
 import { projectIndex } from '../components/studio-project-index.js';
 import { imageResizePage, mountImageResize } from './image-resize-studio.js';
 import { projectGallery, mountProjectGallery } from './project-gallery.js';
-import { normalizeStudioState } from '../tools/computer-studio.js';
-import { mountTypingStudio, typingStudioPage } from './typing-studio.js';
+import { readStudioState as readState, saveStudioState as saveState } from '../core/studio-state.js';
+import { hasTypingDrill, mountTypingStudio, typingStudioPage } from './typing-studio.js';
 import { browserBoardHero, browserBoardLayout, mountBrowserBoard } from './browser-board-project.js';
 import { mountStudyServiceProject, studyServiceHero, studyServiceProject } from './study-service-project.js';
 import { mountSensorProject, sensorProjectPage } from './sensor-project.js';
@@ -16,24 +16,6 @@ import { predictionProjectHero, predictionProjectLayout, mountPredictionProject 
 import { journalProjectHero, journalProjectLayout, mountJournalProject } from './journal-project.js';
 import { topologyProjectHero, topologyProjectLayout, mountTopologyProject } from './topology-project.js';
 import { batchProjectHero, batchProjectLayout, mountBatchProject } from './batch-project.js';
-
-const storageKey = 'zhiwei-computer-studio-v1';
-function readState() {
-  try {
-    return normalizeStudioState(JSON.parse(window.localStorage.getItem(storageKey)));
-  } catch {
-    return normalizeStudioState(null);
-  }
-}
-
-function saveState(state) {
-  try {
-    window.localStorage.setItem(storageKey, JSON.stringify(normalizeStudioState(state)));
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 function reaction(root, correct) {
   root.dispatchEvent(new CustomEvent('shiji-result', {
@@ -53,7 +35,7 @@ function serviceChallengeHero() {
 }
 
 export function computerStudioPage(mode = 'typing', track, token) {
-  if (mode === 'typing' && !track) return typingStudioPage(readState());
+  if (mode === 'typing' && !token && (!track || hasTypingDrill(track))) return typingStudioPage(readState(), track);
   if (mode === 'project' && !track) return projectGallery();
   if (mode === 'project' && track === 'quiz') {
     return '<div class="page computer-studio quiz-project" data-computer-studio="project" data-studio-track="quiz">'

@@ -5,6 +5,7 @@ import { getSubject } from '../core/subjects.js';
 import { validationSuites, isValidationValue } from '../content/validation.js';
 import { runValidation } from '../tools/validation.js';
 import { disciplineArt } from '../components/discipline-art.js';
+import { trainingArt, trainingNavigation } from '../components/training-navigation.js';
 
 function parameterControl(parameter, value) {
   if (parameter.options) {
@@ -24,25 +25,22 @@ function resultRows(rows) {
     + (row.passed ? 'pass">通过' : 'fail">需复核') + '</span></td></tr>').join('');
 }
 
-export function validationPage(subject = 'math') {
+export function validationPage(subject = 'cs') {
   if (!Object.hasOwn(validationSuites, subject)) return missing();
   const suite = validationSuites[subject];
   const { accent, soft } = getSubject(subject).visual;
   const saved = state.validations[subject];
   const value = saved?.value ?? suite.parameter.initial;
   const result = runValidation(subject, value);
-  const tabs = Object.keys(validationSuites).map(id =>
-    '<a href="#/validate/' + id + '"' + (id === subject ? ' aria-current="page"' : '')
-    + '>' + esc(getSubject(id).title) + '</a>').join('');
   const details = result.rows.map(row =>
     '<li><strong>' + esc(row.title) + '</strong> ' + esc(row.detail) + '</li>').join('');
 
   return `<div class="page validation-page" data-validation="${subject}" style="--validation-accent:${accent};--validation-soft:${soft}">
     <header class="validation-hero">
       <div><h1>验证工作台</h1><p>同一标准，逐项检验。</p></div>
-      <div class="validation-art">${disciplineArt(subject, 'validation')}</div>
+      <div class="validation-art">${subject === 'cs' ? trainingArt('validate') : disciplineArt(subject, 'validation')}</div>
     </header>
-    <nav class="validation-tabs" aria-label="验证学科">${tabs}</nav>
+    ${trainingNavigation('validate', subject)}
     <section aria-labelledby="validation-title">
       <h2 id="validation-title">${esc(suite.title)}</h2><p class="validation-intro">${esc(suite.intro)}</p>
       <form id="validation-form" class="validation-controls">
@@ -73,7 +71,10 @@ export function validationPage(subject = 'math') {
     <nav class="validation-related" aria-label="继续学习">
       ${link(learnHref(suite.course), '回到相关课程 ' + icon('arrow'))}
       ${link('#/study/' + suite.study, '继续专题研习 ' + icon('arrow'))}
-      ${link('#/projects/' + subject, '查看学科项目 ' + icon('arrow'))}
+      ${subject === 'cs'
+        ? link('#/experiments/searchBenchmark', '对照查找性能 ' + icon('arrow'))
+          + link('#/code/first-sensor-reading', '编程定位首条读数 ' + icon('arrow'))
+        : link('#/projects/' + subject, '查看学科项目 ' + icon('arrow'))}
     </nav>
   </div>`;
 }

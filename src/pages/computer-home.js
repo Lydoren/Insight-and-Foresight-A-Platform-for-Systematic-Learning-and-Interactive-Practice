@@ -36,7 +36,7 @@ function homeDoor([id, label, href, image, width, height], codingDraft) {
 export function computerHomeMarkup({ lessonHref: resume = '', codingDraft } = {}) {
   return '<div class="page cs-main cs-home cs-dome-home"><div class="cs-home-observatory"><header class="cs-home-hero">'
     + '<div class="cs-home-copy"><h1>看见计算过程，<br>从零<span>做出作品</span></h1>'
-    + '<p>从键盘与代码出发，用实验理解计算机。</p>'
+    + '<p>从<a class="cs-home-typing" href="#/computer-studio/typing">键盘练习</a>出发，用实验理解计算机。</p>'
     + '<nav class="cs-home-actions" aria-label="开始学习">'
     + link(experiments, '打开可视化实验', 'button cs-primary')
     + link('#/computer/foundations', '从基础开始', 'button cs-secondary')

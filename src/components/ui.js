@@ -24,7 +24,35 @@ route:'M5 4v10a5 5 0 0 0 5 5h8M15 15l4 4-4 4M8 4a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
 curve:'M2 20h20M4 22V2M4 18C9 18 9 3 13 5s3 13 9-1', sun:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
 close:'m5 5 14 14M5 19 19 5', help:'M9 8a3 3 0 1 1 5 2c-2 1-2 2-2 4m0 3v1M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0'
 };
-export function icon(name, cls=''){return '<svg class="icon '+esc(cls)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+(Object.hasOwn(paths,name)?paths[name]:paths.book)+'"/></svg>';}
+// These symbols are only included in entries that render the section index.
+const sectionPaths = {
+  compass:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16.7 7.3l-3 6.4-6.4 3 3-6.4z',
+  flow:'M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4H5v4m7-4h7v4',
+  keyboard:'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8',
+  laptop:'M4 17V5h16v12M2 17h20l-2 3H4z',
+  logic:'M5 4h14v3M5 4l8 8-8 8h14v-3',
+  pi:'M3 8q1-2 4-2h14M9 6q0 11-4 13M16 6v10q0 5 5 2',
+  chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',
+  network:'M3 3h7v7H3zM14 14h7v7h-7zM14 3h7v7h-7zM3 14h7v7H3zM10 6h4M6 10v4m12-4v4m-8 4h4',
+  database:'M4 6c0-5 16-5 16 0S4 11 4 6v12c0 5 16 5 16 0V6M4 12c0 5 16 5 16 0',
+  browser:'M3 4h18v16H3zM3 9h18M7 6.5h.1m3 0h.1M9 9v11',
+  cloud:'M6 18a5 5 0 0 1 0-10 7 7 0 0 1 13 2 4 4 0 0 1-1 8M12 21v-9m-3 3 3-3 3 3',
+  branch:'M6 8v8m0-8a3 3 0 1 0 0-6 3 3 0 1 0 0 6m0 8a3 3 0 1 0 0 6 3 3 0 1 0 0-6m0 0c0-6 12-2 12-8m0 0a3 3 0 1 0 0-6 3 3 0 1 0 0 6',
+  shield:'M12 2q4 3 9 4c0 8-3 13-9 16C6 19 3 14 3 6q5-1 9-4M8 12l3 3 5-6',
+  terminal:'M3 5l7 7-7 7m9 0h9',
+  spark:'M10 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9M19 2v6m-3-3h6m-3 12v4m-2-2h4',
+  scope:'M12 2l5 3-6 10-5-3zM7 14l2 1M3 15h4m-4 6h18m-14 0 3-3m5-10a6 6 0 0 1-4 11H8',
+  rocket:'M8 11C11 5 15 3 21 3c0 6-2 10-8 13zM8 11H3l4-4h4m2 9v5l4-4v-4M6 15l-3 6 6-3M16 8h.1',
+  sliders:'M2 6h3m5 0h12M2 12h11m5 0h4M2 18h5m5 0h10M5 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0m8 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0m-6 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
+  tiles:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  monitor:'M2 4h20v13H2zM12 17v4m-5 0h10',
+  hat:'M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v8',
+  picture:'M3 3h18v18H3zM3 17l5-5 4 4 5-6 4 5M8 8h.1',
+  list:'M3 5h.1M3 12h.1M3 19h.1M8 5h13M8 12h13M8 19h13',
+};
+function pathIcon(path, cls){return '<svg class="icon '+esc(cls)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+path+'"/></svg>';}
+export function icon(name, cls=''){return pathIcon(Object.hasOwn(paths,name)?paths[name]:paths.book,cls);}
+export function sectionIcon(name){return Object.hasOwn(sectionPaths,name)?pathIcon(sectionPaths[name],''):icon(name);}
 export function esc(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 export function link(href,text,cls=''){return '<a class="'+cls+'" href="'+esc(href)+'">'+text+'</a>';}
 export const button=(action,text,cls='secondary',extra='')=>'<button type="button" class="'+cls+'" data-action="'+action+'" '+extra+'>'+text+'</button>';

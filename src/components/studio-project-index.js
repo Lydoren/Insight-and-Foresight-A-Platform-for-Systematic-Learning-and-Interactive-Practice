@@ -1,4 +1,4 @@
-import { computerProjectIds } from '../content/computer-roadmap.js';
+import { computerProjectIds } from '../content/computer-project-ids.js';
 import { esc, icon, link } from './ui.js';
 
 export const runnableProjects = [

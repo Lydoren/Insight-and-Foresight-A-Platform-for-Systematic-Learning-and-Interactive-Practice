@@ -128,9 +128,6 @@
 .calc-links a:hover,.calc-links button:hover,.calc-follow a:hover { background: #ffdb96; }
 .cd-calculus-workbench .icon { width: 1.02em; height: 1.02em; margin-inline: 0; }
 @media(max-width:800px) {
-  .site-section-frame:has(.cd-calculus) #site-section-rail nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .site-section-frame:has(.cd-calculus) #site-section-rail a { padding-inline:2px; font-size:clamp(13px,3.55vw,15px); }
-  .site-section-frame:has(.cd-calculus) #site-section-rail .illustrated-icon { width:18px; height:18px; }
   .cd-calculus .cd-hero { min-height: clamp(160px,45vw,218px); }
   .cd-calculus .cd-hero-copy { display:block; max-width:67%; padding: 8px 0 8px 12px; }
   .cd-calculus .cd-hero-copy nav { display: none; }

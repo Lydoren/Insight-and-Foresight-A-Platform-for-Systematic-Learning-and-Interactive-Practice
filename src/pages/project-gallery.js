@@ -12,9 +12,10 @@ const stages = [
 const jump = (id, label) =>
   '<button type="button" data-gallery-jump="' + id + '" aria-controls="' + id + '">' + label + '</button>';
 
-function projectCard({ id, title, href, deliverable, cardArt = 'assets/studio-project-card-' + id + '.webp' }) {
+function projectCard({ id, title, href, deliverable, cardArt = 'assets/studio-project-card-' + id + '.webp' }, index) {
   return '<li class="pd-card"><a href="' + esc(href) + '" data-studio-project-link="' + esc(id) + '">'
-    + '<img src="' + esc(cardArt) + '" alt="" width="404" height="131" decoding="async">'
+    + '<img src="' + esc(cardArt) + '" alt="" width="404" height="131" decoding="async"'
+    + (index >= 3 ? ' loading="lazy"' : '') + '>'
     + '<div><h3>' + esc(title) + '</h3><p>' + esc(deliverable) + '</p><span class="pd-card-action">'
     + '<span>进入项目</span>' + icon('arrow') + '</span></div></a></li>';
 }

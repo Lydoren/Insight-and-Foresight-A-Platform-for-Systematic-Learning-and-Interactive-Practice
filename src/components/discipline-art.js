@@ -1,8 +1,8 @@
 // Decorative atlas; scientific numbers and controls remain HTML/SVG.
 const assets = {
-  diagnosis: 'diagnostic-scenes.png',
-  validation: 'validation-scenes.png',
-  experiment: 'experiment-scenes.png',
+  diagnosis: 'diagnostic-scenes.webp',
+  validation: 'validation-scenes.webp',
+  experiment: 'experiment-scenes.webp',
 };
 const positions={math:[0,0],cs:[1086,0],physics:[0,362],data:[1086,362]};
 let sequence=0;

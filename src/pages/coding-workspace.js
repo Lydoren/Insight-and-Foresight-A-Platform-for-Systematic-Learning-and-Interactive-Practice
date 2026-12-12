@@ -4,6 +4,7 @@ import { exerciseSticker, showExerciseSticker } from '../components/exercise-sti
 import { bindCodePaint } from '../components/code-paint.js';
 import { codingExercises } from '../content/coding-exercises.js';
 import { bindCodingEditorTyping } from '../tools/coding-editor-typing.js';
+import { hasTypedProgram, sumFunction } from '../tools/typed-program.js';
 import { firstCodingDifference } from '../tools/coding-result-difference.js';
 import { studyServicePractice, studyServicePracticeProgress } from '../tools/coding-practice-path.js';
 import { hasBrowserCompiler } from '../tools/native-browser-compilers.js';
@@ -130,17 +131,25 @@ function resultFields(item,result,replay) {
     +replayNav(replay);
 }
 
-export function codingWorkspacePage(id, showTrace = false, sampleId, { catalogueHref, language: requestedLanguage } = {}) {
+export function codingWorkspacePage(id, showTrace = false, sampleId, { catalogueHref, language: requestedLanguage, fromTyping } = {}) {
   const catalogue = typeof catalogueHref === 'string' && /^#\/code\/catalogue(?:[/?]|$)/u.test(catalogueHref)
     ? catalogueHref : '#/code/catalogue';
   const exercise = id ? codingExercises.find(item=>item.id===id) : codingExercises[0];
   if (!exercise) return '<section class="page cw-page"><h1>找不到这道代码题</h1>'
     +link(catalogue,'返回题目目录','button primary')+'</section>';
-  const language = readCodingLanguage(exercise, requestedLanguage);
-  const languages = Object.entries(codingLanguages).filter(([key])=>Object.hasOwn(exercise.starters,key));
+  const typing = fromTyping && id === 'study-minutes' && !showTrace;
+  const imported = typing && hasTypedProgram();
+  const language = typing ? 'javascript' : readCodingLanguage(exercise, requestedLanguage);
+  const languages = Object.entries(codingLanguages).filter(([key])=>typing ? key === language : Object.hasOwn(exercise.starters,key));
   const hasNative = languages.some(([key])=>hasNativePackage(key));
   const native = hasNativePackage(language);
-  const source = readCodeDraft(exercise.id,language) ?? exercise.starters[language];
+  const source = typing ? (imported ? sumFunction : exercise.starters.javascript)
+    : readCodeDraft(exercise.id,language) ?? exercise.starters[language];
+  const initialStatus = !typing ? readyStatus(language) : imported
+    ? '已带入打字程序，点击「运行示例」' : '请先完成「统计学习用时」打字练习';
+  const draftStatus = !typing ? '草稿按题目和语言分别保存。' : imported
+    ? '临时副本，离开后修改不保留。原草稿和成绩不变。'
+    : '逐字敲完后选「带到代码区运行」。当前仅有起始代码，修改不保存。';
   const examples = exercise.cases.filter(item=>item.example);
   const sample = examples[0];
   const labCase = showTrace ? labCaseFor(exercise.id, sampleId) : null;
@@ -159,6 +168,7 @@ export function codingWorkspacePage(id, showTrace = false, sampleId, { catalogue
   const graphFollowup = codingGraphFollowup(exercise.id, sampleId);
   const practice = studyServicePracticeProgress(exercise.id);
   return '<article class="page cw-page" data-coding-workspace="'+esc(exercise.id)+'" data-coding-language="'+language+'" data-code-pane="editor"'
+    +(typing?' data-coding-typing="'+(imported?'ready':'missing')+'"':'')
     +(hasNative?' data-code-native-task':'')+(native?' data-code-compiled':'')
     +(labCase?' data-coding-trace':'')
     +(labCase&&hasLinkedCodingCase(exercise.id)&&sampleId!==undefined?' data-coding-sample="'+esc(sampleId)+'"':'')+'>'
@@ -184,12 +194,13 @@ export function codingWorkspacePage(id, showTrace = false, sampleId, { catalogue
     +'<nav class="cw-course-links" aria-label="相关学习">'+destinations.map(([key,title])=>exercise.links[key]
       ?link(esc(exercise.links[key]),title+' '+icon('arrow')):'').join('')
     +(graphFollowup?link(graphFollowup.href,esc(graphFollowup.label)+' '+icon('arrow')):'')+'</nav></div></details></section>'
-    +'<section class="cw-editor" id="cw-editor" aria-labelledby="cw-editor-title"><header><h2 id="cw-editor-title" tabindex="-1">'+icon('code')+'代码编辑器</h2>'
-    +'<div class="cw-languages" role="group" aria-label="编程语言">'+languages.map(([key,title])=>
+    +'<section class="cw-editor" id="cw-editor" aria-labelledby="cw-editor-title"><header><h2 id="cw-editor-title" tabindex="-1">'+icon('code')+(typing?'临时副本':'代码编辑器')+'</h2>'
+    +'<div class="cw-languages" role="group" aria-label="'+(typing?'打字练习与原草稿':'编程语言')+'">'+languages.map(([key,title])=>
       '<button type="button" data-code-language="'+key+'" aria-pressed="'+(key===language)+'">'+title+'</button>').join('')
+    +(typing?'<button type="button" data-code-typing-back>打字练习</button><button type="button" data-code-typing-exit>返回草稿</button>':'')
     +'</div></header><div class="cw-file-bar"><span data-code-file>'+icon('file')+sourceNames[language]+'</span>'
     +'<div class="cw-edit-tools" role="group" aria-label="编辑操作"><button type="button" data-code-indent title="Ctrl 或 ⌘ 加 ]">缩进</button>'
-    +'<button type="button" data-code-outdent title="Ctrl 或 ⌘ 加 [">取消缩进</button><button type="button" data-code-reset>恢复起始代码</button>'
+    +'<button type="button" data-code-outdent title="Ctrl 或 ⌘ 加 [">取消缩进</button><button type="button" data-code-reset>'+(imported?'恢复打字程序':'恢复起始代码')+'</button>'
     +'<button type="button" data-code-undo hidden>撤销恢复</button></div></div>'
     +'<div class="cw-actions" role="group" aria-label="运行代码">'
     +'<button type="button" class="cw-run" data-code-run="example" aria-keyshortcuts="Control+Enter Meta+Enter">'+icon('play')+'运行示例</button>'
@@ -205,9 +216,9 @@ export function codingWorkspacePage(id, showTrace = false, sampleId, { catalogue
     +'<pre data-code-print></pre></div>'
     +'<textarea id="cw-source" aria-label="代码编辑器" data-code-source maxlength="'+sourceLimit+'" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">\n'
     +esc(source)+'</textarea></div></div>'
-    +'<div class="cw-inline-result"><p data-code-inline-feedback data-code-phase="idle" role="status" aria-atomic="true">'+readyStatus(language)+'</p>'
+    +'<div class="cw-inline-result"><p data-code-inline-feedback data-code-phase="idle" role="status" aria-atomic="true">'+initialStatus+'</p>'
     +'<button type="button" data-code-output aria-controls="cw-results">看结果 '+icon('arrow')+'</button></div>'
-    +'<footer class="cw-editor-footer"><p class="cw-draft" data-code-draft>草稿按题目和语言分别保存。</p></footer></section>'
+    +'<footer class="cw-editor-footer"><p class="cw-draft" data-code-draft>'+draftStatus+'</p></footer></section>'
     +'<section class="cw-results" id="cw-results" aria-labelledby="cw-results-title"><header class="cw-results-head"><h2 id="cw-results-title" class="cw-panel-title" tabindex="-1">'+illustratedIcon('lab')
     +'运行结果</h2>'
     +'<button type="button" data-code-return-editor>返回编辑器 <span aria-hidden="true">↑</span></button></header>'
@@ -273,6 +284,7 @@ export function mountCodingWorkspace(root) {
   const examples = exercise.cases.filter(item=>item.example);
   const sample = examples[0];
   const labCase = root.hasAttribute('data-coding-trace') ? labCaseFor(exercise.id,root.dataset.codingSample) : null;
+  const typing = root.dataset.codingTyping;
   let language = readCodingLanguage(exercise,root.dataset.codingLanguage);
   let pending = null;
   let downloading = false;
@@ -297,6 +309,7 @@ export function mountCodingWorkspace(root) {
   }
 
   const save = () => {
+    if (typing) return;
     draft.textContent=writeCodeDraft(exercise.id,language,source.value,{sampleId:root.dataset.codingSample})
       ? '草稿已保存在此浏览器。' : '当前浏览器未保存草稿。本次打开期间保留。';
   };
@@ -625,7 +638,7 @@ export function mountCodingWorkspace(root) {
       const firstFailure=completed.findIndex(entry=>!casePassed(entry));
       if(firstFailure>=0){activeCase=firstFailure;drawResults();}
       const success=passed===selected.length;
-      if(all&&success) {
+      if(all&&success&&!typing) {
         markCodingComplete(exercise.id,job.language);
         root.querySelector('#cw-task-select').selectedOptions[0].textContent=optionText(exercise);
         const followup = root.querySelector('[data-code-practice-followup]');
@@ -687,8 +700,10 @@ export function mountCodingWorkspace(root) {
       root.querySelector('[data-code-brief]').innerHTML=brief(exercise,tab.dataset.codeTab);
       return;
     }
+    if(typing && event.target.closest('[data-code-typing-exit]')){location.hash=exerciseHref(exercise);return;}
+    if(typing && event.target.closest('[data-code-typing-back]')){location.hash='#/computer-studio/typing/study-minutes';return;}
     const switchTo=event.target.closest('[data-code-language]')?.dataset.codeLanguage;
-    if(switchTo && switchTo!==language && Object.hasOwn(exercise.starters,switchTo)){
+    if(!typing && switchTo && switchTo!==language && Object.hasOwn(exercise.starters,switchTo)){
       stop();
       language=switchTo;
       writeCodingLanguage(language);
@@ -745,9 +760,9 @@ export function mountCodingWorkspace(root) {
     }
     if(event.target.closest('[data-code-reset]')){
       previousSource=source.value;
-      source.value=exercise.starters[language];
+      source.value=typing ? source.defaultValue : exercise.starters[language];
       undoButton.hidden=false;
-      changed('已恢复起始代码。');
+      changed(typing==='ready'?'已恢复打字程序。':'已恢复起始代码。');
       save();
       return;
     }
@@ -755,7 +770,7 @@ export function mountCodingWorkspace(root) {
       source.value=previousSource;
       previousSource=null;
       undoButton.hidden=true;
-      changed('已恢复之前的草稿。');
+      changed(typing?'已撤销恢复，保留当前修改。':'已恢复之前的草稿。');
       save();
       source.focus();
     }
@@ -789,7 +804,7 @@ export function mountCodingWorkspace(root) {
       void run(event.shiftKey?'all':'example');
     }
   },options);
-  report(readyStatus(language),'think','idle');
+  report(typing ? inlineStatus.textContent : readyStatus(language),'think','idle');
   drawEditor(language);
   return ()=>{stop();live.abort();};
 }

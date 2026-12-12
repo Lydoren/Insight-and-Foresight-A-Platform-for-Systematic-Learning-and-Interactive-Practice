@@ -18,7 +18,7 @@ test('checking is explicit; editing invalidates feedback while preserving the re
 });
 test('records are escaped; reference derivation stays hidden until a check',()=>{
  state.diagnostics['cs-boundary']={answer:'<img>',reflection:'<script>alert(1)</script>',choice:null,checked:false};
- const html=diagnosticPage('cs','cs-boundary');assert.ok(!html.includes('<script>alert'));assert.ok(html.includes('&lt;script&gt;'));assert.ok(!html.includes('id="diagnostic-feedback"'));assert.ok(html.includes('diagnostic-scenes.png'));
+ const html=diagnosticPage('cs','cs-boundary');assert.ok(!html.includes('<script>alert'));assert.ok(html.includes('&lt;script&gt;'));assert.ok(!html.includes('id="diagnostic-feedback"'));assert.ok(html.includes('shiji-stickers/hypothesis.webp'));
 });
 test('storage failure is visible without losing the draft in memory',()=>{
  const save=localStorage.setItem;localStorage.setItem=()=>{throw Error('quota');};

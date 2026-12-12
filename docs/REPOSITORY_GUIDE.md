@@ -238,7 +238,7 @@ index.html 中的顺序是加载顺序。文件后缀代表改版来源，不表
 | src/content/study-extensions.js | 八个专题新增第四环节；由 studies.js 聚合 |
 | src/components/discipline-art.js | 四科横向插画的裁切与唯一 SVG clip ID |
 | src/styles/diagnostics.css | 诊断桌面/手机布局及方法对照实体图尺寸 |
-| assets/diagnostic-scenes.png | 唯一在用的四科实体图板，2172×724 |
+| assets/diagnostic-scenes.webp | 唯一在用的四科实体图板，2172×724 |
 | tests/diagnostics.test.mjs、diagnostics-ui.test.mjs | 独立答案验算、引用、搜索、存储兼容、改答撤销、转义与失败反馈 |
 
 准备目录 `准备/2026-11-04-问题诊断与学科质感/` 存放四张参考图、两版素材原稿、提示词、修改脚本、测试日志和验收对照。正式目录没有复制这些过程材料，没有新增依赖或独立课程副本。

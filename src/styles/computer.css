@@ -120,6 +120,8 @@ code,pre,kbd,.mono { font-family:JetBrains,NotoSC,monospace; }
   border-radius: 8px;
 }
 
+.cs-dome-home .cs-home-typing { color: #8ef8e2; font-weight: 750; padding: .3em .06em; text-decoration: underline; text-underline-offset: .2em; }
+.cs-dome-home .cs-home-typing:hover, .cs-dome-home .cs-home-typing:focus-visible { color: #ffdb83; }
 .cs-home-actions {
   grid-area: 1 / 1;
   position: relative;

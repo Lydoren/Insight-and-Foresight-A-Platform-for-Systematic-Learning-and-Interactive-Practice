@@ -839,9 +839,6 @@ body.large-text #main :is(.cv-catalog,.series-core,.study-page,.pathplan-page,.d
   .lesson-packet-delivery .lesson-packet-hero-art img { object-position:50% center; }
 }
 
-@media (max-width:800px) {
-  .site-section-frame:has(.lesson-packet-delivery) #site-section-rail { display:none; }
-}
 
 .lesson-batch-delivery .lesson-reading-hero { background:#092521; }
 .lesson-batch-delivery .lesson-reading-hero-art::after {
@@ -888,9 +885,6 @@ body.large-text #main :is(.cv-catalog,.series-core,.study-page,.pathplan-page,.d
 .lesson-batch-table tr:last-child td:last-child { background:#d8e8d3; }
 .lesson-batch-actions { display:flex; flex-wrap:wrap; gap:6px; }
 .lesson-batch-result .lesson-batch-actions a { background:#1a5342; }
-@media (max-width:800px) {
-  .site-section-frame:has(.lesson-batch-delivery) #site-section-rail { display:none; }
-}
 @media (max-width:680px) {
   .lesson-batch-layout { grid-template-columns:minmax(0,1fr); }
   .lesson-batch-ledgers { grid-template-columns:repeat(2,minmax(0,1fr)); }

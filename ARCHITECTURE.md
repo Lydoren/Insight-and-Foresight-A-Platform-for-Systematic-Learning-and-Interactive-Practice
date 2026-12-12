@@ -16,7 +16,7 @@
 
 透视投影课通过 `labs/projection-lesson.js` 复用投影计算，跟踪同一个例题的模型、相机和像平面坐标。改动深度的独立练习与推演使用同一公式。
 
-`pages/computer-studio.js` 提供打字训练与项目开发，`tools/computer-studio.js` 负责正确率、字符速度、进度和项目验收记录。可编辑任务看板由 `assets/studio-task-board.html` 提供，供源码预览、浏览器运行和下载。`components/shiji.js` 根据活动显示对应动作，动画和页面流光都响应减少动效设置。
+`pages/typing-entry.js`、`pages/project-gallery-entry.js` 和独立实验入口分别承载键盘练习、项目目录与首段程序推演，首访不加载完整应用。最后一练的原文在 `tools/typed-program.js` 校验后只写入会话完成标记，代码区重建固定示例，不读取任意存储文本。项目开发仍由 `pages/computer-studio.js` 提供，`tools/computer-studio.js` 负责正确率、字符速度、进度和项目验收记录。可编辑任务看板由 `assets/studio-task-board.html` 提供，供源码预览、浏览器运行和下载。`components/shiji.js` 根据活动显示对应动作，动画和页面流光都响应减少动效设置。
 
 ## 代码练习与内容搜索
 
@@ -228,6 +228,8 @@ flowchart TD
 
 ## 路由与使用连续性
 
+构建时根据运行文件内容生成入口版本号，预载、动态导入与按页样式使用相同版本。入口脚本、页面模块和按页样式加载失败后会分别改用一次重试地址。本地图片恢复覆盖 HTML 图片、响应式候选图和 SVG 内嵌图片。
+
 `components/site-navigation.js` 保持全站导航 DOM 稳定，按路由同步所在模块。窄屏可展开全部入口，切换页面时把键盘焦点移到主标题，返回时从会话快照恢复位置和筛选。实验目录按学科、课程、章节检索，筛选时保留实时工作台及其参数。
 
 | 路由 | 用途 |
@@ -325,5 +327,5 @@ hash 路由无需服务器重写；资源相对 index.html，适合静态站点�
 
 `#/practicum/:subject/:stage?` 与课程路线共用阶段 ID。`teaching-plans.js` 按阶段声明目标、学习顺序、任务、单位、数值范围容差、推导及课程和实验引用。`tools/practicum.js` 核对数值并导出整科记录，`pages/practicum.js` 管理交互。记录按 `subject/stage` 写入 `state.practicum`，读取时仅接受已注册阶段，正确性根据已核对答案重新计算。课程完成与实训记录分别保存。
 
-实验工作台通过同一个路由和视图覆盖已注册的全部实验。实验目录由 `labs/course-labs.js` 根据课程和章节绑定排列，移动端使用同样的分组。主图按学科从 `assets/experiment-scenes.png` 取图格，控制区和实时场景由原四套挂载模块及各学科渲染文件提供。主图用于辨识学科，实时图形按计算结果绘制。多套进阶工作台以实时仪器图为主。`src/labs/` 的 `sequence-*`、`topics-*`、`methods-*` 和 `application-*` 维护扩充实验的模型、绘图与参数。`src/content/` 的同名模块维护相应的课程与练习。`labs/course-labs.js` 将直接嵌入与扩展实验双向关联到课程章节，为图谱详情和实验目录提供同一来源。
+实验工作台通过同一个路由和视图覆盖已注册的全部实验。实验目录由 `labs/course-labs.js` 根据课程和章节绑定排列，移动端使用同样的分组。主图按学科从 `assets/experiment-scenes.webp` 取图格，控制区和实时场景由原四套挂载模块及各学科渲染文件提供。主图用于辨识学科，实时图形按计算结果绘制。多套进阶工作台以实时仪器图为主。`src/labs/` 的 `sequence-*`、`topics-*`、`methods-*` 和 `application-*` 维护扩充实验的模型、绘图与参数。`src/content/` 的同名模块维护相应的课程与练习。`labs/course-labs.js` 将直接嵌入与扩展实验双向关联到课程章节，为图谱详情和实验目录提供同一来源。
 新增的八项实验由 `labs/expansion.js` 聚合四科配置、模型和图形，沿用高级工作台的参数、播放、记录和清理。

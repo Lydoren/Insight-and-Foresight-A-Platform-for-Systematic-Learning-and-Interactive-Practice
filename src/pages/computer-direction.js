@@ -36,30 +36,16 @@ const labImages = {
   cableEcho:'cable-echo-shiji-mobile.webp',
 };
 
-function jumpItems(keys, compact) {
+function jumpItems(keys) {
   return keys.map(key => {
     const item = sections[key];
     return '<button type="button" data-direction-jump="' + key + '" aria-label="' + item.label
       + '" aria-controls="direction-section-' + key + '"'
       + (key === 'courses' ? ' aria-current="location"' : '') + '>'
-      + (compact ? illustratedIcon(item.art) : '')
+      + illustratedIcon(item.art)
       + '<span class="cd-label">' + item.label + '</span>'
-      + (compact ? '<span class="cd-label-short" aria-hidden="true">' + item.compact + '</span>' : '') + '</button>';
+      + '<span class="cd-label-short" aria-hidden="true">' + item.compact + '</span>' + '</button>';
   }).join('');
-}
-
-function directory(module, keys) {
-  const groups = computerGroups.map(([title, modules], index) =>
-    '<details class="cd-direction-group" id="direction-group-' + index + '"' + (modules.includes(module) ? ' open' : '')
-    + '><summary>' + esc(title) + icon('arrow') + '</summary><ul>'
-    + modules.map(item => '<li><a href="' + moduleHref(item.id) + '"'
-      + (module === item ? ' aria-current="page"' : '') + '>' + esc(item.title) + '</a></li>').join('')
-    + '</ul></details>').join('');
-  return '<aside class="cd-sidebar" aria-label="课程方向目录"><h2>本页导航</h2><nav class="cd-side-links" aria-label="本页导航">'
-    + jumpItems(keys,false) + '</nav><details class="cd-directory" id="direction-picker" data-direction-directory open>'
-    + '<summary><span class="cd-desktop-picker">按方向选课</span><span class="cd-mobile-picker">切换学习方向</span>'
-    + icon('arrow') + '</summary><div>' + link(moduleHref('catalogue'),'搜索课程和章节 ' + icon('search'),'cd-search')
-    + groups + '</div></details></aside>';
 }
 
 function prerequisiteBand(module) {
@@ -175,28 +161,21 @@ export function computerDirectionPage(module,{ support, bridges, reference, rese
   const isDatabase=module.id==='data';
   return '<div class="page cs-main cs-roadmap cd-page'+(isCalculus?' cd-calculus':isSystems?' cd-os':isNetwork?' cd-network':isDatabase?' cd-database':'')+'" data-cs-module="' + module.id + '" data-direction-page>'
     + hero(module,resources) + '<nav class="cd-jump" aria-label="当前方向入口" data-direction-nav style="--cd-jump-count:'
-    + keys.length + '">' + jumpItems(keys,true) + '</nav>' + (isCalculus?calculusDirectionPreview():isSystems?osDirectionPreview():'')
-    + '<div class="cd-workspace">' + directory(module,keys)
+    + keys.length + '">' + jumpItems(keys) + '</nav>' + (isCalculus?calculusDirectionPreview():isSystems?osDirectionPreview():'')
     + '<div class="cd-main rp-main">' + (isNetwork?networkDirectionPreview():isDatabase?databaseDirectionPreview():'') + directionSection('courses',prerequisiteBand(module)
       + '<div class="cd-course-list rp-course-list">' + catalog.map((course, position) => courseCard(course, position, completedKeys)).join('') + '</div>', 'cd-courses')
     + groupedSection('labs',resources.labs) + groupedSection('code',resources.code)
     + (resources.projects.length ? directionSection('projects','<ul class="cd-projects">'
       + resources.projects.map(item=>resourceCard(item,'projects')).join('') + '</ul>') : '')
     + (research ? directionSection('research',research,'rp-research') : '')
-    + support + bridges + reference + '</div></div></div>';
+    + support + bridges + reference + '</div></div>';
 }
 
 export function mountComputerDirection(root, options) {
   const bar = root.querySelector('[data-direction-nav]');
-  const directory = root.querySelector('[data-direction-directory]');
   const targets = [...root.querySelectorAll('[data-direction-section]')];
   const buttons = [...root.querySelectorAll('[data-direction-jump]')];
-  const viewport = matchMedia('(max-width: 800px)');
   let frame;
-
-  function syncDirectory() {
-    directory.open = !viewport.matches;
-  }
 
   function setCurrent(id) {
     for (const button of buttons) {
@@ -225,13 +204,11 @@ export function mountComputerDirection(root, options) {
     heading.focus({ preventScroll:true });
     setCurrent(id);
   },options);
-  viewport.addEventListener('change',syncDirectory,options);
   window.addEventListener('scroll',queueUpdate,{ ...options, passive:true });
   window.addEventListener('resize',queueUpdate,options);
   options.signal.addEventListener('abort',()=>{
     if (frame !== undefined) cancelAnimationFrame(frame);
   },{once:true});
-  syncDirectory();
   queueUpdate();
   mountCalculusDirectionPreview(root,options);
   mountOsDirectionPreview(root,options);

@@ -1,3 +1,15 @@
+const svgNamespace = 'http://www.w3.org/2000/svg';
+const xlink = 'http://www.w3.org/1999/xlink';
+
+function selectedUrl(img, baseURI) {
+  if (img.tagName === 'IMG') return img.currentSrc || img.src;
+  if (img.namespaceURI !== svgNamespace || img.localName !== 'image') return '';
+  const href = img.getAttribute('href') ?? img.getAttributeNS(xlink, 'href');
+  if (!href) return '';
+  try { return new URL(href, img.baseURI || baseURI).href; }
+  catch { return ''; }
+}
+
 // Reuse one retry URL across icons on the page, so the browser can coalesce requests.
 // All responsive sources in this site contain one local image per media query.
 export function watchLocalImages(doc) {
@@ -5,9 +17,14 @@ export function watchLocalImages(doc) {
   const pending = new Map();
   const win = doc.defaultView;
   const retry = (img, original) => {
-    if (!img.isConnected || img.naturalWidth || (img.currentSrc || img.src) !== original) return;
+    if (!img.isConnected || img.naturalWidth || selectedUrl(img, doc.baseURI) !== original) return;
     const next = new URL(original);
     next.searchParams.set('image-retry', '1');
+    if (img.namespaceURI === svgNamespace) {
+      if (img.getAttribute('href') !== null) img.setAttribute('href', next.href);
+      else img.setAttributeNS(xlink, 'xlink:href', next.href);
+      return;
+    }
     const picture = img.closest('picture');
     const source = picture && [...picture.querySelectorAll('source[srcset]')].find(item =>
       new URL(item.srcset, doc.baseURI).href === original);
@@ -16,10 +33,10 @@ export function watchLocalImages(doc) {
   };
   doc.addEventListener('error', event => {
     const img = event.target;
-    if (img.tagName !== 'IMG') return;
-    const original = img.currentSrc || img.src;
+    const original = selectedUrl(img, doc.baseURI);
     if (!original.startsWith(base.href)) return;
     if (new URL(original).searchParams.has('image-retry')) {
+      if (img.tagName !== 'IMG') return;
       // An unavailable mobile illustration can still use the desktop composition.
       const picture = img.closest('picture');
       if (picture && img.src !== original) {

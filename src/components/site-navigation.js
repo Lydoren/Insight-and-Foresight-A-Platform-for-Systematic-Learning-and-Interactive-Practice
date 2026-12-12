@@ -1,5 +1,6 @@
-import { esc, icon, link } from './ui.js';
-import { illustratedIcon, smallIllustratedIcon } from './illustrated-icon.js';
+import { esc, icon, link, sectionIcon } from './ui.js';
+import { smallIllustratedIcon } from './illustrated-icon.js';
+import { courseSectionIndex } from '../content/course-section-index.js';
 import { visualSeriesLocation } from './visual-series-return.js';
 import { siteName, shortSiteName } from '../core/brand.js';
 
@@ -46,41 +47,50 @@ const graphRailGroups = [
     ['课程矩阵', '#/map/matrix', 'matrix'],
   ]],
 ];
-const sectionLinks = {
-  'computer-visual': visualRailGroups.flatMap(([, links]) => links),
-  computer: [
-    ['路线总览', '#/computer', 'course'], ['计算机基础', '#/computer/foundations', 'home'],
-    ['全部课程与章节', '#/computer/catalogue', 'search'],
-    ['数据结构与算法', '#/computer/algorithms', 'graph'],
-    ['操作系统', '#/computer/systems', 'course'],
-    ['组成与体系结构', '#/computer/hardware', 'lab'],
-    ['计算机网络', '#/computer/networks', 'graph'],
-    ['数据库方向', '#/computer/data', 'data'],
-    ['线性代数', '#/computer/linear-algebra', 'course'], ['微积分', '#/computer/calculus', 'course'],
-  ],
-  map: graphRailGroups.flatMap(([, links]) => links),
-  'computer-studio/project': [
-    ['项目总览', '#/computer-studio/project', 'project'],
-    ['答题学习页', '#/computer-studio/project/quiz', 'practice', '#/project/learning-web'],
-    ['浏览器任务看板', '#/computer-studio/project/browser', 'project'],
-    ['学习记录服务', '#/computer-studio/project/service', 'practice'],
-    ['传感器采集', '#/computer-studio/project/sensor', 'lab'],
-    ['表达式编译器实作', '#/computer-studio/project/compiler', 'code'],
-    ['图片尺寸工具', '#/computer-studio/project/image-tool', 'image-resize', '#/project/image-tool'],
-    ['任务取舍实作', '#/computer-studio/project/planner', 'calendar', '#/project/schedule'],
-    ['数据看板实作', '#/computer-studio/project/dashboard', 'data', '#/project/dashboard'],
-    ['三维展台渲染', '#/computer-studio/project/render-stage', 'lab'],
-    ['任务耗时预测', '#/computer-studio/project/prediction', 'data'],
-    ['可恢复记录簿', '#/computer-studio/project/journal', 'practice'],
-    ['教学拓扑验收', '#/computer-studio/project/topology', 'graph'],
-    ['器材领用批次', '#/computer-studio/project/batch', 'data'],
-  ],
-  research: [
-    ['复现实验目录', researchHref, 'lab'], ['可用性复测', '#/usability-lab', 'research'],
-    ['研究课程与路线', '#/computer/research', 'course'],
-    ['变量与对照设计', '#/experiment-design', 'graph'], ['可复现分析', '#/reproduce', 'practice'],
-  ],
+const project = '#/computer-studio/project';
+const projectRailGroups = [
+  ['', [['项目总览', project, 'tiles', '#/projects']]],
+  ['应用开发', [
+    ['网页任务看板', project + '/browser', 'monitor'],
+    ['答题学习页', project + '/quiz', 'hat', '#/project/learning-web'],
+    ['图片尺寸工具', project + '/image-tool', 'picture', '#/project/image-tool'],
+    ['三维展台渲染', project + '/render-stage', 'cube'],
+    ['任务取舍', project + '/planner', 'calendar', '#/project/schedule'],
+  ]],
+  ['服务与数据', [
+    ['学习记录服务', project + '/service', 'database'],
+    ['数据看板', project + '/dashboard', 'data', '#/project/dashboard'],
+    ['任务耗时预测', project + '/prediction', 'chart'],
+    ['器材领用批次', project + '/batch', 'table'],
+  ]],
+  ['系统与硬件', [
+    ['传感器采集', project + '/sensor', 'chip'],
+    ['表达式编译器', project + '/compiler', 'terminal'],
+    ['可恢复记录簿', project + '/journal', 'save'],
+    ['教学拓扑验收', project + '/topology', 'graph'],
+  ]],
+];
+const researchRailGroups = [
+  ['做研究', [
+    ['研究路线', '#/computer/research', 'rocket'],
+    ['复现实验目录', researchHref, 'flask'],
+    ['可用性复测', '#/usability-lab', 'notes'],
+  ]],
+  ['设计与分析', [
+    ['变量与对照', '#/experiment-design', 'sliders'],
+    ['可复现分析', '#/reproduce', 'chart'],
+  ]],
+];
+
+const indices = {
+  'computer-visual': { groups:visualRailGroups, label:'实验索引', glyph:'flask' },
+  map: { groups:graphRailGroups, label:'图谱索引', glyph:'graph' },
+  computer: { groups:courseSectionIndex.groups, label:'课程索引', glyph:'compass' },
+  'computer-studio/project': { groups:projectRailGroups, label:'项目索引', glyph:'cube' },
+  research: { groups:researchRailGroups, label:'科研索引', glyph:'scope' },
 };
+const sectionLinks = Object.fromEntries(Object.entries(indices).map(([id, index]) =>
+  [id,index.groups.flatMap(([,links]) => links)]));
 
 function navigationLink(id, label, displayLabel = label) {
   const attributes = displayLabel === label ? '' : ' aria-label="' + esc(label) + '"';
@@ -107,24 +117,67 @@ export function visualRailCurrentHref(hash) {
   return active ?? null;
 }
 
-function mountGroupedRail(rail, title, graph) {
+export function sectionRailCurrentHref(section, hash) {
+  if (!Object.hasOwn(sectionLinks, section)) return null;
+  if (section === 'computer-visual') return visualRailCurrentHref(hash);
+  if (section === 'computer') {
+    if (hash === '#/computer-studio') return '#/computer-studio/typing';
+    if (matchesRoute(hash, '#/learn')) {
+      const [, , course, chapter] = hash.split('/');
+      const { byCourse, byChapter } = courseSectionIndex;
+      const owner = byChapter[course + '/' + chapter] ?? (Object.hasOwn(byCourse, course) ? byCourse[course] : null);
+      return owner ? '#/computer/' + owner : '#/computer/catalogue';
+    }
+  }
+  return currentSectionLink(sectionLinks[section], hash)?.[1] ?? null;
+}
+
+export function sectionRailMarkup(section) {
+  if (!Object.hasOwn(indices, section)) return '';
+  const { groups, label:menuLabel, glyph } = indices[section];
+  const graph = section === 'map';
+  const themed = !graph && section !== 'computer-visual';
+  const title = navItems.find(([id]) => id === section)[1];
   const groupIcon = (href, art) => graph && href !== '#/map' && href !== '#/map/network/focus'
     ? '<img src="assets/shiji-graph-' + art + '.webp" alt="" width="28" height="24" loading="lazy">'
-    : icon(art);
-  const groups = (graph ? graphRailGroups : visualRailGroups).map(([name, links], index) => {
+    : sectionIcon(art);
+  const rows = groups.map(([name, links, folded], index) => {
     const label = 'lab-rail-group-' + index;
-    return '<div class="lab-rail-group" role="group" aria-labelledby="' + label + '">'
-      + '<p id="' + label + '">' + esc(name) + '</p><ul>' + links.map(([text, href, art]) =>
-        '<li><a href="' + href + '"' + (graph ? ' data-map-route="' + href + '"' : '') + '>' + groupIcon(href, art) + '<span>' + esc(text) + '</span></a></li>').join('') + '</ul></div>';
+    const items = '<ul>' + links.map(([text, href, art]) =>
+      '<li><a href="' + href + '"' + (graph ? ' data-map-route="' + href + '"' : '') + '>'
+      + groupIcon(href, art) + '<span>' + esc(text) + '</span></a></li>').join('') + '</ul>';
+    if (folded) return '<details class="lab-rail-group rail-disclosure"><summary>' + esc(name)
+      + '<span class="lab-rail-chevron" aria-hidden="true"></span></summary>' + items + '</details>';
+    return '<div class="lab-rail-group"' + (name ? ' role="group" aria-labelledby="' + label + '"' : '') + '>'
+      + (name ? '<p id="' + label + '">' + esc(name) + '</p>' : '') + items + '</div>';
   }).join('');
-  rail.innerHTML = '<nav class="lab-rail-nav" aria-label="' + esc(title) + '页面索引">'
-    + '<div class="lab-rail-title" aria-hidden="true">' + icon(graph ? 'graph' : 'flask') + '<strong>' + esc(title) + '</strong></div>'
+  const guide = section === 'research'
+    ? '<img src="assets/studio-typing-correct.webp?v=2" alt="" width="220" height="220" loading="lazy" decoding="async">'
+    : themed ? '' : '<img src="assets/shiji-stickers/lab-observe.webp" alt="" width="235" height="250" loading="lazy" decoding="async">';
+  return '<nav class="lab-rail-nav' + (themed ? ' section-index' : '') + '" aria-label="' + esc(title) + '页面索引">'
+    + (themed ? '<div class="section-index-brand" aria-hidden="true">' + icon('flask') + esc(siteName) + '</div>' : '')
+    + '<div class="lab-rail-title" aria-hidden="true">' + sectionIcon(glyph) + '<strong>' + esc(title) + '</strong></div>'
     + '<button type="button" class="lab-rail-toggle" aria-expanded="false" aria-controls="lab-rail-links">'
-    + icon('layers') + '<strong>' + (graph ? '图谱索引' : '实验索引') + '</strong><span class="lab-rail-current"></span><span class="lab-rail-chevron" aria-hidden="true"></span></button>'
-    + '<div class="lab-rail-groups" id="lab-rail-links">' + groups + '</div>'
-    + '<div class="lab-rail-guide" aria-hidden="true"><img src="assets/shiji-stickers/lab-observe.webp" alt="" width="235" height="250" loading="lazy" decoding="async"></div></nav>';
+    + sectionIcon(themed ? 'list' : 'layers') + '<strong>' + menuLabel + '</strong>'
+    + '<span class="lab-rail-current"></span><span class="lab-rail-chevron" aria-hidden="true"></span></button>'
+    + '<div class="lab-rail-groups" id="lab-rail-links">' + rows + '</div>'
+    + (guide ? '<div class="lab-rail-guide" aria-hidden="true">' + guide + '</div>' : '') + '</nav>';
+}
+
+// Move only the rail's own scrollbar. Lesson restore and anchor links own the page scroll.
+function revealRailItem(container, item) {
+  if (!item || container.scrollHeight <= container.clientHeight) return;
+  const box = container.getBoundingClientRect();
+  const bounds = item.getBoundingClientRect();
+  if (bounds.bottom > box.bottom) container.scrollTop += bounds.bottom - box.bottom + 8;
+  else if (bounds.top < box.top) container.scrollTop += bounds.top - box.top - 8;
+}
+
+function mountGroupedRail(rail, section) {
+  rail.innerHTML = sectionRailMarkup(section);
   const nav = rail.querySelector('nav');
   const toggle = nav.querySelector('.lab-rail-toggle');
+  const groups = nav.querySelector('.lab-rail-groups');
   const isExpanded = () => toggle.getAttribute('aria-expanded') === 'true';
   const setExpanded = expanded => toggle.setAttribute('aria-expanded', String(expanded));
   const isOpenOnCompactLayout = () => isExpanded() && toggle.getClientRects().length > 0;
@@ -132,7 +185,14 @@ function mountGroupedRail(rail, title, graph) {
     setExpanded(false);
     toggle.focus({ preventScroll: true });
   };
-  toggle.addEventListener('click', () => setExpanded(!isExpanded()));
+  toggle.addEventListener('click', () => {
+    setExpanded(!isExpanded());
+    if (!isExpanded() || !nav.classList.contains('section-index')) return;
+    const selected = groups.querySelector('a[aria-current]');
+    const group = selected?.closest('details');
+    if (group) group.open = true;
+    revealRailItem(groups, selected);
+  });
   nav.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !isOpenOnCompactLayout()) return;
     event.preventDefault();
@@ -145,37 +205,42 @@ function mountGroupedRail(rail, title, graph) {
 }
 
 function updateSectionRail(header, section, hash) {
-  const doc = header.ownerDocument;
-  const rail = doc.getElementById('site-section-rail');
+  const rail = header.ownerDocument.getElementById('site-section-rail');
   if (!rail) return;
-  const links = sectionLinks[section];
-  rail.hidden = !links;
-  if (!links) return;
+  rail.hidden = !Object.hasOwn(indices, section);
+  if (rail.hidden) {
+    delete rail.dataset.sectionRoute;
+    return;
+  }
   if (rail.dataset.section !== section) {
-    const title = navItems.find(([id]) => id === section)[1];
     rail.dataset.section = section;
-    if (section === 'computer-visual' || section === 'map') mountGroupedRail(rail, title, section === 'map');
-    else rail.innerHTML = '<nav aria-label="' + esc(title) + '页面索引"><p>' + illustratedIcon(navIcons[section])
-      + '<strong>' + esc(title) + '</strong></p>' + links.map(([label, href, art]) =>
-        '<a href="' + href + '">' + illustratedIcon(art) + '<span>' + esc(label) + '</span></a>').join('') + '</nav>';
+    mountGroupedRail(rail, section);
+    delete rail.dataset.sectionRoute;
   }
-  const isVisual = section === 'computer-visual';
-  const activeHref = isVisual ? visualRailCurrentHref(hash) : currentSectionLink(links, hash)?.[1];
+  const activeHref = sectionRailCurrentHref(section, hash);
+  let current;
   for (const anchor of rail.querySelectorAll('a')) {
-    if ((anchor.getAttribute('data-map-route') || anchor.getAttribute('href')) === activeHref) anchor.setAttribute('aria-current', 'location');
-    else anchor.removeAttribute('aria-current');
+    if ((anchor.getAttribute('data-map-route') || anchor.getAttribute('href')) === activeHref) {
+      anchor.setAttribute('aria-current', 'location');
+      current = anchor;
+    } else anchor.removeAttribute('aria-current');
   }
-  if (isVisual || section === 'map') {
-    rail.querySelector('.lab-rail-current').textContent = links.find(([, href]) => href === activeHref)?.[0] ?? '';
-    if (rail.dataset.sectionRoute !== hash) {
-      rail.querySelector('.lab-rail-toggle').setAttribute('aria-expanded', 'false');
-      rail.dataset.sectionRoute = hash;
+  rail.querySelector('.lab-rail-current').textContent = current?.textContent ?? '';
+  if (rail.dataset.sectionRoute !== hash) {
+    const toggle = rail.querySelector('.lab-rail-toggle');
+    toggle.setAttribute('aria-expanded', 'false');
+    rail.dataset.sectionRoute = hash;
+    if (rail.querySelector('.section-index')) {
+      for (const group of rail.querySelectorAll('details')) group.open = Boolean(current && group.contains(current));
+      rail.scrollTop = 0;
+      if (!toggle.getClientRects().length) revealRailItem(rail, current);
     }
   }
 }
 
 export function updateSiteNavigation(header,footer,items,section) {
   const hash = header.ownerDocument.defaultView.location.hash || '#/home';
+  if (matchesRoute(hash, '#/learn') || matchesRoute(hash, '#/computer-studio/typing') || hash === '#/computer-studio') section = 'computer';
   if (matchesRoute(hash, researchHref) || matchesRoute(hash, '#/computer/research')
     || matchesRoute(hash, '#/usability-lab') || matchesRoute(hash, '#/reproduce') || matchesRoute(hash, '#/experiment-design')) section = 'research';
   if (matchesRoute(hash, '#/computer-studio/project')) section = 'computer-studio/project';

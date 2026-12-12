@@ -12,7 +12,8 @@ export function codingWorkspaceRoutePage(id, parameters, hash) {
   const catalogueHref = isCodingCatalogueHash(source)
     ? codingCatalogueHref({ ...readCodingCatalogue(source.split('/').slice(3)), from:id }) : undefined;
   const { showTrace, sampleId, language } = readCodingWorkspaceRoute(parameters);
-  return codingWorkspacePage(id, showTrace, sampleId, { catalogueHref, language });
+  const fromTyping = parameters?.length === 1 && parameters[0] === 'typing';
+  return codingWorkspacePage(id, showTrace, sampleId, { catalogueHref, language, fromTyping });
 }
 
 export async function prepareCodingWorkspaceEntry([, id, ...parameters]) {

@@ -328,7 +328,7 @@ export const computerSupportCourseIds = new Set(computerModules.flatMap(module =
   ...module.courseIds.filter(id => !computerCourseIds.has(id)),
   ...module.support.map(entry => entry.courseId).filter(id => !computerCourseIds.has(id)),
 ]));
-export const computerProjectIds = new Set(['learning-web','image-tool','schedule','dashboard']);
+export { computerProjectIds } from './computer-project-ids.js';
 
 function requiredKnowledgeIds() {
   const moduleCourseIds = new Set(computerModules.flatMap(module => module.courseIds));

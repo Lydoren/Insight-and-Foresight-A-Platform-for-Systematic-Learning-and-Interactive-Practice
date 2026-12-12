@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { courseSectionIndex } from '../src/content/course-section-index.js';
 import { computerVisualEntries, computerVisualLabLabels } from '../src/content/computer-visual-content.js';
 import { getStandaloneExperimentContent } from '../src/content/standalone-experiment-content.js';
 import { shellPaths, graphStyles, visualPaths } from '../src/core/entry-styles.js';
@@ -101,7 +103,7 @@ const staticExperimentContent = {
       path: 'experiment-content', namespace: 'static-experiment-content',
     }));
     plugin.onLoad({ filter: /.*/, namespace: 'static-experiment-content' }, () => {
-      const types = ['terminalFiles', 'nearClipping', 'perspectiveUv', 'gradientBacktrack', 'journalCommit', 'arrayAddress', 'packetRoute', 'batchSavepoint', 'depthBuffer', 'boundedBuffer'];
+      const types = ['terminalFiles', 'studyMinutes', 'nearClipping', 'perspectiveUv', 'gradientBacktrack', 'journalCommit', 'arrayAddress', 'packetRoute', 'batchSavepoint', 'depthBuffer', 'boundedBuffer'];
       const content = Object.fromEntries(types.map(type => [type, getStandaloneExperimentContent(type)]));
       return {
         contents: 'const content = '+JSON.stringify(content)+';\n'
@@ -132,6 +134,9 @@ function projectedModules(namespace, sources, context) {
 
 const { sources: graphSources, routeArt } = graphRuntimeSources();
 const { sources: catalogueSources, searchFiles: catalogueSearchFiles } = catalogueRuntimeData();
+const staticCourseIndex = projectedModules('static-course-index', {
+  'src/content/course-section-index.js': 'export const courseSectionIndex = ' + JSON.stringify(courseSectionIndex) + ';',
+});
 const staticGraphContent = projectedModules('static-graph-content', graphSources, 'src/core/graph-context.js');
 const staticCurriculumContent = projectedModules('static-curriculum-content', curriculumRuntimeSources(), 'src/core/curriculum-context.js');
 const staticCatalogueContent = projectedModules('static-catalogue-content', catalogueSources);
@@ -181,7 +186,7 @@ const [shellCss, graphCss, visualCss] = await Promise.all([
   compileStyleGroup(shellPaths), compileStyleGroup(graphStyles.map(([path]) => path)), compileStyleGroup(visualPaths),
 ]);
 
-const [script, style, boot, visual, visualSeries, analysis, workbenches, experiments, graph, lesson, lessonSimulation, lessonCoreSimulation,
+const [script, style, boot, visual, visualSeries, analysis, workbenches, experiments, typing, gallery, graph, lesson, lessonSimulation, lessonCoreSimulation,
   curriculum, catalogue, codingWorkspace, codingCatalogue, codingStarterTrace, codingTrace] = await Promise.all([
   build({
     ...options, entryPoints: ['src/app.js'], format: 'esm', platform: 'browser',
@@ -194,7 +199,7 @@ const [script, style, boot, visual, visualSeries, analysis, workbenches, experim
     outfile: join(outdir, 'app.css'),
   }),
   build({
-    ...options, entryPoints: ['src/boot.js'], format: 'esm', platform: 'browser',
+    ...options, entryPoints: ['src/boot.js'], plugins: [staticCourseIndex, sourceFiles], format: 'esm', platform: 'browser',
     define: { SHIJI_SHELL_CSS: JSON.stringify(shellCss) }, outfile: join(outdir, 'boot.js'),
   }),
   build({
@@ -220,6 +225,14 @@ const [script, style, boot, visual, visualSeries, analysis, workbenches, experim
     ...options, entryPoints: ['src/pages/standalone-experiment.js'], format: 'esm', platform: 'browser',
     plugins: [staticExperimentContent, sourceFiles],
     outfile: join(outdir, 'experiments.js'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/typing-entry.js'], format: 'esm', platform: 'browser',
+    outfile: join(outdir, 'typing.js'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/project-gallery-entry.js'], format: 'esm', platform: 'browser',
+    outfile: join(outdir, 'project-gallery.js'),
   }),
   build({
     ...options, entryPoints: ['src/pages/graph-entry.js'], format: 'esm', platform: 'browser',
@@ -276,6 +289,8 @@ const files = [
   ...analysis.outputFiles,
   ...workbenches.outputFiles,
   ...experiments.outputFiles,
+  ...typing.outputFiles,
+  ...gallery.outputFiles,
   ...graph.outputFiles,
   ...lesson.outputFiles,
   ...lessonSimulation.outputFiles,
@@ -293,6 +308,15 @@ const files = [
   { path: join(outdir, 'home.json'), contents: Buffer.from(JSON.stringify(homeResumeData()) + '\n') },
 ];
 const catalogueSearch = catalogueSearchFiles.map(({name,contents}) => ({path:join(outdir,name),contents}));
+// Keep boot, preloaded modules and route styles in sync across static-host cache updates.
+const releaseHash = createHash('sha256');
+for (const file of [...files, ...catalogueSearch]) releaseHash.update(file.contents);
+const revision = releaseHash.digest('hex').slice(0, 16);
+const index = join(projectRoot, 'index.html');
+const html = await readFile(index, 'utf8');
+const bootUrl = /assets\/site-runtime\/boot\.js\?v=[a-f0-9]+/gu;
+if (html.match(bootUrl)?.length !== 2) throw new Error('启动脚本与预加载地址需要同时声明版本号');
+const versioned = html.replace(bootUrl, 'assets/site-runtime/boot.js?v=' + revision);
 const catalogueSearchNames = new Set(catalogueSearchFiles.map(({name})=>name));
 async function outputNames(directory) {
   try { return await readdir(directory); }
@@ -307,6 +331,7 @@ const obsoleteCatalogueSearch = runtimeNames.filter(name => (
   name === 'catalogue-search.json' || /^catalogue-search-[a-z0-9-]+-[a-f0-9]{16}\.json$/u.test(name)
 ) && !catalogueSearchNames.has(name));
 if (process.argv.includes('--check')) {
+  if (versioned !== html) throw new Error('请重新执行 npm run build 更新入口缓存版本');
   if (obsoleteLessons.length) throw new Error('请重新执行 npm run build 移除失效的课章数据');
   if (obsoleteCatalogueSearch.length) throw new Error('请重新执行 npm run build 移除失效的课程检索数据');
   for (const file of [...files,...catalogueSearch]) {
@@ -317,6 +342,7 @@ if (process.argv.includes('--check')) {
   await mkdir(lessonDir, { recursive: true });
   await Promise.all(catalogueSearch.map(file => writeFile(file.path, file.contents)));
   await Promise.all(files.map(file => writeFile(file.path, file.contents)));
+  if (html !== versioned) await writeFile(index, versioned);
   await Promise.all([
     ...obsoleteLessons.map(name => rm(join(lessonDir,name))),
     ...obsoleteCatalogueSearch.map(name => rm(join(outdir,name),{force:true})),

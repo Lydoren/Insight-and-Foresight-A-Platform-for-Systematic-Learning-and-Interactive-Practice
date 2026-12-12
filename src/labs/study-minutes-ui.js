@@ -1,5 +1,5 @@
 import { esc, icon, link } from '../components/ui.js';
-import { studyMinutesCodingHref } from '../tools/coding-lab-bridge.js';
+import { studyMinutesCodingHref } from '../tools/coding-foundation-bridge.js';
 import { encodeStudyMinutesConfig, studyMinutesPlan } from '../tools/study-minutes-trace.js';
 import { bindPlayback } from './playback.js';
 

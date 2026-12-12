@@ -16,11 +16,6 @@
 .cd-database .cd-hero-art { position:absolute; z-index:-2; inset:0 0 0 auto; grid-area:auto; height:100%; width:76%; mask-image:none; }
 .cd-database .cd-hero-art img { height:100%; object-fit:cover; object-position:right 43%; }
 .cd-database .cd-hero-actions .cd-experiment { color:#fff3d8; background:#195545; border-color:#ddb976; }
-.cd-database .cd-workspace { background:linear-gradient(160deg,#fff3d9,#dfc195); }
-.cd-database .cd-sidebar { color:#26372c; background:linear-gradient(155deg,#fff2d6,#ddbd87 75%); }
-.cd-database .cd-side-links button { color:#243b30; }
-.cd-database .cd-side-links button[aria-current] { background:#205346; color:#fff1d2; }
-.cd-database .cd-search { color:#1a5345; }
 .cd-database .cd-main { background:linear-gradient(148deg,#fff5df,#e7cda6 620px,#fff6e5 1140px); }
 .database-preview {
   --db-paper:#fff0ce;
@@ -173,11 +168,7 @@
   .database-modes button { flex-direction:column; }
   .database-modes img { width:100%; height:43px; }
 }
-@media (max-width:1050px) {
-  .cd-database .cd-workspace { grid-template-columns:minmax(155px,.205fr) minmax(0,1fr); }
-}
 @media (max-width:800px) {
-  .site-section-frame:has(.cd-database) #site-section-rail { display:none; }
   .cd-database .cd-hero { min-height:clamp(161px,47vw,231px); }
   .cd-database .cd-hero-copy { display:block; position:relative; max-width:94%; padding-block:9px; }
   .cd-database .cd-hero-art { width:73%; }

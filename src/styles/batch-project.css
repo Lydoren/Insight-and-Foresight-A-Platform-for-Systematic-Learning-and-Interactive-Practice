@@ -191,7 +191,6 @@
   .batch-grid { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:760px) {
-  .site-section-frame:has(.batch-project) #site-section-rail { display:none; }
   .batch-hero { min-height:clamp(148px,43vw,208px); }
   .batch-hero>div { max-width:74%; padding:10px; }
   .batch-hero picture { width:77%; }

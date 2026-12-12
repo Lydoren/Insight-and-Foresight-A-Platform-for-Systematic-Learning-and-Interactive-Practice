@@ -11,7 +11,11 @@ import { handleLessonInteraction, pauseWorkedPlayback } from '../components/work
 import { renderLesson, revealActiveLessonChapter } from './lesson-view.js';
 
 let activeReader;
-const firstLabs = new Set(['terminalFiles','switchLearning','sqlWorkbench']);
+const firstLabs = new Set(['terminalFiles','studyMinutes','switchLearning','sqlWorkbench']);
+
+export function lessonSimulationFile(type) {
+  return firstLabs.has(type) ? 'lesson-core-simulation.js' : 'lesson-simulation.js';
+}
 
 function readingState(record) {
   const notes = isRecord(record?.notes) ? Object.fromEntries(Object.entries(record.notes)
@@ -43,7 +47,7 @@ function mountSimulation(host, model, { loadStyles, openFullApplication }) {
     loading.setAttribute('role','status');
     loading.textContent = '正在载入课内推演…';
     host.replaceChildren(loading);
-    const file = firstLabs.has(type) ? 'lesson-core-simulation.js' : 'lesson-simulation.js';
+    const file = lessonSimulationFile(type);
     starting = import(new URL('../../assets/site-runtime/'+file, import.meta.url).href)
       .then(async runtime => {
         if (stopped) return;

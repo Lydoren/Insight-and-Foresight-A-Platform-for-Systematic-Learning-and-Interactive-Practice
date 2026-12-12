@@ -119,17 +119,23 @@ function diagnosticMarkup(trace, dialect) {
   return steps + '<p>' + (trace.base === undefined ? '' : origin + ' ') + (descriptions[trace.issue] ?? '已找到指定位置。') + '</p>';
 }
 
-function suggestion(state) {
+export function terminalBasicSuggestion(state) {
   const {dialect,cwd,progress} = state;
   const {list,enter,read} = dialects[dialect];
   const quote = path => '"' + terminalDisplayPath(path,dialect) + '"';
-  if (progress===0) return [cwd===rootPath ? list : list + ' ' + quote(rootPath),'先列出项目文件，从完整名称辨认它们。'];
-  if (progress===1) return [enter + ' ' + (cwd===rootPath ? '"lesson files"' : quote(lessonPath)),
-    '目录名有空格，用一对引号把它写成同一个参数。'];
+  const enterLesson = enter + ' "lesson files"';
+  if (progress < 2 && cwd !== rootPath) {
+    const back = enter + ' ' + (cwd === lessonPath ? '..' : quote(rootPath));
+    const missing = progress === 0 ? '第一步尚未完成' : '还需完成第二步';
+    const next = progress === 0 ? list + ' 列出项目文件' : enterLesson + ' 进入目录';
+    return [back, missing + '。先用 ' + back + ' 返回起始目录，再用 ' + next + '。'];
+  }
+  if (progress===0) return [list, '第一步用 ' + list + ' 列出项目文件，找到 lesson files。'];
+  if (progress===1) return [enterLesson, '第二步用 ' + enterLesson + ' 进入目录。双引号把带空格的目录名合成一个参数。'];
   if (progress===2) {
     const target = cwd===lessonPath ? (dialect==='bash' ? 'data/study.json' : 'data\\study.json')
       : cwd===lessonPath+'/data' ? 'study.json' : quote(terminalDataPath);
-    return [read + ' ' + target,'读到 study.json 后，就能用这份数据运行第一段程序。'];
+    return [read + ' ' + target,'第三步用 ' + read + ' ' + target + ' 读出学习记录，再推演第一段程序。'];
   }
   return [dialects[dialect].locate,'三项练习已完成。接着用找到的读数推演第一段程序。'];
 }
@@ -230,7 +236,7 @@ export function mountTerminalFiles(host) {
     q('[data-tf-resolution]').innerHTML = diagnosticMarkup(trace,state.dialect);
     handoff.hidden = challenge ? !challengeSolved || challenge.target!==terminalDataPath : state.progress!==3;
     fill.hidden = Boolean(challenge) || state.progress===3;
-    const [command,hint] = challenge ? ['', '核对路径起点、分隔符和完整文件名。'] : suggestion(state);
+    const [command,hint] = challenge ? ['', '核对路径起点、分隔符和完整文件名。'] : terminalBasicSuggestion(state);
     suggested = command;
     q('[data-tf-suggestion]').textContent = hint;
     input.placeholder = command;
@@ -251,6 +257,12 @@ export function mountTerminalFiles(host) {
     if (!typed) return;
     const previous = terminalDisplayPath(state.cwd,state.dialect);
     const response = runTerminalLine(state,typed);
+    const earlyRead = !challenge && response.operation === 'read' && response.target === terminalDataPath
+      && response.state.progress < missions.length;
+    const unlocked = !challenge && state.progress < missions.length && response.state.progress === missions.length;
+    const message = earlyRead
+      ? '已读到正确文件。基础练习还需按顺序完成。' + terminalBasicSuggestion(response.state)[1]
+      : unlocked ? '基础三步已完成，已解锁程序推演。点下方「用这份记录推演第一段程序」继续。' : response.message;
     const row = document.createElement('li');
     row.setAttribute('data-tf-command','');
     row.dataset.tfStatus = response.ok ? 'success' : 'error';
@@ -260,7 +272,7 @@ export function mountTerminalFiles(host) {
     line.append(cmd);
     const payload = document.createElement('pre');
     payload.setAttribute('data-tf-output','');
-    payload.textContent = [response.message,...response.lines].filter(Boolean).join('\n');
+    payload.textContent = [message,...response.lines].filter(Boolean).join('\n');
     row.append(line,payload);
     if (history.children.length >= 20) history.firstElementChild.remove();
     history.append(row);
@@ -282,11 +294,21 @@ export function mountTerminalFiles(host) {
         repairStatus.textContent = '这份文件可以打开，但完整文件名与目标不同。核对文件树末尾的后缀。';
       } else if (!challengeSolved) repairStatus.textContent = '';
     }
-    announcement.textContent = (response.ok ? '' : '请重试。') + response.message;
+    announcement.textContent = (response.ok ? '' : '请重试。') + message;
     input.value = '';
     render();
     logScroller.scrollTop = logScroller.scrollHeight;
     input.focus({preventScroll:true});
+    if (unlocked) {
+      const view = root.ownerDocument.defaultView;
+      const screen = view.visualViewport;
+      const bottom = screen ? screen.offsetTop + screen.height : view.innerHeight;
+      if (handoff.getBoundingClientRect().bottom > bottom) {
+        const reduced = view.matchMedia('(prefers-reduced-motion: reduce)').matches
+          || root.ownerDocument.body.classList.contains('reduce-motion');
+        handoff.scrollIntoView({block:'nearest', behavior:reduced ? 'instant' : 'smooth'});
+      }
+    }
   }
 
   function handleKeys(event) {

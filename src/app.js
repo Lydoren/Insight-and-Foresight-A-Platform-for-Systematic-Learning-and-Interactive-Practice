@@ -306,7 +306,7 @@ if(['courses','series','learn'].includes(route))section='computer';
 if(['project','projects'].includes(route)||(route==='computer-studio'&&a==='project'))section='computer-studio/project';
 if(route==='computer-studio'&&a!=='project')section='computer';
 if(['analysis','reproduce','experiments','model-check','algorithm-workbench','experiment-design','spatial-computing'].includes(route))section='computer-visual';
-if(['path-check','pathways','compare','diagnose','validate','routes','walkthrough','specialty','studies','study'].includes(route))section='computer';
+if(['path-check','pathways','compare','diagnose','validate','transfer','routes','walkthrough','specialty','studies','study'].includes(route))section='computer';
 if(route==='review')section='me';
 if(['open-assignments','practicum'].includes(route))section='computer-studio/project';
 if(route==='repair'||route==='code')section='practice';

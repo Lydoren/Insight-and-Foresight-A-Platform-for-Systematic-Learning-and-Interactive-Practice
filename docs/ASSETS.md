@@ -6,6 +6,8 @@
 
 ## 运行资源
 
+教学、项目与迁移任务的 11 张大图集以 WebP 编码，保留原有宽高、透明度和每个分格的坐标。解码后的图像用于装饰，示例数值和操作控件由页面单独提供。
+
 路径相对 `assets/`。
 
 | 文件 | 字节 | 用途 |
@@ -37,7 +39,7 @@
 | coding-journal-hero.jpg / coding-journal-hero-mobile.jpg | 53,679 / 47,952 | 拾迹记下代码实验结果。分别取自本轮桌面与手机工作台参考图 |
 | course-catalogue-observatory.webp / course-catalogue-observatory-mobile.webp | 132,418 / 26,662 | 桌面课程总览与手机专用的拾迹标注课程地图，来自 ImageGen 图版 |
 | course-reading-shiji.webp / course-reading-shiji-mobile.webp | 29,702 / 14,436 | 通用章节的工作台布景，由 ImageGen 绘制，拾迹使用独立透明贴纸 |
-| studio-first-typing*.webp / studio-typing-ready.webp、correct.webp、passed.webp | 5 张 | 打字训练桌面和手机参考图插画，拾迹在输入、纠错和完成状态下的动作 |
+| studio-first-typing*.webp / studio-typing-ready.webp、correct.webp、passed.webp | 5 张 | 以用户提供的圆耳拾迹为形象参考，绘制敲键盘的桌面和手机插画，以及提示键位、放大镜纠错和完成庆祝三种状态。 |
 | search-nav-*.webp | 6 张 | 学习检索桌面和手机首图、AVL 题卡、关联资源、查找起点与无匹配状态的拾迹插画，提取自本轮 ImageGen 参考图 |
 | search-binary-lesson.webp / search-binary-experiment.webp / search-binary-exercise.webp | 7,712 / 7,240 / 9,244 | 二分查找的课程、实验和题目预览图 |
 | catalogue-{search-benchmark,threshold-evaluation,replica-read,depth-buffer,grouped-validation,pca}.webp | 6 张，共 63,024 | 六件科研复现装置，分别对应配对计时、分类阈值、副本日志、深度遮挡、对象分组和主成分投影，来自 ImageGen 图版 |
@@ -98,7 +100,7 @@
 | bench-pipelineCycle.jpg / reproduce-apparatus.jpg | 26,385 / 66,273 | ImageGen 设计参考中的处理器与光学仪器裁片，分别用于流水线实验和实验复现首页 |
 | bench-integratingFactor.jpg / bench-avlRotation.jpg | 122,326 / 89,906 | 积分因子实验的机械积分仪、AVL 实验的实体转轴。由 ImageGen 为本项目绘制，实时代数与树图在代码中生成 |
 | bench-spinAnalyzer.jpg / bench-deletedResidual.jpg | 112,960 / 116,474 | 自旋测量的磁极与留一回归的散点板。由 ImageGen 为本项目绘制，分支概率与拟合曲线随输入变化 |
-| study-scenes.png | 1,940,077 | 八个专题与复习插画，九个独立区域；components/study-art.js |
+| study-scenes.webp | 193,510 | 八个专题与复习插画，九个独立区域；components/study-art.js |
 | practicum-math.jpg / practicum-cs.jpg | 55,400 / 84,295 | 数学曲面与计算机电路板，综合实训及课程路线 |
 | practicum-physics.jpg / practicum-data.jpg | 58,226 / 41,823 | 物理测量装置与数据玻璃直方图，综合实训及课程路线 |
 | specialty-math.jpg / specialty-cs.jpg | 64,330 / 72,678 | 数学几何量具与算法存储阵列，学科专项 |
@@ -106,8 +108,8 @@
 | walkthrough-math.jpg / walkthrough-cs.jpg | 46,681 / 90,969 | 数学曲面与计算机存储槽，分步推演 |
 | walkthrough-physics.jpg / walkthrough-data.jpg | 63,485 / 55,878 | 电容装置与分组样本，分步推演 |
 | practicum-route.jpg | 53,938 | 计算机课程路线的存储模块 |
-| experiment-scenes.png | 1,807,178 | 实验工作台及课程路线的四科实体图板 |
-| validation-scenes.png | 1,990,720 | 验证工作台与学习计划的四科实体图板 |
+| experiment-scenes.webp | 129,834 | 实验工作台及课程路线的四科实体图板 |
+| validation-scenes.webp | 198,854 | 验证工作台与学习计划的四科实体图板 |
 | analysis-workbench-hero.webp / analysis-workbench-hero-mobile.webp | 65,100 / 35,192 | 拾迹核对散点与残差的桌面、手机标题图 |
 | analysis-workbench-{import,records,plot,export}.webp | 共 25,926 | 拾迹用于导入、核对、绘图和归档的四个独立动作 |
 | studio-dashboard-hero.jpg / studio-dashboard-hero-mobile.jpg | 49,336 / 32,342 | 拾迹测量木制柱状图并留出缺失位置，来自数据看板桌面和手机设计图 |
@@ -143,15 +145,14 @@
 | fonts/NotoSerifSC-OFL.txt | 4,350 | Noto Serif SC 子集许可，随字体分发 |
 | path-check-math.jpg | 34,926 | 数学路径自测页题头插画 |
 | logo.svg | 399 | 浏览器标签图标；index.html |
-| project-mixed-v4.png | 1,715,865 | 数学、计算机及跨学科项目插画；components/project-art.js |
-| project-science-v4.png | 1,928,388 | 物理、数据项目插画；同上 |
+| project-mixed-v4.webp | 146,786 | 数学、计算机及跨学科项目插画；components/project-art.js |
+| project-science-v4.webp | 208,612 | 物理、数据项目插画；同上 |
 | series-core-cs.jpg / series-core-data.jpg / series-core-physics.jpg | 97,735 / 70,958 / 60,174 | 实验设计和模型检验的主题插画 |
-| transfer-art-cs.webp | 1,222,738 | 6 个计算机迁移任务独立场景 |
-| transfer-art-data.webp | 1,333,638 | 6 个数据迁移任务独立场景 |
-| transfer-art-math.webp | 1,950,260 | 6 个数学迁移任务独立场景；components/transfer-art.js |
-| transfer-art-physics.webp | 1,329,660 | 6 个物理迁移任务独立场景 |
-| transfer-hero.webp | 1,427,818 | 迁移目录主图；pages/transfer.js |
-| transfer-nov-board.webp | 1,505,850 | 16 项迁移任务独立场景；components/transfer-art.js |
+| transfer-art-cs.webp | 184,396 | 6 个计算机迁移任务独立场景 |
+| transfer-art-data.webp | 223,304 | 6 个数据迁移任务独立场景 |
+| transfer-art-math.webp | 464,998 | 6 个数学迁移任务独立场景；components/transfer-art.js |
+| transfer-art-physics.webp | 213,560 | 6 个物理迁移任务独立场景 |
+| transfer-nov-board.webp | 282,906 | 16 项迁移任务独立场景；components/transfer-art.js |
 
 课程图板和迁移图板通过 SVG viewBox 裁切，使用每门课程、每个任务对应的区域。练习图包含透明通道。清点素材时需要核对组件生成的动态链接和浏览器资源请求。
 
@@ -203,11 +204,11 @@ PNG由image工具生成；logo、界面图标和教学SVG由代码定义。素�
 
 保留必要源代码、测试、文档、运行素材和字体许可；不把图片原稿、整页参考截图、历史备份、缓存或日志放进仓库。
 
-2026-11-03 新增专题目录、专题学习和复习工作台三类 image 参考图，留在项目外 `准备/2026-11-03-专题研习与复习工作台/参考图/`。`study-scenes.png` 为同日使用 image 工具生成的九格生产图板；显示区域由代码裁切，装饰模型不用于推断数值。无新字体或外部运行服务。
+2026-11-03 新增专题目录、专题学习和复习工作台三类 image 参考图，留在项目外 `准备/2026-11-03-专题研习与复习工作台/参考图/`。`study-scenes.webp` 为同日使用 image 工具生成的九格生产图板；显示区域由代码裁切，装饰模型不用于推断数值。无新字体或外部运行服务。
 
 ## 问题诊断实体图板（2026-11-04）
 
-`diagnostic-scenes.png`：2172×724，使用内置 image 工具生成，按 2×2 排列数学、计算机、物理与工程、数据科学。消费者是 `components/discipline-art.js`，用于问题诊断与方法对照；每科显示区域为 1086×362。玻璃、金属与陶瓷材质延续迁移训练的实体风格。它是装饰图，不表示精确函数、真实接线或业务记录。
+`diagnostic-scenes.webp` 的尺寸为 2172×724，使用内置 image 工具生成，按 2×2 排列数学、计算机、物理与工程、数据科学。消费者是 `components/discipline-art.js`，用于问题诊断与方法对照；每科显示区域为 1086×362。玻璃、金属与陶瓷材质延续迁移训练的实体风格。它是装饰图，不表示精确函数、真实接线或业务记录。
 
 四张独立学科页面参考图先于界面实现生成。首版较窄图板经浏览器检查后改为横向构图；两版原稿、完整提示词与截图均在项目外 `准备/2026-11-04-问题诊断与学科质感/`。正式仓库只保留最终在用图板。原专题图板仍被专题页使用，不删除。
 

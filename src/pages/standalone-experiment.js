@@ -5,6 +5,8 @@ import { readResearchExperimentReturn } from '../tools/computer-visual-route.js'
 import { experimentSessions, rememberExperiment } from '../core/experiment-sessions.js';
 import { appendStoredExperiment } from '../core/experiment-storage.js';
 import { terminalFilesDefinition, terminalFilesPage, mountTerminalFiles } from '../labs/terminal-files-ui.js';
+import { studyMinutesDefinition, studyMinutesPage, mountStudyMinutes } from '../labs/study-minutes-ui.js';
+import { decodeStudyMinutesConfig } from '../tools/study-minutes-trace.js';
 import { nearClipDefinition, nearClipPage, mountNearClip } from '../labs/near-clipping-ui.js';
 import { boundedBufferDefinition, boundedBufferPage, mountBoundedBuffer } from '../labs/bounded-buffer-ui.js';
 import { depthBufferDefinition, depthBufferPage, mountDepthBuffer } from '../labs/depth-buffer-ui.js';
@@ -27,6 +29,15 @@ import { decodeDepthBufferConfig } from '../tools/depth-buffer.js';
 const workbenches = {
   terminalFiles: {
     definition: terminalFilesDefinition, page: terminalFilesPage, mount: mountTerminalFiles,
+  },
+  studyMinutes: {
+    definition: studyMinutesDefinition, page: studyMinutesPage, mount: mountStudyMinutes, chapterSession: true,
+    readReplay(token, frame) {
+      const parameters = decodeStudyMinutesConfig(token);
+      if (!parameters || (frame !== undefined && !/^(0|[1-9]\d{0,2})$/u.test(frame))) return null;
+      // The code workspace links back to the start. A step link resumes the selected instruction.
+      return { parameters, step: frame === undefined ? 0 : Number(frame) };
+    },
   },
   nearClipping: {
     definition: nearClipDefinition, page: nearClipPage, mount: mountNearClip,

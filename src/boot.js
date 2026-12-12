@@ -23,6 +23,7 @@ const workbenchStyles = {
 };
 const experimentStyles = {
   terminalFiles: 'terminal-files',
+  studyMinutes: 'study-minutes-trace',
   depthBuffer: 'depth-buffer',
   nearClipping: 'near-clipping',
   perspectiveUv: 'perspective-uv',
@@ -45,6 +46,13 @@ let startingApp;
 let routeChange = 0;
 let focusSearch = false;
 
+const version = new URL(document.getElementById('site-boot').href).search;
+function releaseAsset(path) {
+  const url = new URL(path, import.meta.url);
+  if (!sourcePreview) url.search = version;
+  return url;
+}
+
 function readHomeState() {
   try {
     const data = JSON.parse(localStorage.getItem('zhiwei-learning-v1'));
@@ -60,7 +68,7 @@ async function showHomeHistory(lastLesson, page) {
   if (!lessonKey && !hasDraft) return;
 
   try {
-    const response = await fetch(new URL('../assets/site-runtime/home.json', import.meta.url));
+    const response = await fetch(releaseAsset('../assets/site-runtime/home.json'));
     if (!response.ok) return;
     const { lessonKeys, codingExercises } = await response.json();
     if (!page.isConnected || startingApp) return;
@@ -148,11 +156,11 @@ async function loadSourceStyles() {
 
 async function startApp(moveFocus) {
   showLoadStatus();
-  const appUrl = new URL(sourcePreview ? './app.js' : '../assets/site-runtime/app.js', import.meta.url);
+  const appUrl = releaseAsset(sourcePreview ? './app.js' : '../assets/site-runtime/app.js');
   const preload = preloadModule(appUrl);
   try {
     if (sourcePreview) await loadSourceStyles();
-    else await loadStyles(new URL('../assets/site-runtime/app.css', import.meta.url));
+    else await loadStyles(releaseAsset('../assets/site-runtime/app.css'));
 
     releaseView?.();
     releaseLight?.();
@@ -202,7 +210,12 @@ function renderHome(hash) {
 
 function loadEntryModule(name) {
   if (!entryModules.has(name)) {
-    entryModules.set(name, import(new URL('../assets/site-runtime/'+name+'.js', import.meta.url).href));
+    const url = releaseAsset('../assets/site-runtime/'+name+'.js');
+    entryModules.set(name, import(url.href).catch(() => {
+      // A failed dynamic import stays cached by URL for this document.
+      url.searchParams.set('retry', '1');
+      return import(url.href);
+    }));
   }
   return entryModules.get(name);
 }
@@ -215,12 +228,16 @@ function loadEntryStyle(path, beforePath, orderedBefore, compiled) {
       entryStyles.set(path, Promise.resolve());
       return entryStyles.get(path);
     }
-    const loaded = loadStyles(new URL('./'+path, import.meta.url), { before, links: entryLinks });
+    const url = releaseAsset('./'+path);
+    const loaded = loadStyles(url, { before, links: entryLinks });
     const link = entryLinks.at(-1);
     link.dataset.siteStyle = 'src/'+path;
     const ready = loaded.catch(() => {
+      url.searchParams.set('retry', '1');
+      const retry = loadStyles(url, { before: link, links: entryLinks });
+      entryLinks.at(-1).dataset.siteStyle = 'src/'+path;
       link.remove();
-      entryStyles.delete(path);
+      return retry;
     });
     entryStyles.set(path, ready);
   }
@@ -301,6 +318,14 @@ function workbenchEntry([route, section, detail]) {
     return { name:'coding-workspace', styles:[['styles/coding-workspace.css', 'styles/observatory.css']],
       prepare:'prepareCodingWorkspaceEntry' };
   }
+  if (route === 'computer-studio') {
+    if (!section || section === 'typing') return {
+      name: 'typing', styles: [['styles/typing-studio.css']], prepare: 'prepareTypingEntry',
+    };
+    if (section === 'project' && !detail) return {
+      name: 'project-gallery', styles: [['styles/project-workspaces.css']], prepare: 'prepareProjectGalleryEntry',
+    };
+  }
   if (route === 'computer') {
     if (section === 'catalogue') return {
       name:'catalogue', styles:[['styles/course-catalogue.css']], prepare:'prepareCatalogueEntry',
@@ -328,7 +353,7 @@ function workbenchEntry([route, section, detail]) {
       styles: [
         ['labs/advanced.css', 'styles/tools.css'],
         ['styles/experiments-v4.css', 'styles/reading.css'],
-        ...(section === 'terminalFiles' ? [] : [['styles/visual-experiment-series.css', 'styles/computer.css']]),
+        ...(['terminalFiles','studyMinutes'].includes(section) ? [] : [['styles/visual-experiment-series.css', 'styles/computer.css']]),
         ['styles/'+experimentStyles[section]+'.css', 'styles/computer.css'],
       ],
       prepare: 'prepareStandaloneExperiment',

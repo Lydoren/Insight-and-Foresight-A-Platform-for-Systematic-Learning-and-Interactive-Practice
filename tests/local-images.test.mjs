@@ -64,3 +64,71 @@ test('only the failing mobile source retries before falling back to the desktop 
   assert.equal(source.srcset, undefined);
   assert.equal(img.src, 'https://test.invalid/course/assets/hero.webp');
 });
+
+const svgNamespace = 'http://www.w3.org/2000/svg';
+const xlink = 'http://www.w3.org/1999/xlink';
+function svgImage(href, legacy = false) {
+  const attributes = new Map([[legacy ? 'xlink:href' : 'href', href]]);
+  return {
+    tagName: 'image', localName: 'image', namespaceURI: svgNamespace,
+    isConnected: true, attributes,
+    getAttribute(name) { return attributes.get(name) ?? null; },
+    setAttribute(name, value) { attributes.set(name, value); },
+    getAttributeNS(ns, name) {
+      assert.equal(ns, xlink);
+      return this.getAttribute('xlink:' + name);
+    },
+    setAttributeNS(ns, name, value) {
+      assert.equal(ns, xlink);
+      attributes.set(name, value);
+    },
+  };
+}
+
+test('SVG image retries the selected local href once, preserving query, fragment and legacy xlink', () => {
+  const { fail, flush } = fixture();
+  for (const legacy of [false, true]) {
+    const svg = svgImage('assets/board.webp?part=5#sprite', legacy);
+    fail(svg);
+    fail(svg);
+    flush();
+    const expected = [[legacy ? 'xlink:href' : 'href', 'https://test.invalid/course/assets/board.webp?part=5&image-retry=1#sprite']];
+    assert.deepEqual([...svg.attributes], expected);
+    fail(svg);
+    flush();
+    assert.deepEqual([...svg.attributes], expected);
+  }
+});
+
+test('SVG image waits for reconnection and leaves removed or replaced references alone', () => {
+  const { fail, flush, win } = fixture();
+  const original = 'assets/board.webp';
+  const [ready, removed, changed] = Array.from({length:3}, () => svgImage(original));
+  win.navigator.onLine = false;
+  [ready, removed, changed].forEach(fail);
+  flush();
+  assert.equal(ready.getAttribute('href'), original);
+  removed.isConnected = false;
+  changed.setAttribute('href', 'assets/next.webp');
+  win.navigator.onLine = true;
+  win.dispatchEvent(new Event('online'));
+  assert.equal(ready.getAttribute('href'), 'https://test.invalid/course/assets/board.webp?image-retry=1');
+  assert.equal(removed.getAttribute('href'), original);
+  assert.equal(changed.getAttribute('href'), 'assets/next.webp');
+});
+
+test('only embedded SVG image elements in the current site assets directory can be retried', () => {
+  const { fail, flush } = fixture();
+  for (const href of ['#local', 'data:,', '../assets/board.webp', 'https://example.org/assets/board.webp',
+    'https://[', 'assets/board.webp?image-retry=0', '']) {
+    const svg = svgImage(href);
+    fail(svg);
+    flush();
+    assert.equal(svg.getAttribute('href'), href);
+  }
+  const other = svgImage('assets/board.webp');
+  other.namespaceURI = 'http://www.w3.org/1999/xhtml';
+  fail(other);
+  flush();
+  assert.equal(other.getAttribute('href'), 'assets/board.webp');
+});

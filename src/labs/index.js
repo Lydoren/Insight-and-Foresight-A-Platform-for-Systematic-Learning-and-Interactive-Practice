@@ -41,6 +41,7 @@ import { mountPerspectiveUv, perspectiveUvDefinition, perspectiveUvThumbnail } f
 import { gradientBacktrackDefinition, gradientBacktrackThumbnail, mountGradientBacktrack } from './gradient-backtrack-ui.js';
 import { journalCommitDefinition, journalCommitThumbnail, mountJournalCommit } from './journal-commit-ui.js';
 import { packetRouteDefinition, packetRouteThumbnail, mountPacketRoute } from './packet-route-ui.js';
+import { arrayAddressDefinition, arrayAddressThumbnail, mountArrayAddress } from './array-address-ui.js';
 import { batchSavepointDefinition, batchSavepointThumbnail, mountBatchSavepoint } from './batch-savepoint-ui.js';
 
 export const labDefinitions = Object.freeze({
@@ -81,6 +82,7 @@ export const labDefinitions = Object.freeze({
   gradientBacktrack: gradientBacktrackDefinition,
   journalCommit: journalCommitDefinition,
   packetRoute: packetRouteDefinition,
+  arrayAddress: arrayAddressDefinition,
   batchSavepoint: batchSavepointDefinition,
   boundedBuffer: boundedBufferDefinition,
   studyMinutes: studyMinutesDefinition,
@@ -122,6 +124,7 @@ export function mountSimulation(host, type, options = {}) {
   if (type==='gradientBacktrack') return mountGradientBacktrack(host,options);
   if (type==='journalCommit') return mountJournalCommit(host,options);
   if (type==='packetRoute') return mountPacketRoute(host,options);
+  if (type==='arrayAddress') return mountArrayAddress(host,options);
   if (type==='batchSavepoint') return mountBatchSavepoint(host,options);
   if (type==='boundedBuffer') return mountBoundedBuffer(host,options);
   if (type==='stack') return mountStackQueue(host,options);
@@ -159,6 +162,7 @@ export function miniSVG(type) {
   if (type==='gradientBacktrack') return gradientBacktrackThumbnail();
   if (type==='journalCommit') return journalCommitThumbnail();
   if (type==='packetRoute') return packetRouteThumbnail();
+  if (type==='arrayAddress') return arrayAddressThumbnail();
   if (type==='batchSavepoint') return batchSavepointThumbnail();
   if (type==='boundedBuffer') return boundedBufferThumbnail();
   if (type==='ruleInference') return ruleInferenceThumbnail();

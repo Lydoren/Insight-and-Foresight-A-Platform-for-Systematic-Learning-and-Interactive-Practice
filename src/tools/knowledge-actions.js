@@ -28,6 +28,58 @@ for (const {support} of computerModules) {
   }
 }
 
+// A shared experiment can cover several skills. Select only the exercise that
+// applies the concept studied here, without moving it from its primary lesson.
+const labExerciseByConcept = new Map([
+  ['k-programming-variables', 'study-minutes'],
+  ['k-programming-functions', 'study-minutes'],
+  ['k-programming-errors', 'study-minutes'],
+  ['n-cs-program-design-loop-invariants', 'filtered-study-minutes'],
+  ['x-math-discrete-application', 'project-dependency-order'],
+  ['n-cs-algorithm-design-knapsack-table', 'knapsack-capacity-limit'],
+  ['n-cs-structure-verification-queue-reference', 'stable-dispatch-queue'],
+  ['n-cs-amortized-structures-benchmark-worst-and-total', 'paired-timing'],
+  ['n-cs-machine-numbers-carry-and-overflow', 'logic-gate-trace'],
+  ['n-cs-architecture-6', 'audit-cpu-pipeline'],
+  ['n-cs-memory-3', 'page-fault-counter'],
+  ['x-cs-systems-application', 'scheduler-log-metrics'],
+  ['n-cs-compilers-5', 'expression-stack-machine'],
+  ['n-cs-parallel-tree-reduction', 'parallel-reduction-rounds'],
+  ['n-cs-parallel-odd-reduction', 'parallel-reduction-rounds'],
+  ['n-cs-file-systems-storage-benchmark', 'report-save-recovery'],
+  ['n-cs-io-systems-dma-and-durable-completion', 'report-save-recovery'],
+  ['n-physics-transmission-lines-pulse-timing', 'cable-echo-check'],
+  ['a-network-dns', 'dns-cache-replay'],
+  ['n-cs-distributed-failure-replay', 'replica-read-replay'],
+  ['n-cs-progressive-apps-synchronize-drafts', 'report-retries'],
+  ['n-testing-merge-verification', 'three-way-config-merge'],
+  ['k-database-query', 'reconcile-cohort-groups'],
+  ['a-cs-data-transfer', 'reconcile-cohort-groups'],
+  ['n-data-cohort-metrics-membership-grain', 'reconcile-cohort-groups'],
+  ['n-cs-db-internals-read-snapshots', 'snapshot-visible-value'],
+  ['n-cs-graphics-triangle-rasterization', 'raster-coverage-audit'],
+  ['n-cs-graphics-evaluation-sampling-contract', 'raster-coverage-audit'],
+  ['n-cs-graphics-exhibit-visibility-case', 'depth-buffer-replay'],
+  ['n-cs-image-verification-separable-border', 'filter-reference-audit'],
+  ['n-math-spectral-pca-calibration', 'sensor-pca-reconstruction'],
+  ['n-data-dimension-projection-case', 'sensor-pca-reconstruction'],
+  ['n-data-model-training-model-selection', 'group-split-audit'],
+  ['n-data-training-reproduction-locked-holdout', 'group-split-audit'],
+  ['n-data-model-monitoring-visible-labels', 'delayed-label-monitor'],
+  ['a-validation-release', 'ticket-threshold-audit'],
+  ['n-cs-research-methods-claims', 'paired-timing'],
+]);
+
+function linkedLabCode(conceptId, chapterActions) {
+  const id = labExerciseByConcept.get(conceptId);
+  if (!id || chapterActions.code.length) return [];
+  const exercise = codingExercises.find(item => item.id === id);
+  const href = exercise?.links.lab?.split('/from/')[0];
+  const lab = chapterActions.labs.find(item => '#/experiments/' + item.id === href);
+  if (!lab) return [];
+  return [{ id, label: exercise.title, href: '#/code/' + id, labId: lab.id }];
+}
+
 const specialExperiments = new Map([
   ['#/spatial-computing', {id:'spatial-computing',label:'空间计算实验室'}],
   ['#/reproduce', {id:'reproduce',label:'实验复现'}],
@@ -61,7 +113,7 @@ export function knowledgeActions(node) {
   const selected = nodesById.get(node?.id);
   const course = coursesById.get(selected?.courseId);
   const chapter = course?.chapters.find(item => item.id === selected.chapterId);
-  if (!chapter) return {course:null,labs:[],code:[],studio:[],practice:null,chapterLabs:[],chapterCode:[]};
+  if (!chapter) return {course:null,labs:[],code:[],labCode:[],studio:[],practice:null,chapterLabs:[],chapterCode:[]};
 
   const scope = computerKnowledgeIds.has(selected.id) ? 'computer' : 'all';
   const lesson = course.id + '/' + chapter.id;
@@ -85,6 +137,7 @@ export function knowledgeActions(node) {
     course: {href:'#/learn/' + lesson,label:chapter.title},
     labs: [...labs.values()],
     code,
+    labCode: scope === 'computer' && !code.length ? linkedLabCode(selected.id, chapterActions) : [],
     studio: studioMaterials(chapter),
     practice: conceptsWithQuestions.has(selected.id)
       ? {href:'#/practice/concept/' + selected.id,label:'练习这个知识点'} : null,

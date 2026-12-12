@@ -17,7 +17,7 @@ export function matchesCourseName(course, terms) {
   ]));
 }
 
-export function matchKnowledgeNodes(nodes, courses, { subject = 'all', query = '', subjects = [] } = {}) {
+export function matchKnowledgeNodes(nodes, courses, { subject = 'all', query = '', subjects = [], extraTerms } = {}) {
   const terms = knowledgeTerms(query);
   const byCourse = new Map(courses.map(course => [course.id, course]));
   const bySubject = new Map(subjects.map(subject => [subject.id, subject.title]));
@@ -26,7 +26,7 @@ export function matchKnowledgeNodes(nodes, courses, { subject = 'all', query = '
     if (!terms.length) return true;
     const course = byCourse.get(node.courseId);
     const chapter = course?.chapters.find(item => item.id === node.chapterId);
-    return matchesKnowledgeText(terms, node.label, shortNodeLabel(node), node.description, node.formula,
+    return matchesKnowledgeText(terms, node.label, shortNodeLabel(node), node.description, node.formula, extraTerms?.(node),
       bySubject.get(node.subject), course?.title, course?.summary, chapter?.title, chapter?.formula,
       ...(node.topics || []).map(t=>t.title), ...studioMaterials(chapter).map(item => item.label));
   });

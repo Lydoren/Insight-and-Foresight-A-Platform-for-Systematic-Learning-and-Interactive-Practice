@@ -50,7 +50,7 @@ export function alternateGraph(mode,modeSwitch,renderDetail,detailFirst=false){
   : (query ? searchResults(matches, selected) : '') + neighborhoodCanvas(selected);
  const canvas = '<section class="kv-main" id="kg-relationship-canvas" tabindex="-1" aria-label="'
   +(route?'按阶段组织的学习路线':'当前概念的直接邻域')+'">'+content+'</section>';
- return '<div class="page wide knowledge-v2 knowledge-views"><header class="kg-page-heading"><div><h1>知识图谱</h1></div></header><div class="kg-view-bar">'+modeSwitch+'</div><div class="kg-filter-bar">'+pills(route?subjectOptions:[['all','整个体系'],...subjectOptions],subject,'graph-subject')+search('graph-search','搜索知识点或课程',view.graphSearch||'')+'</div>'
+ return '<div class="page wide knowledge-v2 knowledge-views"><header class="kg-page-heading"><div><h1>知识图谱</h1></div></header><div class="kg-view-bar">'+modeSwitch()+'</div><div class="kg-filter-bar">'+pills(route?subjectOptions:[['all','整个体系'],...subjectOptions],subject,'graph-subject')+search('graph-search','搜索知识点或课程',view.graphSearch||'')+'</div>'
   +knowledgeDetailJump(selected,detailFirst)
   +'<div class="graph-layout kg-layout kv-layout" data-ka-layout'+(detailFirst?' data-ka-detail-first':'')+' style="--kv-accent:'+color(subject)+';--kv-soft:'+soft(subject)+'">'
   +knowledgeWorkspace(canvas,renderDetail(selected,matches),detailFirst)+'</div></div>';

@@ -14,6 +14,7 @@ for (const course of courses) {
 }
 
 const extraLabChapters = {
+  arrayAddress: ['cs-sequences-1'],
   textBytes: ['cs-cli-project-read-json'],
   studyMinutes: ['programming-variables', 'programming-functions', 'programming-errors'],
   cableEcho: ['physics-transmission-lines-pulse-timing', 'physics-transmission-lines-matching-and-power'],

@@ -10,20 +10,21 @@ import { decodeReplicaReadConfig, encodeReplicaReadConfig, replicaReadPlan } fro
 import { decodeDepthBufferConfig, depthBufferPlan } from './depth-buffer.js';
 import { decodeDiffuseLightingConfig, diffuseLightingPlan, diffuseResult, encodeDiffuseLightingConfig } from './diffuse-lighting.js';
 import { auditSensorLog, sensorAuditResult } from './sensor-log.js';
-import { decodeStudyMinutesConfig, encodeStudyMinutesConfig, studyMinutesPlan } from './study-minutes-trace.js';
+export {
+  filteredStudyMinutesExerciseId, studyMinutesCodingCase, studyMinutesCodingHref, studyMinutesExerciseId,
+  studyMinutesReferenceHref, utf8CodingCase, utf8CodingHref, utf8CodingReplay, utf8ExerciseId, utf8ReplaySample,
+} from './coding-foundation-bridge.js';
 import { decodeKmeansConfig, encodeKmeansConfig, kmeansTrace } from './kmeans-trace.js';
 import { decodeCompilerProjectState, encodeCompilerProjectState, compilerReplayHref } from './compiler-project-state.js';
 import { analyzeExpression } from './expression-compiler.js';
 import {
   cableEchoConstants, cableEchoObservation, cableEchoPlan, cableEchoResult, decodeCableEchoConfig, encodeCableEchoConfig,
 } from './cable-echo.js';
-import { textBytes, textSamples } from '../labs/computer-observation-models.js';
 import { decodeProjection, encodeProjection, spatialProjection } from '../labs/spatial-projection.js';
 import { normalizedScreenPoint, screenGridThousandths } from '../components/spatial-diagrams.js';
 import { csExpansionModels } from '../labs/expansion-cs.js';
 import { sequenceCsDefinitions, sequenceCsModels } from '../labs/sequence-cs.js';
 
-export const utf8ExerciseId = 'utf8-byte-budget';
 export const projectionExerciseId = 'camera-grid-projection';
 export const stableSortExerciseId = 'stable-work-order';
 export const pathExerciseId = 'campus-route-costs';
@@ -39,8 +40,6 @@ export const replicaReadExerciseId = 'replica-read-replay';
 export { depthBufferExerciseId, depthBufferCodingHref } from './depth-buffer.js';
 export const diffuseLightingExerciseId = 'diffuse-lighting';
 export const sensorLogExerciseId = 'sensor-log-audit';
-export const studyMinutesExerciseId = 'study-minutes';
-export const filteredStudyMinutesExerciseId = 'filtered-study-minutes';
 export const kmeansExerciseId = 'kmeans-iteration';
 export const cableEchoExerciseId = 'cable-echo-check';
 export const compilerExerciseId = 'expression-stack-machine';
@@ -114,42 +113,6 @@ export function kmeansReferenceHref(input) {
   const { points, seedIds } = input;
   const token = encodeKmeansConfig({ dataset: 'clear', k: seedIds.length, start: 'a', points, seedIds });
   return token ? kmeansUpdateHref(token) : null;
-}
-
-const studyMinutesExercises = { total:studyMinutesExerciseId, filtered:filteredStudyMinutesExerciseId };
-const studyMinutesReplayRoute = '#/experiments/studyMinutes/replay/';
-
-export function studyMinutesCodingHref(config) {
-  const token = encodeStudyMinutesConfig(config);
-  const task = config?.task ?? 'total';
-  const id = Object.hasOwn(studyMinutesExercises,task) ? studyMinutesExercises[task] : null;
-  return token && id ? '#/code/' + id + '/trace/' + token : null;
-}
-
-export function studyMinutesCodingCase(id,token) {
-  const config = decodeStudyMinutesConfig(token);
-  if (!config || studyMinutesExercises[config.task] !== id) return null;
-  const input = config.task==='filtered'
-    ? {minutes:config.minutes,minMinutes:config.minimum} : {minutes:config.minutes};
-  const { result } = studyMinutesPlan({...config,variant:'correct'});
-  const diagnosing = config.variant==='reset';
-  return {
-    input,
-    expected:result,
-    replay:{
-      href:studyMinutesReplayRoute + token,
-      label:diagnosing ? '返回这组的错误示范' : '查看这组的参考流程',
-    },
-    note:diagnosing ? '返回实验会保留「每轮清零」示范。本题按正确的累计结果验收。' : '',
-  };
-}
-
-export function studyMinutesReferenceHref(id,input) {
-  const task = id===studyMinutesExerciseId?'total':id===filteredStudyMinutesExerciseId?'filtered':null;
-  if (!task || !Array.isArray(input?.minutes) || (task==='filtered' && !Number.isInteger(input.minMinutes))) return null;
-  const token = encodeStudyMinutesConfig({task,minutes:input.minutes,
-    minimum:task==='total'?0:input.minMinutes,variant:'correct'});
-  return token ? studyMinutesReplayRoute+token : null;
 }
 
 const sensorConfigFields = [
@@ -514,30 +477,6 @@ export function projectionCodingCase(encoded) {
     })),
     replay: { href: '#/spatial-computing/replay/' + encoded, label: '回实验核对同组投影' },
   };
-}
-
-export function utf8ReplaySample(sample) {
-  return typeof sample === 'string' && Object.hasOwn(textSamples, sample) ? sample : null;
-}
-
-export function utf8CodingHref(sample) {
-  const id = utf8ReplaySample(sample);
-  return '#/code/' + utf8ExerciseId + (id ? '/trace/' + id : '');
-}
-
-export function utf8CodingCase(sample) {
-  const id = utf8ReplaySample(sample);
-  if (!id) return null;
-  const { text, groups, byteCount } = textBytes({ sample: id }, Number.MAX_SAFE_INTEGER);
-  return {
-    input: { text },
-    expected: { perScalar: groups.map(group => group.bytes.length), totalBytes: byteCount },
-  };
-}
-
-export function utf8CodingReplay({ text }) {
-  const sample = Object.keys(textSamples).find(key => textSamples[key] === text);
-  return sample ? '#/experiments/textBytes/sample/' + sample : null;
 }
 
 const casesKey = Symbol.for('shiji.coding-lab-cases');

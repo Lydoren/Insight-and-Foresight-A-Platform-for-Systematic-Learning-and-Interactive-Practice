@@ -1,6 +1,7 @@
 import { courseBy, esc, icon, link, view } from '../core/context.js';
-import { exerciseSticker } from '../components/exercise-sticker.js';
-import { knowledgeActionHeader, knowledgeActionPanel } from '../components/knowledge-actions.js';
+import { syncGraphRail } from '../components/graph-rail.js';
+import { prerequisiteFocusHref } from '../tools/prerequisite-network.js';
+import { knowledgeActionPanel } from '../components/knowledge-actions.js';
 import {
   computerGraphCourses, computerGraphEdges, computerGraphNodes, computerGraphSubjects,
   computerModuleById, computerModules,
@@ -11,13 +12,24 @@ import { computerGroups, moduleForLesson, modulePrerequisitePath } from '../tool
 import { shortNodeLabel } from '../tools/graph-layout.js';
 import { matchKnowledgeNodes } from '../tools/knowledge-search.js';
 
-const views = [['network','先修关系网'],['tree','知识树'],['route','学习路线'],['neighborhood','概念邻域'],['matrix','课程矩阵'],['panorama','课程全景']];
+const activities = [['all','全部'], ['lab','可做实验'], ['code','可写代码']];
 const facets = [['all', '全部'], ...computerGraphSubjects.map(subject => [subject.id, subject.title])];
 const indexPageSize = 24;
 
-function graphTile([key, title]) {
-  return link(key==='network' ? '#/map/network/focus' : '#/map/' + key, '<img src="assets/shiji-graph-' + key + '.webp" alt="" width="128" height="106">'
-    + '<span>' + title + icon('arrow') + '</span>');
+function activityIndex() {
+  const entries = new Map();
+  return node => {
+    if (!entries.has(node.id)) {
+      const {labs, chapterLabs, code, labCode, chapterCode} = knowledgeActions(node);
+      const experiments = [...labs, ...chapterLabs];
+      const problems = [...code, ...labCode, ...chapterCode];
+      entries.set(node.id, {
+        lab: experiments.length > 0, code: problems.length > 0,
+        terms: [...experiments, ...problems].map(item => item.label).join(' '),
+      });
+    }
+    return entries.get(node.id);
+  };
 }
 
 function nodeButton(node, className, explanation = '', relocate = false, label = node.label) {
@@ -39,36 +51,43 @@ function groupPositions(entries) {
 function stageMarkup(selection) {
   const prior = groupPositions(selection.prerequisites);
   const next = groupPositions([...selection.successors, ...selection.related.filter(item => item.direction === 'outgoing')]);
-  const edges = [...prior.map(item => ['M 26,' + item.y + ' C 36,' + item.y + ' 39,44 44,48', false]),
-    ...next.map(item => ['M 58,52 C 65,49 66,' + item.y + ' 75,' + item.y, item.edge.type !== '前置'])];
-  const branch = (entries, side) => entries.map(item => '<div class="fg-stage-node fg-stage-' + side
-    + '" style="--fg-node-y:' + item.y + '%">' + nodeButton(item.node, 'fg-orb fg-neighbor', item.edge.explanation, false, visibleOrbLabel(item.node)) + '</div>').join('');
-  return '<div class="fg-stage-ridge" aria-hidden="true"></div><svg class="fg-stage-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
-    + '<defs><marker id="fg-edge-arrow" viewBox="0 0 13 13" markerWidth="2" markerHeight="5" refX="11" refY="6.5" orient="auto" markerUnits="userSpaceOnUse">'
-    + '<path class="fg-arrow-head" d="M0 0L13 6.5L0 13L3.5 6.5Z"/></marker></defs>'
+  const edges = [...prior.map(item => ['M285,' + item.y + ' C330,' + item.y + ' 310,50 365,50', false]),
+    ...next.map(item => ['M635,50 C690,50 670,' + item.y + ' 715,' + item.y, item.edge.type !== '前置'])];
+  const branch = (entries, side) => entries.length ? entries.map(item => '<div class="fg-stage-node fg-stage-' + side
+    + '" style="--fg-node-y:' + item.y + '%">' + nodeButton(item.node, 'fg-orb fg-neighbor', item.edge.explanation, false, visibleOrbLabel(item.node)) + '</div>').join('')
+    : '<span class="fg-stage-node fg-stage-' + side + '">' + (side === 'left' ? '学习起点' : '暂无后续') + '</span>';
+  const {node, prerequisites, successors, related} = selection;
+  const upcoming = [...successors, ...related.filter(item => item.direction === 'outgoing')];
+  const background = related.filter(item => item.direction === 'incoming');
+  return '<header><h2>' + icon('graph') + '概念关系</h2><a data-fg-prerequisites href="' + esc(prerequisiteFocusHref(node.id))
+    + '">查看全部先修 ' + icon('arrow') + '</a></header>'
+    + '<div class="fg-stage"><div class="fg-stage-labels"><span>直接先修</span><span>当前概念</span><span>后续与应用</span></div>'
+    + '<div class="fg-plot"><svg class="fg-stage-edges" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">'
+    + '<defs><marker id="fg-edge-arrow" viewBox="0 0 10 10" markerWidth="28" markerHeight="6" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">'
+    + '<path fill="#92efdf" d="M0 0L10 5L0 10L2 5Z"/></marker></defs>'
     + edges.map(([path, application]) => '<path class="fg-edge-path' + (application ? ' fg-edge-application' : '') + '" d="' + path + '"/>').join('') + '</svg>'
     + branch(prior, 'left') + '<div class="fg-stage-node fg-stage-center"><span class="fg-orb fg-current" aria-current="true">'
-    + esc(visibleOrbLabel(selection.node)) + '</span></div>' + branch(next, 'right');
+    + esc(visibleOrbLabel(node)) + '</span></div>' + branch(next, 'right') + '</div></div>'
+    + '<div class="fg-legend"><span>先修关系</span><span>应用或关联</span></div>'
+    + '<details class="fg-relations"><summary>全部关系（' + (prerequisites.length + successors.length + related.length) + '）</summary>'
+    + '<section><h3>直接先修</h3>' + connectList(prerequisites, '可以从这里开始') + '</section>'
+    + '<section><h3>后续与应用</h3>' + connectList(upcoming, '暂无后续知识点') + '</section>'
+    + (background.length ? '<section><h3>关联背景</h3>' + connectList(background) + '</section>' : '') + '</details>';
 }
 
 function connectList(items, empty = '没有直接关系') {
   return items.length
     ? '<ul>' + items.map(({node, edge, direction}) => '<li>' + nodeButton(node, 'fg-inline-button', edge.explanation, false,
-      direction === 'outgoing' && edge.type !== '前置' ? edge.type + ' · ' + visibleOrbLabel(node) : node.label) + '</li>').join('') + '</ul>'
+      direction === 'outgoing' && edge.type !== '前置' ? edge.type + ' · ' + node.label : node.label) + '<p>' + esc(edge.explanation) + '</p></li>').join('') + '</ul>'
     : '<p class="fg-empty-relation">' + empty + '</p>';
 }
 
-function focusDetails({node, prerequisites, successors, related}) {
-  const continuing = related.filter(item => item.direction === 'outgoing');
-  const background = related.filter(item => item.direction === 'incoming');
-  return knowledgeActionHeader(node.label, { id: 'fg-current-heading', tag: courseBy(node.courseId)?.title })
-    + '<div class="ka-body">' + knowledgeActionPanel(knowledgeActions(node))
-    + '<section class="fg-summary"><h3>概念定义</h3><p class="fg-definition">'
-    + esc(node.description.split(/(?<=[。！？])\s*/u).slice(0, 2).join('')) + '</p></section>'
-    + '<div class="fg-relations"><section><h3>直接先修</h3>' + connectList(prerequisites, '可以从这里开始') + '</section>'
-    + '<section><h3>后续去向</h3>' + connectList([...successors, ...continuing], '此处没有后续知识点') + '</section></div>'
-    + (background.length ? '<section class="fg-related"><h3>关联背景</h3>' + connectList(background) + '</section>' : '')
-    + link('#/map/node/' + node.id, icon('graph') + '查看完整知识点', 'ka-canvas-link') + '</div>';
+function focusDetails({node}) {
+  const summary = node.description.split(/(?<=[。！？])\s*/u).slice(0, 2).join('');
+  return '<div class="fg-intro"><h2 id="fg-current-heading" tabindex="-1">' + icon('book') + esc(node.label) + '</h2>'
+    + '<p class="fg-definition">' + esc(summary) + '</p></div>'
+    + knowledgeActionPanel(knowledgeActions(node))
+    + link('#/map/node/' + node.id, '查看完整知识点 ' + icon('arrow'), 'fg-more');
 }
 
 function dependencyTrail(id) {
@@ -97,18 +116,17 @@ function indexRow(node) {
 export function computerGraphPage() {
   const selection = computerConceptFocus(view.computerGraphSelection);
   return '<div class="page cs-main cs-graph focus-graph" data-cs-graph><header class="fg-hero">'
-    + '<div class="fg-hero-copy"><h1>知识图谱</h1><p>从一个知识点出发，找到直接先修、可视化实验和编程练习。</p></div>'
-    + '<div class="fg-hero-visual" aria-hidden="true">'
-    + '<img class="fg-hero-art" src="assets/shiji-graph-observatory.webp" alt="" width="832" height="262" fetchpriority="high">'
-    + exerciseSticker('retest', 'fg-hero-mascot') + '</div></header>'
-    + '<form class="fg-search" data-fg-search><label for="computer-graph-query">查找知识点</label><div>'
-    + icon('search') + '<input type="search" id="computer-graph-query" data-cs-graph-query value="' + esc(view.computerGraphQuery || '')
-    + '" placeholder="如：数组、链表、二分查找…" maxlength="150"></div><button class="fg-primary" type="submit">搜索 ' + icon('search') + '</button></form>'
-    + '<nav class="fg-view-nav" aria-label="图谱视图">' + views.map(graphTile).join('') + '</nav>'
-    + '<section class="fg-focus-grid" id="fg-workbench" aria-label="知识点关系工作台"><div class="fg-stage" data-fg-stage>'
-    + stageMarkup(selection) + '</div><aside class="fg-focus-details ka-panel" data-fg-details aria-labelledby="fg-current-heading">'
+    + '<picture><source media="(max-width:680px)" srcset="assets/shiji-graph-observatory-mobile.webp">'
+    + '<img src="assets/shiji-graph-observatory.webp" alt="" width="1440" height="358" fetchpriority="high"></picture>'
+    + '<h1>知识图谱</h1><form class="fg-search" data-fg-search>'
+    + icon('search') + '<input type="search" id="computer-graph-query" aria-label="查找知识点" data-cs-graph-query value="' + esc(view.computerGraphQuery || '')
+    + '" placeholder="搜索知识点、课程或题目" maxlength="150"><button type="submit">搜索</button></form></header>'
+    + '<section class="fg-focus-grid" id="fg-workbench" aria-label="知识点关系工作台"><div class="fg-board" data-fg-stage>'
+    + stageMarkup(selection) + '</div><aside class="fg-focus-details" data-fg-details aria-labelledby="fg-current-heading">'
     + focusDetails(selection) + '</aside></section>'
     + '<section class="fg-index" aria-labelledby="fg-index-heading"><header><h2 id="fg-index-heading" tabindex="-1">浏览全部知识点</h2>'
+    + '<div class="fg-facets fg-activities" role="group" aria-label="按实作筛选">' + activities.map(([id, title]) =>
+      '<button type="button" data-fg-activity="' + id + '" aria-pressed="' + (id === (view.computerGraphActivity || 'all')) + '">' + title + '</button>').join('') + '</div>'
     + '<div class="fg-facets" role="group" aria-label="按领域筛选">' + facets.map(([id, title]) => '<button type="button" data-fg-subject="' + id
       + '" aria-pressed="' + (id === (view.computerGraphFacet || 'all')) + '">' + esc(title) + '</button>').join('') + '</div></header>'
     + '<p role="status" data-cs-graph-count></p><ul class="fg-index-results" data-cs-graph-results></ul>'
@@ -130,11 +148,25 @@ export function mountComputerGraph(root) {
   const next = root.querySelector('[data-cs-next]');
   const filterButtons = [...root.querySelectorAll('[data-fg-subject]')];
   let subject = facets.some(([id]) => id === view.computerGraphFacet) ? view.computerGraphFacet : 'all';
+  const activityButtons = [...root.querySelectorAll('[data-fg-activity]')];
+  const activityFor = activityIndex();
+  let activity = activities.some(([id]) => id === view.computerGraphActivity) ? view.computerGraphActivity : 'all';
   let page = view.computerGraphPage || 0;
+  const sync = node => {
+    view.graphNode = view.computerGraphSelection = node.id;
+    syncGraphRail(root, node.id);
+  };
+  sync(computerConceptFocus(view.computerGraphSelection).node);
 
   function renderIndex() {
     const query = input.value.trim();
-    const matches = matchKnowledgeNodes(computerGraphNodes, computerGraphCourses, { query, subject, subjects: computerGraphSubjects });
+    const matches = matchKnowledgeNodes(computerGraphNodes, computerGraphCourses, {
+      query, subject, subjects: computerGraphSubjects, extraTerms: node => activityFor(node).terms,
+    }).filter(node => activity === 'all' || activityFor(node)[activity]);
+    if (query) {
+      const rank = node => node.label === query ? 0 : node.label.includes(query) ? 1 : 2;
+      matches.sort((a,b) => rank(a) - rank(b));
+    }
     page = Math.max(0, Math.min(Math.ceil(matches.length / indexPageSize) - 1, page));
     view.computerGraphPage = page;
     const start = page * indexPageSize;
@@ -142,23 +174,22 @@ export function mountComputerGraph(root) {
     counter.textContent = matches.length
       ? (query ? '找到 ' : '') + matches.length + ' 个知识点，显示第 ' + (start + 1) + '–' + end + ' 个'
       : '找到 0 个知识点';
-    if (!query && subject === 'all') counter.textContent += ' · ' + computerGraphEdges.length + ' 条知识关系';
+    if (!query && subject === 'all' && activity === 'all') counter.textContent += ' · ' + computerGraphEdges.length + ' 条知识关系';
     results.innerHTML = matches.length ? matches.slice(start, end).map(indexRow).join('') : '<li>没有匹配概念，试试课程名或更短的关键词。</li>';
     paging.hidden = matches.length <= indexPageSize;
     previous.disabled = page === 0;
     next.disabled = end >= matches.length;
+    for (const item of activityButtons) item.setAttribute('aria-pressed', String(item.dataset.fgActivity === activity));
     for (const item of filterButtons) item.setAttribute('aria-pressed', String(item.dataset.fgSubject === subject));
   }
 
   function selectNode(id, jump) {
     const selected = computerConceptFocus(id);
-    view.computerGraphSelection = selected.node.id;
+    sync(selected.node);
     stage.innerHTML = stageMarkup(selected);
     details.innerHTML = focusDetails(selected);
     const heading = details.querySelector('#fg-current-heading');
-    if (globalThis.matchMedia('(max-width: 680px)').matches) {
-      details.scrollIntoView({ block: 'start', behavior: 'instant' });
-    } else if (jump) root.querySelector('#fg-workbench').scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (jump) root.querySelector('#fg-workbench').scrollIntoView({ block: 'start', behavior: 'instant' });
     heading.focus({ preventScroll: true });
   }
 
@@ -181,6 +212,12 @@ export function mountComputerGraph(root) {
   root.addEventListener('click', event => {
     const pick = event.target.closest('[data-fg-focus]');
     if (pick) selectNode(pick.dataset.fgFocus, Boolean(pick.closest('[data-cs-graph-results]')));
+    const action = event.target.closest('[data-fg-activity]');
+    if (action) {
+      view.computerGraphActivity = activity = action.dataset.fgActivity;
+      page = 0;
+      renderIndex();
+    }
     const filter = event.target.closest('[data-fg-subject]');
     if (filter) {
       view.computerGraphFacet = subject = filter.dataset.fgSubject;

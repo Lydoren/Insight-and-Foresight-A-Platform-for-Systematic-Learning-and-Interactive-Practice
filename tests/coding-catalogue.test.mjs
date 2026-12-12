@@ -43,8 +43,8 @@ test('目录从真实任务读取名称、章、语言、原始编辑地址与�
 });
 
 test('图形、数据、硬件和软件任务按真实主题归类，学习阶段独立',()=>{
-  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[61,6,11,8,17,12,7]);
-  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[61,7,24,18,12]);
+  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[62,6,12,8,17,12,7]);
+  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[62,7,25,18,12]);
   assert.deepEqual(ids(findCodingCatalogueEntries({topic:'graphics'})),
     ['affine-transform-replay','camera-grid-projection','near-plane-clip','depth-buffer-replay','diffuse-lighting','perspective-uv-sample','raster-coverage-audit','filter-reference-audit']);
   assert.equal(entryById('filter-reference-audit').module.id,'graphics');
@@ -124,6 +124,7 @@ test('按入门到科研的阶段呈现，每个阶段内先找先修课和前�
 test('中文英文混合、全角分隔符和连字符可从课程、图形、代码与项目词中正确找题',()=>{
   for (const [query,expected] of [
     ['深度缓冲Python','depth-buffer-replay'],
+    ['数组寻址 Python','array-byte-address'],
     ['三维遮挡、depth-buffer','depth-buffer-replay'],
     ['裁剪跨越近面的三角形 Java','near-plane-clip'],
     ['LAMbert、法线','diffuse-lighting'],
@@ -157,11 +158,11 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
   assert.deepEqual(findCodingCatalogueEntries({topic:'foundation',query:'深度缓冲'}),[]);
   for (const query of ['Java','C','C++','本机编译']) {
     assert.deepEqual(ids(findCodingCatalogueEntries({query})),[
-      'study-minutes','filtered-study-minutes','device-occupancy-intervals','logic-gate-trace','first-sensor-reading','service-queue','stable-dispatch-queue',
+      'study-minutes','filtered-study-minutes','device-occupancy-intervals','logic-gate-trace','first-sensor-reading','array-byte-address','service-queue','stable-dispatch-queue',
       'parcel-hash-index','graph-route-bfs','graph-route-traversal','project-dependency-order','campus-route-costs','stable-work-order','knapsack-capacity-limit',
       'study-service-query','affine-transform-replay','camera-grid-projection','near-plane-clip','depth-buffer-replay','diffuse-lighting',
       'audit-cpu-pipeline','direct-cache-trace','scheduler-log-metrics','page-fault-counter',
-      'study-service-retry','study-service-release','bounded-buffer-wakeup','report-save-recovery',
+      'study-service-retry','study-service-release','report-save-recovery','bounded-buffer-wakeup',
       'raster-coverage-audit','pivot-linear-system','sensor-pca-reconstruction','group-split-audit',
     ],query);
   }

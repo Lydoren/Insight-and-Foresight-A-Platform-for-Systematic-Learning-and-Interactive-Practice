@@ -570,7 +570,7 @@ export function mountCodingWorkspace(root) {
     setRunning(true,mode);
     try{
       if (!custom && codingReplayIds.includes(exercise.id)) {
-        void prepareCodingTrace()?.then(() => {
+        void prepareCodingTrace(exercise.id)?.then(() => {
           const current = completed[activeCase]?.item;
           if (live.signal.aborted || resultView==='custom' || !current || current.custom || result.querySelector('[data-code-replay]')) return;
           result.insertAdjacentHTML('beforeend',replayNav(codingCaseReplay(exercise.id,current.input)));

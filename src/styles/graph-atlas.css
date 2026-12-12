@@ -110,7 +110,6 @@
 }
 @media (max-width:760px) {
   .page.network-atlas { padding:12px 9px 32px; }
-  body:has(.network-atlas) #site-section-rail nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .atlas-hero { min-height:150px; }
   .atlas-hero > div { padding:12px; max-width:60%; }
   #main .atlas-hero h1 { font-size:clamp(26px,7.2vw,33px); margin-bottom:7px; }

@@ -6,6 +6,8 @@ import { knowledgeActionPanel } from '../components/knowledge-actions.js';
 import { knowledgeActions } from '../tools/knowledge-actions.js';
 import { matchKnowledgeNodes } from '../tools/knowledge-search.js';
 import { buildPrerequisiteNetwork, defaultPrerequisiteNode, prerequisiteFocusHref } from '../tools/prerequisite-network.js';
+import { syncGraphRail } from '../components/graph-rail.js';
+import { atlasShareHref } from '../tools/graph-atlas.js';
 
 const visibleLimit = 3;
 const resultLimit = 10;
@@ -93,7 +95,7 @@ function studyOrder({ studyGroups, prerequisiteCount, selected, cycle }) {
 
 export function prerequisiteNetworkPage(id) {
   const network = buildPrerequisiteNetwork(computerGraphNodes, computerGraphEdges, resolveFocus(id));
-  return '<div class="page prerequisite-page" data-prerequisite-network><header class="nf-hero">'
+  return '<div class="page prerequisite-page" data-prerequisite-network="' + esc(network.selected.id) + '"><header class="nf-hero">'
     + '<div><h1>先修关系网</h1><p>选一个知识点，沿箭头找到该先学的内容。</p></div>'
     + '<picture><source media="(max-width: 760px)" srcset="assets/shiji-prerequisite-hero-mobile.webp">'
     + '<img src="assets/shiji-prerequisite-hero.webp" width="797" height="219" alt="" fetchpriority="high"></picture></header>'
@@ -101,7 +103,7 @@ export function prerequisiteNetworkPage(id) {
     + '<label class="sr-only" for="nf-query">搜索知识点或课程</label>' + icon('search')
     + '<input type="search" maxlength="120" id="nf-query" placeholder="搜索知识点或课程" required>'
     + '<button type="submit" class="button primary">搜索</button></form><nav aria-label="切换图谱视图">'
-    + link('#/map/network', icon('graph') + '完整关系图', 'button secondary')
+    + link(atlasShareHref(network.selected.id), icon('graph') + '完整关系图', 'button secondary')
     + link('#/map', icon('layers') + '其他图谱', 'button secondary') + '</nav></div>'
     + '<section class="nf-results nf-paper" data-nf-results aria-label="搜索结果" hidden></section>'
     + (id && !computerKnowledgeIds.has(id) ? '<p class="nf-message" role="status">该链接中的知识点不在计算机课程图谱内。可以从当前示例或搜索开始。</p>' : '')
@@ -112,6 +114,7 @@ export function prerequisiteNetworkPage(id) {
 export function mountPrerequisiteNetwork(main) {
   const root = main.querySelector('[data-prerequisite-network]');
   if (!root) return () => {};
+  syncGraphRail(root, root.dataset.prerequisiteNetwork);
   const controller = new AbortController();
   const form = root.querySelector('[data-nf-search]');
   const input = form.querySelector('input');

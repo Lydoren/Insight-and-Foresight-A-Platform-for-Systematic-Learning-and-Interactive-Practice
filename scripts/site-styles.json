@@ -87,6 +87,7 @@
   "src/styles/perspective-uv.css",
   "src/styles/gradient-backtrack.css",
   "src/styles/journal-commit.css",
+  "src/styles/array-address.css",
   "src/styles/packet-route.css",
   "src/styles/batch-savepoint.css",
   "src/styles/bounded-buffer.css",

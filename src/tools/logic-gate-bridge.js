@@ -1,4 +1,4 @@
-import { gates } from '../labs/advanced-models.js';
+import { gates } from '../labs/logic-gate-model.js';
 
 export const logicGateExerciseId = 'logic-gate-trace';
 const gateTypes = ['AND', 'OR', 'XOR'];

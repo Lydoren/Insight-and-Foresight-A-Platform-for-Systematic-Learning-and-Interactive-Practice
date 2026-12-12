@@ -7,6 +7,24 @@
   <meta name="description" content="拾迹计算实验室。用可视化实验追踪算法、空间投影和计算机系统，从基础操作学到编程与独立开发。">
   <title>拾迹计算实验室 · 可视化计算与编程实践</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="modulepreload" href="assets/site-runtime/boot.js">
+  <script>
+    // Start only the current page's hero while the browser loads the shared shell.
+    (() => {
+      const route = location.hash.split('/').slice(1).join('/') || 'home';
+      let asset;
+      if (route === 'home') asset = 'shiji-home-dome';
+      if (route === 'map') asset = 'shiji-graph-observatory' + (matchMedia('(max-width:680px)').matches ? '-mobile' : '');
+      if (route === 'computer-visual') asset = 'visual-portal-hero' + (matchMedia('(max-width:650px)').matches ? '-mobile' : '');
+      if (!asset) return;
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'image';
+      link.href = 'assets/' + asset + '.webp';
+      link.fetchPriority = 'high';
+      document.head.append(link);
+    })();
+  </script>
   <link rel="stylesheet" href="src/styles/fonts.css">
   <link rel="stylesheet" data-home-style href="src/styles.css">
   <link rel="stylesheet" data-home-style href="src/styles/tools.css">

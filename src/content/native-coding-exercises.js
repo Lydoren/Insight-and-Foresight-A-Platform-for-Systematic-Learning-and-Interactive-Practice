@@ -91,6 +91,8 @@ export const nativeCodingStarters = Object.freeze({
   'study-minutes': arrayStarters('minutes', 'bound', '逐项累计用时。bound 为 0。', 0),
   'filtered-study-minutes': arrayStarters('minutes', 'minMinutes', '只累计大于或等于 minMinutes 的学习用时。', 0),
   'first-sensor-reading': arrayStarters('readings', 'target', '找到第一条等于 target 的读数，返回从 0 开始的下标。', -1),
+  'array-byte-address': jsonStarters([['base', 'number'], ['width', 'number'], ['length', 'number'], ['indices']],
+    '按下标顺序追加地址。越界时追加 JSON null 并继续。', arrayResult),
   'stable-work-order': jsonStarters([['orders']], '比较 priority，相同优先级保留到达顺序。', arrayResult),
   'campus-route-costs': jsonStarters([['edges']], '分别求出最少道路条数和最低成本。', objectResult),
   'graph-route-bfs': jsonStarters(traversalFields, '在入队时记下父节点，在出队时记录访问顺序。', objectResult),

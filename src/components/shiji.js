@@ -51,6 +51,9 @@ export function mountShiji(root,route,segment) {
     const image=document.createElement('img');
     image.className='shiji-motion-art shiji-art';
     image.alt='';
+    image.loading='lazy';
+    image.decoding='async';
+    image.fetchPriority='low';
     image.src=asset(cue[0],route);
     const body=document.createElement('div');
     const title=document.createElement('strong');

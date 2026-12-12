@@ -1,4 +1,103 @@
+// 推荐的阅读顺序可以是线性的，概念先修则按本节用到的知识分支。
+const conceptRequirements = {
+  'n-cs-sequences-1': {
+    'k-programming-variables': '用变量保存首地址、下标和元素宽度，区分要读取的元素值与它所在的位置。',
+    'k-algorithms-cost': '比较按下标定位与逐项查找的工作量。连续等宽的数组可用一次乘法和一次加法算出地址。',
+  },
+  'n-cs-sequences-2': {
+    'n-cs-sequences-1': '先用首地址和元素宽度找出下一个槽位。容量用尽后，追踪旧元素搬到新数组时地址怎样改变。',
+  },
+  'n-cs-sequences-3': {
+    'k-programming-variables': '区分变量保存的引用和引用指向的节点，才能判断修改局部变量是否改变了前驱的下一跳。',
+  },
+  'n-cs-sequences-4': {
+    'n-cs-sequences-3': '单链表删除中间节点时要重接前驱。增加反向引用后，还要同步修正后继的前驱。',
+  },
+  'n-cs-sequences-5': {
+    'x-cs-algorithms-application': '沿括号配对过程列出尚未闭合的符号，再用栈顶解释为什么最后压入的符号最先弹出。',
+  },
+  'n-cs-sequences-6': {
+    'n-cs-sequences-2': '分清已有元素数与分配的槽位数。环形队列固定容量，写指针绕回时要另行判断是否已满。',
+  },
+  'n-cs-trees-1': {
+    'k-algorithms-graph': '先区分节点、边与可达性，再把连通且无环的无向图识别为树，避免只凭边数判断。',
+  },
+  'n-cs-trees-4': {
+    'n-cs-trees-1': '在完全二叉树上确定父子位置，再判断新加入的键需要沿哪条祖先路径上浮。',
+    'n-cs-sequences-2': '先把新元素追加到数组末尾，再由它的下标找到父节点，逐层核对堆序。',
+  },
+  'n-cs-trees-6': {
+    'n-cs-trees-2': '一次搜索沿键值排除不必访问的子树。比较查询节约和维护成本时，还要把插入、删除所需的工作计入。',
+    'k-algorithms-cost': '固定查询和更新的次数，用同一操作单位比较扫描、建索引和维护索引的总工作量。',
+  },
+  'n-cs-architecture-1': {
+    'a-digital-instruction': '从译码时要确定的动作和对象出发，把一条指令的位数分给操作码和操作数。',
+  },
+  'n-cs-memory-1': {
+    'k-systems-memory': '先分清进程使用的内存与外部存储，再用字节地址定位进程访问的位置。',
+    'n-cs-architecture-2': '程序计数器给出取指地址。把这个地址按页大小拆成虚页号和页内偏移。',
+  },
+  'n-cs-memory-2': {
+    'n-cs-memory-1': '把虚拟地址拆成页号和偏移。查页表时只替换页号，保留原偏移来计算物理地址。',
+  },
+  'n-cs-memory-3': {
+    'n-cs-memory-2': '地址转换未命中快表时还要查页表，检查页面是否驻留并核对权限，才能决定后续处理。',
+  },
+  'n-cs-memory-6': {
+    'n-cs-memory-2': '查到映射后逐项核对读、写和执行权限。两个进程即使使用同一虚拟地址，也要分别检查各自的页表。',
+  },
+  'n-cs-os-system-calls': {
+    'k-systems-process': '先识别正在执行的进程，再跟踪它发起系统调用时用户态与内核态的切换。',
+  },
+  'n-cs-concurrent-lost-update': {
+    'n-cs-os-process-thread-states': '同一进程的线程共享数据。分别写出两条线程的读取、计算和写回，检查切换时哪个结果会被覆盖。',
+  },
+  'n-cs-file-systems-disk-layout': {
+    'n-cs-os-file-buffering': '从程序按字节读写的文件出发，按块大小把偏移换算为逻辑块号和块内位置。',
+  },
+  'n-cs-network-performance-latency-and-goodput': {
+    'a-network-packets': '先把分组长度换成比特并除以链路速率，再把这段发送时间与传播、等待时间分开。',
+  },
+  'n-cs-address-routing-address-bits': {
+    'a-digital-binary': '读出每个八位组的高位和低位，再按前缀长度分出网络位与主机位。',
+    'a-network-layers': '在分层模型中定位负责跨网转发的网络层，再看路由器用目的地址的哪些位匹配前缀。',
+  },
+  'n-cs-parallel-work-and-span': {
+    'x-math-discrete-application': '用有向边标出任务的先后约束，沿依赖链累加耗时，找出无法再并行的最长路径。',
+  },
+  'n-cs-graphics-coordinate-spaces': {
+    'k-vector-direction': '用位移表示模型原点和相机在世界中的位置，再将同一顶点改写为相对于相机的坐标。',
+  },
+  'n-cs-image-processing-pixel-and-intensity': {
+    'k-matrix-meaning': '沿矩阵的行、列定位像素，区分像素所在位置和这个位置存储的亮度值。',
+    'a-digital-binary': '八位无符号数有 256 种取值，因此灰度编码从 0 到 255，包含两端。',
+  },
+  'n-cs-research-methods-question': {
+    'k-algorithms-cost': '先明确计算成本时统计的操作和输入规模，再提出可以用相同数据比较两种查找方法的主张。',
+    'k-testing-cases': '固定输入和应当得到的结果。两种实现都满足要求后，再比较各自的运行代价。',
+  },
+};
+
+export function chapterConceptPrerequisites(id, previous, priorCourseIds, byId) {
+  if (conceptRequirements[id]) return Object.keys(conceptRequirements[id]);
+  if (previous) return previous.concepts;
+  return [...new Set(priorCourseIds.flatMap(prior => byId.get(prior).chapters.at(-1).concepts))];
+}
+
+export function prerequisiteEdge(from, to, fallback) {
+  return { from, to, type: '前置', explanation: conceptRequirements[to]?.[from] ?? fallback };
+}
+
 export const graphChapterTransitions = [
+  ['k-discrete-graphs', 'n-cs-trees-1', '关联', '先约定无向图的点与边各自表示什么，再检查任意两点之间是否恰有一条简单路径。'],
+  ['n-cs-sequences-2', 'n-cs-sequences-3', '关联', '删除中间元素时，对比数组移动后续元素与链表修改前驱引用各自要做的工作。'],
+  ['n-cs-sequences-2', 'n-cs-sequences-5', '应用', '把数组末端作为栈顶，用追加和删除末项实现压栈与弹栈。'],
+  ['n-cs-sequences-5', 'n-cs-sequences-6', '关联', '依次放入相同的三个值，比较栈和队列第一次取出的是哪一个。'],
+  ['n-cs-memory-3', 'n-cs-memory-6', '关联', '比较合法但暂未驻留的页和已经驻留却只读的页，核对一次写入失败究竟需要哪种处理。'],
+  ['k-testing-boundaries', 'k-binary-search', '应用', '把边界测试用在有序表上，分别查找首项、末项和不存在的值，并核对返回位置。'],
+  ['x-cs-engineering-application', 'n-cs-concurrent-lost-update', '应用', '固定两条线程的交错顺序，先复现两次加一只写回一次，再对照串行预期验证修复。'],
+  ['n-cs-file-systems-disk-layout', 'n-cs-db-internals-pages-and-io', '应用', '给定数据页和文件块的字节数，列出一次读页跨越的文件块，分开统计页与块。'],
+  ['n-cs-parallel-partition-and-overhead', 'n-cs-image-processing-convolution-window', '应用', '按行切分输出图像，再用窗口半径核对每个任务还要读取哪些相邻输入行。'],
   ["k-matrix-product","k-linear-system","前置","理解逐行乘积如何给出方程左边的值，才能把所有方程写成 Ax=b 并代回验证。"],
   ["n-math-numerical-linear-pivoted-elimination","n-math-numerical-linear-temperature-model-verification","应用","将稳态温度的约束写成方程组，先用直接消元给出独立参照，再把迭代近似代回原方程验收。"],
   ["k-discrete-counting","k-discrete-optimization","应用","先算候选组合的规模，再判断逐一比较是否足够快，并从中筛掉违反约束的集合。"],
@@ -52,8 +151,13 @@ export const graphCoverageBridges = [
   ['a-cs-programming-transfer', 'k-data-grouping', '先用循环不变量核对已经处理的条数和总和，再按组维护这两项统计量。'],
   ['a-cs-data-transfer', 'k-database-query', '先检查连接键是否唯一以及匹配会扩展多少行，再编写查询与汇总。'],
   ['a-digital-instruction', 'k-systems-process', '先理解指令的取指、译码与执行，再区分处理器状态和操作系统管理的进程。'],
-  ['k-binary-search', 'k-testing-boundaries', '用二分查找的首项、末项和未命中结果构造边界用例。'],
-  ['n-cs-concurrent-lost-update', 'x-cs-engineering-application', '先定位并发更新的交错顺序，再把丢失更新写成可复现的修复验收。'],
+  ['a-digital-overflow', 'n-cs-architecture-3', '运算结果写回前要按指定位数截断。先算出进位，再核对算术逻辑单元实际保留的低位。'],
+  ['a-cs-systems-transfer', 'n-cs-memory-5', '先写出命中与未命中各自的总代价，再区分未命中总时间和额外罚时。'],
+  ['a-network-idempotency', 'n-cs-concurrent-retry-idempotency', '请求超时后，先判断重复执行是否会改变结果，再用幂等键识别同一次操作。'],
+  ['n-cs-architecture-6', 'n-cs-parallel-speedup-limits', '统一指令执行时间的度量单位和工作量，再用单处理器耗时除以并行耗时计算加速比。'],
+  ['n-cs-concurrent-lost-update', 'n-cs-parallel-partition-and-overhead', '先排除多个任务覆盖同一结果的交错，再决定各自写入的范围和最后合并的时机。'],
+  ['n-cs-memory-4', 'n-cs-parallel-locality-and-benchmark', '用空间局部性解释连续读与跨步读的缓存命中差异，比较时保持线程数与输入规模一致。'],
+  ['k-web-state', 'n-cs-graphics-exhibit-visibility-case', '把网页点击事件的位置换成画面坐标，用深度判断命中的展品，再更新选中状态。'],
   ['p-motion-work', 'p-thermal-state', '先区分功与动能变化，再把机械功纳入系统的能量收支。'],
   ['p-motion-acceleration', 'p-waves-pendulum', '先区分速度与加速度，再用回复加速度解释摆球在平衡点两侧的周期运动。'],
   ['p-waves-propagation', 'x-optics-refraction', '先理解波速随介质改变，再联系折射率与光线的转折方向。'],

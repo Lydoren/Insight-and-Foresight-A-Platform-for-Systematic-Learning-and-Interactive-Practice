@@ -26,14 +26,20 @@ export function knowledgeActionHeader(label, { id, tag = '', status = '' } = {})
     + '</div></header>';
 }
 
-export function knowledgeActionPanel({ course, labs, code, studio = [], practice, chapterLabs, chapterCode }) {
-  const extras = [...chapterLabs.map(action => ['lab',action]), ...chapterCode.map(action => ['code',action])];
+export function knowledgeActionPanel({ course, labs, code, labCode = [], studio = [], practice, chapterLabs, chapterCode }) {
+  const linkedLabs = new Set(labCode.map(item => item.labId));
+  const visibleLabs = [...labs, ...chapterLabs.filter(item => linkedLabs.has(item.id))];
+  const visibleCode = [...code, ...labCode];
+  const extras = [
+    ...chapterLabs.filter(item => !linkedLabs.has(item.id)).map(action => ['lab',action]),
+    ...chapterCode.filter(item => !visibleCode.some(primary => primary.id === item.id)).map(action => ['code',action]),
+  ];
   return '<nav class="ka-actions" aria-label="学习与实作" data-knowledge-actions>'
     + '<h3>学习与实作</h3>'
     + '<div class="ka-cards">'
     + (course ? actionLink('course', course) : '')
-    + labs.map(action => actionLink('lab', action)).join('')
-    + code.map(action => actionLink('code', action)).join('')
+    + visibleLabs.map(action => actionLink('lab', action)).join('')
+    + visibleCode.map(action => actionLink('code', action)).join('')
     + studio.map(action => actionLink(action.kind, action)).join('')
     + (practice ? actionLink('practice', practice) : '')
     + '</div>'

@@ -117,7 +117,7 @@ function renderDetail(selected, nodes, { showCanvas = true, atlas = false } = {}
 function graphModeSwitch() {
  const mode=view.graphMode||'network';
  const items=[['network','关系网'],['tree','知识树'],['route','学习路线'],['neighborhood','概念邻域'],['matrix','联系矩阵'],['panorama','学科全景']];
- return '<div class="kg-view-switch" aria-label="图谱视图">'+link('#/map','图谱索引')+link('#/map/network/focus','先修聚焦')+items.map(([id,label])=>button('graph-view',label,mode===id?'active':'','data-value="'+id+'" aria-pressed="'+(mode===id)+'"')).join('')+'</div>';
+ return '<div class="kg-view-switch" aria-label="图谱视图">'+link('#/map','图谱索引')+link(prerequisiteFocusHref(computerKnowledgeIds.has(view.graphNode) ? view.graphNode : null),'先修聚焦')+items.map(([id,label])=>button('graph-view',label,mode===id?'active':'','data-value="'+id+'" aria-pressed="'+(mode===id)+'"')).join('')+'</div>';
 }
 
 function treeGraph(activeSubject, query, detailFirst) {
@@ -189,7 +189,7 @@ export function graph() {
   if (view.graphMode === 'matrix') return matrixGraph(graphModeSwitch());
   const activeSubject = subjects.some((subject) => subject.id === view.graphSubject) ? view.graphSubject : 'all';
   const query = (view.graphSearch || '').trim().toLocaleLowerCase();
-  if (['route','neighborhood'].includes(view.graphMode)) return alternateGraph(view.graphMode, graphModeSwitch(), renderDetail, detailFirst);
+  if (['route','neighborhood'].includes(view.graphMode)) return alternateGraph(view.graphMode, graphModeSwitch, renderDetail, detailFirst);
   if (view.graphMode === 'tree') return treeGraph(activeSubject, query, detailFirst);
   const allMatches = query ? matchKnowledgeNodes(knowledge, courses, { query, subjects }) : knowledge;
   const activeCourse = courses.find(course => course.id === view.graphCourse &&

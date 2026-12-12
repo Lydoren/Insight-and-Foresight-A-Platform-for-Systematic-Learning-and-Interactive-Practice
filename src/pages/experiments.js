@@ -44,6 +44,7 @@ import { perspectiveUvPage } from '../labs/perspective-uv-ui.js';
 import { gradientBacktrackPage } from '../labs/gradient-backtrack-ui.js';
 import { journalCommitPage } from '../labs/journal-commit-ui.js';
 import { packetRoutePage } from '../labs/packet-route-ui.js';
+import { arrayAddressPage } from '../labs/array-address-ui.js';
 import { batchSavepointPage } from '../labs/batch-savepoint-ui.js';
 import { computerChapterIds, computerLabIds } from '../content/computer-roadmap.js';
 
@@ -100,6 +101,7 @@ export function labs(originId, {fromSavedRecord = false, legacyKmeans = false, l
   if (view.lab==='gradientBacktrack') return gradientBacktrackPage(back+seriesBack,relatedChapters(view.lab));
   if (view.lab==='journalCommit') return journalCommitPage(back+seriesBack,relatedChapters(view.lab));
   if (view.lab==='packetRoute') return packetRoutePage(back+seriesBack,relatedChapters(view.lab));
+  if (view.lab==='arrayAddress') return arrayAddressPage(back+seriesBack,relatedChapters(view.lab));
   if (view.lab==='batchSavepoint') return batchSavepointPage(back+seriesBack,relatedChapters(view.lab));
   if (view.lab==='boundedBuffer') return boundedBufferPage(back,relatedChapters(view.lab),seriesBack);
   if (view.lab==='stack') return stackQueuePage(back,relatedChapters(view.lab));

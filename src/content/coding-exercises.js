@@ -11,6 +11,7 @@ import { gradientBacktrackStep } from './coding-gradient-backtrack.js';
 import { journalValidPrefix } from './coding-journal-valid-prefix.js';
 import { packetRouteTrace } from './coding-packet-route-trace.js';
 import { verifyBatchSavepoint } from './coding-verify-batch-savepoint.js';
+import { arrayByteAddress } from './coding-array-byte-address.js';
 const clusterInput = (seedIds, ...coordinates) => ({
   points: coordinates.map(([id, x, y]) => ({ id, x, y })),
   seedIds,
@@ -292,6 +293,7 @@ export const codingExercises = [
       check('目标大于全部读数', { readings: [1, 1, 2], target: 3 }, -1),
     ],
   },
+  arrayByteAddress,
   {
     id: 'stable-work-order',
     title: '按优先级稳定整理工单',

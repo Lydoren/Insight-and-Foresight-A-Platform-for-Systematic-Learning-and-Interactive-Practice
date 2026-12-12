@@ -401,7 +401,7 @@ test('入门题保留整数签名，支持的结构化练习共用五种语言�
     ['filtered-study-minutes', ['minutes', 'minMinutes']],
     ['first-sensor-reading', ['readings', 'target']],
   ]);
-  const structuredIds = new Set(['stable-work-order', 'campus-route-costs', 'service-queue',
+  const structuredIds = new Set(['array-byte-address', 'stable-work-order', 'campus-route-costs', 'service-queue',
     'graph-route-bfs', 'graph-route-traversal', 'project-dependency-order', 'stable-dispatch-queue', 'parcel-hash-index', 'knapsack-capacity-limit',
     'affine-transform-replay', 'camera-grid-projection', 'near-plane-clip', 'raster-coverage-audit', 'depth-buffer-replay', 'diffuse-lighting',
     'device-occupancy-intervals', 'logic-gate-trace', 'audit-cpu-pipeline', 'direct-cache-trace', 'page-fault-counter', 'scheduler-log-metrics',

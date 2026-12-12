@@ -32,6 +32,20 @@ const visualRailGroups = [
     ['保存点实验', '#/experiments/batchSavepoint', 'save'],
   ]],
 ];
+const graphRailGroups = [
+  ['看概念', [
+    ['概念导航', '#/map', 'target'],
+    ['先修关系网', '#/map/network/focus', 'route'],
+    ['完整关系图', '#/map/network', 'network'],
+    ['概念邻域', '#/map/neighborhood', 'neighborhood'],
+  ]],
+  ['看课程', [
+    ['知识树', '#/map/tree', 'tree'],
+    ['学习路线', '#/map/route', 'route'],
+    ['课程全景', '#/map/panorama', 'panorama'],
+    ['课程矩阵', '#/map/matrix', 'matrix'],
+  ]],
+];
 const sectionLinks = {
   'computer-visual': visualRailGroups.flatMap(([, links]) => links),
   computer: [
@@ -44,8 +58,7 @@ const sectionLinks = {
     ['数据库方向', '#/computer/data', 'data'],
     ['线性代数', '#/computer/linear-algebra', 'course'], ['微积分', '#/computer/calculus', 'course'],
   ],
-  map: [['概念导航', '#/map', 'graph'], ['先修关系网', '#/map/network/focus', 'graph', '#/map/network'],
-    ['课程全景', '#/map/panorama', 'course'], ['课程联系矩阵', '#/map/matrix', 'course']],
+  map: graphRailGroups.flatMap(([, links]) => links),
   'computer-studio/project': [
     ['项目总览', '#/computer-studio/project', 'project'],
     ['答题学习页', '#/computer-studio/project/quiz', 'practice', '#/project/learning-web'],
@@ -94,19 +107,22 @@ export function visualRailCurrentHref(hash) {
   return active ?? null;
 }
 
-function mountVisualRail(rail, title) {
-  const groups = visualRailGroups.map(([name, links], index) => {
+function mountGroupedRail(rail, title, graph) {
+  const groupIcon = (href, art) => graph && href !== '#/map' && href !== '#/map/network/focus'
+    ? '<img src="assets/shiji-graph-' + art + '.webp" alt="" width="28" height="24" loading="lazy">'
+    : icon(art);
+  const groups = (graph ? graphRailGroups : visualRailGroups).map(([name, links], index) => {
     const label = 'lab-rail-group-' + index;
     return '<div class="lab-rail-group" role="group" aria-labelledby="' + label + '">'
       + '<p id="' + label + '">' + esc(name) + '</p><ul>' + links.map(([text, href, art]) =>
-        '<li><a href="' + href + '">' + icon(art) + '<span>' + esc(text) + '</span></a></li>').join('') + '</ul></div>';
+        '<li><a href="' + href + '"' + (graph ? ' data-map-route="' + href + '"' : '') + '>' + groupIcon(href, art) + '<span>' + esc(text) + '</span></a></li>').join('') + '</ul></div>';
   }).join('');
   rail.innerHTML = '<nav class="lab-rail-nav" aria-label="' + esc(title) + '页面索引">'
-    + '<div class="lab-rail-title" aria-hidden="true">' + icon('flask') + '<strong>' + esc(title) + '</strong></div>'
+    + '<div class="lab-rail-title" aria-hidden="true">' + icon(graph ? 'graph' : 'flask') + '<strong>' + esc(title) + '</strong></div>'
     + '<button type="button" class="lab-rail-toggle" aria-expanded="false" aria-controls="lab-rail-links">'
-    + icon('layers') + '<strong>实验索引</strong><span class="lab-rail-current"></span><span class="lab-rail-chevron" aria-hidden="true"></span></button>'
+    + icon('layers') + '<strong>' + (graph ? '图谱索引' : '实验索引') + '</strong><span class="lab-rail-current"></span><span class="lab-rail-chevron" aria-hidden="true"></span></button>'
     + '<div class="lab-rail-groups" id="lab-rail-links">' + groups + '</div>'
-    + '<div class="lab-rail-guide" aria-hidden="true"><img src="assets/shiji-stickers/lab-observe.webp" alt="" width="235" height="250" decoding="async"></div></nav>';
+    + '<div class="lab-rail-guide" aria-hidden="true"><img src="assets/shiji-stickers/lab-observe.webp" alt="" width="235" height="250" loading="lazy" decoding="async"></div></nav>';
   const nav = rail.querySelector('nav');
   const toggle = nav.querySelector('.lab-rail-toggle');
   const isExpanded = () => toggle.getAttribute('aria-expanded') === 'true';
@@ -138,7 +154,7 @@ function updateSectionRail(header, section, hash) {
   if (rail.dataset.section !== section) {
     const title = navItems.find(([id]) => id === section)[1];
     rail.dataset.section = section;
-    if (section === 'computer-visual') mountVisualRail(rail, title);
+    if (section === 'computer-visual' || section === 'map') mountGroupedRail(rail, title, section === 'map');
     else rail.innerHTML = '<nav aria-label="' + esc(title) + '页面索引"><p>' + illustratedIcon(navIcons[section])
       + '<strong>' + esc(title) + '</strong></p>' + links.map(([label, href, art]) =>
         '<a href="' + href + '">' + illustratedIcon(art) + '<span>' + esc(label) + '</span></a>').join('') + '</nav>';
@@ -146,14 +162,14 @@ function updateSectionRail(header, section, hash) {
   const isVisual = section === 'computer-visual';
   const activeHref = isVisual ? visualRailCurrentHref(hash) : currentSectionLink(links, hash)?.[1];
   for (const anchor of rail.querySelectorAll('a')) {
-    if (anchor.getAttribute('href') === activeHref) anchor.setAttribute('aria-current', 'location');
+    if ((anchor.getAttribute('data-map-route') || anchor.getAttribute('href')) === activeHref) anchor.setAttribute('aria-current', 'location');
     else anchor.removeAttribute('aria-current');
   }
-  if (isVisual) {
+  if (isVisual || section === 'map') {
     rail.querySelector('.lab-rail-current').textContent = links.find(([, href]) => href === activeHref)?.[0] ?? '';
-    if (rail.dataset.visualRoute !== hash) {
+    if (rail.dataset.sectionRoute !== hash) {
       rail.querySelector('.lab-rail-toggle').setAttribute('aria-expanded', 'false');
-      rail.dataset.visualRoute = hash;
+      rail.dataset.sectionRoute = hash;
     }
   }
 }

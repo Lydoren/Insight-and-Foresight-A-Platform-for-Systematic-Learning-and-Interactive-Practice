@@ -58,7 +58,11 @@ test('实验轻入口与源码共享首绘和全部目录记录', async () => {
   assert.equal(typeof lightweight.mountComputerVisual, 'function');
   assert.equal(lightweight.computerVisualPage(), computerVisualPage());
   const list = availableComputerExperiments();
-  assert.equal(list.length, 123);
+  assert.equal(list.length, 124);
+  const address = list.find(item => item.id === 'arrayAddress');
+  assert.equal(address.topic, 'algorithm');
+  assert.equal(address.observation, '#/experiments/arrayAddress/from/n-cs-sequences-1');
+  assert.equal(address.code, '#/code/array-byte-address');
   const batch=list.find(item=>item.id==='batchSavepoint');
   assert.equal(batch.topic,'build');
   assert.equal(batch.code,'#/code/verify-batch-savepoint');

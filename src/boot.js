@@ -1,5 +1,6 @@
 import { computerHomeMarkup, homeResumeLink } from './pages/computer-home.js';
 import { updateSiteNavigation, focusPageTitle, navItems } from './components/site-navigation.js';
+import { watchLocalImages } from './components/local-images.js';
 import { mountSiteLight } from './components/site-light.js';
 import { mountShiji } from './components/shiji.js';
 import { hasStoredCodeActivity, selectLatestCodingDraft } from './tools/coding-draft-resume.js';
@@ -37,6 +38,7 @@ const experimentStyles = {
   perspectiveUv: 'perspective-uv',
   gradientBacktrack: 'gradient-backtrack',
   journalCommit: 'journal-commit',
+  arrayAddress: 'array-address',
   packetRoute: 'packet-route',
   batchSavepoint: 'batch-savepoint',
   boundedBuffer: 'bounded-buffer',
@@ -416,6 +418,7 @@ function searchShortcut(event) {
   }
 }
 
+watchLocalImages(document);
 const initialSegments = routeSegments();
 const [initialRoute = 'home'] = initialSegments;
 updateSiteNavigation(header, footer, navItems, initialRoute);

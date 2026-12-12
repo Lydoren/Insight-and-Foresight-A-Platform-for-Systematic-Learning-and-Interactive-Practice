@@ -21,7 +21,7 @@ const systemLabs = new Set(['cacheAddress','gates','instruction','paging','pipel
   'deadlockBench','boundedBuffer','embeddedSampling','prefixForwarding','queueFeedback','lostUpdate','parallelReduction',
   'distributedQuorum','replicaRead','reportSave','journalingRecovery','journalCommit','packetRoute','floatRounding']);
 const buildLabs = new Set(['pointingTargets','queryPlan','externalMerge','stateWorkflow','imageConvolution','affine2D','triangleRaster','depthBuffer','diffuseLighting','hash','eventDeduplication','compilerTrace','transactionReplay','batchSavepoint','sqlWorkbench','gitMerge']);
-const starterOrder = ['textBytes','terminalFiles','studyMinutes','binary','gates','pipelineCycle','cacheAddress','matrix','gaussianElimination','ruleInference','stateWorkflow','switchLearning','dnsCache','instruction','scheduler','virtualMemoryTrace','reportSave','sqlWorkbench','transactionReplay','gitMerge','compilerTrace','sort','dependencyOrder','intervalMerge','searchBenchmark','priorityQueue','hash','hashIndex','kmeans','thresholdEvaluation','circuit','queryPlan','taylor'];
+const starterOrder = ['textBytes','terminalFiles','studyMinutes','binary','gates','pipelineCycle','cacheAddress','matrix','gaussianElimination','ruleInference','stateWorkflow','switchLearning','dnsCache','instruction','scheduler','virtualMemoryTrace','reportSave','sqlWorkbench','transactionReplay','gitMerge','compilerTrace','arrayAddress','sort','dependencyOrder','intervalMerge','searchBenchmark','priorityQueue','hash','hashIndex','kmeans','thresholdEvaluation','circuit','queryPlan','taylor'];
 const labRoute = href => href?.split('/').slice(0,3).join('/');
 
 function linkedCodingExercise(observation) {
@@ -115,6 +115,7 @@ const aliases = {
   perspectiveUv:'perspective correct UV 透视纹理 纹理映射 重心权重 仿射 插值 纹素 采样',
   gradientBacktrack:'Armijo line search gradient descent 梯度下降 回溯线搜索 学习率 步长 充分下降 二元优化 曲率',
   journalCommit:'application journal commit WAL 日志恢复 日志前缀 应用事务 提交 持久化 日志回放 断点恢复 截断 幂等',
+  arrayAddress:'array 数组寻址 基址 下标 字节 偏移量 越界',
   packetRoute:'逐跳路由 路由追踪 TTL 报文路径 CIDR longest prefix 接口 网络',
   batchSavepoint:'保存点 回执 批次事务 条件扣减 SQLITE SAVEPOINT ROLLBACK TO 放弃整批 重复编号',
   diffuseLighting:'Lambert diffuse lighting Lambertian 漫反射 朗伯 光源 法线 点积 余弦 线性光量 sRGB 三维光照',

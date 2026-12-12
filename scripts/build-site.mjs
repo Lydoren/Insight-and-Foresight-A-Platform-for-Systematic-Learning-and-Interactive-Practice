@@ -10,7 +10,7 @@ import { lessonRuntimeData } from './lesson-runtime-data.mjs';
 import { curriculumRuntimeSources } from './curriculum-runtime-data.mjs';
 import { catalogueRuntimeData } from './catalogue-runtime-data.mjs';
 import { codingCatalogueRuntimeSources } from './coding-catalogue-runtime-data.mjs';
-import { codingWorkspaceRuntimeSources } from './coding-workspace-runtime-data.mjs';
+import { codingTraceFiles, codingWorkspaceRuntimeSources } from './coding-workspace-runtime-data.mjs';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const outdir = join(projectRoot, 'assets', 'site-runtime');
@@ -72,12 +72,24 @@ const staticVisualContent = {
     plugin.onResolve({ filter: /computer-visual-content\.js$/ }, () => ({
       path: 'visual-content', namespace: 'static-visual-content',
     }));
-    plugin.onLoad({ filter: /.*/, namespace: 'static-visual-content' }, () => ({
-      contents: 'const entries = ' + JSON.stringify(computerVisualEntries()) + ';\n'
-        + 'export const computerVisualEntries = () => entries;\n'
-        + 'export const computerVisualLabLabels = ' + JSON.stringify(computerVisualLabLabels) + ';',
-      loader: 'js',
-    }));
+    plugin.onLoad({ filter: /.*/, namespace: 'static-visual-content' }, () => {
+      // Store each concept once instead of repeating it in three catalogue URLs.
+      const entries = computerVisualEntries().map(item => {
+        const {id, concept, graph, practice, observation, ...fields} = item;
+        if (!concept || graph !== '#/map/node/' + concept || practice !== '#/practice/concept/' + concept) return item;
+        const route = '#/experiments/' + id + '/from/' + concept;
+        return {id, concept, ...fields, observation: observation === route ? undefined : observation};
+      });
+      return {
+        contents: 'const entries = ' + JSON.stringify(entries) + ';\n'
+          + 'for (const item of entries) if (item.concept && !("graph" in item)) {'
+          + 'item.graph = "#/map/node/" + item.concept; item.practice = "#/practice/concept/" + item.concept;'
+          + 'item.observation ??= "#/experiments/" + item.id + "/from/" + item.concept; }\n'
+          + 'export const computerVisualEntries = () => entries;\n'
+          + 'export const computerVisualLabLabels = ' + JSON.stringify(computerVisualLabLabels) + ';',
+        loader: 'js',
+      };
+    });
   },
 };
 
@@ -88,7 +100,7 @@ const staticExperimentContent = {
       path: 'experiment-content', namespace: 'static-experiment-content',
     }));
     plugin.onLoad({ filter: /.*/, namespace: 'static-experiment-content' }, () => {
-      const types = ['terminalFiles', 'nearClipping', 'perspectiveUv', 'gradientBacktrack', 'journalCommit', 'packetRoute', 'batchSavepoint', 'depthBuffer', 'boundedBuffer'];
+      const types = ['terminalFiles', 'nearClipping', 'perspectiveUv', 'gradientBacktrack', 'journalCommit', 'arrayAddress', 'packetRoute', 'batchSavepoint', 'depthBuffer', 'boundedBuffer'];
       const content = Object.fromEntries(types.map(type => [type, getStandaloneExperimentContent(type)]));
       return {
         contents: 'const content = '+JSON.stringify(content)+';\n'
@@ -144,7 +156,7 @@ const options = {
   minify: true, plugins: [sourceFiles], target: 'es2022', write: false,
 };
 const [script, style, boot, visual, visualSeries, analysis, workbenches, experiments, graph, lesson, lessonSimulation, lessonCoreSimulation,
-  curriculum, catalogue, codingWorkspace, codingCatalogue, codingTrace] = await Promise.all([
+  curriculum, catalogue, codingWorkspace, codingCatalogue, codingStarterTrace, codingTrace] = await Promise.all([
   build({
     ...options, entryPoints: ['src/app.js'], format: 'esm', platform: 'browser',
     outfile: join(outdir, 'app.js'),
@@ -216,10 +228,14 @@ const [script, style, boot, visual, visualSeries, analysis, workbenches, experim
     plugins: [staticCodingCatalogueContent, sourceFiles], outfile: join(outdir, 'coding-catalogue.js'),
   }),
   build({
+    ...options, entryPoints: ['src/tools/coding-starter-trace.js'], format: 'esm', platform: 'browser',
+    outfile: join(outdir, codingTraceFiles.starter),
+  }),
+  build({
     ...options, format: 'esm', platform: 'browser',
     stdin: { contents: 'export { codingCaseReplay, codingGraphFollowup, hasLinkedCodingCase, labCaseFor }'
-      +' from "./src/tools/coding-workspace-trace.js";', loader:'js', resolveDir:projectRoot },
-    outfile: join(outdir, 'coding-trace.js'),
+      +' from "./src/tools/coding-extended-trace.js";', loader:'js', resolveDir:projectRoot },
+    outfile: join(outdir, codingTraceFiles.extended),
   }),
 ]);
 
@@ -240,6 +256,7 @@ const files = [
   ...catalogue.outputFiles,
   ...codingWorkspace.outputFiles,
   ...codingCatalogue.outputFiles,
+  ...codingStarterTrace.outputFiles,
   ...codingTrace.outputFiles,
   ...Object.entries(lessons).map(([id, data]) => ({
     path: join(lessonDir, id+'.json'), contents: Buffer.from(JSON.stringify(data)+'\n'),

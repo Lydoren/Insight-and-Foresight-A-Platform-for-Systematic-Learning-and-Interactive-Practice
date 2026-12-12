@@ -1,5 +1,6 @@
 const integerExerciseIds = ['study-minutes', 'filtered-study-minutes', 'first-sensor-reading'];
 export const nativeJsonExerciseIds = Object.freeze([
+  'array-byte-address',
   'stable-work-order',
   'campus-route-costs',
   'graph-route-bfs',
@@ -211,6 +212,9 @@ function groupSplitInput({ records, train, test, fallback }) {
 }
 
 const jsonInputs = {
+  'array-byte-address': ({ base, width, length, indices }) => integerIn(base, 0, 1000000)
+    && integerIn(width, 1, 64) && integerIn(length, 0, 1000000)
+    && entries(indices, index => integerIn(index, -1000000, 1000000), 0, 128),
   'stable-work-order': ({ orders }) => entries(orders, item =>
     plainObject(item) && jsonText(item.id) && Number.isSafeInteger(item.priority))
     && new Set(orders.map(item => item.id)).size === orders.length,

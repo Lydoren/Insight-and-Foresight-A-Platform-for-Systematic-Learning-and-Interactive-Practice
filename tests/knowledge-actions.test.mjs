@@ -49,7 +49,44 @@ test('计算机范围过滤旧实验，直达旧知识点仍有原实验与实�
   assert.equal(computerKnowledgeIds.has('p-motion-velocity'),false);
   assert.deepEqual(hrefs(motion.labs),['#/experiments/motion/from/p-motion-velocity']);
   assert.equal(motion.practice.href,'#/practice/concept/p-motion-velocity');
-  assert.deepEqual(knowledgeActions({id:'missing'}),{course:null,labs:[],code:[],studio:[],practice:null,chapterLabs:[],chapterCode:[]});
+  assert.deepEqual(knowledgeActions({id:'missing'}),{course:null,labs:[],code:[],labCode:[],studio:[],practice:null,chapterLabs:[],chapterCode:[]});
+});
+
+test('知识点可沿当前实验进入匹配的编程实作，保留题目原本的主知识点', () => {
+  const examples = [
+    ['k-programming-variables', 'studyMinutes', 'study-minutes'],
+    ['x-math-discrete-application', 'dependencyOrder', 'project-dependency-order'],
+    ['x-cs-systems-application', 'scheduler', 'scheduler-log-metrics'],
+    ['a-network-dns', 'dnsCache', 'dns-cache-replay'],
+    ['n-cs-memory-3', 'virtualMemoryTrace', 'page-fault-counter'],
+    ['n-cs-graphics-triangle-rasterization', 'triangleRaster', 'raster-coverage-audit'],
+    ['n-cs-graphics-exhibit-visibility-case', 'depthBuffer', 'depth-buffer-replay'],
+    ['n-cs-db-internals-read-snapshots', 'transactionReplay', 'snapshot-visible-value'],
+    ['n-physics-transmission-lines-pulse-timing', 'cableEcho', 'cable-echo-check'],
+    ['n-cs-research-methods-claims', 'searchBenchmark', 'paired-timing'],
+    ['n-data-training-reproduction-locked-holdout', 'groupedValidation', 'group-split-audit'],
+  ];
+  for (const [concept, labId, id] of examples) {
+    const task = codingExercises.find(item => item.id === id);
+    const { labs, chapterLabs, code, labCode } = actions(concept);
+    assert.deepEqual(code, [], concept);
+    assert.deepEqual(labCode, [{id,label:task.title,href:'#/code/'+id,labId}], concept);
+    const lab = [...labs, ...chapterLabs].find(item => item.id === labId);
+    assert.equal(lab.href, '#/experiments/'+labId+'/from/'+concept);
+    const owner = task.links.graph.split('/').at(-1);
+    assert.notEqual(owner, concept);
+    assert.ok(actions(owner).code.some(item => item.id === id));
+  }
+});
+
+test('共享实验不自动附上跨阶段、偏题或原本已有的代码', () => {
+  for (const id of [
+    'k-database-keys', 'k-linear-system', 'k-testing-boundaries', 'n-cs-compilers-1',
+    'n-cs-memory-6', 'n-cs-db-internals-index-selectivity', 'n-data-dimension-covariance',
+    'k-programming-control', 'k-binary-search', 'n-cs-graphs-2', 'p-motion-velocity',
+  ]) {
+    assert.deepEqual(actions(id).labCode, [], id);
+  }
 });
 
 test('图谱用课章现有材料直达打字训练与可运行项目', () => {
@@ -120,6 +157,17 @@ test('全部知识点的精准题目、课程资源和实验锚点都可核对',
     assert.deepEqual(resolved.chapterCode,authored.code.filter(item => !exact.includes(item.id)),id);
 
     const allLabs = [...resolved.labs,...resolved.chapterLabs];
+    const allCode = [...resolved.code,...resolved.chapterCode,...resolved.labCode];
+    assert.equal(new Set(allCode.map(item => item.id)).size, allCode.length, id);
+    for (const item of resolved.labCode) {
+      assert.ok(computerKnowledgeIds.has(id), id);
+      const task = codingExercises.find(exercise => exercise.id === item.id);
+      assert.equal(item.label, task.title, id);
+      assert.equal(item.href, '#/code/' + task.id, id);
+      assert.equal(task.links.lab.split('/from/')[0], '#/experiments/' + item.labId, id);
+      assert.ok(allLabs.some(lab => lab.id === item.labId), id);
+      assert.ok(task.cases.length && Object.keys(task.starters).length, id);
+    }
     assert.equal(new Set(allLabs.map(({id}) => id)).size,allLabs.length,id);
     assert.ok(authored.labs.every(item => allLabs.some(candidate => candidate.href === item.href)),id);
     for (const lab of allLabs.filter(item => item.href.startsWith('#/experiments/'))) {

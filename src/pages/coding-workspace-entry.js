@@ -18,7 +18,7 @@ export function codingWorkspaceRoutePage(id, parameters, hash) {
 export async function prepareCodingWorkspaceEntry([, id, ...parameters]) {
   const hash = location.hash;
   if (parameters[0]==='trace' && codingExercises.some(exercise => exercise.id===id)) {
-    await prepareCodingTrace();
+    await prepareCodingTrace(id);
   }
   const previous = recalledPage(hash, view);
   return {

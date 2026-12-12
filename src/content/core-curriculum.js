@@ -1,4 +1,5 @@
 import { mathCore } from './core-math.js';
+import { chapterConceptPrerequisites, prerequisiteEdge } from './graph-coverage-bridges.js';
 import { csCore } from './core-cs.js';
 import { physicsCore } from './core-physics.js';
 import { pipelineCore } from './core-data-pipeline.js';
@@ -136,12 +137,10 @@ export function appendCoreCurriculum(state, dependencies) {
     example: chapter.example,
     ...(chapter.simulation ? { experiment: chapter.simulation } : {}),
     prerequisites: coreCourseById.get(course.id).chapters[index].prerequisites
-      ?? (index ? course.chapters[index - 1].concepts
-        : [...new Set(course.prerequisiteCourseIds.flatMap(id => byId.get(id).chapters.at(-1).concepts))]),
+      ?? chapterConceptPrerequisites(chapter.concepts[0], course.chapters[index - 1], course.prerequisiteCourseIds, byId),
   })));
-  const edges = nodes.flatMap(node => node.prerequisites.map(from => ({
-    from, to: node.id, type: '前置', explanation: '先掌握前置章节的定义与适用条件，再进入「' + node.label + '」。',
-  })));
+  const edges = nodes.flatMap(node => node.prerequisites.map(from =>
+    prerequisiteEdge(from, node.id, '先掌握前置章节的定义与适用条件，再进入「' + node.label + '」。')));
   return connectCurriculumBridges({ courses, knowledge: [...state.knowledge, ...nodes], edges: [...state.edges, ...edges] });
 }
 

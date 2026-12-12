@@ -2,12 +2,14 @@ import { courses, current, isSubjectId, nodeBy, view } from '../core/context.js'
 import { capturePage } from '../core/navigation.js';
 import { treePath } from '../tools/knowledge-tree.js';
 import { atlasRelation, atlasShareHref, atlasShareId } from '../tools/graph-atlas.js';
+import { syncGraphRail } from './graph-rail.js';
+import { computerKnowledgeIds } from '../content/computer-roadmap.js';
 
 const graphModes = new Set(['network','tree','route','neighborhood','matrix','panorama']);
 const viewKeys = [
   'graphSearch','graphSubject','graphCourse','graphRelation','graphZoom','graphNode','graphMode','graphAll','graphTreeOpen',
   'matrixFrom','matrixTo','panoramaCourse','panoramaZoom','computerGraphQuery','computerGraphPage',
-  'computerGraphModule','computerGraphSelection','computerGraphFacet',
+  'computerGraphModule','computerGraphSelection','computerGraphFacet','computerGraphActivity',
 ];
 const historyKey = Symbol.for('shiji-graph-entry-history');
 const graphHistory = globalThis[historyKey] ??= new Map();
@@ -81,7 +83,10 @@ export function locateAtlasSelection(root, { focus = true } = {}) {
   if (focus) node.focus({preventScroll:true});
 }
 
-export function mountKnowledgeController(root, { render, replaceHash, prepareMode, autoLocate = true }) {
+export function mountKnowledgeController(root, { render: draw, replaceHash, prepareMode, autoLocate = true }) {
+  const sync = () => syncGraphRail(root, computerKnowledgeIds.has(view.graphNode) ? view.graphNode : null);
+  const render = () => { draw(); sync(); };
+  sync();
   const controller = new AbortController();
   const options = { signal: controller.signal };
   let modeRequest = 0;

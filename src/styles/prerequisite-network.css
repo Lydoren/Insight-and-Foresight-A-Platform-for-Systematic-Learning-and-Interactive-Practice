@@ -151,7 +151,6 @@
 }
 @media (max-width:760px) {
   .page.prerequisite-page { padding:10px 10px 34px; }
-  body:has(.prerequisite-page) #site-section-rail nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .nf-hero { min-height:150px; }
   .nf-hero > div { padding:14px 12px; max-width:62%; }
   #main .nf-hero h1 { font-size:clamp(24px,7.15vw,33px); }

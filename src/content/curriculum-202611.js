@@ -1,4 +1,5 @@
 import { questionContexts } from './curriculum-nov-contexts.js';
+import { chapterConceptPrerequisites, prerequisiteEdge } from './graph-coverage-bridges.js';
 import { chapterEnrichment } from './curriculum-nov-depth.js';
 import { transferPairs } from './curriculum-nov-transfers.js';
 const definitions = [
@@ -362,7 +363,7 @@ const definitions = [
       ],
       [
         "缺页处理",
-        "快表（TLB）缓存地址转换。快表查无对应项时读取页表。合法且驻留的页面可回填转换后继续访问。合法且未驻留的页面需要装入并重试原访问",
+        "访问合法但未驻留的页面时会发生缺页。系统装入页面、更新页表，再重试原访问。快表（TLB）缓存地址转换。快表查无对应项时读取页表，若页面已驻留，可回填转换后继续访问",
         "缺页≠非法地址",
         "4次访问中首次页A和页B各缺页一次的缺页数",
         "2",
@@ -676,14 +677,16 @@ const definitions = [
   }
 ];
 export const newCurriculumCourses=definitions.map(c=>({id:c.id,subject:c.subject,title:c.title,level:'进阶',summary:c.topics.map(t=>t[0]).join('、'),prerequisiteCourseIds:c.id==='math-optimization'?[c.pre,'math-calculus']:[c.pre],outcome:'能独立完成'+c.title+'的计算、条件检查与解释。',chapters:c.topics.map((t,i)=>{const e=chapterEnrichment[c.id][i];const steps=[e[0]];return {id:c.id+'-'+(i+1),title:t[0],body:[t[1]+'。'+e[0]+'。','适用条件与误区：'+t[5]+'。应用检查：'+e[1]],formula:t[2],example:t[3]+'？'+e[0]+'。',concepts:['n-'+c.id+'-'+(i+1)],keyPoints:[t[1],t[5]],prerequisiteChapters:i?[c.id+'-'+i]:[],depth:{scenario:t[3]+'。',steps:[...steps,'条件检查：'+e[5]+'。','结果解释：'+e[8]+'。'],mistake:t[5]+'。',transfer:e[1]}};})}));
-const chapterPrerequisites = {
-  'cs-sequences-1': ['k-programming-variables', 'k-algorithms-cost'],
-};
-
 export function appendNewCurriculum(state){
  const byId=new Map([...state.courses,...newCurriculumCourses].map(course=>[course.id,course]));
- const nodes=newCurriculumCourses.flatMap(c=>c.chapters.map((ch,i)=>({id:ch.concepts[0],label:ch.title,subject:c.subject,courseId:c.id,chapterId:ch.id,description:ch.body.join(''),formula:ch.formula,example:ch.example,prerequisites:chapterPrerequisites[ch.id]??(i?[c.chapters[i-1].concepts[0]]:c.prerequisiteCourseIds.flatMap(id=>byId.get(id).chapters.at(-1).concepts))})));
- return {courses:[...state.courses,...newCurriculumCourses.map(c=>({...c,concepts:c.chapters.flatMap(ch=>ch.concepts)}))],knowledge:[...state.knowledge,...nodes],edges:[...state.edges,...nodes.flatMap(n=>n.prerequisites.map(from=>({from,to:n.id,type:'前置',explanation:'先掌握前置概念，再使用'+n.label+'的关系与条件。'})))]};
+ const nodes=newCurriculumCourses.flatMap(c=>c.chapters.map((ch,i)=>({
+   id:ch.concepts[0],label:ch.title,subject:c.subject,courseId:c.id,chapterId:ch.id,
+   description:ch.body.join(''),formula:ch.formula,example:ch.example,
+   prerequisites:chapterConceptPrerequisites(ch.concepts[0], c.chapters[i-1], c.prerequisiteCourseIds, byId),
+ })));
+ const edges=nodes.flatMap(n=>n.prerequisites.map(from=>
+   prerequisiteEdge(from,n.id,'先掌握前置概念，再使用'+n.label+'的关系与条件。')));
+ return {courses:[...state.courses,...newCurriculumCourses.map(c=>({...c,concepts:c.chapters.flatMap(ch=>ch.concepts)}))],knowledge:[...state.knowledge,...nodes],edges:[...state.edges,...edges]};
 }
 export function newCurriculumQuestions(){return definitions.flatMap(c=>c.topics.flatMap((t,i)=>{
  const e=chapterEnrichment[c.id][i];

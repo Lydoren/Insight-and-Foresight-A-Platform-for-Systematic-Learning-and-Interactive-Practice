@@ -1,3 +1,5 @@
+import { shellArt } from './shell-art.js';
+
 const names = new Set(['home','course','lab','graph','practice','project','notes','search','code','research','systems','data','calendar','journal','settings','image-resize']);
 
 export function illustratedIcon(name) {
@@ -11,6 +13,6 @@ export function smallIllustratedIcon(name) {
   const tile = navTiles.indexOf(name);
   if (tile < 0) return illustratedIcon(name);
   const position = 100 * tile / (navTiles.length - 1);
-  return '<img class="illustrated-icon nav-tile" src="assets/learning-icons/navigation.webp" width="23" height="23"'
+  return '<img class="illustrated-icon nav-tile" src="' + shellArt('learning-icons/navigation.webp') + '" width="23" height="23"'
     + ' alt="" style="object-position:' + position + '% center" decoding="async">';
 }

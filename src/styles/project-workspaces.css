@@ -146,7 +146,7 @@
   transition: background .17s ease, border-color .17s ease;
 }
 #main [data-studio-project-index="gallery"] .pd-card > a:hover { background: #ffefd4; border-color: #b78340; }
-.pd-card img { display: block; width: 100%; height: clamp(95px, 11vw, 155px); object-fit: cover; }
+.pd-card .studio-project-cover { display: block; width: 100%; height: clamp(95px, 11vw, 155px); overflow: hidden; }
 .pd-card a > div { min-width: 0; padding: 11px 15px 13px; }
 .pd-card h3 { margin: 0; color: var(--project-ink); font: 800 clamp(20px, 2.2vw, 27px)/1.25 NotoSC, sans-serif; }
 .pd-card p { margin: 6px 0 8px; color: #2b402f; font-size: 15px; }
@@ -393,7 +393,7 @@
   #main [data-studio-project-index="gallery"] .pd-card > a {
     grid-template-columns: minmax(0, 31%) minmax(0, 1fr);
   }
-  .pd-card img { height: 100%; min-height: 87px; }
+  .pd-card .studio-project-cover { height: 100%; min-height: 87px; }
   .pd-card a > div { position: relative; padding: 8px 32px 7px 9px; }
   .pd-card h3 { font-size: 17px; }
   .pd-card p { font-size: 14px; margin: 4px 0 0; }

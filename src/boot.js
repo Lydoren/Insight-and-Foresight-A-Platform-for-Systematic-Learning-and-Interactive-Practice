@@ -95,7 +95,7 @@ function showLoadStatus() {
   status.className = 'site-load-status';
   status.setAttribute('role', 'status');
   status.textContent = '正在载入学习页面…';
-  header.after(status);
+  if (!document.getElementById('site-opening')) header.after(status);
   main.setAttribute('aria-busy', 'true');
   return status;
 }
@@ -177,6 +177,8 @@ async function startApp(moveFocus) {
     }
   } catch {
     main.removeAttribute('aria-busy');
+    document.getElementById('site-opening')?.remove();
+    if (!status.isConnected) header.after(status);
     status.textContent = '学习页面暂时无法载入。';
     const retry = document.createElement('button');
     retry.type = 'button';
@@ -306,6 +308,9 @@ function workbenchEntry([route, section, detail]) {
       ...(detail === 'spatial' ? [['styles/spatial-experiment-series.css', 'styles/computer.css']] : [])],
     prepare: 'prepareVisualSeriesEntry',
   };
+  if (route === 'transfer' && !section) return {
+    name: 'transfer', styles: [['styles/transfer.css', 'styles/reading.css']], prepare: 'prepareTransferEntry',
+  };
   if (route === 'analysis') return {
     name: 'analysis',
     styles: [['styles/analysis-workbench.css', 'styles/reading.css']],
@@ -363,7 +368,7 @@ function workbenchEntry([route, section, detail]) {
 }
 
 async function loadWorkbench(entry) {
-  if (entry.name === 'graph') {
+  if (['graph','typing','project-gallery','transfer','coding-catalogue','coding-workspace','lesson','catalogue','curriculum','experiments'].includes(entry.name)) {
     const module = await loadEntryModule(entry.name);
     await Promise.all(entry.styles.map(([path,before]) => loadEntryStyle(path, before, null, module.styleSources)));
     return module[entry.prepare];

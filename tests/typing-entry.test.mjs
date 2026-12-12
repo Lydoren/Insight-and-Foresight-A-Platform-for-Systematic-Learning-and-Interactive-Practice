@@ -28,7 +28,7 @@ test('首屏入口与预加载使用同一版本，键盘及项目列表不打�
   const boot = [...html.matchAll(/assets\/site-runtime\/boot\.js\?v=([a-f0-9]{16})/gu)].map(match => match[1]);
   assert.equal(boot.length, 2);
   assert.equal(boot[0], boot[1]);
-  for (const [name, limit] of [['boot', 225000], ['typing', 55000], ['project-gallery', 33000]]) {
+  for (const [name, limit] of [['boot', 245000], ['typing', 55000], ['project-gallery', 33000]]) {
     const info = await stat(new URL('../assets/site-runtime/' + name + '.js', import.meta.url));
     assert.ok(info.size < limit, name + ' bundle unexpectedly large, check content imports');
   }

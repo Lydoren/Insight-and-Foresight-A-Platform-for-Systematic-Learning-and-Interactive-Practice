@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { transferCatalogData } from '../src/content/transfer-catalog.js';
 import { courseSectionIndex } from '../src/content/course-section-index.js';
 import { computerVisualEntries, computerVisualLabLabels } from '../src/content/computer-visual-content.js';
 import { getStandaloneExperimentContent } from '../src/content/standalone-experiment-content.js';
@@ -134,6 +135,9 @@ function projectedModules(namespace, sources, context) {
 
 const { sources: graphSources, routeArt } = graphRuntimeSources();
 const { sources: catalogueSources, searchFiles: catalogueSearchFiles } = catalogueRuntimeData();
+const staticTransferCatalog = projectedModules('static-transfer-catalog', {
+  'src/content/transfer-catalog.js': 'export const transferCatalogData = ' + JSON.stringify(transferCatalogData) + ';',
+});
 const staticCourseIndex = projectedModules('static-course-index', {
   'src/content/course-section-index.js': 'export const courseSectionIndex = ' + JSON.stringify(courseSectionIndex) + ';',
 });
@@ -186,7 +190,34 @@ const [shellCss, graphCss, visualCss] = await Promise.all([
   compileStyleGroup(shellPaths), compileStyleGroup(graphStyles.map(([path]) => path)), compileStyleGroup(visualPaths),
 ]);
 
-const [script, style, boot, visual, visualSeries, analysis, workbenches, experiments, typing, gallery, graph, lesson, lessonSimulation, lessonCoreSimulation,
+const shellArtFiles = [
+  'learning-icons/navigation.webp', 'shiji-compass.webp', 'visual-door-algorithms.webp',
+  'visual-door-spatial.webp', 'shiji-door-code.webp',
+];
+const shellArt = Object.fromEntries(await Promise.all(shellArtFiles.map(async file => [
+  file, (await readFile(join(projectRoot, 'assets', file))).toString('base64'),
+])));
+
+// Keep each small page's required styles in its existing network response.
+// Subject-specific extras still load only when the corresponding activity opens.
+const entryStyles = {
+  typing: ['styles/typing-studio.css'],
+  'project-gallery': ['styles/project-workspaces.css'],
+  transfer: ['styles/transfer.css'],
+  'coding-workspace': ['styles/coding-workspace.css'],
+  'coding-catalogue': ['styles/coding-catalogue.css'],
+  lesson: ['styles/learning-v2.css', 'styles/subject-tactile.css'],
+  catalogue: ['styles/course-catalogue.css'],
+  curriculum: ['styles/computer-direction.css', 'styles/computer-roadmap.css', 'styles/course-catalogue.css', 'styles/computer-goal.css'],
+  experiments: ['labs/advanced.css', 'styles/experiments-v4.css', 'styles/terminal-files.css', 'styles/study-minutes-trace.css'],
+};
+const entryCss = await compileStyleGroup([...new Set(Object.values(entryStyles).flat())]);
+function pageStyles(name) {
+  const css = Object.fromEntries(entryStyles[name].map(path => [path, entryCss[path]]));
+  return { js: 'export const styleSources = ' + JSON.stringify(css) + ';' };
+}
+
+const [script, style, boot, visual, visualSeries, analysis, workbenches, experiments, typing, gallery, transfer, graph, lesson, lessonSimulation, lessonCoreSimulation,
   curriculum, catalogue, codingWorkspace, codingCatalogue, codingStarterTrace, codingTrace] = await Promise.all([
   build({
     ...options, entryPoints: ['src/app.js'], format: 'esm', platform: 'browser',
@@ -200,7 +231,7 @@ const [script, style, boot, visual, visualSeries, analysis, workbenches, experim
   }),
   build({
     ...options, entryPoints: ['src/boot.js'], plugins: [staticCourseIndex, sourceFiles], format: 'esm', platform: 'browser',
-    define: { SHIJI_SHELL_CSS: JSON.stringify(shellCss) }, outfile: join(outdir, 'boot.js'),
+    define: { SHIJI_SHELL_CSS: JSON.stringify(shellCss), SHIJI_SHELL_ART: JSON.stringify(shellArt) }, outfile: join(outdir, 'boot.js'),
   }),
   build({
     ...options, format: 'esm', platform: 'browser', plugins: [staticVisualContent, sourceFiles],
@@ -224,15 +255,19 @@ const [script, style, boot, visual, visualSeries, analysis, workbenches, experim
   build({
     ...options, entryPoints: ['src/pages/standalone-experiment.js'], format: 'esm', platform: 'browser',
     plugins: [staticExperimentContent, sourceFiles],
-    outfile: join(outdir, 'experiments.js'),
+    outfile: join(outdir, 'experiments.js'), footer: pageStyles('experiments'),
   }),
   build({
     ...options, entryPoints: ['src/pages/typing-entry.js'], format: 'esm', platform: 'browser',
-    outfile: join(outdir, 'typing.js'),
+    outfile: join(outdir, 'typing.js'), footer: pageStyles('typing'),
   }),
   build({
     ...options, entryPoints: ['src/pages/project-gallery-entry.js'], format: 'esm', platform: 'browser',
-    outfile: join(outdir, 'project-gallery.js'),
+    outfile: join(outdir, 'project-gallery.js'), footer: pageStyles('project-gallery'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/transfer-entry.js'], format: 'esm', platform: 'browser',
+    plugins: [staticTransferCatalog, sourceFiles], outfile: join(outdir, 'transfer.js'), footer: pageStyles('transfer'),
   }),
   build({
     ...options, entryPoints: ['src/pages/graph-entry.js'], format: 'esm', platform: 'browser',
@@ -241,7 +276,7 @@ const [script, style, boot, visual, visualSeries, analysis, workbenches, experim
   }),
   build({
     ...options, entryPoints: ['src/pages/lesson-entry.js'], format: 'esm', platform: 'browser',
-    plugins: [staticLessonIndex, sourceFiles], outfile: join(outdir, 'lesson.js'),
+    plugins: [staticLessonIndex, sourceFiles], outfile: join(outdir, 'lesson.js'), footer: pageStyles('lesson'),
   }),
   build({
     ...options, entryPoints: ['src/pages/lesson-simulation.js'], format: 'esm', platform: 'browser',
@@ -253,19 +288,19 @@ const [script, style, boot, visual, visualSeries, analysis, workbenches, experim
   }),
   build({
     ...options, entryPoints: ['src/pages/curriculum-entry.js'], format: 'esm', platform: 'browser',
-    plugins: [staticCurriculumContent, sourceFiles], outfile: join(outdir, 'curriculum.js'),
+    plugins: [staticCurriculumContent, sourceFiles], outfile: join(outdir, 'curriculum.js'), footer: pageStyles('curriculum'),
   }),
   build({
     ...options, entryPoints: ['src/pages/catalogue-entry.js'], format: 'esm', platform: 'browser',
-    plugins: [staticCatalogueContent, sourceFiles], outfile: join(outdir, 'catalogue.js'),
+    plugins: [staticCatalogueContent, sourceFiles], outfile: join(outdir, 'catalogue.js'), footer: pageStyles('catalogue'),
   }),
   build({
     ...options, entryPoints: ['src/pages/coding-workspace-entry.js'], format: 'esm', platform: 'browser',
-    plugins: [staticCodingWorkspaceContent, sourceFiles], outfile: join(outdir, 'coding-workspace.js'),
+    plugins: [staticCodingWorkspaceContent, sourceFiles], outfile: join(outdir, 'coding-workspace.js'), footer: pageStyles('coding-workspace'),
   }),
   build({
     ...options, entryPoints: ['src/pages/coding-catalogue-entry.js'], format: 'esm', platform: 'browser',
-    plugins: [staticCodingCatalogueContent, sourceFiles], outfile: join(outdir, 'coding-catalogue.js'),
+    plugins: [staticCodingCatalogueContent, sourceFiles], outfile: join(outdir, 'coding-catalogue.js'), footer: pageStyles('coding-catalogue'),
   }),
   build({
     ...options, entryPoints: ['src/tools/coding-starter-trace.js'], format: 'esm', platform: 'browser',
@@ -291,6 +326,7 @@ const files = [
   ...experiments.outputFiles,
   ...typing.outputFiles,
   ...gallery.outputFiles,
+  ...transfer.outputFiles,
   ...graph.outputFiles,
   ...lesson.outputFiles,
   ...lessonSimulation.outputFiles,

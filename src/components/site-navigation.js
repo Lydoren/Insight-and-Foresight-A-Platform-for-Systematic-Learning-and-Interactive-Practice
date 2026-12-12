@@ -1,3 +1,4 @@
+import { shellArt } from './shell-art.js';
 import { esc, icon, link, sectionIcon } from './ui.js';
 import { smallIllustratedIcon } from './illustrated-icon.js';
 import { courseSectionIndex } from '../content/course-section-index.js';
@@ -252,7 +253,7 @@ export function updateSiteNavigation(header,footer,items,section) {
       .map(([id,label])=>navigationLink(id,label,compactLabels[id])).join('');
     header.innerHTML = '<div class="header-inner site-navigation">'
       +'<a class="brand" href="#/home" aria-label="'+esc(siteName)+'">'
-      +'<img src="assets/shiji-compass.webp" alt="" width="49" height="49"><span class="brand-full">'+esc(siteName)+'</span><span class="brand-short">'+esc(shortSiteName)+'</span></a>'
+      +'<img src="'+shellArt('shiji-compass.webp')+'" alt="" width="49" height="49"><span class="brand-full">'+esc(siteName)+'</span><span class="brand-short">'+esc(shortSiteName)+'</span></a>'
       +'<nav class="main-nav" aria-label="主要导航">'+links+'</nav>'
       +link('#/search',icon('search')+'<span>搜索</span>','header-search')
       +'<a class="user-link" href="#/me" data-site-section="me">'+smallIllustratedIcon('notes')+'<span>我的学习</span></a>'

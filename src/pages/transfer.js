@@ -1,68 +1,13 @@
-import {trainingArt, trainingNavigation} from '../components/training-navigation.js';
-import {state,view,esc,link,icon,button,pills,crumb,getSubject,courseBy,nodeBy,learnHref,saveState,downloadText,notify,missing,labNames} from '../core/context.js';
+import { transferCatalogMarkup, transferExerciseEntry, handleTransferFilter } from '../components/transfer-catalog.js';
+import {state,esc,link,icon,button,crumb,getSubject,courseBy,nodeBy,learnHref,saveState,downloadText,notify,missing,labNames} from '../core/context.js';
 import {transferTasks} from '../content/transfer.js';
-import {evaluateTransfer,transferStatus,exportTransferText} from '../tools/transfer.js';
+import {evaluateTransfer,exportTransferText} from '../tools/transfer.js';
 import {transferFigure} from '../components/transfer-figures.js';
 import {arrayAddressReplayHref} from '../labs/array-address-model.js';
-// Only the catalogue is scoped. Existing saved work and direct links remain valid.
-const groups = [
-  { id:'programming', title:'编程与边界', icon:'code', tasks:[
-    ['validation-context', 'inspect-console', '输入校验', 'valid-study-records'],
-    ['pagination-context', 'read-code', '分页与取整'],
-    ['transfer-nov-5', 'inspect-cube', '数组寻址', 'array-byte-address'],
-  ] },
-  { id:'algorithms', title:'数据结构与算法', icon:'graph', tasks:[
-    ['interval-context', 'think', '二分查找与求根', 'first-sensor-reading'],
-    ['transfer-nov-6', 'retry', '环形队列'],
-    ['transfer-nov-7', 'dispatch-queue', '优先队列', 'stable-dispatch-queue'],
-    ['transfer-nov-8', 'map-open', '带权最短路径', 'campus-route-costs'],
-  ] },
-  { id:'systems', title:'计算机系统', icon:'chip', tasks:[
-    ['transfer-nov-9', 'timing', '执行时间与速率', 'audit-cpu-pipeline'],
-    ['transfer-nov-11', 'surprised-branch', '表达式与语法树', 'expression-stack-machine'],
-    ['queue-context', 'dock', '排队与等待时间', 'service-queue'],
-    ['transfer-nov-10', 'match', '页表与地址映射'],
-    ['cache-context', 'retest', '缓存与访问顺序'],
-    ['retry-context', 'compare-notes', '请求重试与去重', 'study-service-retry'],
-  ] },
-];
-const byId = new Map(transferTasks.map(task=>[task.id, task]));
+
 const style=id=>{const s=getSubject(id);return '--tr-accent:'+s.visual.accent+';--tr-soft:'+s.visual.soft;};
-const statusLabels={new:'开始训练',progress:'继续训练',done:'回看记录'};
-
-function transferCard([id, pose, title], filter) {
-  const task = byId.get(id);
-  const status = transferStatus(task, state.transfers[id]);
-  if (filter !== 'all' && filter !== status) return '';
-  const image = '<img class="tr-card-art" loading="lazy" decoding="async" width="360" height="360" alt="" src="assets/shiji-stickers/' + pose + '.webp">';
-  return link('#/transfer/' + id,
-    '<div class="tr-card-copy"><h3>' + esc(title) + '</h3>'
-    + '<p class="tr-contexts">' + task.scenes.map(scene=>esc(scene.title)).join(' → ') + '</p>'
-    + '<div class="tr-thumbnail" aria-hidden="true">' + image + '</div>'
-    + '<span class="tr-open">' + statusLabels[status] + ' ' + icon('arrow') + '</span></div>', 'tr-task-card');
-}
-
 export function transferCatalog() {
-  const selected = groups.find(group=>group.id===view.transferSubject);
-  const filter = view.transferFilter || 'all';
-  const sections = (selected ? [selected] : groups).map(group=>{
-    const cards = group.tasks.map(entry=>transferCard(entry, filter)).join('');
-    if (!cards) return '';
-    const toggle = button('transfer-subject', (selected ? '全部训练' : '只看本组') + ' ' + icon('arrow'), 'secondary',
-      'data-value="' + (selected ? 'all' : group.id) + '" aria-label="' + (selected ? '返回全部训练' : '只看' + group.title) + '"');
-    return '<section class="tr-group" style="' + style('cs') + '"><header><span class="tr-subject-symbol">'
-      + icon(group.icon) + '</span><h2>' + group.title + '</h2>' + toggle + '</header><div class="tr-cards">' + cards + '</div></section>';
-  }).join('');
-  const empty = '<div class="tr-empty"><h2>' + (selected?.title || '当前范围') + '没有符合条件的训练</h2>'
-    + button('transfer-filter','查看全部状态','primary','data-value="all"')
-    + (selected ? button('transfer-subject','返回全部训练','secondary','data-value="all"') : '') + '</div>';
-  return '<div class="page wide transfer-page tr-catalog">'
-    + '<header class="tr-hero"><div><h1>迁移训练</h1><p>换一个场景，同一种算法还能用吗？</p></div>'
-    + '<div class="tr-hero-art" aria-hidden="true">' + trainingArt('transfer') + '</div></header>'
-    + '<div class="tr-filters">' + trainingNavigation('transfer')
-    + pills([['all','全部'],['new','未开始'],['progress','进行中'],['done','已完成']],filter,'transfer-filter') + '</div>'
-    + '<div class="tr-groups">' + (sections || empty) + '</div>'
-    + '<p class="tr-record-note">数值和关系选择会自动核对。你写下的解释会保存在本机，方便回看。</p></div>';
+  return transferCatalogMarkup(state.transfers);
 }
 
 function transferLabs(task) {
@@ -89,12 +34,12 @@ function transferLabs(task) {
 }
 
 function transferResources(task) {
-  const entry = groups.flatMap(group=>group.tasks).find(([id])=>id===task.id);
-  const code = entry?.[3];
+  const entry = transferExerciseEntry(task.id);
+  const code = entry?.code;
   return transferLabs(task).map(([href, label])=>link(href, icon('flask') + '<span><small>相关实验</small><strong>'
     + esc(label) + '</strong></span>' + icon('arrow'),'tr-resource')).join('')
     + (code ? link('#/code/' + code, icon('code') + '<span><small>动手编程</small><strong>'
-      + esc(entry[2]) + '</strong></span>' + icon('arrow'),'tr-resource') : '');
+      + esc(entry.title) + '</strong></span>' + icon('arrow'),'tr-resource') : '');
 }
 export function transferDetail(id){
  const task=transferTasks.find(t=>t.id===id);if(!task)return missing();
@@ -106,8 +51,7 @@ export function transferDetail(id){
 }
 function collect(task){const previous=state.transfers[task.id]||{};const choice=document.querySelector('input[name="transfer-choice"]:checked')?.value;return {...previous,values:[0,1].map(i=>document.querySelector('#transfer-value-'+i)?.value||''),choice:choice===undefined?null:Number(choice),explanation:document.querySelector('#transfer-explanation')?.value||''};}
 export function handleTransferAction(action,el,render){
- if(action==='transfer-subject'){view.transferSubject=el.dataset.value;render();return true;}
- if(action==='transfer-filter'){view.transferFilter=el.dataset.value;render();return true;}
+ if(handleTransferFilter(action,el,render))return true;
  if(!['transfer-check','transfer-save','transfer-export'].includes(action))return false;
  const task=transferTasks.find(t=>t.id===el.dataset.id);if(!task)return true;
  const record=collect(task);if(action==='transfer-check')record.checked=true;state.transfers[task.id]=record;

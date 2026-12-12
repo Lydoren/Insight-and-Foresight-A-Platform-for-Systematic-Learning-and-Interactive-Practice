@@ -7,8 +7,17 @@
   <meta name="description" content="拾迹计算实验室。用可视化实验追踪算法、空间投影和计算机系统，从基础操作学到编程与独立开发。">
   <title>拾迹计算实验室 · 可视化计算与编程实践</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link id="site-boot" rel="modulepreload" href="assets/site-runtime/boot.js?v=b0fcd94bab632629">
+  <link id="site-boot" rel="modulepreload" href="assets/site-runtime/boot.js?v=80bd17dda5ccfcc6">
   <script>
+    setTimeout(() => {
+      const opening = document.getElementById('site-opening');
+      if (!opening) return;
+      const button = document.createElement('button');
+      button.textContent = '连接较慢，重新加载';
+      button.style.cssText = 'cursor:pointer;border-radius:10px;font:inherit;background:#fbce6e;color:#102545;border:0;padding:9px 18px;margin:16px';
+      button.addEventListener('click', () => location.reload());
+      opening.append(button);
+    }, 12000);
     // A failed module preload stays cached by URL. Retry a missing shell just once.
     document.addEventListener('error', event => {
       const script = event.target;
@@ -29,7 +38,7 @@
       reload.addEventListener('click', () => location.reload());
       main.style.cssText = 'margin:12vh auto;width:min(92%,36rem);font:18px/1.8 system-ui;text-align:center';
       main.setAttribute('role', 'alert');
-      main.append('学习页面暂时无法载入。请检查网络连接后再试。', reload);
+      main.replaceChildren('学习页面暂时无法载入。请检查网络连接后再试。', reload);
     }, true);
     // Request only assets used by this route, in parallel with the shared shell.
     (() => {
@@ -44,6 +53,7 @@
         };
         const [section, part] = route.split('/');
         if (section === 'computer') preload(part === 'catalogue' ? 'catalogue' : 'curriculum');
+        if (route === 'transfer') preload('transfer');
         if (section === 'map') preload('graph');
         if (section === 'computer-studio' && (!part || part === 'typing')) preload('typing');
         if (route === 'computer-studio/project') preload('project-gallery');
@@ -57,6 +67,10 @@
       }
       let asset;
       if (/^computer-studio(?:\/typing(?:\/|$)|$)/.test(route)) asset = 'studio-first-typing' + (matchMedia('(max-width:680px)').matches ? '-mobile' : '');
+      const variant = (name, width) => name + (matchMedia('(max-width:' + width + 'px)').matches ? '-mobile' : '');
+      if (route === 'computer-studio/project') asset = variant('studio-independent-hero',680);
+      if (/^experiments\/studyMinutes(?:\/|$)/.test(route)) asset = variant('study-minutes-shiji',700);
+      if (/^experiments\/terminalFiles(?:\/|$)/.test(route)) asset = variant('terminal-files-repair',760);
       if (route === 'home') asset = 'shiji-home-dome';
       if (route === 'map') asset = 'shiji-graph-observatory' + (matchMedia('(max-width:680px)').matches ? '-mobile' : '');
       if (route === 'computer-visual') asset = 'visual-portal-hero' + (matchMedia('(max-width:650px)').matches ? '-mobile' : '');
@@ -69,18 +83,26 @@
       document.head.append(link);
     })();
   </script>
-  <link rel="stylesheet" href="src/styles/fonts.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
   <header id="header"></header>
   <div class="site-section-frame">
     <aside id="site-section-rail" hidden></aside>
-    <main id="main" tabindex="-1"></main>
+    <main id="main" tabindex="-1">
+      <div id="site-opening" role="status" style="margin:14vh auto;width:min(88%,32rem);text-align:center;color:#153453;font:600 18px/1.8 system-ui">
+        <svg width="62" height="62" viewBox="0 0 60 60" aria-hidden="true">
+          <circle cx="30" cy="30" r="28" stroke="#e9b355" stroke-width="3" fill="#0c233d"/>
+          <path fill="#ffd373" d="M30 4 35 25 56 30 35 35 30 56 25 35 4 30 25 25Z"/>
+          <path fill="#94f8e0" d="M30 22 38 30 30 38 22 30Z"/>
+        </svg>
+        <div>正在打开拾迹计算实验室…</div>
+      </div>
+    </main>
   </div>
   <footer id="footer"></footer>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script id="site-start" type="module" src="assets/site-runtime/boot.js?v=b0fcd94bab632629"></script>
-  <noscript>请启用 JavaScript 以使用交互学习功能。</noscript>
+  <script id="site-start" type="module" src="assets/site-runtime/boot.js?v=80bd17dda5ccfcc6"></script>
+  <noscript><style>#site-opening{display:none}</style>请启用 JavaScript 以使用交互学习功能。</noscript>
 </body>
 </html>

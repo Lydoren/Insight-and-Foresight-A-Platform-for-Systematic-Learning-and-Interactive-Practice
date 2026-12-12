@@ -12,7 +12,7 @@ import { computerExperimentAliases, spatialExperiment } from '../content/compute
 import { codingExercises } from '../content/coding-exercises.js';
 import { codingLanguages } from '../tools/coding-workspace.js';
 import { illustratedIcon } from '../components/illustrated-icon.js';
-import { runnableProjects } from '../components/studio-project-index.js';
+import { projectCover, runnableProjects } from '../components/studio-project-index.js';
 import { searchTrail } from '../tools/search-navigation.js';
 import { computerModules, computerCurriculumCourseIds, computerChapterIds, computerKnowledgeIds, computerProjectIds, computerLabIds } from '../content/computer-roadmap.js';
 import { computerLearningPaths } from '../content/computer-learning-paths.js';
@@ -155,7 +155,7 @@ function computerSearchIndex() {
   });
 }
 
-function resultRow({ item, trail, key }, selected, opened) {
+function resultRow({ item, trail, key, project }, selected, opened, useProjectSheet) {
   let [label, glyph, action] = resultTypes[item.type];
   if (item.type === 'projects' && item.href.startsWith('#/project/')) {
     label = '工作簿';
@@ -165,10 +165,9 @@ function resultRow({ item, trail, key }, selected, opened) {
   const title = item.type === 'labs' && item.id === 'binary' ? '二分查找可视化' : item.title;
   const summary = item.text && item.text !== item.title ? esc(item.text.slice(0, 104)) + (item.text.length > 104 ? '…' : '') : '';
   const scene = item.type !== 'notes' && resultScenes.get(item.href);
-  const projectArt = item.type === 'projects' && runnableProjects.find(project => project.href === item.href);
-  const src = scene ? 'assets/' + scene + '.webp' : projectArt
-    ? projectArt.cardArt ?? 'assets/studio-project-card-' + projectArt.id + '.webp' : '';
-  const art = src ? '<img class="sw-preview-scene" src="' + esc(src) + '" width="252" height="106" alt="" loading="lazy">'
+  const src = scene ? 'assets/' + scene + '.webp' : project?.cardArt;
+  const art = project && useProjectSheet ? projectCover(project.id)
+    : src ? '<img class="sw-preview-scene" src="' + esc(src) + '" width="252" height="106" alt="" loading="lazy">'
     : illustratedIcon(glyph);
   return '<li class="sw-result-row"' + (selected ? ' data-sw-current' : '') + '><div class="sw-result-box">'
     + '<a class="sw-result sw-result-' + kind + '" href="' + esc(item.href) + '">'
@@ -221,7 +220,9 @@ function searchResults(result, keyword, rows, selected, opened) {
           + link('#/computer-visual', '浏览可视化实验', 'button sw-browse'))
       + '</div></div></div>';
   }
-  return '<ul class="sw-result-list">' + rows.map(row => resultRow(row, row === selected, opened)).join('') + '</ul>' + resultPages(result);
+  // A single mobile preview costs much less than the entire project gallery.
+  const useProjectSheet = rows.filter(row => row.project).length >= 4;
+  return '<ul class="sw-result-list">' + rows.map(row => resultRow(row, row === selected, opened, useProjectSheet)).join('') + '</ul>' + resultPages(result);
 }
 
 function resetSearchPreview() {
@@ -297,7 +298,10 @@ export function searchPage() {
   const index = keyword ? contentIndex.concat(noteSearchEntries(scopedCourses, subjectList, state.notes)) : [];
   const result = buildScopedSearch(index, keyword, view.searchType, view.searchPageNumber);
   view.searchPageNumber = result.page;
-  const rows = result.items.map(item => ({ item, trail: searchTrail(item), key: item.type + ':' + item.href }));
+  const rows = result.items.map(item => ({
+    item, trail: searchTrail(item), key: item.type + ':' + item.href,
+    project: item.type === 'projects' && runnableProjects.find(project => project.href === item.href),
+  }));
   const selected = rows.find(row => row.trail.length && row.key === view.searchPreviewKey)
     ?? rows.find(row => row.trail.length);
   const opened = Boolean(view.searchPreviewOpen && selected && selected.key === view.searchPreviewKey);

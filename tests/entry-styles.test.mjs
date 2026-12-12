@@ -31,3 +31,15 @@ test('navigation and concept actions share one square tile per symbol', async ()
   assert.equal(positions.size,names.length);
   assert.match(smallIllustratedIcon('calendar'), /calendar\.webp/);
 });
+
+test('cold entries ship their first-screen styles and the shell contains the original navigation pictures',async()=>{
+  for (const [name,path] of [['transfer','transfer'],['typing','typing-studio'],['project-gallery','project-workspaces']]) {
+    const {styleSources}=await import('../assets/site-runtime/'+name+'.js');
+    assert.ok(styleSources['styles/'+path+'.css'].length>0);
+  }
+  const boot=await readFile(new URL('../assets/site-runtime/boot.js', import.meta.url),'utf8');
+  for (const file of ['learning-icons/navigation.webp','shiji-compass.webp','visual-door-algorithms.webp','visual-door-spatial.webp','shiji-door-code.webp']){
+    const art=await readFile(new URL('../assets/'+file,import.meta.url));
+    assert.ok(boot.includes(art.toString('base64')),file);
+  }
+});

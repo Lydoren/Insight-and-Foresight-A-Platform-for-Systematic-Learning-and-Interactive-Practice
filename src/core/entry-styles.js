@@ -1,7 +1,7 @@
 // Keep separate style elements so late-loaded lessons can still insert styles
 // in the same order as the full application.
 export const shellPaths = [
-  'styles.css', 'styles/tools.css', 'styles/reading.css', 'styles/site-light.css',
+  'styles/fonts.css', 'styles.css', 'styles/tools.css', 'styles/reading.css', 'styles/site-light.css',
   'styles/computer.css', 'styles/observatory.css',
 ];
 

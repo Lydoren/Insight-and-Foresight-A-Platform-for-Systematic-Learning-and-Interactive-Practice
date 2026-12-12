@@ -1,3 +1,4 @@
+import { shellArt } from '../components/shell-art.js';
 import { esc, icon, link } from '../components/ui.js';
 
 const experiments = '#/computer-visual';
@@ -26,7 +27,7 @@ function homeDoor([id, label, href, image, width, height], codingDraft) {
   const draft = id === 'code' && codingDraft;
   return '<a class="cs-home-entry cs-home-entry-'+id+'"'+(id === 'code' ? ' data-home-coding' : '')
     +' href="'+esc(draft ? draft.href : href)+'">'
-    +'<img src="assets/'+image+'" alt="" width="'+width+'" height="'+height+'"'
+    +'<img src="'+shellArt(image)+'" alt="" width="'+width+'" height="'+height+'"'
     +(id === 'algorithm' ? ' decoding="async"' : deferredArt)+'>'
     +'<span><strong>'+esc(draft ? '继续写代码' : label)+'</strong>'
     +'<span'+(draft ? '' : ' hidden')+'>'+esc(draft ? draft.title+' · '+draft.languageLabel : '')+'</span></span>'

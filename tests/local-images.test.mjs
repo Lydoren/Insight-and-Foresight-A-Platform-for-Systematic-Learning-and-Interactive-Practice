@@ -132,3 +132,37 @@ test('only embedded SVG image elements in the current site assets directory can 
   flush();
   assert.equal(other.getAttribute('href'), 'assets/board.webp');
 });
+
+test('a stalled first-screen picture keeps its original URL until a replacement loads', () => {
+  const baseURI = 'https://local.invalid/course/';
+  const tasks = [];
+  const probes = [];
+  const win = Object.assign(new EventTarget(), {
+    navigator: {onLine:true,connection:{saveData:true}},
+    innerHeight: 740,
+    MutationObserver: class { observe() {} },
+    Image: class { constructor() { probes.push(this); } },
+    clearTimeout: () => {},
+    setTimeout: fn => tasks.push(fn),
+  });
+  function picture(name, top=5) {
+    return {tagName:'IMG', complete:false, isConnected:true, naturalWidth:0,
+      src:baseURI+'assets/'+name+'.webp', closest:()=>null,
+      getBoundingClientRect:()=>({width:150,height:80,top,bottom:top+80})};
+  }
+  const images = [picture('below',800),picture('active'),picture('changed'),picture('extra')];
+  const main = {querySelectorAll:()=>images};
+  watchLocalImages({baseURI,defaultView:win,getElementById:()=>main,addEventListener() {}});
+  tasks.shift()();
+  assert.equal(probes.length,0);
+  win.navigator.connection.saveData = false;
+  win.dispatchEvent(new Event('online'));
+  tasks.shift()();
+  assert.equal(probes.length,2);
+  assert.equal(probes[0].src,images[1].src+'?image-retry=1');
+  images[2].src=baseURI+'assets/new-pose.webp';
+  probes[0].onload();
+  probes[1].onload();
+  assert.equal(images[1].src,probes[0].src);
+  assert.equal(images[2].src,baseURI+'assets/new-pose.webp');
+});

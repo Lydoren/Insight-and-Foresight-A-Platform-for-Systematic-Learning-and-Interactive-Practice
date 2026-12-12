@@ -1,5 +1,5 @@
 import { esc, icon, link } from '../components/ui.js';
-import { independentProjects, runnableProjects } from '../components/studio-project-index.js';
+import { independentProjects, projectCover, runnableProjects } from '../components/studio-project-index.js';
 import { downloadText } from '../core/download.js';
 
 const stages = [
@@ -12,10 +12,9 @@ const stages = [
 const jump = (id, label) =>
   '<button type="button" data-gallery-jump="' + id + '" aria-controls="' + id + '">' + label + '</button>';
 
-function projectCard({ id, title, href, deliverable, cardArt = 'assets/studio-project-card-' + id + '.webp' }, index) {
+function projectCard({ id, title, href, deliverable }) {
   return '<li class="pd-card"><a href="' + esc(href) + '" data-studio-project-link="' + esc(id) + '">'
-    + '<img src="' + esc(cardArt) + '" alt="" width="404" height="131" decoding="async"'
-    + (index >= 3 ? ' loading="lazy"' : '') + '>'
+    + projectCover(id)
     + '<div><h3>' + esc(title) + '</h3><p>' + esc(deliverable) + '</p><span class="pd-card-action">'
     + '<span>进入项目</span>' + icon('arrow') + '</span></div></a></li>';
 }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
-import { projectIndex } from '../src/components/studio-project-index.js';
+import { projectCover, projectIndex, runnableProjects } from '../src/components/studio-project-index.js';
 import { computerStudioPage, mountComputerStudio } from '../src/pages/computer-studio.js';
 import { prepareProjectGalleryEntry } from '../src/pages/project-gallery-entry.js';
 
@@ -40,14 +41,10 @@ test('项目总览首屏直达可运行项目、交付路线与模板', () => {
   assert.equal(new Set(anchors(gallery).map(([,href])=>href)).size,Object.keys(routes).length);
 });
 
-test('轻入口仅接管项目总览，保留完整索引和首行配图，离开时释放点击事件', () => {
+test('轻入口仅接管项目总览，保留完整索引，离开时释放点击事件', () => {
   const entry = prepareProjectGalleryEntry(['computer-studio', 'project']);
   assert.equal(entry.html, computerStudioPage('project'));
   assert.equal(entry.section, 'computer-studio/project');
-  const cards = [...entry.html.matchAll(/<li class="pd-card"><a [^>]*>(<img [^>]*>)/gu)].map(match => match[1]);
-  assert.equal(cards.length, Object.values(routes).filter(href => href.startsWith('#/computer-studio/project/')).length);
-  assert.ok(cards.slice(0, 3).every(image => !image.includes('loading="lazy"')));
-  assert.ok(cards.slice(3).every(image => image.includes('loading="lazy"')));
   for (const route of [...Object.values(routes), '#/computer-studio/typing', '#/computer-studio/project/service/filter']) {
     assert.equal(prepareProjectGalleryEntry(route.split('/').slice(1)), null, route);
   }
@@ -65,6 +62,51 @@ test('轻入口仅接管项目总览，保留完整索引和首行配图，离�
   assert.equal(signal.aborted, false);
   dispose();
   assert.equal(signal.aborted, true);
+});
+
+test('所有项目封面共用一张发布图集，各自裁切范围互不重叠，保留边缘采样空间', async () => {
+  const html = computerStudioPage('project');
+  const sheet = 'assets/studio-project-cards.webp';
+  const bytes = await readFile(new URL('../' + sheet, import.meta.url));
+  assert.equal(bytes.toString('ascii', 8, 16), 'WEBPVP8 ');
+  const width = bytes.readUInt16LE(26) & 0x3fff;
+  const height = bytes.readUInt16LE(28) & 0x3fff;
+  const cards = [...html.matchAll(/<li class="pd-card"><a [^>]+data-studio-project-link="([^"]+)">(<svg [^>]+><image [^>]+><\/svg>)/gu)];
+  assert.equal(cards.length, runnableProjects.length);
+  const seen = [];
+  for (const [,id,svg] of cards) {
+    assert.equal(svg, projectCover(id));
+    assert.match(svg,/preserveAspectRatio="xMidYMid slice" overflow="hidden"/u);
+    assert.ok(svg.includes('<image href="' + sheet + '" width="' + width + '" height="' + height + '"'));
+    const [x,y,w,h] = svg.match(/viewBox="([\d ]+)"/u)[1].split(' ').map(Number);
+    assert.ok(w > 0 && h > 0 && x >= 8 && y >= 8 && x + w <= width - 8 && y + h <= height - 8, id);
+    for (const rect of seen) assert.ok(y >= rect.bottom + 16 || y + h <= rect.top - 16, id);
+    seen.push({ top:y, bottom:y+h });
+  }
+  for (const project of runnableProjects) assert.ok(!html.includes(project.cardArt));
+});
+
+test('搜索单个项目仅用该项目的小图，多个实作封面共用图集', async t => {
+  const previous = globalThis.document;
+  globalThis.document = { querySelector: () => null };
+  t.after(() => {
+    if (previous === undefined) delete globalThis.document;
+    else globalThis.document = previous;
+  });
+  const { searchPage, syncSearchRoute } = await import('../src/pages/tools.js');
+  const query = term => {
+    syncSearchRoute('projects', encodeURIComponent(term));
+    return searchPage();
+  };
+  const assets = await readdir(new URL('../assets/', import.meta.url));
+  for (const { cardArt } of runnableProjects) assert.ok(assets.includes(cardArt.slice(7)), cardArt);
+  assert.doesNotMatch(query(''), /studio-project-cards/u);
+  const single = query('浏览器任务看板');
+  assert.match(single, /src="assets\/studio-board-mascot-mobile.jpg"/u);
+  assert.doesNotMatch(single, /studio-project-cards/u);
+  const multiple = query('实作');
+  assert.ok(multiple.match(/studio-project-cards\.webp/gu).length >= 4);
+  for (const { cardArt } of runnableProjects) assert.ok(!multiple.includes(cardArt));
 });
 
 test('实作页的切换索引默认收起，展开后保留所有项目且只标记当前页', () => {

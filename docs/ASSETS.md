@@ -6,6 +6,8 @@
 
 ## 运行资源
 
+首页的三个主要入口与顶部导航的罗盘、图标条在构建时从各自的 WebP 文件读取，随启动脚本发送。图标条 `learning-icons/navigation.webp` 含 9 个 64 像素方形图标。
+
 教学、项目与迁移任务的 11 张大图集以 WebP 编码，保留原有宽高、透明度和每个分格的坐标。解码后的图像用于装饰，示例数值和操作控件由页面单独提供。
 
 路径相对 `assets/`。
@@ -87,7 +89,7 @@
 | studio-task-board.html | 7,387 | 浏览器任务看板的可编辑模板，含标题搜索、状态筛选与本地记录 |
 | studio-board-mascot.jpg / studio-board-mascot-mobile.jpg | 55,350 / 50,535 | 拾迹用清单检查项目，裁自本轮看板桌面和手机参考图 |
 | sensor-capture/sensor-capture.ino | 816 | 传感器记录实作的 Uno Rev3 可编辑采集示例 |
-| studio-independent-hero*.webp / studio-project-card-*.webp | 7 张 | 从项目总览的 ImageGen 桌面及手机参考图提取的拾迹插画与实作封面 |
+| studio-independent-hero*.webp / studio-project-cards.webp | 3 张 | 项目总览的桌面与手机拾迹插画，以及 13 个项目共用的缩略图集。项目详情使用各自的原图。 |
 | studio-resize-hero*.webp / studio-resize-lake.webp / studio-resize-tower.webp | 4 张 | 图片尺寸工具的参考图插画与原创横竖样例 |
 | studio-study-service.zip | 82,542 | 可解压编辑的本机学习记录服务，含教学前端、接口、基础测试、独立扩展验收与启动说明 |
 | studio-service-filter-shiji.webp / studio-service-filter-shiji-mobile.webp | 123,600 / 62,084 | 任务名筛选挑战的桌面和手机首图，1280 × 674 / 590 × 497，拾迹用放大镜查阅任务卡片，原图在 `准备/拾迹第一次独立交付/图稿/` |

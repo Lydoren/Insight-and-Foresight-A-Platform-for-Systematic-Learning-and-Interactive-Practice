@@ -1,5 +1,5 @@
 import { esc, icon, link } from './ui.js';
-import { illustratedIcon } from './illustrated-icon.js';
+import { smallIllustratedIcon } from './illustrated-icon.js';
 import { exerciseSticker } from './exercise-sticker.js';
 
 const labels = {
@@ -14,7 +14,7 @@ const labels = {
 function actionLink(type, action) {
   const [art, title] = labels[type];
   return '<a class="ka-card ka-' + type + '" data-knowledge-action="' + type + '" href="' + esc(action.href) + '">'
-    + illustratedIcon(art) + '<span><span>' + title + '</span><strong>' + esc(action.label) + '</strong></span>'
+    + smallIllustratedIcon(art) + '<span><span>' + title + '</span><strong>' + esc(action.label) + '</strong></span>'
     + icon('arrow') + '</a>';
 }
 

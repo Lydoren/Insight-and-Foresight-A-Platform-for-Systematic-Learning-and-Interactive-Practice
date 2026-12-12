@@ -52,6 +52,7 @@ body[data-learning-section="research"] { background-image: radial-gradient(ellip
 #header .site-navigation .main-nav > a[aria-current="page"] { background: #f6cda2; }
 #header .site-navigation .main-nav > a[aria-current="page"]::after,
 #header .site-navigation .main-nav .illustrated-icon { display: none; }
+#header .site-navigation .nav-tile, #main .ka-card .nav-tile { object-fit: cover; }
 #header .site-navigation > .user-link .illustrated-icon { width: 23px; height: 23px; }
 @media (min-width: 1500px) {
   #header .site-navigation .main-nav .illustrated-icon { display: inline-block; width: 23px; height: 23px; }

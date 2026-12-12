@@ -1,0 +1,33 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { graphStyles, shellPaths, visualPaths } from '../src/core/entry-styles.js';
+import { smallIllustratedIcon } from '../src/components/illustrated-icon.js';
+
+test('entry styles preserve cascade anchors, fragment references and document-relative font URLs', async () => {
+  const { styleSources } = await import('../assets/site-runtime/graph.js');
+  const { default: visual } = await import('../assets/site-runtime/visual-styles.js');
+  assert.deepEqual(Object.keys(styleSources).sort(), graphStyles.map(([path]) => path).sort());
+  assert.deepEqual(Object.keys(visual).sort(), [...visualPaths].sort());
+  for (const [,before] of graphStyles) if (before) assert.ok(shellPaths.includes(before), before);
+  assert.match(styleSources['styles/computer-graph.css'], /url\(#fg-edge-arrow\)/);
+  const boot = await readFile(new URL('../assets/site-runtime/boot.js', import.meta.url),'utf8');
+  assert.ok(boot.includes('assets/fonts/NotoSerifSC-Home600.ttf'));
+  assert.ok(!boot.includes('../../assets/fonts/'));
+});
+
+test('navigation and concept actions share one square tile per symbol', async () => {
+  const names = ['home','lab','course','graph','practice','project','notes','code','research'];
+  const art = await readFile(new URL('../assets/learning-icons/navigation.webp',import.meta.url));
+  assert.equal(art.toString('ascii', 8,12), 'WEBP');
+  const positions = new Set();
+  for (const name of names) {
+    const markup = smallIllustratedIcon(name);
+    assert.match(markup, /src="assets\/learning-icons\/navigation\.webp"/);
+    const [,position] = markup.match(/object-position:([\d.]+)%/);
+    assert.ok(Number(position) >= 0 && Number(position) <= 100);
+    positions.add(position);
+  }
+  assert.equal(positions.size,names.length);
+  assert.match(smallIllustratedIcon('calendar'), /calendar\.webp/);
+});

@@ -1,5 +1,5 @@
 import { esc, icon, link } from './ui.js';
-import { illustratedIcon } from './illustrated-icon.js';
+import { illustratedIcon, smallIllustratedIcon } from './illustrated-icon.js';
 import { visualSeriesLocation } from './visual-series-return.js';
 import { siteName, shortSiteName } from '../core/brand.js';
 
@@ -10,7 +10,7 @@ export const navItems = [
 ];
 
 const navIcons = { home:'home', computer:'course', 'computer-visual':'lab', map:'graph',
-  practice:'practice', 'computer-studio/project':'project', research:'lab' };
+  practice:'practice', 'computer-studio/project':'project', research:'research' };
 const compactLabels = { home:'首页', 'computer-visual':'实验', computer:'课程', map:'图谱',
   practice:'编程', 'computer-studio/project':'项目', research:'科研' };
 
@@ -86,7 +86,7 @@ function navigationLink(id, label, displayLabel = label) {
   const attributes = displayLabel === label ? '' : ' aria-label="' + esc(label) + '"';
   const href = id === 'practice' ? '#/code/catalogue' : id === 'research' ? researchHref : '#/' + id;
   return '<a href="' + href + '" data-site-section="' + id + '"' + attributes + '>'
-    + illustratedIcon(navIcons[id]) + '<span>' + esc(displayLabel) + '</span></a>';
+    + smallIllustratedIcon(navIcons[id]) + '<span>' + esc(displayLabel) + '</span></a>';
 }
 
 const matchesRoute = (hash, href) => hash === href || hash.startsWith(href + '/');
@@ -190,7 +190,7 @@ export function updateSiteNavigation(header,footer,items,section) {
       +'<img src="assets/shiji-compass.webp" alt="" width="49" height="49"><span class="brand-full">'+esc(siteName)+'</span><span class="brand-short">'+esc(shortSiteName)+'</span></a>'
       +'<nav class="main-nav" aria-label="主要导航">'+links+'</nav>'
       +link('#/search',icon('search')+'<span>搜索</span>','header-search')
-      +'<a class="user-link" href="#/me" data-site-section="me">'+illustratedIcon('notes')+'<span>我的学习</span></a>'
+      +'<a class="user-link" href="#/me" data-site-section="me">'+smallIllustratedIcon('notes')+'<span>我的学习</span></a>'
       +'<nav class="site-compact-nav" aria-label="移动端导航">'+compact+'</nav></div>';
     mountNavigationLight(header.querySelector('.main-nav'));
     mountNavigationLight(header.querySelector('.site-compact-nav'));

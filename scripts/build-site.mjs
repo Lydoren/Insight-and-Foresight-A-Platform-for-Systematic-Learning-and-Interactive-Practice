@@ -4,6 +4,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { computerVisualEntries, computerVisualLabLabels } from '../src/content/computer-visual-content.js';
 import { getStandaloneExperimentContent } from '../src/content/standalone-experiment-content.js';
+import { shellPaths, graphStyles, visualPaths } from '../src/core/entry-styles.js';
 import { homeResumeData } from './home-resume-data.mjs';
 import { graphRuntimeSources } from './graph-runtime-data.mjs';
 import { lessonRuntimeData } from './lesson-runtime-data.mjs';
@@ -23,12 +24,12 @@ const lessons = lessonRuntimeData();
 const lessonDir = join(outdir, 'lessons');
 const lessonFiles = new Set(Object.keys(lessons).map(id => id+'.json'));
 
-function stylesheetUrl(path, resolveDir) {
+function stylesheetUrl(path, resolveDir, base = outdir) {
   if (/^(?:[a-z][a-z\d+.-]*:|\/|#)/iu.test(path)) return { path, external: true };
   const marker = path.search(/[?#]/u);
   const name = marker < 0 ? path : path.slice(0, marker);
   const suffix = marker < 0 ? '' : path.slice(marker);
-  const rebased = portable(relative(outdir, resolve(resolveDir, name)));
+  const rebased = portable(relative(base, resolve(resolveDir, name)));
   return { path: rebased + suffix, external: true };
 }
 
@@ -155,6 +156,31 @@ const options = {
   absWorkingDir: projectRoot, bundle: true, charset: 'utf8', legalComments: 'inline',
   minify: true, plugins: [sourceFiles], target: 'es2022', write: false,
 };
+// Inline styles are resolved against index.html. Keep local fragment URLs intact
+// and rebase font and image files to the document rather than the JS directory.
+async function compileStyleGroup(paths) {
+  const relativeToDocument = {
+    name: 'document-style-urls',
+    setup(plugin) {
+      plugin.onResolve({ filter: /.*/ }, ({ kind, path, resolveDir }) =>
+        kind === 'url-token' ? stylesheetUrl(path, resolveDir, projectRoot) : null);
+    },
+  };
+  const result = await build({
+    ...options, entryPoints: paths.map(path => 'src/' + path),
+    outbase: join(projectRoot, 'src'), outdir, plugins: [relativeToDocument, sourceFiles],
+  });
+  const entries = result.outputFiles.map(file => [portable(relative(outdir,file.path)),file.text]);
+  const compiled = Object.fromEntries(entries);
+  for (const path of paths) {
+    if (!compiled[path]) throw new Error('缺少入口样式 ' + path);
+  }
+  return compiled;
+}
+const [shellCss, graphCss, visualCss] = await Promise.all([
+  compileStyleGroup(shellPaths), compileStyleGroup(graphStyles.map(([path]) => path)), compileStyleGroup(visualPaths),
+]);
+
 const [script, style, boot, visual, visualSeries, analysis, workbenches, experiments, graph, lesson, lessonSimulation, lessonCoreSimulation,
   curriculum, catalogue, codingWorkspace, codingCatalogue, codingStarterTrace, codingTrace] = await Promise.all([
   build({
@@ -169,7 +195,7 @@ const [script, style, boot, visual, visualSeries, analysis, workbenches, experim
   }),
   build({
     ...options, entryPoints: ['src/boot.js'], format: 'esm', platform: 'browser',
-    outfile: join(outdir, 'boot.js'),
+    define: { SHIJI_SHELL_CSS: JSON.stringify(shellCss) }, outfile: join(outdir, 'boot.js'),
   }),
   build({
     ...options, format: 'esm', platform: 'browser', plugins: [staticVisualContent, sourceFiles],
@@ -198,6 +224,7 @@ const [script, style, boot, visual, visualSeries, analysis, workbenches, experim
   build({
     ...options, entryPoints: ['src/pages/graph-entry.js'], format: 'esm', platform: 'browser',
     plugins: [staticGraphContent, sourceFiles], outfile: join(outdir, 'graph.js'),
+    footer: {js:'export const styleSources = '+JSON.stringify(graphCss)+';'},
   }),
   build({
     ...options, entryPoints: ['src/pages/lesson-entry.js'], format: 'esm', platform: 'browser',
@@ -244,6 +271,7 @@ const files = [
   ...style.outputFiles,
   ...boot.outputFiles,
   ...visual.outputFiles,
+  { path: join(outdir, 'visual-styles.js'), contents: Buffer.from('export default '+JSON.stringify(visualCss)+';\n') },
   ...visualSeries.outputFiles,
   ...analysis.outputFiles,
   ...workbenches.outputFiles,

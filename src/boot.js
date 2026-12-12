@@ -6,12 +6,13 @@ import { mountShiji } from './components/shiji.js';
 import { hasStoredCodeActivity, selectLatestCodingDraft } from './tools/coding-draft-resume.js';
 import { captureLearningLink, mountLearningReturn } from './core/learning-return.js';
 import { captureTopicLink, restoreTopicLink } from './core/navigation.js';
+import { graphStyles, shellPaths } from './core/entry-styles.js';
 import { siteName } from './core/brand.js';
 
 const main = document.getElementById('main');
 const header = document.getElementById('header');
 const footer = document.getElementById('footer');
-const homeStyles = [...document.querySelectorAll('[data-home-style]')];
+const homeStyles = [];
 const entryLinks = [];
 const entryModules = new Map();
 const entryStyles = new Map();
@@ -20,17 +21,6 @@ const workbenchStyles = {
   'spatial-computing': [['styles/spatial-computing.css']],
   'usability-lab': [['styles/usability-lab.css']],
 };
-const graphStyles = [
-  ['styles/knowledge-v2.css', 'styles/tools.css'],
-  ['styles/knowledge-views.css', 'styles/reading.css'],
-  ['styles/knowledge-matrix.css', 'styles/reading.css'],
-  ['styles/subject-tactile.css', 'styles/site-light.css'],
-  ['styles/knowledge-panorama.css', 'styles/site-light.css'],
-  ['styles/knowledge-actions.css', 'styles/computer.css'],
-  ['styles/computer-graph.css'],
-  ['styles/prerequisite-network.css'],
-  ['styles/graph-atlas.css'],
-];
 const experimentStyles = {
   terminalFiles: 'terminal-files',
   depthBuffer: 'depth-buffer',
@@ -116,6 +106,26 @@ function preloadModule(url) {
   return link;
 }
 
+function insertStyle(path, css, before = null) {
+  const node = document.createElement('style');
+  node.dataset.siteStyle = 'src/' + path;
+  node.textContent = css;
+  document.head.insertBefore(node, before);
+  return node;
+}
+
+function mountShellStyles() {
+  // The production boot bundle carries only the styles shared by every light entry.
+  const compiled = typeof SHIJI_SHELL_CSS === 'undefined' ? {} : SHIJI_SHELL_CSS;
+  for (const path of shellPaths) {
+    if (compiled[path]) homeStyles.push(insertStyle(path, compiled[path]));
+    else {
+      void loadStyles(new URL('./' + path, import.meta.url), {links:homeStyles}).catch(() => {});
+      homeStyles.at(-1).dataset.siteStyle = 'src/' + path;
+    }
+  }
+}
+
 function loadStyles(url, { before = null, links } = {}) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
@@ -197,9 +207,14 @@ function loadEntryModule(name) {
   return entryModules.get(name);
 }
 
-function loadEntryStyle(path, beforePath, orderedBefore) {
+function loadEntryStyle(path, beforePath, orderedBefore, compiled) {
   if (!entryStyles.has(path)) {
-    const before = orderedBefore || homeStyles.find(link => link.getAttribute('href') === 'src/'+beforePath);
+    const before = orderedBefore || homeStyles.find(link => link.dataset.siteStyle === 'src/'+beforePath);
+    if (compiled?.[path]) {
+      entryLinks.push(insertStyle(path, compiled[path], before));
+      entryStyles.set(path, Promise.resolve());
+      return entryStyles.get(path);
+    }
     const loaded = loadStyles(new URL('./'+path, import.meta.url), { before, links: entryLinks });
     const link = entryLinks.at(-1);
     link.dataset.siteStyle = 'src/'+path;
@@ -215,7 +230,7 @@ function loadEntryStyle(path, beforePath, orderedBefore) {
 function loadOrderedStyles(paths, order) {
   const positions = new Map(order.map((path,index) => [path,index]));
   return Promise.all(paths.map(path => {
-    const before = [...document.head.querySelectorAll('link[rel="stylesheet"]')].find(link =>
+    const before = [...document.head.querySelectorAll('link[rel="stylesheet"],style[data-site-style]')].find(link =>
       positions.get(link.dataset.siteStyle || link.getAttribute('href')) > positions.get(path));
     return loadEntryStyle(path.slice(4), null, before);
   }));
@@ -225,10 +240,13 @@ async function loadVisual(section) {
   const styles = section === 'catalogue'
     ? ['computer-visual.css', 'research-experiment-index.css']
     : ['computer-visual.css', 'traversal-comparison.css'];
+  const compiled = loadEntryModule('visual-styles').then(module => module.default, () => null);
   const [visual] = await Promise.all([
     loadEntryModule('visual'),
-    ...styles.map(path => loadEntryStyle('styles/'+path, 'styles/computer.css')),
-    section ? null : loadEntryStyle('labs/advanced.css', 'styles/tools.css'),
+    compiled.then(css => Promise.all([
+      ...styles.map(path => loadEntryStyle('styles/'+path, 'styles/computer.css', null, css)),
+      section ? null : loadEntryStyle('labs/advanced.css', 'styles/tools.css', null, css),
+    ])),
   ]);
   return visual;
 }
@@ -320,6 +338,11 @@ function workbenchEntry([route, section, detail]) {
 }
 
 async function loadWorkbench(entry) {
+  if (entry.name === 'graph') {
+    const module = await loadEntryModule(entry.name);
+    await Promise.all(entry.styles.map(([path,before]) => loadEntryStyle(path, before, null, module.styleSources)));
+    return module[entry.prepare];
+  }
   const [module] = await Promise.all([loadEntryModule(entry.name), ...entry.styles.map(([path, before]) =>
     loadEntryStyle(path, before))]);
   return module[entry.prepare];
@@ -418,6 +441,7 @@ function searchShortcut(event) {
   }
 }
 
+mountShellStyles();
 watchLocalImages(document);
 const initialSegments = routeSegments();
 const [initialRoute = 'home'] = initialSegments;

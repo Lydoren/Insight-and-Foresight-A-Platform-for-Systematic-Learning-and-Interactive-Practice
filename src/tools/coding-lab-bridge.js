@@ -26,6 +26,7 @@ import { csExpansionModels } from '../labs/expansion-cs.js';
 import { sequenceCsDefinitions, sequenceCsModels } from '../labs/sequence-cs.js';
 
 export const projectionExerciseId = 'camera-grid-projection';
+export const searchExerciseId = 'first-sensor-reading';
 export const stableSortExerciseId = 'stable-work-order';
 export const pathExerciseId = 'campus-route-costs';
 export const knapsackExerciseId = 'knapsack-capacity-limit';
@@ -397,8 +398,8 @@ export function serviceQueueCodingCase(token) {
   };
 }
 
-function traceCodingHref(exerciseId, mode, input) {
-  const token = traceLink(mode, input, 0).split('/').at(-1);
+function traceCodingHref(exerciseId, mode, input, step = 0) {
+  const token = traceLink(mode, input, step).split('/').at(-1);
   return '#/code/' + exerciseId + '/trace/' + token;
 }
 
@@ -503,11 +504,38 @@ export function storeTransactionCodingCase(data) {
   casesByExercise.set('snapshot-visible-value', structuredClone(data));
 }
 
-export function storeSearchCodingCase({ values, target }) {
-  casesByExercise.set('first-sensor-reading', {
+function searchCase({ values, target }) {
+  return {
     input: { readings: [...values], target },
     expected: values.indexOf(target),
-  });
+  };
+}
+
+export function storeSearchCodingCase(input) {
+  casesByExercise.set(searchExerciseId, searchCase(input));
+}
+
+export function searchCodingHref(input, step = 0) {
+  return traceCodingHref(searchExerciseId, 'search', input, step);
+}
+
+export function searchCodingCase(token) {
+  // Older in-session links end at /trace. A supplied token must never fall back to that memory.
+  if (token === undefined) {
+    const saved = readLabCodingCase(searchExerciseId);
+    if (!saved) return null;
+    const href = searchCodingReplay(saved.input);
+    return href ? { ...saved, replay: { href, label: '回查找实验核对这组读数' } } : null;
+  }
+  const record = readTraceLink('search', token);
+  if (!record) return null;
+  const { input, step } = record;
+  const href = traceLink('search', input, step);
+  if (!href.endsWith('/' + token) || !algorithmTraces('search', input).some(frames => step < frames.length)) return null;
+  return {
+    ...searchCase(input),
+    replay: { href, label: step ? '回查找实验第 ' + step + ' 步' : '回查找实验核对这组读数' },
+  };
 }
 
 export function searchCodingReplay({ readings, target }) {

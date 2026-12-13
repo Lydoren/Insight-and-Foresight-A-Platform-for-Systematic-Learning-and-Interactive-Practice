@@ -1,10 +1,11 @@
-import { esc, icon, link, missing } from '../components/ui.js';
+import { esc, icon, missing } from '../components/ui.js';
 import { algorithmTraces, readTraceInput, readTraceLink, traceLink, traceModes, traceNodes } from '../tools/algorithm-workbench.js';
-import { knapsackCodingHref, pathCodingHref, stableSortCodingHref, storeSearchCodingCase } from '../tools/coding-lab-bridge.js';
+import { knapsackCodingHref, pathCodingHref, stableSortCodingHref, searchCodingHref } from '../tools/coding-lab-bridge.js';
 import { bindPlayback } from '../labs/playback.js';
-import { visualSeriesReturnLink } from '../components/visual-series-return.js';
+import { traceHeader, traceLinks } from '../components/trace-navigation.js';
+import { predictionBox, mountPrediction } from '../components/trace-prediction.js';
 import { astarWorkbenchPage, mountAstarWorkbench } from '../components/astar-workbench.js';
-import { comparisonHero, comparisonLessons, mountComparisonTeaching, teachingPrompt } from '../components/algorithm-comparison.js';
+import { comparisonLessons, mountComparisonTeaching, teachingPrompt } from '../components/algorithm-comparison.js';
 
 const sessionKey = Symbol.for('shiji.algorithm-workbench');
 const memories = globalThis[sessionKey] ??= new Map();
@@ -23,8 +24,7 @@ const notes={
 const coords={A:[42,98],B:[155,36],C:[128,160],D:[277,160],E:[367,98]};
 const labelPosition={AE:.4,BC:.28,BD:.3,CE:.61};
 const panelLabels={path:['边数最少','权重最低']};
-const searchCodingHref='#/code/first-sensor-reading/trace';
-const codingLinks={sort:stableSortCodingHref,path:pathCodingHref,knapsack:knapsackCodingHref};
+const codingLinks={search:searchCodingHref,sort:stableSortCodingHref,path:pathCodingHref,knapsack:knapsackCodingHref};
 
 function graph(frame) {
   const lines=[];
@@ -35,7 +35,8 @@ function graph(frame) {
     const route=frame.path.some((node,i)=>i&&((node===a&&frame.path[i-1]===b)||(node===b&&frame.path[i-1]===a)));
     const style=route?'is-route':isCurrent?'is-current':'';
     const place=labelPosition[a+b]??.5;
-    lines.push('<line x1="'+x+'" y1="'+y+'" x2="'+toX+'" y2="'+toY+'" class="'+style+'"/>');
+    const reverse=isCurrent&&frame.active===b;
+    lines.push('<line x1="'+(reverse?toX:x)+'" y1="'+(reverse?toY:y)+'" x2="'+(reverse?x:toX)+'" y2="'+(reverse?y:toY)+'" class="'+style+'"/>');
     weights.push('<g class="trace-weight '+style+'" transform="translate('+(x+(toX-x)*place)+' '+(y+(toY-y)*place)+')">'
       +'<rect x="-14" y="-11" width="28" height="22" rx="5"/><text y="6">'+weight+'</text></g>');
   }
@@ -55,31 +56,63 @@ function graph(frame) {
     +'<dl class="trace-distances" aria-label="到各点的已知'+frame.unit+'">'
     +traceNodes.map(node=>'<div'+(node===frame.active?' class="is-active"':'')+'><dt>'+node+'</dt><dd>'
       +(frame.distances[node]??'<span aria-label="未发现">—</span>')+'</dd></div>').join('')+'</dl>'
-    +'<p class="trace-state-line"><strong>待展开</strong> '+(frame.frontier.join('、')||'无')
+    +'<p class="trace-state-line"><strong>待展开</strong> '+(frame.frontier.map(node=>'<b>'+node+'</b>').join(' ')||'无')
     +' · <strong>已展开</strong> '+(frame.settled.join('、')||'无')+'</p>'+calculation;
 }
 
 function array(frame) {
-  if (!frame.values.length) {
-    return '<p class="trace-state-line">数组为空</p><p class="trace-state-line"><strong>候选区间</strong> [0, 0)</p>';
-  }
-  const entries=frame.values.map((item,index)=>{
-    const value=typeof item==='number'?item:item.value;
-    const tag=typeof item==='number'?'':'<small title="原来的位置">'+(item.index+1)+'</small>';
-    const active=frame.focus.includes(index);
-    const outside=frame.low!==undefined&&(index<frame.low||index>=frame.high);
-    return '<li class="'+(active?'is-active':outside?'is-outside':'')+'">'+value+tag+'</li>';
+  const { values, low, high, read, before, candidate, excluded } = frame;
+  if (!values.length) return '<p class="trace-state-line">空数组 · 待查区间 [0, 0)</p>';
+  const entries = values.map((value, i) => {
+    const states = [];
+    if (excluded.some(([left, right]) => left <= i && i < right)) states.push('is-outside');
+    if (candidate === i) states.push('is-candidate');
+    if (frame.focus.includes(i)) states.push('is-active');
+    return `<li class="${states.join(' ')}"><span aria-label="下标 ${i}">${i}</span><strong>${value}</strong></li>`;
   }).join('');
-  return '<ol class="trace-tiles" aria-label="当前数组">'+entries+'</ol>'
-    +(frame.low!==undefined?'<div class="trace-window"><p class="trace-state-line"><strong>候选区间</strong> ['+frame.low+', '+frame.high+')</p><span class="trace-window-line" aria-hidden="true"><i style="--from:'+(100*frame.low/frame.values.length)+'%;--width:'+(100*(frame.high-frame.low)/frame.values.length)+'%"></i></span></div>':'')
-    +(frame.buffer?.length?'<p class="trace-state-line"><strong>临时区</strong> '+frame.buffer.map(item=>item.value+'·'+(item.index+1)).join('、')+'</p>':'');
+  const mid = frame.strategy === 'binary' && frame.phase === 'read'
+    ? `<span>中点 ⌊(${before.low} + ${before.high}) / 2⌋ = ${read.index}</span>` : '';
+  const percent = n => (100 * n / values.length) + '%';
+  const interval = `<div class="trace-window-line" aria-hidden="true"><i style="--old:${percent(before.low)};--size:${percent(before.high-before.low)};left:${percent(low)};width:${percent(high-low)}"></i></div>`;
+  return `<ol class="trace-array" aria-label="上排下标，下排数组元素" style="--items:${values.length};--columns:${Math.min(6,values.length)}">${entries}</ol>
+    ${interval}<div class="trace-window">${mid}<span>待查 [${low}, ${high})</span>
+    ${candidate !== null ? '<strong>命中下标 ' + candidate + '</strong>' : ''}</div>`;
 }
 
 function panel(frame) {
-  const scene=frame.kind==='array'?array(frame):graph(frame);
-  return scene+'<p class="trace-explanation">'+esc(frame.message)+'</p><dl class="trace-counts">'
-    +frame.counts.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
-    +(frame.result?'<p class="trace-result">'+esc(frame.result)+'</p>':'');
+  const scene = frame.kind === 'array' ? array(frame) : graph(frame);
+  return scene + '<p class="trace-explanation">' + esc(frame.message) + '</p>'
+    + (frame.result ? '<p class="trace-result">' + esc(frame.result) + '</p>' : '');
+}
+
+const samples = {
+  search: [['重复值'], ['未命中', '1, 3, 3, 5, 8, 9', '4'], ['空数组', '', '3']],
+  sort: [['相同工单'], ['已排序', '1, 2, 3, 4, 5'], ['逆序', '5, 4, 3, 2, 1']],
+  path: [['两条路线'], ['零权边', 'A-B:0, B-E:1, A-E:5'], ['断路', 'A-B:1, B-C:2, D-E:3']],
+  knapsack: [['四件物品'], ['容量为零', '2:3, 3:4', '0'], ['同值方案', '1:2, 2:4, 3:6', '3']],
+};
+
+function inputLabel(mode, input) {
+  if (mode === 'path') return 'A → E · ' + input.edges.length + ' 条边';
+  if (mode === 'knapsack') return input.items.length + ' 件物品 · 容量 ' + input.extra;
+  if (mode === 'search') return '找 ' + input.extra + ' · ' + input.values.length + ' 项';
+  return input.input;
+}
+
+function experimentForm(mode, input, spec) {
+  return `<form class="trace-inputs">
+    <button type="button" data-trace-edit aria-expanded="false" aria-controls="trace-fields"><span>${esc(inputLabel(mode, input))}</span><b>修改</b></button>
+    <div id="trace-fields">
+      <label>${spec.label}<input name="trace-input" value="${esc(input.input)}" maxlength="170"${mode==='search'?'':' required'}></label>
+      ${spec.extraLabel ? `<label>${spec.extraLabel}<input name="trace-extra" type="text"${mode==='search'?'':' inputmode="numeric"'} value="${esc(input.extra)}" maxlength="3" required></label>` : ''}
+      <button class="button primary" type="submit">更新输入</button>
+      <select aria-label="载入示例" data-trace-sample><option value="">换示例</option>
+        ${samples[mode].map(([label], index) => `<option value="${index}">${label}</option>`).join('')}
+      </select>
+    </div>
+    <button class="button trace-code" type="submit" name="trace-code" title="用这组数据写代码">${icon('code')}写代码</button>
+    <p class="trace-error" role="alert"></p>
+  </form>`;
 }
 
 function comparisonControls() {
@@ -100,32 +133,27 @@ export function algorithmWorkbenchPage(mode='search',token) {
   if(token&&!record)return missing('#/algorithm-workbench/'+mode,'返回示例输入');
   const input=record?.input||readTraceInput(mode,...spec.example);
   if(mode==='astar')return astarWorkbenchPage(input,record?.step??0,token);
-  const teaching=Object.hasOwn(comparisonLessons,mode);
-  const selectedSide=mode==='path'||mode==='knapsack'?1:0;
+  const teaching=comparisonLessons.has(mode);
+  const selectedSide=mode==='sort'?0:1;
   const shortNames=panelLabels[mode]??spec.names;
+  const switcher='<div class="trace-panel-switch" role="group" aria-label="选择要观察的算法">'
+    +shortNames.map((name,i)=>'<button type="button" data-trace-pick="'+i+'" aria-controls="trace-panel-'+i+'" aria-pressed="'
+      +(i===selectedSide)+'">'+name+'</button>').join('')+'</div>';
   return '<div class="page trace-page'+(teaching?' trace-teaching':'')+'" data-trace-mode="'+mode+'" data-trace-side="'+selectedSide+'"'
     +(token?' data-trace-token="'+esc(token)+'"':'')+'>'
-    +(teaching?comparisonHero(mode):'<header class="trace-hero"><div><h1>算法工作台</h1><p>同一组输入，逐步对照两种算法。</p>'
-    +visualSeriesReturnLink('#/algorithm-workbench/'+mode)+'</div><img src="assets/algorithm-workbench-apparatus.webp" alt="" width="943" height="241"></header>')
-    +'<nav class="trace-modes" aria-label="选择算法案例">'+Object.entries(traceModes).map(([id,m])=>'<a href="#/algorithm-workbench/'+id+'"'+(id===mode?' aria-current="page"':'')+'>'+m.title+'</a>').join('')+'</nav>'
-    +'<form class="trace-inputs"><label>'+spec.label+'<input name="trace-input" value="'+esc(input.input)+'" maxlength="170"'+(mode==='search'?'':' required')+'></label>'
-    +(spec.extraLabel?'<label>'+spec.extraLabel+'<input name="trace-extra" type="text"'+(mode==='search'?'':' inputmode="numeric"')+' value="'+esc(input.extra)+'" maxlength="3" required></label>':'')
-    +'<button class="button primary" type="submit">更新输入</button>'
-    +'<button class="button secondary" type="submit" name="trace-code">用这组数据写代码 '+icon('arrow')+'</button>'
-    +'<p class="trace-error" role="alert"></p></form>'
-    +'<div class="trace-stage"><div class="trace-controls">'+(teaching?teachingPrompt(mode):'<p class="trace-rule">'+notes[mode]+'</p>')+comparisonControls()
-    +'<div class="trace-panel-switch" role="group" aria-label="选择要观察的算法">'
-    +shortNames.map((name,i)=>'<button type="button" data-trace-pick="'+i+'" aria-controls="trace-panel-'+i+'" aria-pressed="'
-      +(i===selectedSide)+'">'+name+'</button>').join('')+'</div></div>'
+    +traceHeader(mode)+experimentForm(mode,input,spec)
+    +'<div class="trace-stage"><div class="trace-controls">'+comparisonControls()
+    +(mode==='search'?'':switcher)+'</div>'
     +(teaching?'<div class="trace-teaching-summary" data-trace-summary aria-label="两种算法当前进度"></div>':'')
     +'<div class="trace-comparison">'+spec.names.map((name,i)=>'<section id="trace-panel-'+i+'" aria-labelledby="trace-name-'+i+'">'
-      +'<h2 id="trace-name-'+i+'">'+(teaching?icon(mode==='sort'?(i===0?'refresh':'graph'):(i===0?'cube':'table')):'')+name+'</h2><div data-trace-panel="'+i+'"></div></section>').join('')+'</div></div>'
-    +(teaching?'<p class="trace-rule">'+notes[mode]+'</p>':'')
+      +'<h2 id="trace-name-'+i+'">'+icon(teaching?(mode==='sort'?(i===0?'refresh':'graph'):(i===0?'cube':'table')):(mode==='search'?'search':'graph'))+name+(teaching?'':'<span data-strategy-stat></span>')+'</h2><div data-trace-panel="'+i+'"></div></section>').join('')+'</div></div>'
+    +(mode==='search'?'<div class="trace-choose"><strong>预测哪一边？</strong>'+switcher+'</div>':'')
+    +(teaching?teachingPrompt(mode):predictionBox())
+    +'<p class="trace-rule">'+notes[mode]+'</p>'
     +'<div class="trace-actions"><button type="button" class="button secondary" data-playback="reset">重播</button>'
     +'<label>速度<select data-playback-speed><option value="0.5">0.5×</option><option value="1" selected>1×</option>'
       +'<option value="2">2×</option></select></label>'
-    +link(spec.href||'#/learn/'+spec.course+'/'+spec.chapter,'配套课程 '+icon('arrow'),'text-link')
-    +(teaching?visualSeriesReturnLink('#/algorithm-workbench/'+mode):'')
+    +traceLinks(mode)
     +'<button type="button" class="button secondary" data-trace-share>复制当前帧链接</button><input class="trace-share-url" aria-label="当前帧链接" hidden readonly><p class="trace-copy-status" role="status"></p></div></div>';
 }
 
@@ -141,13 +169,21 @@ export function mountAlgorithmWorkbench(root) {
   const form=root.querySelector('form'), error=root.querySelector('.trace-error');
   const boxes=[...root.querySelectorAll('[data-trace-panel]')];
   const listener=new AbortController(), options={signal:listener.signal};
-  const teaching=Object.hasOwn(comparisonLessons,mode)?mountComparisonTeaching(root,mode,prior?.inspectedCapacity,options,()=>playback.seek(playback.state().step)):null;
+  const teaching=comparisonLessons.has(mode)?mountComparisonTeaching(root,mode,prior?.inspectedCapacity,options,()=>playback.seek(playback.state().step)):null;
+  const prediction=teaching?null:mountPrediction(root,spec.names,options,()=>playback);
+  const stats=root.querySelectorAll('[data-strategy-stat]');
   const playback=bindPlayback(root,{
-    getMax:last,initialStep:prior?.step||0,interval:510,
+    getMax:last,initialStep:prior?.step||0,interval:900,
     onFrame(step){
       const frames=pair.map(series=>series[Math.min(step,series.length-1)]);
       if(teaching)teaching.render(input,frames);
-      else frames.forEach((frame,index)=>{boxes[index].innerHTML=panel(frame);});
+      else {
+        frames.forEach((frame,index)=>{
+          boxes[index].innerHTML=panel(frame);
+          stats[index].textContent=mode==='search'?'比较 '+frame.reads+' 次':frame.unit+' '+(frame.distances.E??'—');
+        });
+        prediction(pair,step);
+      }
       memories.set(mode,{input,step,inspectedCapacity:teaching?.inspectedCapacity()});
     },
   });
@@ -155,24 +191,53 @@ export function mountAlgorithmWorkbench(root) {
   for(const button of panelButtons)button.addEventListener('click',()=>{
     root.dataset.traceSide=button.dataset.tracePick;
     for(const item of panelButtons)item.setAttribute('aria-pressed',String(item===button));
+    playback.pause();
+    prediction?.(pair,playback.state().step);
     teaching?.revealCapacity();
+  },options);
+  const edit=form.querySelector('[data-trace-edit]');
+  const summary=edit.querySelector('span');
+  function expand(value) {
+    edit.setAttribute('aria-expanded',String(value));
+    edit.querySelector('b').textContent=value?'收起':'修改';
+  }
+  edit.addEventListener('click',()=>expand(edit.getAttribute('aria-expanded')!=='true'),options);
+  form.addEventListener('input',()=>{
+    summary.textContent='输入已改动 · 待更新';
+    playback.pause();
+  },options);
+  form.addEventListener('invalid',()=>expand(true),{...options,capture:true});
+  form.querySelector('[data-trace-sample]').addEventListener('change',event=>{
+    if(event.target.value==='')return;
+    const [,source=spec.example[0],extra=spec.example[1]]=samples[mode][Number(event.target.value)];
+    form.elements['trace-input'].value=source;
+    if(spec.extraLabel)form.elements['trace-extra'].value=extra;
+    event.target.value='';
+    form.requestSubmit();
   },options);
   form.addEventListener('submit',event=>{
     event.preventDefault();
     const values=new FormData(form);
     try{
-      input=readTraceInput(mode,values.get('trace-input'),values.get('trace-extra')||'');
+      const next=readTraceInput(mode,values.get('trace-input'),values.get('trace-extra')||'');
+      const same=next.input===input.input&&next.extra===input.extra;
+      const code=event.submitter?.name==='trace-code';
       error.textContent='';
+      input=next;
       form.elements['trace-input'].value=input.input;
-      pair=algorithmTraces(mode,input);
-      playback.reset();
-      if(mode==='search'&&event.submitter?.name==='trace-code'){
-        storeSearchCodingCase(input);
-        location.hash=searchCodingHref;
-      }else if(event.submitter?.name==='trace-code'){
-        location.hash=codingLinks[mode](input);
+      if(spec.extraLabel)form.elements['trace-extra'].value=input.extra;
+      summary.textContent=inputLabel(mode,input);
+      expand(false);
+      if(!code||!same){
+        pair=algorithmTraces(mode,input);
+        playback.reset();
+      }
+      if(code){
+        playback.pause();
+        location.hash=codingLinks[mode](input,playback.state().step);
       }else if(token)location.hash='/algorithm-workbench/'+mode;
     }catch(problem){
+      expand(true);
       playback.pause();
       error.textContent=problem.message;
     }

@@ -2,6 +2,7 @@ import { courses, current, isSubjectId, nodeBy, view } from '../core/context.js'
 import { capturePage } from '../core/navigation.js';
 import { treePath } from '../tools/knowledge-tree.js';
 import { atlasRelation, atlasShareHref, atlasShareId } from '../tools/graph-atlas.js';
+import { observeCatalogueCovers } from './catalogue-covers.js';
 import { syncGraphRail } from './graph-rail.js';
 import { computerKnowledgeIds } from '../content/computer-roadmap.js';
 
@@ -83,36 +84,27 @@ export function locateAtlasSelection(root, { focus = true } = {}) {
   if (focus) node.focus({preventScroll:true});
 }
 
-export function mountKnowledgeController(root, { render: draw, replaceHash, prepareMode, autoLocate = true }) {
-  const sync = () => syncGraphRail(root, computerKnowledgeIds.has(view.graphNode) ? view.graphNode : null);
-  const render = () => { draw(); sync(); };
-  sync();
+export function mountKnowledgeController(root, { render: draw, replaceHash, autoLocate = true }) {
   const controller = new AbortController();
   const options = { signal: controller.signal };
-  let modeRequest = 0;
+  let refreshCovers;
   let pan = null;
 
-  async function changeMode(value, control) {
+  // Navigation and course progress work immediately. Late artwork only replaces
+  // its own placeholder, preserving expanded chapters, selection and focus.
+  function sync() {
+    if (controller.signal.aborted) return;
+    syncGraphRail(root, computerKnowledgeIds.has(view.graphNode) ? view.graphNode : null);
+    if (view.graphMode === 'route') refreshCovers ??= observeCatalogueCovers(root, controller.signal);
+    refreshCovers?.();
+  }
+  const render = () => { draw(); sync(); };
+  sync();
+
+  function changeMode(value) {
     const mode = isGraphMode(value) ? value : 'network';
     const scope = isSubjectId(view.graphSubject) ? '/'+view.graphSubject : '';
     const hash = '#/map/'+mode+scope;
-    const previousHash = location.hash;
-    const request = ++modeRequest;
-    const switcher = control.closest('.kg-view-switch');
-    const currentRequest = () => !controller.signal.aborted && request === modeRequest && previousHash === location.hash;
-    const ready = prepareMode?.(mode);
-    if (ready) {
-      switcher?.setAttribute('aria-busy', 'true');
-      try {
-        await ready;
-      } catch {
-        if (currentRequest()) location.hash = hash;
-        return;
-      } finally {
-        if (request === modeRequest) switcher?.removeAttribute('aria-busy');
-      }
-    }
-    if (!currentRequest()) return;
     view.graphMode = mode;
     replaceHash(hash, null);
     render();
@@ -153,7 +145,7 @@ export function mountKnowledgeController(root, { render: draw, replaceHash, prep
       case 'graph-detail': focusGraphPanel(root,'kg-node-detail'); return;
       case 'graph-canvas': focusGraphPanel(root,'kg-relationship-canvas'); return;
       case 'graph-node': selectNode(control,value); return;
-      case 'graph-view': void changeMode(value, control); return;
+      case 'graph-view': changeMode(value); return;
       case 'tree-expand':
         view.graphTreeOpen = [...new Set(courses.flatMap(course => ['subject:'+course.subject,'course:'+course.id]))];
         break;

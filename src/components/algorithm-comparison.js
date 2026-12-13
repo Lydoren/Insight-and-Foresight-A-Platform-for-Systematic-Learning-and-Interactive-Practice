@@ -1,18 +1,9 @@
 import { firstStableTie, knapsackCell, traceModes } from '../tools/algorithm-workbench.js';
 import { esc, icon } from './ui.js';
 
-export const comparisonLessons = {
-  sort: { art: 'trace-stable-sort', subtitle: '给相同数值保留原来的先后次序。' },
-  knapsack: { art: 'trace-knapsack', subtitle: '在容量限制下比较每一次保留和取用。' },
-};
+export const comparisonLessons = new Set(['sort', 'knapsack']);
 
 const strategies = { keep: '不取', take: '取用', tie: '等值' };
-
-export function comparisonHero(mode) {
-  const { art, subtitle } = comparisonLessons[mode];
-  return `<header class="trace-hero"><div><h1>${traceModes[mode].title}</h1><p>${subtitle}</p></div>
-    <picture><source media="(max-width:760px)" srcset="assets/${art}-mobile.webp"><img src="assets/${art}.webp" alt="" width="680" height="220" fetchpriority="high"></picture></header>`;
-}
 
 export function teachingPrompt(mode) {
   const capacity = mode === 'knapsack'

@@ -34,6 +34,7 @@ function normalizeQuery(value) {
 
 export function normalizeCatalogueWords(value) {
   return value.normalize('NFKC').toLowerCase().replace(/[‐‑‒–—−]/gu,'-')
+    .replace(/\ba\s*\*/gu,'astar ')
     .replace(/(\p{Script=Han})([a-z0-9])/gu,'$1 $2')
     .replace(/([a-z0-9])(\p{Script=Han})/gu,'$1 $2');
 }

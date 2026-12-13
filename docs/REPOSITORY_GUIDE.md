@@ -97,7 +97,7 @@
 | course-art.js、course-diagrams.js | 课程到插画区域或学科 SVG 的映射 |
 | knowledge-tree.js | 原生可展开课程树和学习状态 |
 | question-figure.js | 与题干匹配的图表、已知量、代码或流程 |
-| transfer-art.js | 40 个迁移任务各自对应的装饰场景图 |
+| transfer-art.js | 16 个结果核对任务在合图中的裁切坐标 |
 | transfer-figures.js、transfer-applied-figures.js | 根据真实情境数据绘制教学图、流程和表格 |
 | project-art.js | 10 个项目对应两张图板的独立插画区域 |
 

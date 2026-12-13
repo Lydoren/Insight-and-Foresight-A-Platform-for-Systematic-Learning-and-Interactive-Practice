@@ -113,10 +113,37 @@ test('scene artwork provides meaningful accessible descriptions and unique SVG I
   assert.equal(new Set(ids).size, ids.length);
 });
 
-test('each training has its own clipped decorative scene and applied diagrams are nonempty',()=>{
- const regions=new Set();
- for(const task of transferTasks){const html=transferArt(task),box=html.match(/viewBox="([^"]+)"/)[1],file=html.match(/href="([^"]+)"/)[1];regions.add(file+box);assert.ok(html.includes('<clipPath'));assert.ok(html.includes('aria-hidden="true"'));for(const scene of task.scenes){const markup=transferFigure(task,scene);assert.ok(markup.includes('<text')||markup.includes('<table')||markup.includes('<code')||markup.includes('tr-result-sheet'),task.id);}}
- assert.equal(regions.size,40);
+test('the 16 result tasks use distinct atlas regions and the other 24 draw their own teaching material', () => {
+  const regions = new Set();
+  let illustrated = 0;
+  for (const task of transferTasks) {
+    const usesAtlas = task.scenes.some(scene => scene.figure === 'result');
+    if (usesAtlas) illustrated++;
+    else assert.equal(transferArt(task), '', task.id);
+
+    const boxes = new Set();
+    for (const [index, scene] of task.scenes.entries()) {
+      const markup = transferFigure(task, scene, index);
+      if (scene.figure !== 'result') {
+        assert.doesNotMatch(markup, /<image\b|<img\b/, task.id);
+        assert.match(markup, /<text|<table|<code/, task.id);
+        continue;
+      }
+      assert.match(markup, /class="tr-result-sheet"/, task.id);
+      assert.match(markup, /<clipPath/, task.id);
+      assert.match(markup, /aria-hidden="true"/, task.id);
+      assert.match(markup, /<image href="assets\/transfer-nov-board\.webp"/, task.id);
+      const box = markup.match(/viewBox="(\d+) (\d+) 384 256"/);
+      assert.ok(box, task.id);
+      const [, x, y] = box.map(Number);
+      assert.ok(x % 384 === 0 && x < 1536 && y % 256 === 0 && y < 1024, task.id);
+      boxes.add(box[0]);
+      regions.add(box[0]);
+    }
+    assert.equal(boxes.size, usesAtlas ? 1 : 0, task.id);
+  }
+  assert.equal(illustrated, 16);
+  assert.equal(regions.size, 16);
 });
 
 test('legacy records gain transfer storage, drafts round-trip and malformed fields are isolated', () => {

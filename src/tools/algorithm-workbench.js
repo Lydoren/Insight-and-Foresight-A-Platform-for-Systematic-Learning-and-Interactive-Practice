@@ -76,35 +76,75 @@ export function readTraceInput(mode, input, extra='') {
   return {values,target,input:values.join(', '),extra:target===null?'':String(target)};
 }
 
-function searchTrace({values,target}, binary) {
-  const frames=[];
-  let low=0,high=values.length,reads=0;
-  const emit=(message,focus=[],result=null)=>frames.push({kind:'array',values,low,high,focus,message,result,counts:[['比较次数',reads]]});
-  emit('先把整个数组作为候选区间。');
-  if(binary){
-    while(low<high){
-      const mid=Math.floor((low+high)/2);
-      reads++;
-      if(values[mid]<target){
-        low=mid+1;
-        emit(values[mid]+' 小于 '+target+'，首个位置只能在右边。',[mid]);
-      }else{
-        high=mid;
-        emit(values[mid]+' 不小于 '+target+'，左侧继续查；此处留作边界。',[mid]);
+// [low, high) contains the indices still to inspect. When an equal element
+// was found, high itself is the backup answer, outside that interval.
+function excludedRanges(low, high, candidate, size) {
+  if (low === high && candidate === null) return size ? [[0, size]] : [];
+  const right = candidate === null ? high : high + 1;
+  return [[0, low], [right, size]].filter(([from, to]) => from < to);
+}
+
+function searchTrace({ values, target }, binary) {
+  const frames = [];
+  const strategy = binary ? 'binary' : 'linear';
+  let low = 0, high = values.length, reads = 0, candidate = null;
+  function inspect(index) {
+    const value = values[index];
+    reads++;
+    return { index, value, relation: value < target ? 'lt' : value === target ? 'eq' : 'gt' };
+  }
+  function emit(phase, message, read = null, answer = null) {
+    const prior = frames.at(-1);
+    const before = prior ? { low: prior.low, high: prior.high } : { low, high };
+    const focus = read ? [read.index] : answer !== null && answer >= 0 ? [answer] : [];
+    const result = answer === null ? null : answer < 0 ? '未找到' : '下标 ' + answer;
+    frames.push({
+      kind: 'array', strategy, phase, values, target, before, low, high, read, reads, candidate,
+      excluded: excludedRanges(low, high, candidate, values.length),
+      focus, message, result, answer, counts: [['比较次数', reads]],
+    });
+  }
+  emit('start', values.length ? '先把整个数组作为候选区间。' : '数组为空，没有可读取的元素。');
+  if (binary) {
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      const read = inspect(mid);
+      const prefix = '下标 ' + mid + ' 的值 ' + read.value;
+      if (read.relation === 'lt') {
+        low = mid + 1;
+        emit('read', prefix + ' 小于 ' + target + '，排除它和左侧元素。', read);
+      } else if (read.relation === 'eq') {
+        candidate = mid;
+        high = mid;
+        emit('read', prefix + ' 等于目标，暂存这个下标，继续检查左侧。', read);
+      } else {
+        high = mid;
+        emit('read', prefix + ' 大于 ' + target + '，排除它和右侧元素。', read);
       }
     }
-    if(low<values.length)reads++;
-  }else{
-    while(low<high){
-      reads++;
-      emit('按顺序读取下标 '+low+' 的 '+values[low]+'。',[low]);
-      if(values[low]===target)break;
-      low++;
+    // Lower bound is an insertion position. A position equal to n must never
+    // be dereferenced; otherwise the final equality test is one actual read.
+    const check = low < values.length ? inspect(low) : null;
+    const answer = check?.relation === 'eq' ? low : -1;
+    const message = !check ? '左界等于数组长度，没有元素可核验，未找到。'
+      : answer < 0 ? '核验下标 ' + low + '，读到 ' + check.value + '，与目标不等。'
+      : '核验下标 ' + low + '，读到 ' + check.value + '，确认这是首个相等位置。';
+    emit('finish', message, check, answer);
+  } else {
+    while (low < high) {
+      const read = inspect(low);
+      const prefix = '下标 ' + low + ' 的值 ' + read.value;
+      if (read.relation === 'eq') {
+        candidate = low;
+        high = low;
+        emit('read', prefix + ' 等于目标，前面都不相等，可以停止。', read);
+      } else {
+        low++;
+        emit('read', prefix + ' 与目标不等，' + (low < high ? '继续顺序读取。' : '已读完整个数组。'), read);
+      }
     }
-    high=low;
+    emit('finish', candidate === null ? '输入中找不到目标值。' : '首个相等元素在下标 ' + candidate + '。', null, candidate ?? -1);
   }
-  const found=low<values.length&&values[low]===target;
-  emit(found?'首个相等元素在下标 '+low+'。':'输入中找不到目标值。',found?[low]:[],found?'下标 '+low:'未找到');
   return frames;
 }
 
@@ -153,46 +193,72 @@ function sortTrace({values}, merge) {
   return frames;
 }
 
-function pathTrace({edges}, weighted) {
-  const distances={A:0}, previous={}, settled=[], frontier=['A'],frames=[];
-  let inspected=0;
-  const byDistance=(a,b)=>distances[a]-distances[b]||a.localeCompare(b);
-  const emit=(message,active=null,edge=null,result=null,path=[],edgeCheck=null)=>frames.push({
-    kind:'graph',edges,active,edge,edgeCheck,settled:settled.slice(),
-    frontier:weighted?frontier.slice().sort(byDistance):frontier.slice(),
-    distances:{...distances},unit:weighted?'权重':'边数',message,result,path,counts:[['展开节点',settled.length],['扫描边次',inspected]],
-  });
-  emit('从 A 出发，目标为 E。');
-  while(frontier.length){
-    if(weighted)frontier.sort(byDistance);
-    const node=frontier.shift();
+function pathTrace({ edges }, weighted) {
+  const source = 'A', target = 'E', strategy = weighted ? 'dijkstra' : 'bfs';
+  const distances = { [source]: 0 }, previous = {}, settled = [], frontier = [source], frames = [];
+  let inspected = 0;
+  const byDistance = (a, b) => distances[a] - distances[b] || a.localeCompare(b);
+  function emit(phase, message, { active = null, edge = null, edgeCheck = null, change = null,
+    result = null, path = [], cost = null } = {}) {
+    const prior = frames.at(-1);
+    const before = {
+      frontier: prior ? prior.frontier.slice() : [],
+      distances: { ...prior?.distances },
+      previous: { ...prior?.previous },
+    };
+    frames.push({
+      kind: 'graph', strategy, phase, source, target, edges, active, edge, edgeCheck, change, before,
+      settled: settled.slice(), frontier: frontier.slice(), distances: { ...distances }, previous: { ...previous },
+      unit: weighted ? '权重' : '边数', message, result, path, cost,
+      counts: [['展开节点', settled.length], ['扫描边次', inspected]],
+    });
+  }
+  emit('start', '从 A 出发，目标为 E。' + (weighted ? '优先取总权重最小的节点，同权时按字母顺序。' : '按输入的边顺序发现邻居，先入先出。'));
+  while (frontier.length) {
+    const node = frontier.shift();
     settled.push(node);
-    emit('展开 '+node+'。',node);
-    if(node==='E'){
-      const path=[node];
-      while(previous[path[0]])path.unshift(previous[path[0]]);
-      const cost=path.slice(1).reduce((sum,next,i)=>sum+edges.find(e=>(e.a===next&&e.b===path[i])||(e.b===next&&e.a===path[i])).weight,0);
-      emit('到达 E，沿来路回溯。',node,null,path.join(' → ')+'，'+(path.length-1)+' 条边，权重 '+cost,path);
+    emit('expand', '展开 ' + node + '。', { active: node });
+    if (node === target) {
+      const path = [node];
+      while (previous[path[0]]) path.unshift(previous[path[0]]);
+      const cost = path.slice(1).reduce((sum, next, i) =>
+        sum + edges.find(e => (e.a === next && e.b === path[i]) || (e.b === next && e.a === path[i])).weight, 0);
+      const result = path.join(' → ') + '，' + (path.length - 1) + ' 条边，权重 ' + cost;
+      emit('finish', '到达 E，沿来路回溯。', { active: node, result, path, cost });
       return frames;
     }
-    for(const edge of edges.filter(e=>e.a===node||e.b===node)){
-      const next=edge.a===node?edge.b:edge.a;
+    for (const edge of edges.filter(e => e.a === node || e.b === node)) {
+      const next = edge.a === node ? edge.b : edge.a;
       inspected++;
-      const stepCost=weighted?edge.weight:1;
-      const candidate=distances[node]+stepCost;
-      const oldDistance=distances[next]??null;
-      const improved=!settled.includes(next)&&candidate<(oldDistance??Infinity);
-      const check={next,base:distances[node],stepCost,candidate,oldDistance,improved};
-      if(improved){
-        distances[next]=candidate;
-        previous[next]=node;
-        if(!frontier.includes(next))frontier.push(next);
+      const stepCost = weighted ? edge.weight : 1;
+      const candidate = distances[node] + stepCost;
+      const oldDistance = distances[next] ?? null;
+      let change;
+      if (settled.includes(next)) change = 'settled';
+      else if (oldDistance === null) change = 'discover';
+      else if (candidate < oldDistance) change = 'decrease';
+      else change = candidate === oldDistance ? 'tie' : 'worse';
+      const improved = change === 'discover' || change === 'decrease';
+      const edgeCheck = { next, base: distances[node], stepCost, candidate, oldDistance, improved };
+      if (improved) {
+        distances[next] = candidate;
+        previous[next] = node;
+        if (change === 'discover') frontier.push(next);
+        // Decrease an existing key in place. The emitted order is exactly the
+        // order used for the next extraction, with no stale duplicate entries.
+        if (weighted) frontier.sort(byDistance);
       }
-      const change=improved?'更新已知'+(weighted?'权重。':'边数。'):'保留已知结果。';
-      emit(node+' → '+next+'，'+change,node,edge,null,[],check);
+      const notice = {
+        discover: '首次发现，加入待展开队列。',
+        decrease: '总权重更小，更新前驱并重新排序。',
+        tie: '代价相同，沿用先前的路线。',
+        settled: '该节点已展开，保留原记录。',
+        worse: '新路线代价更高，保留原记录。',
+      }[change];
+      emit('edge', node + ' → ' + next + '，' + notice, { active: node, edge, edgeCheck, change });
     }
   }
-  emit('待展开节点已用尽，A 与 E 不连通。',null,null,'目标不可达');
+  emit('finish', '待展开节点已用尽，A 与 E 不连通。', { result: '目标不可达' });
   return frames;
 }
 

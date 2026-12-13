@@ -29,8 +29,13 @@ async function entriesOf(archive) {
 
 test('each native exercise carries its original cases, selected source and exact compiler assets', async () => {
   const source = '// 注释和换行保留\r\n';
-  assert.equal(nativeExerciseIds.filter(id => nativeCaseFormat(id) === 'integer').length, 3);
-  assert.equal(nativeExerciseIds.filter(id => nativeCaseFormat(id) === 'json').length, 30);
+  const integerIds = ['study-minutes', 'filtered-study-minutes', 'first-sensor-reading'];
+  const withCompilers = codingExercises.filter(task => Object.keys(nativeLanguageFiles)
+    .every(language => Object.hasOwn(task.starters, language))).map(task => task.id);
+  assert.deepEqual([...nativeExerciseIds].sort(), withCompilers.sort());
+  assert.deepEqual(nativeExerciseIds.filter(id => nativeCaseFormat(id) === 'integer'), integerIds);
+  assert.deepEqual(nativeExerciseIds.filter(id => nativeCaseFormat(id) === 'json').sort(),
+    withCompilers.filter(id => !integerIds.includes(id)));
   for (const id of nativeExerciseIds) {
     const exercise = codingExercises.find(item => item.id === id);
     for (const language of Object.keys(nativeLanguageFiles)) {

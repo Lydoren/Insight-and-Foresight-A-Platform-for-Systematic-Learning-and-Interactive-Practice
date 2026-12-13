@@ -14,14 +14,14 @@ function experimentRoute(href) {
 }
 
 const seriesByExperiment = new Map(Object.entries(visualExperimentSeries).flatMap(([id, series]) =>
-  series.steps.map(step => [
-    experimentRoute(step.experiment),
-    {
+  series.steps.flatMap(step => {
+    const entry = {
       section: visualSeriesHref(id),
       href: visualSeriesHref(id) + '/' + step.id,
       title: '返回' + series.title + ' · ' + step.title,
-    },
-  ]).filter(([route]) => route !== null),
+    };
+    return [step.experiment, step.comparison].map(experimentRoute).filter(Boolean).map(route => [route, entry]);
+  }),
 ));
 
 export const visualSeriesLocation = experimentHref => seriesByExperiment.get(experimentRoute(experimentHref));

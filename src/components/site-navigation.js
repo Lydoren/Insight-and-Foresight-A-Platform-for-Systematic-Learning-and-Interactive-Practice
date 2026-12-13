@@ -3,6 +3,7 @@ import { esc, icon, link, sectionIcon } from './ui.js';
 import { smallIllustratedIcon } from './illustrated-icon.js';
 import { courseSectionIndex } from '../content/course-section-index.js';
 import { visualSeriesLocation } from './visual-series-return.js';
+import { traceTopics } from '../content/trace-topics.js';
 import { siteName, shortSiteName } from '../core/brand.js';
 
 const researchHref = '#/computer-visual/catalogue/research';
@@ -33,6 +34,12 @@ const visualRailGroups = [
     ['报文逐跳', '#/experiments/packetRoute', 'route'],
     ['保存点实验', '#/experiments/batchSavepoint', 'save'],
   ]],
+];
+const traceRailGroups = [
+  ['', [['学习路径', visualOverview + '/series/algorithms', 'route']]],
+  ['算法对照', Object.entries(traceTopics).map(([key, [title, , glyph]]) =>
+    [title, '#/algorithm-workbench/' + key, glyph])],
+  ['更多实验', [['二维与三维', '#/spatial-computing', 'cube'], ['实验目录', visualCatalogue, 'book']]],
 ];
 const graphRailGroups = [
   ['看概念', [
@@ -133,9 +140,10 @@ export function sectionRailCurrentHref(section, hash) {
   return currentSectionLink(sectionLinks[section], hash)?.[1] ?? null;
 }
 
-export function sectionRailMarkup(section) {
+export function sectionRailMarkup(section, traces = false) {
   if (!Object.hasOwn(indices, section)) return '';
-  const { groups, label:menuLabel, glyph } = indices[section];
+  const { groups, label:menuLabel, glyph } = traces
+    ? { groups:traceRailGroups, label:'算法索引', glyph:'layers' } : indices[section];
   const graph = section === 'map';
   const themed = !graph && section !== 'computer-visual';
   const title = navItems.find(([id]) => id === section)[1];
@@ -174,8 +182,8 @@ function revealRailItem(container, item) {
   else if (bounds.top < box.top) container.scrollTop += bounds.top - box.top - 8;
 }
 
-function mountGroupedRail(rail, section) {
-  rail.innerHTML = sectionRailMarkup(section);
+function mountGroupedRail(rail, section, traces) {
+  rail.innerHTML = sectionRailMarkup(section, traces);
   const nav = rail.querySelector('nav');
   const toggle = nav.querySelector('.lab-rail-toggle');
   const groups = nav.querySelector('.lab-rail-groups');
@@ -213,12 +221,15 @@ function updateSectionRail(header, section, hash) {
     delete rail.dataset.sectionRoute;
     return;
   }
-  if (rail.dataset.section !== section) {
+  const traces = section === 'computer-visual' && matchesRoute(hash, '#/algorithm-workbench');
+  if (rail.dataset.section !== section || rail.hasAttribute('data-algorithms') !== traces) {
     rail.dataset.section = section;
-    mountGroupedRail(rail, section);
+    rail.toggleAttribute('data-algorithms', traces);
+    mountGroupedRail(rail, section, traces);
     delete rail.dataset.sectionRoute;
   }
-  const activeHref = sectionRailCurrentHref(section, hash);
+  const activeHref = traces ? '#/algorithm-workbench/' + (hash.split('/')[2] || 'search')
+    : sectionRailCurrentHref(section, hash);
   let current;
   for (const anchor of rail.querySelectorAll('a')) {
     if ((anchor.getAttribute('data-map-route') || anchor.getAttribute('href')) === activeHref) {

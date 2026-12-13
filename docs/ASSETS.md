@@ -19,7 +19,7 @@
 | bench-windowSpectrum.jpg / bench-quarterWaveMatch.jpg | 29,024 / 19,212 | 频谱和传输线实验的仪器，右侧图表由实际模型绘制 |
 | bench-externalMerge.jpg / bench-priorShift.jpg | 26,922 / 28,422 | 外存排序与分类预警实验的仪器，读数随实际步骤更新 |
 | experiment-design-apparatus.webp | 13,136 | 实验设计页的玻璃坐标板和黄铜滑轨 |
-| algorithm-workbench-apparatus.webp | 28,388 | 算法工作台的青蓝玻璃数列装置 |
+| discovery-*.webp | 8 张 | 圆耳拾迹的查找、排序、选路、背包、A*、空间投影、算法讲解和预测动作。横幅用 408 × 328，预测贴纸用 164 × 132。由两张 ImageGen 透明图版分切并编码为 WebP |
 | rule-inference-observatory.webp | 17,482 | 规则推理台的条件与结论光路，来自 ImageGen 图版 |
 | switch-learning-observatory.webp / switch-learning-observatory-mobile.webp | 34,320 / 26,450 | 交换机学习台的端口与线路，来自 ImageGen 图版 |
 | virtual-memory-observatory.webp / virtual-memory-observatory-mobile.webp | 19,134 / 22,506 | 虚拟内存推演台的地址片和页框，来自 ImageGen 图版 |
@@ -32,7 +32,7 @@
 | sql-observatory.webp / sql-observatory-mobile.webp | 28,708 / 36,848 | SQL 查询实作台的表与连接光路，来自 ImageGen 图版 |
 | sqlite-runtime/sqlite3.mjs / sqlite-runtime/sqlite3.wasm | 438,757 / 879,430 | 官方 SQLite 3.54.1 浏览器运行库。见[上游版本与许可](../assets/sqlite-runtime/NOTICE.md) |
 | exercise-observatory.webp | 120,972 | 编程练习与代码工作台共用的三维观测站，由 ImageGen 单独绘制场景 |
-| shiji-stickers/*.webp | 17 张，共 617,132 | 全站共用的透明二维拾迹动作与表情 |
+| shiji-stickers/*.webp | 24 张，共 931,336 | 全站共用的透明二维拾迹动作与表情 |
 | shiji-stickers/read-code.webp | 34,788，计入上一行 | 拾迹用放大镜追踪代码，360 × 360 透明贴纸。原图为「拾迹代码阅读与并行实验」的 `图稿/拾迹-逐行读代码.png` |
 | shiji-stickers/dispatch-queue.webp | 41,560，计入总数 | 拾迹手持派单牌，透明贴纸。原图为「拾迹堆与任务排队」的 `图稿/拾迹-排急件.png` |
 | shiji-stickers/hash-probe.webp | 25,456，计入总数 | 拾迹用放大镜检查快递柜，360 × 240 透明贴纸。原图为「拾迹哈希索引实作」的 `图稿/拾迹-越过删除位.png` |
@@ -55,7 +55,8 @@
 | kmeans-shiji.webp / kmeans-shiji-mobile.webp | 30,060 / 31,306 | 拾迹用圆规比较点与质心的距离。来自 ImageGen 桌面及手机参考图，原图和裁切记录在「拾迹聚类质心推演」准备目录 |
 | cable-echo-shiji.webp / cable-echo-shiji-mobile.webp | 52,770 / 40,062 | 拾迹观察示波器与同轴插头，来自电缆回波实验桌面和手机图稿。原图和裁切记录在「拾迹电缆回波推演」准备目录 |
 | shiji-code-hero.webp | 56,358 | 编程练习目录横幅。拾迹手持键盘站在观测台，取自本轮目录参考图 |
-| learning-icons/*.webp | 19 张，共 179,352 | 原创学习入口和操作图标，源于三张 ImageGen 图板 |
+| learning-icons/*.webp | 19 张，共 219,292 | 原创学习入口和操作图标。实验目录的八枚主题图标合并在 experiment-topics.webp 中，单张 45,084 字节 |
+| course-tiles-*.webp | 8 张，共 216,552 | 课程目录的 49 幅缩略图，按课程分组。由既有课程插画裁切，整幅插图保留给图谱等需要大图的界面 |
 | learning-archive-desk.webp / learning-archive-pocket.webp | 43,664 / 36,046 | 我的学习的桌面与手机记录室，分别取自本轮 ImageGen 桌面与手机页面参考的无文字区域 |
 | learning-archive-continue.webp | 11,038 | 概览续学卡片的设备记录、程序与图关系玻璃板，取自桌面参考。标题与已完成章节由课程学习记录生成 |
 | course-rule-observatory.webp | 7,112 | 知识表示与规则推理课程的条件光路，来自 ImageGen 图版 |
@@ -71,7 +72,7 @@
 | shiji-spatial-observer.webp | 14,236 | 空间实验室的三维坐标装置，角色使用独立贴纸，来自 ImageGen 图版 |
 | shiji-projection-observatory.webp / shiji-project-workbench.webp | 25,472 / 27,866 | 投影课的相机和平面以及项目工作簿的台面，来自 ImageGen 图版 |
 | roadmap-observatory.webp / roadmap-observatory-mobile.webp | 89,136 / 58,550 | 桌面与手机课程路线插画，拾迹展开路线图，来自 ImageGen 图版 |
-| dependency-order-shiji.webp / dependency-order-shiji-mobile.webp / series-dependencies.webp | 87,238 / 60,214 / 20,254 | 桌面与手机的任务依赖实验、算法系列卡片。拾迹逐一接好构建任务的连线，来自 ImageGen 图版 |
+| dependency-order-shiji.webp / dependency-order-shiji-mobile.webp / series-dependencies.webp | 87,238 / 60,214 / 20,254 | 桌面与手机的任务依赖实验、实验目录卡片。拾迹逐一接好构建任务的连线，来自 ImageGen 图版 |
 | pipeline-shiji.webp / pipeline-shiji-mobile.webp / series-pipeline.webp | 108,286 / 66,208 / 23,304 | 五级流水线的桌面、手机和系列卡片。拾迹把指令片送过五级装置，来自 ImageGen 图版 |
 | elimination-shiji.webp / elimination-shiji-mobile.webp | 122,598 / 72,000 | 消元与主元的桌面及手机横幅，分别为 1350 × 450 和 570 × 343。拾迹在黄铜装置前交换方程行，来自 ImageGen「拾迹-交换方程行.png」。角色原图与页面参考位于 `准备/拾迹消元与主元/图稿/` |
 | near-clipping-shiji.webp / near-clipping-shiji-mobile.webp | 32,580 / 14,234 | 近裁剪桌面及手机布景，1260 × 663 / 590 × 427。青色近面与琥珀色三角片，搭配原有追踪贴纸 |
@@ -150,11 +151,7 @@
 | project-mixed-v4.webp | 146,786 | 数学、计算机及跨学科项目插画；components/project-art.js |
 | project-science-v4.webp | 208,612 | 物理、数据项目插画；同上 |
 | series-core-cs.jpg / series-core-data.jpg / series-core-physics.jpg | 97,735 / 70,958 / 60,174 | 实验设计和模型检验的主题插画 |
-| transfer-art-cs.webp | 184,396 | 6 个计算机迁移任务独立场景 |
-| transfer-art-data.webp | 223,304 | 6 个数据迁移任务独立场景 |
-| transfer-art-math.webp | 464,998 | 6 个数学迁移任务独立场景；components/transfer-art.js |
-| transfer-art-physics.webp | 213,560 | 6 个物理迁移任务独立场景 |
-| transfer-nov-board.webp | 282,906 | 16 项迁移任务独立场景；components/transfer-art.js |
+| transfer-nov-board.webp | 282,906 | 16 个迁移任务的情境图，共用 4 × 4 图板。每题两组已知量由页面单独列出 |
 
 课程图板和迁移图板通过 SVG viewBox 裁切，使用每门课程、每个任务对应的区域。练习图包含透明通道。清点素材时需要核对组件生成的动态链接和浏览器资源请求。
 
@@ -185,7 +182,7 @@
 | components/course-art.js、course-diagrams.js | 课程插画与知识示意 |
 | components/question-figure.js | 与题干条件对应的图形、表格、代码及装饰插画 |
 | components/knowledge-tree.js、pages/knowledge-*.js | 六种知识图谱，读取实际课程、章节和前置关系 |
-| components/transfer-art.js、transfer-figures.js、transfer-applied-figures.js | 40项双情境任务的场景与已知量，答案只在检查后显示 |
+| components/transfer-art.js、transfer-figures.js、transfer-applied-figures.js | 40 个双情境任务中，24 个通过图形、表格或代码呈现已知量，16 个按题目编号取图板中的对应区域 |
 | labs/scenes-{math,cs,physics,data}.js | 原有48个实验的学科场景，读取模型状态 |
 | labs/tactile-*-scenes.js | 新增16个实验：复数、级数、最小二乘、线性规划、链表、堆、指令、分页、杠杆、碰撞、导热、折射、A/B、主成分、ROC、平滑预测 |
 | labs/*-models.js | 纯计算，与界面绘图分离，数值与边界由测试验证 |
@@ -224,13 +221,13 @@ PNG由image工具生成；logo、界面图标和教学SVG由代码定义。素�
 
 本轮的代码语法颜色、并行归约落单项和拾迹放大镜动作均有对应图稿。代码工作台按所选语言显示实际源代码，配色图稿的双列用于比较两种语言。并行实验的树、传递路径和排程读数由当前数据生成。稳定排序沿用算法工作台的双列图稿，编号、优先级和回放帧来自同一组输入。图稿与浏览器截图对照、发布位图来源核对均在项目外的 `准备/拾迹代码阅读与并行实验/`。
 
-本轮 ImageGen 项目素材另包括 A* 双轨实验大厅（shiji-astar-hero.webp）、编程目录大厅（shiji-code-hero.webp）和拾迹动作表情（shiji-stickers 下的 hypothesis、focus-typing、surprised-branch、inspect-cube、compare-notes、celebrate-release）。原始参考图保存在同级准备目录。
+本轮 ImageGen 项目素材另包括编程目录大厅（shiji-code-hero.webp）和拾迹动作表情（shiji-stickers 下的 hypothesis、focus-typing、surprised-branch、inspect-cube、compare-notes、celebrate-release）。原始参考图保存在同级准备目录。
 
 可用性配对复测使用 `shiji-usability-hero.webp` 与 `shiji-usability-hero-mobile.webp`。两张插图取自同版 ImageGen 页面参考，表格、任务与差值图由程序实时渲染。
 
-空间计算的桌面和手机布景分别使用 `shiji-spatial-prism.webp` 和 `shiji-spatial-prism-mobile.webp`，取自本轮 ImageGen 参考。三维场景、相机线及二维投影由同一数学模型渲染。
+算法与空间计算的页面设计稿和动作原稿保存在项目外的 `准备/2026-12-12-算法对照与空间推演/设计稿/`。三维场景、相机线及二维投影由同一数学模型渲染。
 
-先修关系网使用 `shiji-prerequisite-hero.webp`、`shiji-prerequisite-hero-mobile.webp`。稳定排序和背包取舍分别使用 `trace-stable-sort*.webp`、`trace-knapsack*.webp`。横幅取自各自桌面和手机 ImageGen 参考，关系图和算法状态由数据渲染。
+先修关系网使用 `shiji-prerequisite-hero.webp`、`shiji-prerequisite-hero-mobile.webp`。先修关系图和算法状态由数据渲染。
 
 完整关系图使用 `shiji-atlas-hero.webp` 和 `shiji-atlas-hero-mobile.webp`。虚拟内存推演台使用 `virtual-memory-address-path.webp` 和 `virtual-memory-address-path-mobile.webp`。两组均取自本轮各自的桌面和手机参考图，实际图谱和地址轨迹由程序绘制。
 

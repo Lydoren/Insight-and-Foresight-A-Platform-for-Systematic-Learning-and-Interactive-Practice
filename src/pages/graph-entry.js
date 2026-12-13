@@ -1,7 +1,6 @@
 import { current, isSubjectId } from '../core/context.js';
 import { computerKnowledgeIds } from '../content/computer-roadmap.js';
 import { capturePage, restorePage } from '../core/navigation.js';
-import { prepareCourseArt } from '../components/course-art.js';
 import {
   isGraphMode, mountKnowledgeController, recalledGraphPage, rememberGraphPage, syncKnowledgeView,
 } from '../components/knowledge-controller.js';
@@ -26,7 +25,6 @@ export async function prepareGraphEntry(segments) {
     return { section:'map', html:prerequisiteNetworkPage(segments[3]), mount:mountPrerequisiteNetwork };
   }
   if (!isSupported(segments) && !computerKnowledgeIds.has(atlasShareId(segments))) return null;
-  if (segments[1] === 'route') await prepareCourseArt();
   const activeSegments = current();
   if (activeSegments.length !== segments.length
     || activeSegments.some((piece,index) => piece !== segments[index])) return null;
@@ -51,7 +49,6 @@ export async function prepareGraphEntry(segments) {
       const dispose = index ? mountComputerGraph(main.querySelector('[data-cs-graph]')) : mountKnowledgeController(main, {
         render,
         autoLocate: !restored,
-        prepareMode: mode => mode === 'route' ? prepareCourseArt() : null,
         replaceHash(href, state) {
           history.replaceState(state,'',href);
           currentHash = location.hash;

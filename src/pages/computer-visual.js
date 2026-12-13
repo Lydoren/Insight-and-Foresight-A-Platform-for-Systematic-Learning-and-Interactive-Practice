@@ -23,10 +23,8 @@ const binaryFrames=algorithmTraces('search',readTraceInput('search','3,8,12,20,2
 const sortingFrames=algorithmTraces('sort',readTraceInput('sort','4,2,6,3,5,2'))[0];
 
 const cardIcons={start:'file',algorithm:'code',spatial:'cube',systems:'cube',build:'layers',math:'curve',research:'flask'};
-const topicArt={
-  all:'lab',start:'home-keyboard',algorithm:'home-algorithm',spatial:'home-spatial',
-  systems:'systems',build:'home-code',math:'data',research:'research',
-};
+// The eight squares of learning-icons/experiment-topics.webp, in order.
+const topicTiles=['all','start','algorithm','spatial','systems','build','math','research'];
 const shortTopic={
   all:'全部实验',start:'入门操作',algorithm:'算法结构',spatial:'二维三维',
   systems:'系统硬件',build:'开发数据',math:'数学基础',research:'科研复现',
@@ -58,8 +56,10 @@ const resultScenes={
 };
 const cacheResult={hit:'命中',fill:'调入',replace:'替换'};
 
-function catalogueArt(name, className) {
-  return '<img class="'+className+'" src="assets/learning-icons/'+name+'.webp" width="128" height="128" alt="" decoding="async">';
+function catalogueArt(topic, className) {
+  const offset=100*Math.max(0,topicTiles.indexOf(topic))/(topicTiles.length-1);
+  return '<img class="'+className+' cv-topic-tile" src="assets/learning-icons/experiment-topics.webp"'
+    +' style="object-position:'+offset+'% center" width="112" height="112" alt="" decoding="async">';
 }
 
 function tile(value, className='') {
@@ -138,12 +138,13 @@ const previews=[
 function resultCards(entries, standalone, filters) {
   if(!entries.length)return '<div class="cv-empty"><p>没有符合条件的实验。试试更短的关键词。</p>'
     +'<button type="button" data-cv-reset class="button">查看全部实验</button></div>';
-  return entries.map(item=>{
+  return entries.map((item,index)=>{
     const scene=resultScenes[item.id];
+    const source=index<2&&filters?.topic!=='research'?'src':'data-cv-src';
     const art=!standalone?icon(cardIcons[item.topic]):scene
       ?'<img class="cv-result-art cv-result-scene'+(scene.startsWith('catalogue-')?' cv-research-scene':'')
-        +'" src="assets/'+scene+'.webp" width="144" height="102" alt="" loading="lazy" decoding="async">'
-      :catalogueArt(topicArt[item.topic],'cv-result-art');
+        +'" '+source+'="assets/'+scene+'.webp" width="144" height="102" alt="" decoding="async">'
+      :catalogueArt(item.topic,'cv-result-art');
     const courseLine=esc(item.course)+(item.course!==item.title&&item.title?' · '+esc(item.title):'');
     const actions='<div class="cv-result-actions">'
       +link(researchExperimentHref(item.observation, filters),standalone?icon('play')+'打开实验':'打开实验 '+icon('arrow'),'cv-open')
@@ -182,7 +183,7 @@ function previewCards(entries) {
 
 const countText=(total,page)=>{
   if(total<=pageSize)return total+' 项实验';
-  return total+' 项实验，显示 '+(page*pageSize+1)+'–'+Math.min(total,(page+1)*pageSize)+' 项';
+  return (page*pageSize+1)+'–'+Math.min(total,(page+1)*pageSize)+' / '+total+' 项实验';
 };
 
 const launches = [
@@ -238,7 +239,7 @@ function directory(entries, state, standalone=false) {
   const page=boundedPage(state.page,results.length);
   const topics=computerVisualTopics.map(({id,label})=>'<button type="button" data-cv-topic="'+id+'" aria-pressed="'
     +(id===state.topic)+'"'+(standalone?' aria-label="'+esc(label)+'"':'')+'>'
-    +(standalone?catalogueArt(topicArt[id],'cv-topic-art')+'<span class="cv-topic-long">'+esc(label)+'</span>'
+    +(standalone?catalogueArt(id,'cv-topic-art')+'<span class="cv-topic-long">'+esc(label)+'</span>'
       +'<span class="cv-topic-short" aria-hidden="true">'+esc(shortTopic[id])+'</span>':icon(cardIcons[id]??'layers')+'<span>'+esc(label)+'</span>')
     +'</button>').join('');
   const title=standalone?directoryTitle(state.topic):'实验目录';
@@ -282,7 +283,7 @@ export function computerVisualPage({ catalogue=false, topic, query, codeOnly, pa
     return '<div class="page computer-visual cv-standalone" data-computer-visual>'
       +'<div data-cv-catalogue-hero>'+catalogueHero(research)+'</div>'
       +'<div class="cv-research-index" data-cv-research-index'+(research?'':' hidden')+'>'
-      +researchExperimentIndex(filters)+'</div>'
+      +(research?researchExperimentIndex(filters):'')+'</div>'
       +directory(entries,filters,true)+'</div>';
   }
   return '<div class="page computer-visual cv-overview" data-computer-visual>'
@@ -312,7 +313,6 @@ export function mountComputerVisual(host,{ scenarioId, scenarioStep, catalogue=f
   const directoryHeading=root.querySelector('#cv-dir-heading');
   const hero=root.querySelector('[data-cv-catalogue-hero]');
   const researchIndex=root.querySelector('[data-cv-research-index]');
-  const researchLinks=Array.from(researchIndex?.querySelectorAll('[data-research-experiment]')??[]);
   const list=root.querySelector('[data-cv-results]');
   const count=root.querySelector('[data-cv-count]');
   const featured=root.querySelector('[data-cv-featured]');
@@ -344,12 +344,31 @@ export function mountComputerVisual(host,{ scenarioId, scenarioStep, catalogue=f
     controllers.set(item.id,{card,playback});
   }
 
-  function updateResults() {
+  // A browser may fetch every lazy card on a short mobile page. Load the next
+  // row just ahead of scrolling and cancel observation when filters change.
+  const observer=catalogue&&typeof IntersectionObserver!=='undefined'
+    ? new IntersectionObserver(entries=>{
+        for(const {target,isIntersecting} of entries) {
+          if(!isIntersecting||!target.isConnected||!target.dataset.cvSrc)continue;
+          observer.unobserve(target);
+          revealScene(target);
+        }
+      },{rootMargin:'300px 0px'}) : null;
+  function revealScene(img) {
+    img.src=img.dataset.cvSrc;
+    delete img.dataset.cvSrc;
+  }
+  function updateResults(initial=false) {
     const results=filterComputerExperiments(entries,catalogueState.topic,catalogueState.query,catalogueState.codeOnly);
     const pages=Math.max(1,Math.ceil(results.length/pageSize));
     catalogueState.page=boundedPage(catalogueState.page,results.length);
     const page=catalogueState.page;
-    list.innerHTML=resultCards(results.slice(page*pageSize,(page+1)*pageSize),catalogue,catalogue?catalogueState:null);
+    observer?.disconnect();
+    if(!initial)list.innerHTML=resultCards(results.slice(page*pageSize,(page+1)*pageSize),catalogue,catalogue?catalogueState:null);
+    for(const img of list.querySelectorAll('img[data-cv-src]')) {
+      if(observer)observer.observe(img);
+      else revealScene(img);
+    }
     count.textContent=countText(results.length,page);
     if(catalogue) {
       directoryHeading.textContent=directoryTitle(catalogueState.topic);
@@ -358,7 +377,8 @@ export function mountComputerVisual(host,{ scenarioId, scenarioStep, catalogue=f
       if(researchIndex.hidden===research) hero.innerHTML=catalogueHero(research);
       researchIndex.hidden=!research;
       if(research) {
-        for(const anchor of researchLinks) anchor.href=researchExperimentHref(anchor.dataset.researchExperiment,catalogueState);
+        if(!researchIndex.firstElementChild)researchIndex.innerHTML=researchExperimentIndex(catalogueState);
+        for(const anchor of researchIndex.querySelectorAll('[data-research-experiment]')) anchor.href=researchExperimentHref(anchor.dataset.researchExperiment,catalogueState);
       }
     }
     pager.hidden=pages===1;
@@ -463,9 +483,10 @@ export function mountComputerVisual(host,{ scenarioId, scenarioStep, catalogue=f
   input.addEventListener('compositionend',search);
   filterCode?.addEventListener('change',selectCode);
   const requestedPage=catalogueState.page;
-  updateResults();
+  updateResults(true);
   if(catalogueState.page!==requestedPage) onCatalogueChange?.(catalogueState);
   return ()=>{
+    observer?.disconnect();
     root.removeEventListener('click',selectTopic);
     form.removeEventListener('submit',search);
     input.removeEventListener('input',search);

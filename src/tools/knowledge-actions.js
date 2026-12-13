@@ -36,6 +36,7 @@ const labExerciseByConcept = new Map([
   ['k-programming-errors', 'study-minutes'],
   ['n-cs-program-design-loop-invariants', 'filtered-study-minutes'],
   ['x-math-discrete-application', 'project-dependency-order'],
+  ['k-algorithms-sort', 'stable-work-order'],
   ['n-cs-algorithm-design-knapsack-table', 'knapsack-capacity-limit'],
   ['n-cs-structure-verification-queue-reference', 'stable-dispatch-queue'],
   ['n-cs-amortized-structures-benchmark-worst-and-total', 'paired-timing'],
@@ -75,7 +76,9 @@ function linkedLabCode(conceptId, chapterActions) {
   if (!id || chapterActions.code.length) return [];
   const exercise = codingExercises.find(item => item.id === id);
   const href = exercise?.links.lab?.split('/from/')[0];
-  const lab = chapterActions.labs.find(item => '#/experiments/' + item.id === href);
+  // The introductory sorting animation and the two-strategy workbench share one coding exercise.
+  const chapterHref = href === '#/algorithm-workbench/sort' ? '#/experiments/sort' : href;
+  const lab = chapterActions.labs.find(item => '#/experiments/' + item.id === chapterHref);
   if (!lab) return [];
   return [{ id, label: exercise.title, href: '#/code/' + id, labId: lab.id }];
 }

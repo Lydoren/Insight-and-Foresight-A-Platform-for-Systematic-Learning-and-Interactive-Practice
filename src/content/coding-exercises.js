@@ -12,6 +12,7 @@ import { journalValidPrefix } from './coding-journal-valid-prefix.js';
 import { packetRouteTrace } from './coding-packet-route-trace.js';
 import { verifyBatchSavepoint } from './coding-verify-batch-savepoint.js';
 import { arrayByteAddress } from './coding-array-byte-address.js';
+import { astarReopen } from './coding-astar-reopen.js';
 const clusterInput = (seedIds, ...coordinates) => ({
   points: coordinates.map(([id, x, y]) => ({ id, x, y })),
   seedIds,
@@ -374,6 +375,7 @@ export const codingExercises = [
         { fewestHops: 2, leastCost: 5 }),
     ],
   },
+  astarReopen,
   {
     id: 'service-queue',
     title: '模拟打印任务排队',

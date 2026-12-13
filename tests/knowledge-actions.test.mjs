@@ -56,6 +56,7 @@ test('知识点可沿当前实验进入匹配的编程实作，保留题目原�
   const examples = [
     ['k-programming-variables', 'studyMinutes', 'study-minutes'],
     ['x-math-discrete-application', 'dependencyOrder', 'project-dependency-order'],
+    ['k-algorithms-sort', 'sort', 'stable-work-order'],
     ['x-cs-systems-application', 'scheduler', 'scheduler-log-metrics'],
     ['a-network-dns', 'dnsCache', 'dns-cache-replay'],
     ['n-cs-memory-3', 'virtualMemoryTrace', 'page-fault-counter'],
@@ -77,6 +78,20 @@ test('知识点可沿当前实验进入匹配的编程实作，保留题目原�
     assert.notEqual(owner, concept);
     assert.ok(actions(owner).code.some(item => item.id === id));
   }
+});
+
+test('五个算法实验对应的知识点均能直达同题编程，排序保留原分治章节的入口', () => {
+  for (const [node, exercise] of [
+    ['k-binary-search','first-sensor-reading'],
+    ['k-algorithms-sort','stable-work-order'],
+    ['n-cs-graphs-5','campus-route-costs'],
+    ['n-cs-algorithm-design-knapsack-table','knapsack-capacity-limit'],
+    ['n-cs-ai-foundations-heuristic-search','astar-reopen'],
+  ]) {
+    const panel = knowledgeActionPanel(actions(node));
+    assert.equal(panel.split('data-knowledge-action="code" href="#/code/' + exercise + '"').length, 2, node);
+  }
+  assert.deepEqual(hrefs(actions('n-cs-algorithm-design-divide-and-merge').code), ['#/code/stable-work-order']);
 });
 
 test('共享实验不自动附上跨阶段、偏题或原本已有的代码', () => {
@@ -164,7 +179,10 @@ test('全部知识点的精准题目、课程资源和实验锚点都可核对',
       const task = codingExercises.find(exercise => exercise.id === item.id);
       assert.equal(item.label, task.title, id);
       assert.equal(item.href, '#/code/' + task.id, id);
-      assert.equal(task.links.lab.split('/from/')[0], '#/experiments/' + item.labId, id);
+      if (id === 'k-algorithms-sort') {
+        assert.equal(item.labId,'sort');
+        assert.equal(task.links.lab,'#/algorithm-workbench/sort');
+      } else assert.equal(task.links.lab.split('/from/')[0], '#/experiments/' + item.labId, id);
       assert.ok(allLabs.some(lab => lab.id === item.labId), id);
       assert.ok(task.cases.length && Object.keys(task.starters).length, id);
     }

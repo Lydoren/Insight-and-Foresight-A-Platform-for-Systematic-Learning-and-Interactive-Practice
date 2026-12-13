@@ -1,7 +1,9 @@
 import { astarCases, astarHeuristicAudit, astarNodes } from '../labs/astar-reopening.js';
 import { bindPlayback } from '../labs/playback.js';
 import { algorithmTraces, readTraceInput, traceLink, traceModes } from '../tools/algorithm-workbench.js';
-import { esc, icon, link } from './ui.js';
+import { esc, icon } from './ui.js';
+import { astarCodingHref } from '../tools/astar-coding-bridge.js';
+import { traceHeader, traceLinks } from './trace-navigation.js';
 
 const coordinates = { S: [55, 100], A: [258, 37], B: [258, 165], G: [461, 100] };
 const descriptions = ['保留已关闭的结点', '发现更短路径时重新展开'];
@@ -75,38 +77,40 @@ export function astarWorkbenchPage(input, step, token) {
   const pair = algorithmTraces('astar', input);
   const spec = traceModes.astar;
   return `<article class="page astar-page" data-trace-mode="astar" data-astar-side="0"${token ? ` data-trace-token="${esc(token)}"` : ''}>
-    <header class="astar-hero"><h1>${spec.title}</h1><div class="astar-hero-art" aria-hidden="true"></div></header>
+    ${traceHeader('astar')}
     <div class="astar-setup">
+      <form class="astar-parameters" data-astar-parameters>
+        <label for="astar-estimate"><span class="astar-adjust">${icon('filter')}调整 </span>h(B)</label>
+        <input id="astar-estimate" name="estimate" type="number" min="0" max="6" step="1" value="${input.estimate}" required>
+        <label class="sr-only" for="astar-network">选择校园地图</label>
+        <select name="network" id="astar-network">${Object.entries(astarCases).map(([id, item]) => option(id, item.label, id === input.network)).join('')}</select>
+      </form>
+      <a class="button trace-code" data-astar-code href="${astarCodingHref(input, step)}">${icon('code')}写代码</a>
+    </div>
+    <div class="astar-stage">
+    <div class="lab-timeline astar-timeline" role="group" aria-label="A* 同步播放">
+      <button type="button" data-playback="previous">上一步</button>
+      <label class="lab-timeline-track" for="astar-timeline"><span>当前步骤 <output data-playback-position>${step} / ${lastStep(pair)}</output></span>
+      <input id="astar-timeline" type="range" data-playback-range min="0" max="${lastStep(pair)}" value="${step}" step="1"></label>
+      <button type="button" data-playback="play" class="primary" aria-pressed="false">▶ 播放</button>
+      <button type="button" data-playback="next">下一步</button>
+    </div>
+    <div class="astar-panel-switch" role="group" aria-label="切换观察的 A* 策略">
+      ${spec.names.map((name, index) => `<button type="button" data-astar-pick="${index}" aria-pressed="${index === 0}">${name}</button>`).join('')}
+    </div><div class="astar-comparison">${panels(input, pair, step)}</div></div>
+    <div class="astar-forecast">
       <form class="astar-prediction" data-astar-prediction>
         <label for="astar-guess">${icon('target')}预测最短费用</label>
         <select id="astar-guess" data-astar-guess required>${option('', '任选一项')}${option('4', '4')}${option('5', '5')}${option('6', '6')}${option('unreachable', '不可达')}</select>
         <button type="submit" data-astar-verify>验证预测</button>
       </form>
-      <form class="astar-parameters" data-astar-parameters>
-        <label for="astar-estimate">${icon('filter')}调整 h(B)</label>
-        <input id="astar-estimate" name="estimate" type="number" min="0" max="6" step="1" value="${input.estimate}" required>
-        <label class="sr-only" for="astar-network">选择校园地图</label>
-        <select name="network" id="astar-network">${Object.entries(astarCases).map(([id, item]) => option(id, item.label, id === input.network)).join('')}</select>
-      </form>
     </div>
-    <div class="astar-stage">
-    <div class="lab-timeline astar-timeline" role="group" aria-label="A* 同步播放">
-      <button type="button" data-playback="previous">◀ 上一步</button>
-      <label class="lab-timeline-track" for="astar-timeline"><span>当前步骤 <output data-playback-position>${step} / ${lastStep(pair)}</output></span>
-      <input id="astar-timeline" type="range" data-playback-range min="0" max="${lastStep(pair)}" value="${step}" step="1"></label>
-      <button type="button" data-playback="play" class="primary" aria-pressed="false">▶ 播放</button>
-      <button type="button" data-playback="next">下一步 ▶</button>
-    </div>
-    <div class="astar-panel-switch" role="group" aria-label="切换观察的 A* 策略">
-      ${spec.names.map((name, index) => `<button type="button" data-astar-pick="${index}" aria-pressed="${index === 0}">${name}</button>`).join('')}
-    </div><div class="astar-comparison">${panels(input, pair, step)}</div></div>
     <p class="astar-feedback" role="status" data-astar-feedback></p>
     <details class="astar-audit"><summary>核对实际最短费用与启发式条件</summary>
       <div data-astar-audit>${auditText(input)}</div></details>
     <div class="astar-actions"><button type="button" data-playback="reset">重播</button>
       <label>播放速度<select data-playback-speed>${option('0.5', '0.5×')}${option('1', '1×', true)}${option('2', '2×')}</select></label>
-      ${link(`#/learn/${spec.course}/${spec.chapter}`, '配套课程：启发式搜索 ' + icon('arrow'), 'text-link')}
-      ${link('#/computer-visual', '返回可视化实验 ' + icon('arrow'), 'text-link')}
+      ${traceLinks('astar')}
       <button type="button" data-astar-share>复制当前帧链接</button>
       <input data-astar-share-url class="astar-share-url" aria-label="当前帧链接" hidden readonly>
       <p class="astar-feedback" role="status" data-astar-share-status></p>
@@ -142,6 +146,7 @@ export function mountAstarWorkbench(root, startingInput, startingStep, remember)
     getMax: () => lastStep(pair), initialStep: startingStep, interval: 620,
     onFrame(step) {
       remember(step, input);
+      q('[data-astar-code]').href = astarCodingHref(input, step);
       pair.forEach((frames, index) => {
         const frame = frameAt(frames, step);
         panels[index].innerHTML = board(input, frame, index) + routeOutput(frame);

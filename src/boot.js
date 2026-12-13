@@ -17,8 +17,8 @@ const entryLinks = [];
 const entryModules = new Map();
 const entryStyles = new Map();
 const workbenchStyles = {
-  'algorithm-workbench': [['labs/advanced.css', 'styles/tools.css'], ['styles/algorithm-workbench.css', 'styles/computer.css']],
-  'spatial-computing': [['styles/spatial-computing.css']],
+  'algorithm-workbench': [['styles/discovery.css', 'styles/computer.css'], ['styles/algorithm-workbench.css', 'styles/computer.css']],
+  'spatial-computing': [['styles/discovery.css', 'styles/computer.css'], ['styles/spatial-computing.css']],
   'usability-lab': [['styles/usability-lab.css']],
 };
 const experimentStyles = {
@@ -305,6 +305,7 @@ function workbenchEntry([route, section, detail]) {
   if (route === 'computer-visual' && section === 'series') return {
     name: 'visual-series',
     styles: [['styles/visual-experiment-series.css', 'styles/computer.css'],
+      ...(detail === 'algorithms' ? [['styles/discovery.css', 'styles/computer.css']] : []),
       ...(detail === 'spatial' ? [['styles/spatial-experiment-series.css', 'styles/computer.css']] : [])],
     prepare: 'prepareVisualSeriesEntry',
   };
@@ -350,7 +351,8 @@ function workbenchEntry([route, section, detail]) {
     prepare: 'prepareLessonEntry',
   };
   if (Object.hasOwn(workbenchStyles, route)) {
-    return { name: 'workbenches', styles: workbenchStyles[route], prepare: 'prepareWorkbench' };
+    const name = route === 'algorithm-workbench' ? 'workbenches' : route;
+    return { name, styles: workbenchStyles[route], prepare: 'prepareWorkbench' };
   }
   if (route === 'experiments' && Object.hasOwn(experimentStyles, section)) {
     return {
@@ -368,7 +370,7 @@ function workbenchEntry([route, section, detail]) {
 }
 
 async function loadWorkbench(entry) {
-  if (['graph','typing','project-gallery','transfer','coding-catalogue','coding-workspace','lesson','catalogue','curriculum','experiments'].includes(entry.name)) {
+  if (['graph','typing','project-gallery','transfer','coding-catalogue','coding-workspace','lesson','catalogue','curriculum','experiments','workbenches','spatial-computing','usability-lab','visual-series'].includes(entry.name)) {
     const module = await loadEntryModule(entry.name);
     await Promise.all(entry.styles.map(([path,before]) => loadEntryStyle(path, before, null, module.styleSources)));
     return module[entry.prepare];

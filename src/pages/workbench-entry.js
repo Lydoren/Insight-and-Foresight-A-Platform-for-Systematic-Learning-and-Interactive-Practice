@@ -1,18 +1,6 @@
 import { algorithmWorkbenchPage, mountAlgorithmWorkbench } from './algorithm-workbench.js';
-import { spatialComputingPage, mountSpatialComputing } from './spatial-computing.js';
-import { usabilityLabPage, mountUsabilityLab } from './usability-lab.js';
 
-export function prepareWorkbench(segments) {
-  const [route, section, token] = segments;
-  if (route === 'usability-lab') {
-    return { section: 'research', html: usabilityLabPage(segments.slice(1)), mount: mountUsabilityLab };
-  }
-  if (route === 'spatial-computing') {
-    return {
-      html: spatialComputingPage(section === 'replay' ? (token || '') : undefined),
-      mount: mountSpatialComputing,
-    };
-  }
+export function prepareWorkbench([, section, token]) {
   return {
     html: algorithmWorkbenchPage(section, token),
     mount: main => {

@@ -3,6 +3,7 @@ export const nativeJsonExerciseIds = Object.freeze([
   'array-byte-address',
   'stable-work-order',
   'campus-route-costs',
+  'astar-reopen',
   'graph-route-bfs',
   'graph-route-traversal',
   'project-dependency-order',
@@ -222,6 +223,8 @@ const jsonInputs = {
     plainObject(item) && isSite(item.a) && isSite(item.b) && item.a !== item.b && integerIn(item.weight, 0, 99), 1, 10)
     && new Set(edges.map(({ a, b }) => a < b ? a + b : b + a)).size === edges.length,
   'graph-route-bfs': graphRouteInput,
+  'astar-reopen': ({ network, estimate }) => (network === 'campus' || network === 'blocked')
+    && integerIn(estimate, 0, 6),
   'graph-route-traversal': graphRouteInput,
   'project-dependency-order': dependencyOrderInput,
   'service-queue': ({ commands }) => entries(commands, command => Array.isArray(command)

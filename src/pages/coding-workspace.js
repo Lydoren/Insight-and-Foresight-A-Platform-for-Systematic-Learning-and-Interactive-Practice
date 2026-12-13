@@ -207,6 +207,7 @@ export function codingWorkspacePage(id, showTrace = false, sampleId, { catalogue
     +'<button type="button" class="cw-check" data-code-run="all" aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter">'+icon('flask')+'运行全部测试</button>'
     +(hasNative?'<button type="button" data-code-download-native="suite" data-code-native-only>'+icon('download')+'下载练习包</button>':'')
     +(labCase?'<button type="button" data-code-run="lab">运行'+esc(labCase.label)+'</button>':'')
+    +(labCase?.replay?'<a data-code-lab-return href="'+esc(labCase.replay.href)+'" aria-label="返回实验，'+esc(labCase.replay.label)+'">← 返回实验</a>':'')
     +'<button type="button" data-code-stop aria-label="停止运行" disabled><span class="cw-stop-full">停止运行</span>'
     +'<span class="cw-stop-compact" aria-hidden="true">停止</span></button>'
     +'<select data-code-example aria-label="选择运行示例">'+examples.map((item,index)=>'<option value="'+index+'">示例 '+(index+1)

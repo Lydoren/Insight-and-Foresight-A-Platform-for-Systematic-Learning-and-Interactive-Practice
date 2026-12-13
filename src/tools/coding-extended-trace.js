@@ -1,4 +1,5 @@
 import { graphBfsExerciseId, graphCodingCase, graphTraversalExerciseId } from './graph-coding-bridge.js';
+import { astarCodingCase, astarExerciseId, astarReplayHref } from './astar-coding-bridge.js';
 import { rasterCodingCase, rasterCoverageExerciseId } from './raster-coding-bridge.js';
 import { affineCodingCase, affineExerciseId } from './affine-transform.js';
 import { cacheCodingCase, cacheTraceExerciseId } from './cache-coding-bridge.js';
@@ -28,10 +29,11 @@ import {
   knapsackCodingCase, knapsackExerciseId,
   pathCodingCase, pathExerciseId,
   priorityQueueCodingCase, priorityQueueExerciseId,
-  projectionCodingCase, projectionExerciseId, readLabCodingCase, searchCodingReplay,
+  projectionCodingCase, projectionExerciseId, readLabCodingCase,
   reductionCodingCase, reductionExerciseId,
   replicaReadCodingCase, replicaReadExerciseId,
   searchBenchmarkCodingCase, searchBenchmarkExerciseId,
+  searchCodingCase, searchCodingReplay, searchExerciseId,
   sensorLogCodingCase, sensorLogExerciseId,
   serviceQueueCodingCase, serviceQueueExerciseId,
   stableSortCodingCase, stableSortExerciseId,
@@ -40,7 +42,8 @@ import {
 
 const labInputLabels = {
   [cableEchoExerciseId]:'本次电缆读数',
-  'first-sensor-reading':'当前查找数据',
+  [searchExerciseId]:'当前查找数据',
+  [astarExerciseId]:'本次 A* 校园地图',
   [projectionExerciseId]:'本次实验顶点',
   [rasterCoverageExerciseId]:'本次像素网格',
   [affineExerciseId]:'本次仿射变换',
@@ -80,10 +83,13 @@ const labInputLabels = {
   'snapshot-visible-value':'本次事务快照',
 };
 const labReplay = {
-  'first-sensor-reading': { href: searchCodingReplay, label: '看同组输入的参考轨迹' },
+  [astarExerciseId]: { href: astarReplayHref, label: '核对两种重开策略' },
+  [searchExerciseId]: { href: searchCodingReplay, label: '看同组输入的参考轨迹' },
   [kmeansExerciseId]: { href: kmeansReferenceHref, label: '回实验核对同组质心' },
 };
 const linkLabCases = {
+  [astarExerciseId]: astarCodingCase,
+  [searchExerciseId]: searchCodingCase,
   [cableEchoExerciseId]: cableEchoCodingCase,
   [compilerExerciseId]: compilerCodingCase,
   [projectionExerciseId]: projectionCodingCase,

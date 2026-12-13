@@ -95,6 +95,8 @@ export const nativeCodingStarters = Object.freeze({
     '按下标顺序追加地址。越界时追加 JSON null 并继续。', arrayResult),
   'stable-work-order': jsonStarters([['orders']], '比较 priority，相同优先级保留到达顺序。', arrayResult),
   'campus-route-costs': jsonStarters([['edges']], '分别求出最少道路条数和最低成本。', objectResult),
+  'astar-reopen': jsonStarters([['network', 'text'], ['estimate', 'number']],
+    '分别运行两种 A* 策略，返回 lockedCost、reopenCost 和 reopens。', objectResult),
   'graph-route-bfs': jsonStarters(traversalFields, '在入队时记下父节点，在出队时记录访问顺序。', objectResult),
   'graph-route-traversal': jsonStarters(traversalFields, '分别返回 BFS 与 DFS 的访问顺序和路线。', objectResult),
   'project-dependency-order': jsonStarters([['count', 'number'], ['edges']],

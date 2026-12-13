@@ -73,6 +73,7 @@ function projectEntry(href,mod) {
 }
 
 function topicFor(exercise,mod,project) {
+  if (exercise.links.lab === '#/algorithm-workbench/astar') return 'algorithms';
   if (mod?.id==='programming' && exercise.level!=='foundation' && project) return 'development';
   return topicByModule[mod?.id] ?? 'foundation';
 }
@@ -82,6 +83,7 @@ function searchVariants(lab) {
   const [,route] = lab.href.split('/');
   if (route==='algorithm-workbench') {
     const variants = traceModes[lab.id];
+    if (lab.id==='astar') return ['A星 A star astar 启发式 重新打开 重开节点 图论 图搜索 graph heuristic',...variants.names];
     const alias = lab.id==='path' ? 'routingDijkstra' : lab.id==='search' ? 'binary' : lab.id;
     return [computerExperimentAliases(alias),lab.id==='path' ? '图论 graph algorithms routing' : '',...variants.names];
   }

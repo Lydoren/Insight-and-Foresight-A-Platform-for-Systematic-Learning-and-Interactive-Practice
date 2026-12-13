@@ -201,6 +201,10 @@ const shellArt = Object.fromEntries(await Promise.all(shellArtFiles.map(async fi
 // Keep each small page's required styles in its existing network response.
 // Subject-specific extras still load only when the corresponding activity opens.
 const entryStyles = {
+  workbenches: ['styles/discovery.css', 'styles/algorithm-workbench.css'],
+  'spatial-computing': ['styles/discovery.css', 'styles/spatial-computing.css'],
+  'usability-lab': ['styles/usability-lab.css'],
+  'visual-series': ['styles/discovery.css', 'styles/visual-experiment-series.css', 'styles/spatial-experiment-series.css'],
   typing: ['styles/typing-studio.css'],
   'project-gallery': ['styles/project-workspaces.css'],
   transfer: ['styles/transfer.css'],
@@ -217,7 +221,7 @@ function pageStyles(name) {
   return { js: 'export const styleSources = ' + JSON.stringify(css) + ';' };
 }
 
-const [script, style, boot, visual, visualSeries, analysis, workbenches, experiments, typing, gallery, transfer, graph, lesson, lessonSimulation, lessonCoreSimulation,
+const [script, style, boot, visual, visualSeries, analysis, workbenches, spatial, usability, experiments, typing, gallery, transfer, graph, lesson, lessonSimulation, lessonCoreSimulation,
   curriculum, catalogue, codingWorkspace, codingCatalogue, codingStarterTrace, codingTrace] = await Promise.all([
   build({
     ...options, entryPoints: ['src/app.js'], format: 'esm', platform: 'browser',
@@ -242,7 +246,7 @@ const [script, style, boot, visual, visualSeries, analysis, workbenches, experim
   }),
   build({
     ...options, entryPoints: ['src/pages/visual-series-entry.js'], format: 'esm', platform: 'browser',
-    outfile: join(outdir, 'visual-series.js'),
+    outfile: join(outdir, 'visual-series.js'), footer: pageStyles('visual-series'),
   }),
   build({
     ...options, entryPoints: ['src/pages/analysis-entry.js'], format: 'esm', platform: 'browser',
@@ -250,7 +254,15 @@ const [script, style, boot, visual, visualSeries, analysis, workbenches, experim
   }),
   build({
     ...options, entryPoints: ['src/pages/workbench-entry.js'], format: 'esm', platform: 'browser',
-    outfile: join(outdir, 'workbenches.js'),
+    outfile: join(outdir, 'workbenches.js'), footer: pageStyles('workbenches'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/spatial-entry.js'], format: 'esm', platform: 'browser',
+    outfile: join(outdir, 'spatial-computing.js'), footer: pageStyles('spatial-computing'),
+  }),
+  build({
+    ...options, entryPoints: ['src/pages/usability-entry.js'], format: 'esm', platform: 'browser',
+    outfile: join(outdir, 'usability-lab.js'), footer: pageStyles('usability-lab'),
   }),
   build({
     ...options, entryPoints: ['src/pages/standalone-experiment.js'], format: 'esm', platform: 'browser',
@@ -323,6 +335,8 @@ const files = [
   ...visualSeries.outputFiles,
   ...analysis.outputFiles,
   ...workbenches.outputFiles,
+  ...spatial.outputFiles,
+  ...usability.outputFiles,
   ...experiments.outputFiles,
   ...typing.outputFiles,
   ...gallery.outputFiles,

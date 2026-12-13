@@ -7,7 +7,7 @@
   <meta name="description" content="拾迹计算实验室。用可视化实验追踪算法、空间投影和计算机系统，从基础操作学到编程与独立开发。">
   <title>拾迹计算实验室 · 可视化计算与编程实践</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link id="site-boot" rel="modulepreload" href="assets/site-runtime/boot.js?v=80bd17dda5ccfcc6">
+  <link id="site-boot" rel="modulepreload" href="assets/site-runtime/boot.js?v=6bb451ca78865b04">
   <script>
     setTimeout(() => {
       const opening = document.getElementById('site-opening');
@@ -52,6 +52,9 @@
           document.head.append(module);
         };
         const [section, part] = route.split('/');
+        if (section === 'algorithm-workbench') preload('workbenches');
+        if (section === 'spatial-computing' || section === 'usability-lab') preload(section);
+        if (section === 'computer-visual' && part === 'series') preload('visual-series');
         if (section === 'computer') preload(part === 'catalogue' ? 'catalogue' : 'curriculum');
         if (route === 'transfer') preload('transfer');
         if (section === 'map') preload('graph');
@@ -66,6 +69,10 @@
         if (section === 'code') preload(!part || part === 'catalogue' ? 'coding-catalogue' : 'coding-workspace');
       }
       let asset;
+      const algorithm = /^algorithm-workbench(?:\/(search|sort|path|knapsack|astar)(?:\/|$)|$)/.exec(route);
+      if (algorithm) asset = 'discovery-' + (algorithm[1] || 'search');
+      if (/^spatial-computing(?:\/|$)/.test(route)) asset = 'discovery-space';
+      if (/^computer-visual\/series\/algorithms(?:\/|$)/.test(route)) asset = 'discovery-algorithms';
       if (/^computer-studio(?:\/typing(?:\/|$)|$)/.test(route)) asset = 'studio-first-typing' + (matchMedia('(max-width:680px)').matches ? '-mobile' : '');
       const variant = (name, width) => name + (matchMedia('(max-width:' + width + 'px)').matches ? '-mobile' : '');
       if (route === 'computer-studio/project') asset = variant('studio-independent-hero',680);
@@ -73,6 +80,11 @@
       if (/^experiments\/terminalFiles(?:\/|$)/.test(route)) asset = variant('terminal-files-repair',760);
       if (route === 'home') asset = 'shiji-home-dome';
       if (route === 'map') asset = 'shiji-graph-observatory' + (matchMedia('(max-width:680px)').matches ? '-mobile' : '');
+      if (/^computer\/catalogue(?:\/|$)/.test(route)) asset = variant('course-catalogue-observatory',560);
+      if (/^computer-visual\/catalogue(?:\/|$)/.test(route)) {
+        const research = route.split('/')[2] === 'research';
+        asset = variant(research ? 'research-landing-shiji' : 'experiment-catalogue-shiji',650);
+      }
       if (route === 'computer-visual') asset = 'visual-portal-hero' + (matchMedia('(max-width:650px)').matches ? '-mobile' : '');
       if (!asset) return;
       const link = document.createElement('link');
@@ -102,7 +114,7 @@
   </div>
   <footer id="footer"></footer>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script id="site-start" type="module" src="assets/site-runtime/boot.js?v=80bd17dda5ccfcc6"></script>
+  <script id="site-start" type="module" src="assets/site-runtime/boot.js?v=6bb451ca78865b04"></script>
   <noscript><style>#site-opening{display:none}</style>请启用 JavaScript 以使用交互学习功能。</noscript>
 </body>
 </html>

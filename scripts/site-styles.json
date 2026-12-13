@@ -37,6 +37,7 @@
   "src/styles/model-check.css",
   "src/styles/experiment-design.css",
   "src/styles/site-light.css",
+  "src/styles/discovery.css",
   "src/styles/algorithm-workbench.css",
   "src/styles/priority-queue.css",
   "src/styles/hash-index.css",

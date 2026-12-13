@@ -158,7 +158,12 @@ test('图谱内显示的课程领域名称在关系网、学习路线与概念�
       assert.match(network, new RegExp(title+' \\('+expectedNodes+'\\)'), title);
       globalThis.location.hash = '#/map/route/'+id;
       Object.assign(view, { graphMode: 'route', graphNode: null });
-      assert.equal((graph().match(/class="kv-route-course"/gu) ?? []).length, expectedCourses, title);
+      const route = graph();
+      assert.equal((route.match(/class="kv-route-course"/gu) ?? []).length, expectedCourses, title);
+      const covers = [...route.matchAll(/class="kv-course-art" aria-hidden="true" data-cc-art="([^"]+)"/gu)];
+      assert.deepEqual(covers.map(match => match[1]).sort(),
+        computerGraphCourses.filter(course => course.subject === id).map(course => course.id).sort(), title);
+      assert.doesNotMatch(route, /assets\/course-(?:tiles-|[^"]+-board\.)/u);
       globalThis.location.hash = '#/map/neighborhood/'+id;
       Object.assign(view, { graphMode: 'neighborhood', graphNode: null });
       assert.equal((graph().match(/data-keep-graph-search="true"/gu) ?? []).length, expectedNodes, title);
@@ -169,5 +174,63 @@ test('图谱内显示的课程领域名称在关系网、学习路线与概念�
     Object.assign(view, previousView);
     globalThis.document = beforeDocument;
     globalThis.location = beforeLocation;
+  }
+});
+
+test('路线切换先展示课程，滚入视野后只替换仍挂载的课程插图', async () => {
+  const previousDocument = globalThis.document;
+  globalThis.document = { querySelector: () => null };
+  const { view } = await import('../src/core/context.js');
+  const { mountKnowledgeController } = await import('../src/components/knowledge-controller.js');
+  const previousMode = view.graphMode;
+  const events = new Map();
+  const observed = new Set();
+  let intersect;
+  class Observer {
+    constructor(callback) { intersect = target => callback([{ target, isIntersecting: true }]); }
+    observe(target) { observed.add(target); }
+    unobserve(target) { observed.delete(target); }
+    disconnect() { observed.clear(); }
+  }
+  let covers = [];
+  const cover = () => ({ dataset: { ccArt: 'cs-local-networks' }, innerHTML: '占位图' });
+  const root = {
+    ownerDocument: { querySelector: () => null, defaultView: { IntersectionObserver: Observer } },
+    addEventListener: (name, callback) => events.set(name, callback),
+    querySelectorAll: selector => selector === '[data-cc-art]' ? covers : [],
+    contains: el => covers.includes(el),
+  };
+  const switchTo = value => events.get('click')({
+    target: { closest: () => ({ dataset: { action: 'graph-view', value } }) },
+    preventDefault() {}, stopPropagation() {},
+  });
+  let dispose;
+  try {
+    view.graphMode = 'tree';
+    dispose = mountKnowledgeController(root, {
+      autoLocate: false,
+      render() { covers = view.graphMode === 'route' ? [cover(), cover()] : []; },
+      replaceHash() {},
+    });
+    switchTo('route');
+    assert.equal(observed.size, 2);
+    const [visible, stale] = covers;
+    assert.equal(visible.innerHTML, '占位图');
+    intersect(visible);
+    assert.match(visible.innerHTML, /course-switch-observatory\.webp/);
+    switchTo('tree');
+    assert.equal(observed.size, 0);
+    intersect(stale);
+    assert.equal(stale.innerHTML, '占位图');
+    switchTo('route');
+    assert.equal(observed.size, 2);
+    dispose();
+    assert.equal(observed.size, 0);
+    intersect(covers[0]);
+    assert.equal(covers[0].innerHTML, '占位图');
+  } finally {
+    dispose?.();
+    view.graphMode = previousMode;
+    globalThis.document = previousDocument;
   }
 });

@@ -14,6 +14,12 @@ const faces = {
 };
 const labels = { cube: ['G', 'D', 'F', 'H', 'E', 'B', 'A', 'C'], pyramid: ['E', 'D', 'B', 'C', 'A'] };
 
+export const projectionStages = Object.freeze(['world', 'camera', 'projection', 'screen']);
+export function adjacentProjectionStep(step, direction) {
+  const index = projectionStages.indexOf(step);
+  return projectionStages[index + Math.sign(direction)] ?? projectionStages[index] ?? 'world';
+}
+
 export const defaultProjection = Object.freeze({
   object: 'cube',
   mode: 'perspective',
@@ -66,14 +72,19 @@ export function decodeProjection(encoded) {
 const radians = angle => angle * Math.PI / 180;
 const dot = (first, second) => first.reduce((sum, value, index) => sum + value * second[index], 0);
 
-export function rotateVertex(vertex, angles) {
+function rotationPath(vertex, angles) {
   const [x, y, z] = vertex;
   const [ax, ay, az] = [angles.x, angles.y, angles.z].map(radians);
   const y1 = y * Math.cos(ax) - z * Math.sin(ax);
   const z1 = y * Math.sin(ax) + z * Math.cos(ax);
   const x2 = x * Math.cos(ay) + z1 * Math.sin(ay);
   const z2 = -x * Math.sin(ay) + z1 * Math.cos(ay);
-  return [x2 * Math.cos(az) - y1 * Math.sin(az), x2 * Math.sin(az) + y1 * Math.cos(az), z2];
+  return [[x, y1, z1], [x2, y1, z2],
+    [x2 * Math.cos(az) - y1 * Math.sin(az), x2 * Math.sin(az) + y1 * Math.cos(az), z2]];
+}
+
+export function rotateVertex(vertex, angles) {
+  return rotationPath(vertex, angles)[2];
 }
 
 export function orbitCamera(yaw, pitch, distance) {
@@ -97,16 +108,17 @@ export function cameraCoordinates(vertex, camera) {
   return [dot(relative, camera.right), dot(relative, camera.up), dot(relative, camera.forward)];
 }
 
+const projectionDivisor = (view, depth) => view.mode === 'orthographic' ? view.distance : depth;
+
 export function screenProjection(cameraPoint, view) {
   const [x, y, depth] = cameraPoint;
   if (depth <= 0.1) return null;
-  const divisor = view.mode === 'orthographic' ? view.distance : depth;
-  const scale = view.focalLength / divisor;
+  const scale = view.focalLength / projectionDivisor(view, depth);
   return { x: view.width / 2 + x * scale, y: view.height / 2 - y * scale, scale };
 }
 
 export function viewportPlane(camera, view, depth) {
-  const divisor = view.mode === 'orthographic' ? view.distance : depth;
+  const divisor = projectionDivisor(view, depth);
   const halfWidth = view.width / 2 / view.focalLength * divisor;
   const halfHeight = view.height / 2 / view.focalLength * divisor;
   return [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([horizontal, vertical]) =>
@@ -139,6 +151,41 @@ export function spatialProjection(settings, width = 420, height = 300) {
     return { id: labels[config.object][index], local: [...local], world, camera: cameraPoint, screen: screenProjection(cameraPoint, view) };
   });
   return { config, points, camera, view, faces: faces[config.object], edges: edges[config.object] };
+}
+
+export function normalizedScreenPoint(point, view) {
+  return [point.x / view.width * 3, 3 - point.y / view.height * 3];
+}
+
+export const screenGridThousandths = value => Math.floor(value * 1000 + 0.5);
+
+export function pixelCell(point, { width, height }) {
+  if (!point || !(point.x >= 0 && point.x < width && point.y >= 0 && point.y < height)) return null;
+  return [Math.floor(point.x), Math.floor(point.y)];
+}
+
+// The plane one unit in front of the camera is shared with the 3D guide.
+// Keep continuous coordinates through the grid conversion. Pixel indices
+// are a separate readout and must not introduce rounding into the exercise.
+export function projectionDerivation({ camera, config, points, view }) {
+  const point = points[config.vertex];
+  const [x, y, depth] = point.camera;
+  const relative = point.world.map((value, i) => value - camera.position[i]);
+  const terms = [camera.right, camera.up, camera.forward].map(axis =>
+    relative.map((value, i) => value * axis[i]));
+  const orthographic = view.mode === 'orthographic';
+  const divisor = projectionDivisor(view, depth);
+  const rayStart = camera.position.map((value, i) =>
+    orthographic ? value + x * camera.right[i] + y * camera.up[i] : value);
+  const onPlane = rayStart.map((value, i) => value + (point.world[i] - value) / depth);
+  const grid = normalizedScreenPoint(point.screen, view);
+  return {
+    point, rotations: rotationPath(point.local, config), relative, terms,
+    rayStart, onPlane, divisor,
+    center: [view.width / 2, view.height / 2],
+    offset: [x * point.screen.scale, y * point.screen.scale],
+    cell: pixelCell(point.screen, view), grid, thousandths: grid.map(screenGridThousandths),
+  };
 }
 
 export function compareProjectionDistances(scene) {

@@ -18,7 +18,8 @@ import {
   projectionCodingCase, projectionCodingHref, projectionExerciseId,
   reductionCodingCase, reductionCodingHref, reductionExerciseId, reductionReplayParameters,
   searchBenchmarkCodingCase, searchBenchmarkCodingHref, searchBenchmarkExerciseId,
-  searchCodingReplay, storeSearchCodingCase, utf8CodingCase, utf8CodingHref, utf8CodingReplay, utf8ExerciseId,
+  searchCodingCase, searchCodingHref, searchCodingReplay, searchExerciseId, storeSearchCodingCase,
+  utf8CodingCase, utf8CodingHref, utf8CodingReplay, utf8ExerciseId,
   sensorLogExerciseId,
   serviceQueueCodingCase, serviceQueueCodingHref,
   stableSortCodingCase, stableSortCodingHref, stableSortExerciseId,
@@ -401,7 +402,7 @@ test('入门题保留整数签名，支持的结构化练习共用五种语言�
     ['filtered-study-minutes', ['minutes', 'minMinutes']],
     ['first-sensor-reading', ['readings', 'target']],
   ]);
-  const structuredIds = new Set(['array-byte-address', 'stable-work-order', 'campus-route-costs', 'service-queue',
+  const structuredIds = new Set(['array-byte-address', 'stable-work-order', 'campus-route-costs', 'astar-reopen', 'service-queue',
     'graph-route-bfs', 'graph-route-traversal', 'project-dependency-order', 'stable-dispatch-queue', 'parcel-hash-index', 'knapsack-capacity-limit',
     'affine-transform-replay', 'camera-grid-projection', 'near-plane-clip', 'raster-coverage-audit', 'depth-buffer-replay', 'diffuse-lighting',
     'device-occupancy-intervals', 'logic-gate-trace', 'audit-cpu-pipeline', 'direct-cache-trace', 'page-fault-counter', 'scheduler-log-metrics',
@@ -876,6 +877,10 @@ test('编程练习回到实际可读的计算机课程、关联知识点和支�
     } else if (item.links.lab === '#/algorithm-workbench/path') {
       assert.equal(item.id, pathExerciseId);
       assert.equal(chapter.id, traceModes.path.chapter);
+    } else if (item.links.lab === '#/algorithm-workbench/astar') {
+      assert.equal(item.id, 'astar-reopen');
+      assert.equal(chapter.id, traceModes.astar.chapter);
+      assert.equal(courseId, traceModes.astar.course);
     } else if (item.links.lab === '#/computer-visual/traversal/shorter') {
       assert.deepEqual([item.id,chapter.id], chapter.id==='cs-graphs-2'
         ? ['graph-route-bfs','cs-graphs-2'] : ['graph-route-traversal','cs-graphs-3']);
@@ -1154,6 +1159,7 @@ test('算法工作台与代码题共用当前查找输入与首个命中的约�
   const caseRecord = readLabCodingCase('first-sensor-reading');
   assert.deepEqual(caseRecord, { input: { readings: [-5, -2, -2, 0, 7], target: -2 }, expected: 1 });
   assert.match(codingWorkspacePage('first-sensor-reading', true), /运行当前查找数据/u);
+  assert.equal(searchCodingCase().replay.href, searchCodingReplay(caseRecord.input));
   assert.doesNotMatch(codingWorkspacePage('first-sensor-reading'), /运行当前查找数据/u);
 
   for (const input of [caseRecord.input, { readings: [], target: -5 }]) {
@@ -1163,5 +1169,34 @@ test('算法工作台与代码题共用当前查找输入与首个命中的约�
     assert.deepEqual(trace.input.values, input.readings);
     assert.equal(trace.input.target, input.target);
     assert.equal(trace.step, 0);
+  }
+});
+
+test('查找链接保留输入、目标和返回步骤，不受旧会话或其他题目影响', () => {
+  for (const [values, target, expected] of [
+    ['-2, 1, 4, 4, 7', 4, 2], ['-99, -99, 99', -99, 0], ['1, 3, 8', 5, -1], ['', 0, -1],
+  ]) {
+    const input = readTraceInput('search', values, String(target));
+    const last = Math.max(...algorithmTraces('search', input).map(frames => frames.length)) - 1;
+    for (const step of new Set([0, 1, last])) {
+      const href = searchCodingHref(input, step);
+      const token = href.split('/').at(-1);
+      assert.equal(href, '#/code/' + searchExerciseId + '/trace/' + token);
+      storeSearchCodingCase({ values:[21, 22], target:21 });
+      const record = searchCodingCase(token);
+      assert.deepEqual(record.input, { readings:input.values, target });
+      assert.equal(record.expected, expected);
+      assert.deepEqual(readTraceLink('search', record.replay.href.split('/').at(-1)), { input, step });
+      const page = codingWorkspacePage(searchExerciseId, true, token);
+      assert.ok(page.includes('data-coding-sample="' + token + '"'));
+      assert.ok(page.includes('data-code-lab-return href="' + record.replay.href + '"'));
+      assert.match(page, /data-code-replay/u);
+      assert.match(page, /运行当前查找数据/u);
+    }
+    assert.equal(searchCodingCase(searchCodingHref(input, last + 1).split('/').at(-1)), null);
+  }
+  for (const token of ['', '%', 'wrong', encodeURIComponent('["5, 1","1",0]'), encodeURIComponent('["1,2","2",0]')]) {
+    assert.equal(searchCodingCase(token), null);
+    assert.doesNotMatch(codingWorkspacePage(searchExerciseId, true, token), /运行当前查找数据|data-code-lab-return/u);
   }
 });

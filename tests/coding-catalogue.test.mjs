@@ -43,8 +43,19 @@ test('目录从真实任务读取名称、章、语言、原始编辑地址与�
 });
 
 test('图形、数据、硬件和软件任务按真实主题归类，学习阶段独立',()=>{
-  assert.deepEqual(codingCatalogueTopics.map(({id})=>findCodingCatalogueEntries({topic:id}).length),[62,6,12,8,17,12,7]);
-  assert.deepEqual(codingCatalogueStages.map(({id})=>findCodingCatalogueEntries({stage:id}).length),[62,7,25,18,12]);
+  for (const [field,groups] of [['topic',codingCatalogueTopics],['stage',codingCatalogueStages]]) {
+    const all = ids(findCodingCatalogueEntries({[field]:'all'})).sort();
+    const grouped = groups.filter(group=>group.id!=='all').flatMap(({id})=>{
+      const entries = findCodingCatalogueEntries({[field]:id});
+      assert.ok(entries.length && entries.every(entry=>entry[field]===id),id);
+      return ids(entries);
+    });
+    assert.deepEqual(grouped.sort(),all);
+    assert.deepEqual(all,ids(codingExercises).sort());
+  }
+  assert.equal(entryById('astar-reopen').module.id,'ai');
+  assert.equal(entryById('astar-reopen').topic,'algorithms');
+  assert.equal(entryById('astar-reopen').stage,'algorithms');
   assert.deepEqual(ids(findCodingCatalogueEntries({topic:'graphics'})),
     ['affine-transform-replay','camera-grid-projection','near-plane-clip','depth-buffer-replay','diffuse-lighting','perspective-uv-sample','raster-coverage-audit','filter-reference-audit']);
   assert.equal(entryById('filter-reference-audit').module.id,'graphics');
@@ -131,6 +142,9 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
     ['光照sRGB','diffuse-lighting'],
     ['软件工程 Git 合并','three-way-config-merge'],
     ['图上选路 Dijkstra','campus-route-costs'],
+    ['A*','astar-reopen'],
+    ['Ａ＊ 重开节点','astar-reopen'],
+    ['A星 Java','astar-reopen'],
     ['拓扑排序 Java','project-dependency-order'],
     ['域名 DNS','dns-cache-replay'],
     ['电缆 TDR','cable-echo-check'],
@@ -150,7 +164,7 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
   ]) assert.deepEqual(ids(findCodingCatalogueEntries({query})),[expected],query);
   assert.deepEqual(ids(findCodingCatalogueEntries({query:'事务 SQL'})),['verify-batch-savepoint','snapshot-visible-value']);
   assert.deepEqual(ids(findCodingCatalogueEntries({query:'图搜索'})),[
-    'graph-route-bfs','graph-route-traversal','campus-route-costs',
+    'graph-route-bfs','graph-route-traversal','campus-route-costs','astar-reopen',
   ]);
   assert.deepEqual(ids(findCodingCatalogueEntries({query:'传感器 ADC'})),['sensor-log-audit','cable-echo-check']);
   assert.deepEqual(ids(findCodingCatalogueEntries({query:'ＵＴＦ－８'})),ids(findCodingCatalogueEntries({query:'UTF8'})));
@@ -161,7 +175,7 @@ test('中文英文混合、全角分隔符和连字符可从课程、图形、�
       'study-minutes','filtered-study-minutes','device-occupancy-intervals','logic-gate-trace','first-sensor-reading','array-byte-address','service-queue','stable-dispatch-queue',
       'parcel-hash-index','graph-route-bfs','graph-route-traversal','project-dependency-order','campus-route-costs','stable-work-order','knapsack-capacity-limit',
       'study-service-query','affine-transform-replay','camera-grid-projection','near-plane-clip','depth-buffer-replay','diffuse-lighting',
-      'audit-cpu-pipeline','direct-cache-trace','scheduler-log-metrics','page-fault-counter',
+      'astar-reopen','audit-cpu-pipeline','direct-cache-trace','scheduler-log-metrics','page-fault-counter',
       'study-service-retry','study-service-release','report-save-recovery','bounded-buffer-wakeup',
       'raster-coverage-audit','pivot-linear-system','sensor-pca-reconstruction','group-split-audit',
     ],query);

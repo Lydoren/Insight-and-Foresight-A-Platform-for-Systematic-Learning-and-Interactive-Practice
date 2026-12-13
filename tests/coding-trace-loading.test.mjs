@@ -4,7 +4,10 @@ import { codingTraceFiles, codingWorkspaceRuntimeSources } from '../scripts/codi
 import { codingExercises } from '../src/content/coding-exercises.js';
 import { arrayAddressCodingHref, arrayAddressDefault } from '../src/labs/array-address-model.js';
 import { packetPreset, packetRouteCodingHref } from '../src/labs/packet-route.js';
-import { studyMinutesCodingHref, utf8CodingHref } from '../src/tools/coding-lab-bridge.js';
+import { searchCodingHref, studyMinutesCodingHref, utf8CodingHref } from '../src/tools/coding-lab-bridge.js';
+import { readTraceInput, readTraceLink } from '../src/tools/algorithm-workbench.js';
+import { astarCodingHref, astarExerciseId } from '../src/tools/astar-coding-bridge.js';
+import { codingWorkspacePage } from '../src/pages/coding-workspace.js';
 import { starterTraceIds } from '../src/tools/coding-starter-trace.js';
 import * as original from '../src/tools/coding-workspace-trace.js';
 import { dependencyOrderCodingHref, dependencyOrderPresets } from '../src/tools/dependency-order.js';
@@ -25,6 +28,8 @@ const starter = [
   dependencyOrderCodingHref(dependencyOrderPresets[0].input, 2),
 ];
 const extended = [
+  astarCodingHref({ network:'campus', estimate:4 }, 5),
+  searchCodingHref(readTraceInput('search', '-2, 1, 4, 4, 7', '4'), 2),
   packetRouteCodingHref(packetPreset('normal'), 2),
   pipelinePracticeCodingHref(pipelinePracticePresets[0].input, 1),
 ];
@@ -62,6 +67,35 @@ test('入门实验回放不加载进阶代码，同一组复用进行中的请�
   }
   assert.deepEqual(runtime.codingGraphFollowup('graph-route-bfs', 'shorter-1'),
     original.codingGraphFollowup('graph-route-bfs', 'shorter-1'));
+});
+
+test('A* 第五步进入编程区保留费用、重新展开次数和原实验帧，普通用例能分别回放', async () => {
+  const runtime = await load({
+    starter: moduleUrl('coding-starter-trace.js'), extended: moduleUrl('coding-extended-trace.js'),
+  });
+  await runtime.prepareCodingTrace(astarExerciseId);
+  assert.ok(runtime.codingReplayIds.includes(astarExerciseId));
+  const input = { network:'campus', estimate:4 };
+  const token = astarCodingHref(input, 5).split('/').at(-1);
+  const record = runtime.labCaseFor(astarExerciseId, token);
+  assert.equal(record.label, '本次 A* 校园地图');
+  assert.deepEqual(record.input, input);
+  assert.deepEqual(record.expected, { lockedCost:6, reopenCost:5, reopens:1 });
+  assert.equal(readTraceLink('astar', record.replay.href.split('/').at(-1)).step, 5);
+  const html = codingWorkspacePage(astarExerciseId, true, token);
+  assert.ok(html.includes('data-coding-sample="' + token + '"'));
+  assert.ok(html.includes('data-code-lab-return href="' + record.replay.href + '"'));
+  assert.ok(html.includes('运行本次 A* 校园地图'));
+  const exercise = codingExercises.find(item => item.id === astarExerciseId);
+  for (const sample of exercise.cases) {
+    const link = runtime.codingCaseReplay(astarExerciseId, sample.input);
+    assert.equal(link.label, '核对两种重开策略');
+    assert.ok(link.href.startsWith('#/algorithm-workbench/astar/'));
+    const replay = readTraceLink('astar', link.href.split('/').at(-1));
+    assert.equal(replay.step, 0);
+    assert.equal(replay.input.network, sample.input.network);
+    assert.equal(replay.input.estimate, sample.input.estimate);
+  }
 });
 
 test('两个分组并发加载相互独立，进阶文件缺失时仍能使用数组实验并允许再次请求', async () => {

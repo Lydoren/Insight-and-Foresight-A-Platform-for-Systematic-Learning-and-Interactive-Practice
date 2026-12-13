@@ -5,7 +5,7 @@ import { codingCataloguePage } from '../src/pages/coding-catalogue.js';
 import { codingWorkspacePage } from '../src/pages/coding-workspace.js';
 import { readTraceInput } from '../src/tools/algorithm-workbench.js';
 import { readCodingCatalogue } from '../src/tools/coding-catalogue.js';
-import { stableSortCodingHref, storeSearchCodingCase } from '../src/tools/coding-lab-bridge.js';
+import { searchCodingHref, stableSortCodingHref, storeSearchCodingCase } from '../src/tools/coding-lab-bridge.js';
 import {
   latestCodingDraft, readCodeDraft, readCodingLanguage, readCodingWorkspaceRoute,
   writeCodeDraft, writeCodingLanguage,
@@ -80,6 +80,20 @@ test('续写入口回到明确语言和原实验输入，浏览器全站语言�
   assert.equal(readCodingLanguage(), 'javascript');
   assert.match(pageAt('#/code/valid-study-records/language/java'), /data-coding-language="javascript"/u);
   assert.match(pageAt(trace), /运行本次排序工单/u);
+});
+
+test('查找实验续写恢复保存草稿的语言、实验读数与回放进度', t => {
+  localStore(t);
+  const trace = searchCodingHref(readTraceInput('search', '-2, 1, 4, 4, 7', '4'), 2);
+  const [, , id, , sampleId] = trace.split('/');
+  writeCodeDraft(id, 'python', pythonDraft, { sampleId });
+  storeSearchCodingCase({ values:[1], target:1 });
+  assert.equal(latestCodingDraft().href, trace + '/language/python');
+  const page = pageAt(latestCodingDraft().href);
+  assert.match(page, /data-coding-language="python"/u);
+  assert.match(page, /回查找实验第 2 步/u);
+  assert.ok(page.includes('data-coding-sample="' + sampleId + '"'));
+  assert.match(page, /def solve\(input\):\s+return 125/u);
 });
 
 test('旧有源码可直接续写，不完整来源和无可分享参数的实验仍可打开草稿', t => {

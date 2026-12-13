@@ -81,7 +81,7 @@
 #main .rei-experiment h3 {
   grid-area: direction;
   margin: 0;
-  font: 740 clamp(1.1rem, 1.6vw, 1.52rem)/1.22 ZhiweiTitle, NotoSC, serif;
+  font: 740 clamp(1.1rem, 1.6vw, 1.52rem)/1.22 NotoSC, system-ui, sans-serif;
   color: inherit;
 }
 
@@ -98,7 +98,7 @@
   border-radius: 7px;
   background: linear-gradient(#9d5e10, #774010);
   color: #fff9eb;
-  font: 700 clamp(.95rem, 1.35vw, 1.19rem)/1.28 ZhiweiTitle, NotoSC, serif;
+  font: 700 clamp(.95rem, 1.35vw, 1.19rem)/1.28 NotoSC, system-ui, sans-serif;
   box-shadow: inset 0 1px #ffd88a, 0 2px 4px #70431335;
 }
 

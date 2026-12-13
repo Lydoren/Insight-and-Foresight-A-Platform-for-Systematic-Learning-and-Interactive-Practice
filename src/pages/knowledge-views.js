@@ -2,7 +2,7 @@ import {state,view,esc,link,button,pills,search,knowledgeState,getSubject,learnH
 import { computerGraphCourses as courses, computerGraphEdges as edges, computerGraphNodes as knowledge, computerGraphSubjects as subjects } from '../content/computer-roadmap.js';
 import { computerGraphSystems } from '../content/computer-graph-systems.js';
 import { courseDependencies } from '../content/course-system.js';
-import {courseArt} from '../components/course-art.js';
+import { icon } from '../components/ui.js';
 import { knowledgeDetailJump, knowledgeWorkspace } from '../components/knowledge-actions.js';
 import {conceptNeighborhood,routeGroups} from '../tools/knowledge-views.js';
 import { matchKnowledgeNodes } from '../tools/knowledge-search.js';
@@ -11,6 +11,13 @@ const name=id=>subjects.find(subject=>subject.id===id)?.title||id;
 const color=id=>getSubject(id)?.visual?.accent||'#59705a';
 const soft=id=>getSubject(id)?.visual?.soft||'#e7ede1';
 const topicButton=(node,cls='')=>'<button class="kv-node '+cls+'" data-action="graph-node" data-value="'+esc(node.id)+'" style="--node-color:'+color(node.subject)+';--node-soft:'+soft(node.subject)+'"><span class="kv-node-symbol" aria-hidden="true">'+symbol[node.subject]+'</span><span><strong>'+esc(node.label)+'</strong><small>'+esc(name(node.subject))+'</small></span></button>';
+const courseSymbols = { cs:'code', math:'curve', physics:'wave', data:'data' };
+
+function routeCover(course) {
+  return '<span class="kv-course-art" aria-hidden="true" data-cc-art="' + esc(course.id) + '">'
+    + '<span class="illustrated-icon">' + icon(courseSymbols[course.subject] || 'book') + '</span></span>';
+}
+
 function routeCanvas(subject, query, selected, matches) {
  const system = computerGraphSystems[subject];
  const groups = routeGroups(system, courses, query, new Set(matches.map(node => node.courseId)));const total=groups.reduce((sum,g)=>sum+g.courses.length,0);
@@ -19,7 +26,7 @@ function routeCanvas(subject, query, selected, matches) {
   const complete=course.chapters.filter(ch=>state.completed.includes(course.id+'/'+ch.id)).length;
   const dependencies = (courseDependencies[course.id] || []).map(id=>courses.find(course=>course.id===id)).filter(Boolean);
   const opened=selected?.courseId===course.id;
-  return '<details class="kv-route-course" '+(opened?'open':'')+'><summary><span class="kv-course-dot '+(complete===course.chapters.length?'done':'')+'"></span><strong>'+esc(course.title)+'</strong><span class="kv-chevron">⌄</span><small>'+course.chapters.length+' 节 · 已完成 '+complete+'</small><span class="kv-course-art">'+courseArt(course.id)+'</span></summary><div class="kv-course-body">'+(dependencies.length?'<p>建议先学：'+dependencies.map(prior => link(learnHref(prior.id), esc(prior.title))).join('、')+'</p>':'<p>从基础概念开始。</p>')+course.chapters.map(ch=>{const node=knowledge.find(n=>n.courseId===course.id&&n.chapterId===ch.id);return node?'<button class="kv-chapter '+(selected?.id===node.id?'active':'')+'" data-action="graph-node" data-value="'+esc(node.id)+'"><span class="kv-chapter-dot '+knowledgeState(node)+'"></span>'+esc(ch.title)+'</button>':link(learnHref(course.id,ch.id),esc(ch.title));}).join('')+'</div></details>';
+  return '<details class="kv-route-course" '+(opened?'open':'')+'><summary><span class="kv-course-dot '+(complete===course.chapters.length?'done':'')+'"></span><strong>'+esc(course.title)+'</strong><span class="kv-chevron">⌄</span><small>'+course.chapters.length+' 节 · 已完成 '+complete+'</small>'+routeCover(course)+'</summary><div class="kv-course-body">'+(dependencies.length?'<p>建议先学：'+dependencies.map(prior => link(learnHref(prior.id), esc(prior.title))).join('、')+'</p>':'<p>从基础概念开始。</p>')+course.chapters.map(ch=>{const node=knowledge.find(n=>n.courseId===course.id&&n.chapterId===ch.id);return node?'<button class="kv-chapter '+(selected?.id===node.id?'active':'')+'" data-action="graph-node" data-value="'+esc(node.id)+'"><span class="kv-chapter-dot '+knowledgeState(node)+'"></span>'+esc(ch.title)+'</button>':link(learnHref(course.id,ch.id),esc(ch.title));}).join('')+'</div></details>';
  }).join('')+'</div></section>'] : []).join('')+'</div>';
 }
 function neighborhoodCanvas(selected){

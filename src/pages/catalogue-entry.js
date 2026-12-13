@@ -1,6 +1,5 @@
-import { courseCataloguePage, mountCourseCatalogue, refreshCourseCatalogueArt } from './course-catalogue.js';
+import { courseCataloguePage, mountCourseCatalogue } from './course-catalogue.js';
 import { courseCatalogueHref, readCourseCatalogue } from '../tools/course-catalogue-browse.js';
-import { prepareCourseArt } from '../components/course-art.js';
 import { prepareCourseCatalogueSearch } from '../content/course-catalogue-data.js';
 import { readStoredLearningRecord } from '../core/learning-storage-record.js';
 import { isLessonKey, stringList } from '../core/learning-progress.js';
@@ -14,10 +13,6 @@ export async function prepareCatalogueEntry(segments) {
   const request = ++catalogueRequest;
   const requestedHash = location.hash;
   const browse = readCourseCatalogue(segments.slice(2));
-  let pendingCovers = prepareCourseArt()?.then(
-    () => { pendingCovers = null; return true; },
-    () => { pendingCovers = null; return false; },
-  );
   await prepareCourseCatalogueSearch(browse);
   if (request !== catalogueRequest || location.hash !== requestedHash) return null;
   activeCatalogue?.remember();
@@ -49,9 +44,6 @@ export async function prepareCatalogueEntry(segments) {
       }
       const unmount = mountCourseCatalogue(root,progress,browse,replaceHash,unavailable => {
         if (replaceHash(unavailable)) openFullApplication();
-      });
-      void pendingCovers?.then(ready => {
-        if (ready && page===activeCatalogue) refreshCourseCatalogueArt(root);
       });
       return () => {
         if (page===activeCatalogue) {

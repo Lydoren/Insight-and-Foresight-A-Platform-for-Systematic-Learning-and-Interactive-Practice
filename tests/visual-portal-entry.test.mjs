@@ -108,6 +108,9 @@ test('实验目录在首绘恢复页码，科研面板只在科研主题露出',
   const final = list.length - (list.length % 12 || 12);
   assert.deepEqual(extract(computerVisualPage({ catalogue:true,page:999 })),list.slice(final).map(item => item.id));
   assert.match(second,/data-cv-research-index hidden/u);
+  assert.doesNotMatch(second,/assets\/research-card-/u);
+  assert.equal(new Set([...second.matchAll(/class="cv-topic-art cv-topic-tile" src="([^"]+)"/gu)].map(match=>match[1])).size,1);
+  assert.match(second,/data-cv-src="assets\//u);
   const research = computerVisualPage({ catalogue:true,topic:'research' });
   assert.match(research,/data-cv-research-index><section class="research-experiment-index" data-research-index/u);
   assert.match(research,/<h1 tabindex="-1">科研复现实验<\/h1>/u);

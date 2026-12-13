@@ -1,6 +1,6 @@
 import { esc,icon,link } from '../components/ui.js';
-import { courseArt } from '../components/course-art.js';
-import { illustratedIcon } from '../components/illustrated-icon.js';
+import { observeCatalogueCovers } from '../components/catalogue-covers.js';
+import { smallIllustratedIcon } from '../components/illustrated-icon.js';
 import { exerciseSticker } from '../components/exercise-sticker.js';
 import { chapterActionLinks } from '../tools/chapter-actions.js';
 import { studioMaterials } from '../tools/studio-materials.js';
@@ -35,19 +35,8 @@ function chapterRows(course, chapters) {
 }
 
 function courseCover(course,direction) {
-  const sticker = course.id==='cs-computer-use' ? 'typing' : course.id==='cs-programming' ? 'retry' : '';
-  const body = sticker ? exerciseSticker(sticker)
-    : courseArt(course.id,{fallback:illustratedIcon(catalogueDirection(direction).icon)});
-  const artSlot = sticker ? '' : ' data-cc-art="'+esc(course.id)+'"';
-  return '<div class="cc-course-art" aria-hidden="true"'+artSlot+'>'+body+'</div>';
-}
-
-export function refreshCourseCatalogueArt(root) {
-  for (const cover of root.querySelectorAll('[data-cc-art]')) {
-    const fallback = cover.innerHTML;
-    const artwork = courseArt(cover.dataset.ccArt,{fallback});
-    if (artwork !== fallback) cover.innerHTML = artwork;
-  }
+  return '<div class="cc-course-art" aria-hidden="true" data-cc-art="'+esc(course.id)+'">'
+    +smallIllustratedIcon(catalogueDirection(direction).icon)+'</div>';
 }
 
 function courseCard({entry,matchingChapters},completed,lastLesson) {
@@ -113,7 +102,7 @@ export function courseCataloguePage(progress={},initial={}) {
     +'<button class="cc-primary" type="submit">搜索</button></form>'
     +'<aside class="cc-facets" aria-labelledby="cc-direction-title"><h2 id="cc-direction-title">学习方向</h2>'
     +'<div role="group" aria-label="按学习方向筛选">'+catalogueDirections.map(({id,label,icon:name})=>'<button type="button" data-cc-direction="'
-      +id+'" aria-pressed="'+(direction.id===id)+'">'+illustratedIcon(name)+'<span>'+esc(label)+'</span></button>').join('')+'</div></aside>'
+      +id+'" aria-pressed="'+(direction.id===id)+'">'+smallIllustratedIcon(name)+'<span>'+esc(label)+'</span></button>').join('')+'</div></aside>'
     +'<section class="cc-result-section" aria-labelledby="cc-result-heading"><header class="cc-result-heading">'
     +'<h2 id="cc-result-heading" tabindex="-1">'+esc(resultsTitle(browse))+'</h2>'
     +'<p role="status" data-cc-count>'+esc(resultSummary(results.length,browse))+'</p></header>'
@@ -134,6 +123,7 @@ export function mountCourseCatalogue(root,progress={},initial={},onBrowseChange,
   const heading=root.querySelector('#cc-result-heading');
   const count=root.querySelector('[data-cc-count]');
   const cards=root.querySelector('[data-cc-results]');
+  const observeCovers=observeCatalogueCovers(cards,controller.signal);
   const pager=root.querySelector('.cc-pager');
   const previous=pager.querySelector('[data-cc-page="-1"]');
   const next=pager.querySelector('[data-cc-page="1"]');
@@ -148,6 +138,7 @@ export function mountCourseCatalogue(root,progress={},initial={},onBrowseChange,
     heading.textContent=resultsTitle(browse);
     count.textContent=resultSummary(results.length,browse);
     if(renderCards) cards.innerHTML=renderResults(results,progress,browse.page);
+    observeCovers();
     pager.hidden=pageCount===1;
     previous.disabled=browse.page===0;
     next.disabled=browse.page===pageCount-1;

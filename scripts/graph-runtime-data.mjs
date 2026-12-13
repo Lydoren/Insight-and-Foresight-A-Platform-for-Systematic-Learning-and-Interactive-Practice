@@ -3,6 +3,7 @@ import {
   computerKnowledgeIds, computerModules,
 } from '../src/content/computer-roadmap.js';
 import { questions, subjects } from '../src/content/index.js';
+import { computerConceptFocus } from '../src/tools/computer-concept-graph.js';
 import { knowledgeActions } from '../src/tools/knowledge-actions.js';
 import { courseArt } from '../src/components/course-art.js';
 import { studioMaterials } from '../src/tools/studio-materials.js';
@@ -69,10 +70,17 @@ function questionSource() {
     });`;
 }
 
-function roadmapSource() {
+function roadmapSource(details) {
   const outlines = computerGraphCourses.map(courseOutline);
   const chapters = outlines.flatMap(course => course.chapters.map(chapter => ({ course, chapter })));
   const chapterIndices = new Map(chapters.map(({course, chapter}, i) => [course.id+'/'+chapter.id, i]));
+  // A route starts with a single selected concept. Keep the complete default
+  // for every subject, without downloading every other definition and example.
+  const initial = new Set(computerGraphSubjects.map(subject => {
+    const group = computerGraphNodes.filter(node => node.subject === subject.id);
+    return (group.find(node => node.id === 'k-programming-variables') ?? group[0])?.id;
+  }));
+  initial.add(computerConceptFocus().node.id);
   const nodes = computerGraphNodes.map(({ id, label, courseId, chapterId, subject, description, formula, topics }) => {
     // Some chapters also reference other concepts. Resolve the owning chapter
     // explicitly, and fall back to an independent record for any differences.
@@ -82,6 +90,13 @@ function roadmapSource() {
       || subject !== owner.course.subject || JSON.stringify(topics) !== JSON.stringify(owner.chapter.topics)
       || (formula !== undefined && formula !== owner.chapter.formula)) {
       return { id, label, courseId, chapterId, subject, description, formula, topics };
+    }
+    if (details && !initial.has(id)) {
+      const record = [id, description];
+      if (owner.chapter.example !== undefined) record.push(owner.chapter.example);
+      details.push(record);
+      description = null;
+      delete owner.chapter.example;
     }
     return formula === undefined && owner.chapter.formula !== undefined
       ? [index, description, false] : [index, description];
@@ -170,12 +185,13 @@ function courseThumbnails() {
   return { templates, courses };
 }
 
-export function graphRuntimeSources() {
+export function graphRuntimeSources({ splitDetails = false } = {}) {
+  const details = splitDetails ? [] : null;
   const sources = {
-    'src/content/computer-roadmap.js': roadmapSource(),
+    'src/content/computer-roadmap.js': roadmapSource(details),
     'src/content/index.js': questionSource(),
     'src/tools/knowledge-actions.js': knowledgeActionSource(),
     'src/components/course-art.js': 'export { courseArt, prepareCourseArt } from "./published-course-art.js";',
   };
-  return { sources, routeArt: courseThumbnails() };
+  return { sources, details, routeArt: courseThumbnails() };
 }

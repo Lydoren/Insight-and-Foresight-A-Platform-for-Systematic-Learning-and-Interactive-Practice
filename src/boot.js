@@ -14,7 +14,6 @@ const header = document.getElementById('header');
 const footer = document.getElementById('footer');
 const homeStyles = [];
 const entryLinks = [];
-const entryModules = new Map();
 const entryStyles = new Map();
 const workbenchStyles = {
   'algorithm-workbench': [['styles/discovery.css', 'styles/computer.css'], ['styles/algorithm-workbench.css', 'styles/computer.css']],
@@ -46,7 +45,8 @@ let startingApp;
 let routeChange = 0;
 let focusSearch = false;
 
-const version = new URL(document.getElementById('site-boot').href).search;
+const boot = document.getElementById('site-boot');
+const version = new URL(boot.href).search;
 function releaseAsset(path) {
   const url = new URL(path, import.meta.url);
   if (!sourcePreview) url.search = version;
@@ -106,14 +106,6 @@ function finishLoading() {
   status = null;
 }
 
-function preloadModule(url) {
-  const link = document.createElement('link');
-  link.rel = 'modulepreload';
-  link.href = url;
-  document.head.append(link);
-  return link;
-}
-
 function insertStyle(path, css, before = null) {
   const node = document.createElement('style');
   node.dataset.siteStyle = 'src/' + path;
@@ -157,7 +149,7 @@ async function loadSourceStyles() {
 async function startApp(moveFocus) {
   showLoadStatus();
   const appUrl = releaseAsset(sourcePreview ? './app.js' : '../assets/site-runtime/app.js');
-  const preload = preloadModule(appUrl);
+  boot.prepareModule?.(appUrl);
   try {
     if (sourcePreview) await loadSourceStyles();
     else await loadStyles(releaseAsset('../assets/site-runtime/app.css'));
@@ -165,7 +157,7 @@ async function startApp(moveFocus) {
     releaseView?.();
     releaseLight?.();
     if (moveFocus) window.scrollTo({ top: 0, behavior: 'instant' });
-    await import(appUrl.href);
+    await (boot.loadModule?.(appUrl) ?? import(appUrl.href));
     [...homeStyles, ...entryLinks].forEach(link => link.remove());
     window.removeEventListener('hashchange', onHashChange);
     document.removeEventListener('keydown', searchShortcut);
@@ -185,8 +177,6 @@ async function startApp(moveFocus) {
     retry.textContent = '重新加载';
     retry.addEventListener('click', () => location.reload());
     status.append(' ', retry);
-  } finally {
-    preload.remove();
   }
 }
 
@@ -211,15 +201,9 @@ function renderHome(hash) {
 }
 
 function loadEntryModule(name) {
-  if (!entryModules.has(name)) {
-    const url = releaseAsset('../assets/site-runtime/'+name+'.js');
-    entryModules.set(name, import(url.href).catch(() => {
-      // A failed dynamic import stays cached by URL for this document.
-      url.searchParams.set('retry', '1');
-      return import(url.href);
-    }));
-  }
-  return entryModules.get(name);
+  const url = releaseAsset('../assets/site-runtime/' + name + '.js');
+  const transition = routeChange;
+  return boot.loadModule?.(url, () => transition === routeChange && !startingApp) ?? import(url.href);
 }
 
 function loadEntryStyle(path, beforePath, orderedBefore, compiled) {

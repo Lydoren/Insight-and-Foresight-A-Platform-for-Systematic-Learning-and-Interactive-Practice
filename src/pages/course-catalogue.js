@@ -20,15 +20,16 @@ function progressLabel(entry, done) {
 function chapterRows(course, chapters) {
   return chapters.map(({chapter,conceptId,matchingTopics=[]}) => {
     const actions=chapterActionLinks(course,chapter,{conceptId,scope:'computer'});
+    const code=actions.labCode ?? actions.code;
     const studio = studioMaterials(chapter);
     const href=lesson(course.id,chapter.id);
     return '<li data-catalogue-chapter="'+esc(chapter.id)+'">'
       +link(href,esc(chapter.title),'cc-chapter-link')
       +(matchingTopics.length?'<ul class="cc-topic-matches">'+matchingTopics.map(({id,title})=>'<li>'
         +link(href+'/'+id,'深入单元 · '+esc(title))+'</li>').join('')+'</ul>':'')
-      +(actions.labs.length||actions.code.length||studio.length||conceptId?'<div class="cc-chapter-actions">'
+      +(actions.labs.length||code.length||studio.length||conceptId?'<div class="cc-chapter-actions">'
         +actions.labs.map(({href,label})=>link(href,'实验 · '+esc(label))).join('')
-        +actions.code.map(({href,label})=>link(href,'代码 · '+esc(label))).join('')
+        +code.map(({href,label})=>link(href,(actions.labCode?'实验编程 · ':'代码 · ')+esc(label))).join('')
         +studio.map(({href,label,kind})=>link(href,(kind==='training'?'训练 · ':'项目 · ')+esc(label))).join('')
         +(conceptId?link('#/map/node/'+conceptId,'知识图谱'):'')+'</div>':'')+'</li>';
   }).join('');

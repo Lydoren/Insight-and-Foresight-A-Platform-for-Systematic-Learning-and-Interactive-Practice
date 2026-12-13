@@ -133,7 +133,7 @@ function projectedModules(namespace, sources, context) {
   };
 }
 
-const { sources: graphSources, routeArt } = graphRuntimeSources();
+const { sources: graphSources, details: graphDetails, routeArt } = graphRuntimeSources({splitDetails:true});
 const { sources: catalogueSources, searchFiles: catalogueSearchFiles } = catalogueRuntimeData();
 const staticTransferCatalog = projectedModules('static-transfer-catalog', {
   'src/content/transfer-catalog.js': 'export const transferCatalogData = ' + JSON.stringify(transferCatalogData) + ';',
@@ -342,6 +342,7 @@ const files = [
   ...gallery.outputFiles,
   ...transfer.outputFiles,
   ...graph.outputFiles,
+  { path: join(outdir, 'graph-details.js'), contents: Buffer.from('export default '+JSON.stringify(graphDetails)+';\n') },
   ...lesson.outputFiles,
   ...lessonSimulation.outputFiles,
   ...lessonCoreSimulation.outputFiles,
@@ -359,14 +360,21 @@ const files = [
 ];
 const catalogueSearch = catalogueSearchFiles.map(({name,contents}) => ({path:join(outdir,name),contents}));
 // Keep boot, preloaded modules and route styles in sync across static-host cache updates.
-const releaseHash = createHash('sha256');
+const loaderPath = join(projectRoot, 'src/core/module-preload.js');
+const { code: loader } = await transform(await readFile(loaderPath, 'utf8'), {
+  minify: true, format: 'iife', target: 'es2020', charset: 'utf8',
+});
+const releaseHash = createHash('sha256').update(loader);
 for (const file of [...files, ...catalogueSearch]) releaseHash.update(file.contents);
 const revision = releaseHash.digest('hex').slice(0, 16);
 const index = join(projectRoot, 'index.html');
 const html = await readFile(index, 'utf8');
 const bootUrl = /assets\/site-runtime\/boot\.js\?v=[a-f0-9]+/gu;
 if (html.match(bootUrl)?.length !== 2) throw new Error('启动脚本与预加载地址需要同时声明版本号');
-const versioned = html.replace(bootUrl, 'assets/site-runtime/boot.js?v=' + revision);
+const loaderSlot = /<script id="site-module-loader">[\s\S]*?<\/script>/u;
+if (!loaderSlot.test(html)) throw new Error('缺少入口加载脚本位置');
+const versioned = html.replace(bootUrl, 'assets/site-runtime/boot.js?v=' + revision)
+  .replace(loaderSlot, () => '<script id="site-module-loader">' + loader.trim() + '</script>');
 const catalogueSearchNames = new Set(catalogueSearchFiles.map(({name})=>name));
 async function outputNames(directory) {
   try { return await readdir(directory); }

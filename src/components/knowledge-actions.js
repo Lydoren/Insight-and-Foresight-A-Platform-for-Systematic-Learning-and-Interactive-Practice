@@ -19,8 +19,8 @@ function actionLink(type, action) {
 }
 
 export function knowledgeActionHeader(label, { id, tag = '', status = '' } = {}) {
-  return '<header class="ka-title"><img class="ka-title-scene" src="assets/shiji-graph-detail.webp" alt="" width="840" height="280" decoding="async">'
-    + exerciseSticker('retest', 'ka-title-mascot')
+  return '<header class="ka-title"><img class="ka-title-scene" loading="lazy" src="assets/shiji-graph-detail.webp" alt="" width="840" height="280" decoding="async">'
+    + exerciseSticker('retest', 'ka-title-mascot', {lazy:true})
     + '<div><h2 id="' + esc(id) + '" tabindex="-1">' + esc(label) + '</h2>'
     + (tag ? '<p>' + esc(tag) + '</p>' : '') + (status ? '<p class="ka-status">' + esc(status) + '</p>' : '')
     + '</div></header>';

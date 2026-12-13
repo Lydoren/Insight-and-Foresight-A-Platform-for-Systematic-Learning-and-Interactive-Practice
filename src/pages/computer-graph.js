@@ -1,4 +1,5 @@
 import { courseBy, esc, icon, link, view } from '../core/context.js';
+import { graphDetailGate } from '../core/graph-details.js';
 import { syncGraphRail } from '../components/graph-rail.js';
 import { prerequisiteFocusHref } from '../tools/prerequisite-network.js';
 import { knowledgeActionPanel } from '../components/knowledge-actions.js';
@@ -82,10 +83,13 @@ function connectList(items, empty = '没有直接关系') {
     : '<p class="fg-empty-relation">' + empty + '</p>';
 }
 
+function definition(node) {
+  return node.description?.split(/(?<=[。！？])\s*/u).slice(0, 2).join('') ?? '正在读取概念讲解…';
+}
+
 function focusDetails({node}) {
-  const summary = node.description.split(/(?<=[。！？])\s*/u).slice(0, 2).join('');
   return '<div class="fg-intro"><h2 id="fg-current-heading" tabindex="-1">' + icon('book') + esc(node.label) + '</h2>'
-    + '<p class="fg-definition">' + esc(summary) + '</p></div>'
+    + '<p class="fg-definition">' + esc(definition(node)) + '</p></div>'
     + knowledgeActionPanel(knowledgeActions(node))
     + link('#/map/node/' + node.id, '查看完整知识点 ' + icon('arrow'), 'fg-more');
 }
@@ -135,9 +139,10 @@ export function computerGraphPage() {
     + moduleIndex() + '</div>';
 }
 
-export function mountComputerGraph(root) {
+export function mountComputerGraph(root, prepareDetails) {
   const controller = new AbortController();
   const options = { signal: controller.signal };
+  const { defer } = graphDetailGate(root, controller.signal, prepareDetails);
   const input = root.querySelector('[data-cs-graph-query]');
   const stage = root.querySelector('[data-fg-stage]');
   const details = root.querySelector('[data-fg-details]');
@@ -158,8 +163,14 @@ export function mountComputerGraph(root) {
   };
   sync(computerConceptFocus(view.computerGraphSelection).node);
 
+  // Labels, relations and practice links are available immediately. Keep
+  // interactions live while full-text search and definitions arrive together.
   function renderIndex() {
     const query = input.value.trim();
+    const { node } = computerConceptFocus(view.computerGraphSelection);
+    const incomplete = defer(Boolean(query) || node.description === null, renderIndex);
+    const text = details.querySelector('.fg-definition');
+    if (node.description !== null && text.textContent !== definition(node)) text.textContent = definition(node);
     const matches = matchKnowledgeNodes(computerGraphNodes, computerGraphCourses, {
       query, subject, subjects: computerGraphSubjects, extraTerms: node => activityFor(node).terms,
     }).filter(node => activity === 'all' || activityFor(node)[activity]);
@@ -175,7 +186,9 @@ export function mountComputerGraph(root) {
       ? (query ? '找到 ' : '') + matches.length + ' 个知识点，显示第 ' + (start + 1) + '–' + end + ' 个'
       : '找到 0 个知识点';
     if (!query && subject === 'all' && activity === 'all') counter.textContent += ' · ' + computerGraphEdges.length + ' 条知识关系';
-    results.innerHTML = matches.length ? matches.slice(start, end).map(indexRow).join('') : '<li>没有匹配概念，试试课程名或更短的关键词。</li>';
+    if (incomplete && query) counter.textContent = '全文检索待完成 · 已匹配 ' + matches.length + ' 个知识点';
+    results.innerHTML = matches.length ? matches.slice(start, end).map(indexRow).join('')
+      : incomplete ? '' : '<li>没有匹配概念，试试课程名或更短的关键词。</li>';
     paging.hidden = matches.length <= indexPageSize;
     previous.disabled = page === 0;
     next.disabled = end >= matches.length;
@@ -188,6 +201,7 @@ export function mountComputerGraph(root) {
     sync(selected.node);
     stage.innerHTML = stageMarkup(selected);
     details.innerHTML = focusDetails(selected);
+    if (prepareDetails) renderIndex();
     const heading = details.querySelector('#fg-current-heading');
     if (jump) root.querySelector('#fg-workbench').scrollIntoView({ block: 'start', behavior: 'instant' });
     heading.focus({ preventScroll: true });

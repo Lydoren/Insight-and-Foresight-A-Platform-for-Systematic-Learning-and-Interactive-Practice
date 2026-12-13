@@ -9,6 +9,7 @@ import { openAssignments } from './open-assignments.js';
 import { modelCases } from './model-cases.js';
 import { experimentDesigns } from '../tools/experiment-design.js';
 import { traceModes } from '../tools/algorithm-workbench.js';
+import { labCodingPractice } from './lab-coding-practice.js';
 import { chapterActionLinks } from '../tools/chapter-actions.js';
 import { computerChapterIds, computerKnowledgeIds, computerLabIds } from './computer-roadmap.js';
 import { computerLessonNavigation } from '../tools/computer-path.js';
@@ -58,6 +59,8 @@ export function resolveLessonModel(courseId, chapterId) {
     && item.courseIds.every(id => computerChapterIds.has(courseBy(id)?.chapters[0]?.id))
   ));
   const visual = getSubject(course.subject)?.visual;
+  const actions = chapterActionLinks(course, chapter);
+  const checkpoint = actions.labCode?.length ? labCodingPractice.get(concepts[0]?.id)?.checkpoint : null;
   const { id, title, subject, materials } = course;
   const { body, code, concepts: chapterConcepts, formula, keyPoints, depth, topics, caseStudy, simulation } = chapter;
 
@@ -76,7 +79,8 @@ export function resolveLessonModel(courseId, chapterId) {
     concepts: concepts.map(conceptLink),
     prerequisites: prerequisites.map(conceptLink),
     shared: canonical ? { courseId: shared.canonical.courseId, chapterId: canonical.id, title: canonical.title, focus: shared.focus } : null,
-    actions: chapterActionLinks(course, chapter),
+    actions,
+    ...(checkpoint ? { labCodingCheckpoint: checkpoint } : {}),
     practiceHref: chapterQuestion ? '#/practice/concept/' + chapterQuestion.concept : '#/practice/' + course.subject,
     hasChapterQuestion: Boolean(chapterQuestion),
     hasInstrument: Boolean(advancedDefinitions[chapter.simulation]?.instrument),

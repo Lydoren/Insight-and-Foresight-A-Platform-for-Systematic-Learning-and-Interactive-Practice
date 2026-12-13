@@ -62,13 +62,13 @@ function prerequisiteBand(module) {
 }
 
 function chapterLine(course, chapter) {
-  const { labs, code } = chapterActionLinks(course,chapter,{scope:'computer'});
+  const { labs, code, labCode } = chapterActionLinks(course,chapter,{scope:'computer'});
   const quick = (prefix, items) => items.map(item => '<a class="cd-chapter-action" href="' + esc(item.href)
     + '" aria-label="' + esc(prefix + ' · ' + item.label) + '">' + (items.length > 1 ? esc(item.label) : prefix) + '</a>').join('');
   const studio = studioMaterials(chapter).map(({ href, label }) =>
     link(href, esc(label), 'cd-chapter-action')).join('');
   return '<li>' + link(learnHref(course.id,chapter.id),icon('book') + esc(chapter.title),'cd-chapter')
-    + '<div>' + quick('实验',labs) + quick('写代码',code) + studio + '</div></li>';
+    + '<div>' + quick('实验',labs) + quick(labCode?'实验编程':'写代码',labCode ?? code) + studio + '</div></li>';
 }
 
 function courseCard(course, position, completedKeys) {

@@ -68,7 +68,7 @@ function courseTable(catalog) {
           const actions=chapterActionLinks(course,ch,{scope:'computer'});
           return '<li>'+link(learnHref(course.id,ch.id),esc(ch.title))
             +actions.labs.map(({href,label})=>link(href,'实验 · '+esc(label),'cs-inline-lab')).join('')
-            +actions.code.map(({href,label})=>link(href,'代码 · '+esc(label),'cs-inline-lab rp-code-entry')).join('')+'</li>';
+            +(actions.labCode ?? actions.code).map(({href,label})=>link(href,(actions.labCode?'实验编程 · ':'代码 · ')+esc(label),'cs-inline-lab rp-code-entry')).join('')+'</li>';
         }).join('')
         +'</ol></td></tr>';
     }).join('')+'</tbody></table></section>';
@@ -85,9 +85,12 @@ function bridgeForms(module) {
 function supportChapters(module) {
   return module.support.length?'<section class="cs-support"><h2>补课与迁移</h2><ul>'+module.support.map(item=>{
       const c=courseFor(item.courseId),chapter=c?.chapters.find(ch=>ch.id===item.chapterId);
-      const lab=item.labId&&chapterActionLinks(c,chapter,{scope:'computer'}).labs.find(entry=>entry.id===item.labId);
+      const actions=item.labId ? chapterActionLinks(c,chapter,{scope:'computer'}) : null;
+      const lab=actions?.labs.find(entry=>entry.id===item.labId);
+      const practice=lab&&actions.labCode?.find(entry=>entry.labId===lab.id);
       return '<li>'+link(learnHref(item.courseId,item.chapterId),esc(chapter?.title||c?.title||item.chapterId))+'<p>'+esc(item.reason)+'</p>'
-        +(item.labId?link(lab?.href||'#/experiments/'+item.labId,'可视化实验 '+icon('arrow'),'cs-inline-lab'):'')+'</li>';
+        +(item.labId?link(lab?.href||'#/experiments/'+item.labId,'可视化实验 '+icon('arrow'),'cs-inline-lab'):'')
+        +(practice?link(practice.href,'实验编程 · '+esc(practice.label),'cs-inline-lab'):'')+'</li>';
     }).join('')+'</ul></section>':'';
 }
 

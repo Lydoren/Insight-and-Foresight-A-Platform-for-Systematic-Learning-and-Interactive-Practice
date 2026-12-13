@@ -95,6 +95,7 @@ function renderDetail(selected, nodes, { showCanvas = true, atlas = false } = {}
       esc(topic.title) + ' ' + icon('arrow'), 'text-link') + '</li>').join('') + '</ul>' : '';
   const atlasLink = atlas && inScope
     ? link(prerequisiteFocusHref(selected.id), icon('graph') + '在先修关系网打开', 'ka-canvas-link') : '';
+  const pending = selected.description === null;
   const description = atlas ? (selected.description || '').split(/(?<=[。！？])\s*/u).slice(0,2).join('') : selected.description;
   return '<aside class="graph-detail kg-detail ka-panel" id="kg-node-detail" tabindex="-1" aria-labelledby="kg-detail-heading"'
     + ' style="--detail-color:' + colors.accent + ';--detail-soft:' + colors.soft + '">'
@@ -105,11 +106,14 @@ function renderDetail(selected, nodes, { showCanvas = true, atlas = false } = {}
     + '<div class="ka-body">' + knowledgeActionPanel(resources)
     + atlasLink
     + (!atlas && showCanvas ? button('graph-canvas', icon('graph') + '查看关系图' + icon('arrow'), 'ka-canvas-link') : '')
-    + '<section class="kg-definition"><h3>概念定义</h3><p>' + esc(description) + '</p>'
+    + '<section class="kg-definition"><h3>概念定义</h3>'
+    + (pending ? '<p data-kg-pending>正在读取概念讲解…</p>' : '<p>' + esc(description) + '</p>')
     + (chapter?.formula ? '<h3 class="kg-formula-label">核心公式</h3><div class="kg-formula">' + esc(chapter.formula) + '</div>' : '')
     + topics + '</section>'
     + conceptRelations(selected, inScope ? edges : archiveEdges)
-    + (!atlas && chapter?.example ? '<section><h3>理解与应用</h3><p>' + esc(chapter.example) + '</p></section>' : '')
+    + (!atlas && (pending || chapter?.example)
+      ? '<section' + (pending ? ' data-kg-example hidden' : '') + '><h3>理解与应用</h3><p>' + esc(chapter?.example ?? '') + '</p></section>'
+      : '')
     + '<div class="ka-detail-footer">' + link('#/pathways/' + selected.subject + '/' + selected.id, '规划到这里的学习路径', 'text-link')
     + navigation + '</div></div></aside>';
 }

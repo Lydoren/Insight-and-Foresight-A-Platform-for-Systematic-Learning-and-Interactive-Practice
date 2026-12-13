@@ -1,11 +1,24 @@
 import { codingExercises } from '../content/coding-exercises.js';
-import { computerLabIds } from '../content/computer-roadmap.js';
+import { labCodingPractice } from '../content/lab-coding-practice.js';
+import { computerKnowledgeIds, computerLabIds } from '../content/computer-roadmap.js';
 import { knowledge } from '../content/index.js';
 import { labDefinitions } from '../labs/index.js';
 import { labsForChapter } from '../labs/course-labs.js';
 import { usabilityLabHref, usabilityLabTitle } from './usability-study.js';
 
 const nodesById = new Map(knowledge.map(node => [node.id, node]));
+
+function linkedExercise(origin, labs) {
+  const practice = labCodingPractice.get(origin);
+  if (!practice || !computerKnowledgeIds.has(origin)) return null;
+  const exercise = codingExercises.find(item => item.id === practice.exercise);
+  const href = exercise?.links.lab?.split('/from/')[0];
+  // The introductory sort lab and the comparison workbench use one task.
+  const chapterHref = href === '#/algorithm-workbench/sort' ? '#/experiments/sort' : href;
+  const lab = labs.find(item => '#/experiments/' + item.id === chapterHref);
+  if (!lab || !computerLabIds.has(lab.id)) return null;
+  return { id:exercise.id, label:exercise.title, href:'#/code/' + exercise.id, labId:lab.id };
+}
 
 export function chapterActionLinks(course, chapter, { conceptId, scope = 'all' } = {}) {
   if (!course || !chapter) return { labs: [], code: [] };
@@ -29,9 +42,8 @@ export function chapterActionLinks(course, chapter, { conceptId, scope = 'all' }
     labs.push({ id:'usability-lab', href:usabilityLabHref, label:usabilityLabTitle });
   }
 
-  return {
-    labs,
-    code: codingExercises.filter(exercise => exercise.links.lesson === lessonHref)
-      .map(exercise => ({ id: exercise.id, label: exercise.title, href: '#/code/' + exercise.id })),
-  };
+  const code = codingExercises.filter(exercise => exercise.links.lesson === lessonHref)
+    .map(exercise => ({ id: exercise.id, label: exercise.title, href: '#/code/' + exercise.id }));
+  const practice = !code.length && linkedExercise(origin, labs);
+  return practice ? { labs, code, labCode:[practice] } : { labs, code };
 }

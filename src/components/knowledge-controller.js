@@ -1,4 +1,5 @@
 import { courses, current, isSubjectId, nodeBy, view } from '../core/context.js';
+import { graphDetailGate } from '../core/graph-details.js';
 import { capturePage } from '../core/navigation.js';
 import { treePath } from '../tools/knowledge-tree.js';
 import { atlasRelation, atlasShareHref, atlasShareId } from '../tools/graph-atlas.js';
@@ -84,11 +85,30 @@ export function locateAtlasSelection(root, { focus = true } = {}) {
   if (focus) node.focus({preventScroll:true});
 }
 
-export function mountKnowledgeController(root, { render: draw, replaceHash, autoLocate = true }) {
+export function mountKnowledgeController(root, { render: draw, replaceHash, autoLocate = true, prepareDetails }) {
   const controller = new AbortController();
   const options = { signal: controller.signal };
   let refreshCovers;
   let pan = null;
+  const { defer, cancelPending } = graphDetailGate(root, controller.signal, prepareDetails);
+
+  // A route can inherit the overview selection before its text has arrived.
+  // Leave course toggles, focus, search and the scroll position untouched.
+  function fillDetail() {
+    const text = root.querySelector('[data-kg-pending]');
+    if (!text) return;
+    const node = nodeBy(view.graphNode);
+    if (!node || defer(node.description === null, fillDetail)) return;
+    text.textContent = node.description;
+    text.removeAttribute('data-kg-pending');
+    const example = root.querySelector('[data-kg-example]');
+    const chapter = courses.find(c => c.id === node.courseId)?.chapters.find(ch => ch.id === node.chapterId);
+    if (example && chapter?.example) {
+      example.querySelector('p').textContent = chapter.example;
+      example.hidden = false;
+      example.removeAttribute('data-kg-example');
+    }
+  }
 
   // Navigation and course progress work immediately. Late artwork only replaces
   // its own placeholder, preserving expanded chapters, selection and focus.
@@ -97,11 +117,13 @@ export function mountKnowledgeController(root, { render: draw, replaceHash, auto
     syncGraphRail(root, computerKnowledgeIds.has(view.graphNode) ? view.graphNode : null);
     if (view.graphMode === 'route') refreshCovers ??= observeCatalogueCovers(root, controller.signal);
     refreshCovers?.();
+    if (prepareDetails && view.graphMode === 'route') fillDetail();
   }
   const render = () => { draw(); sync(); };
   sync();
 
   function changeMode(value) {
+    if (defer(value !== 'route', () => changeMode(value))) return;
     const mode = isGraphMode(value) ? value : 'network';
     const scope = isSubjectId(view.graphSubject) ? '/'+view.graphSubject : '';
     const hash = '#/map/'+mode+scope;
@@ -131,6 +153,7 @@ export function mountKnowledgeController(root, { render: draw, replaceHash, auto
     const control = event.target.closest?.('[data-action]');
     if (!control) return;
     const { action, value, from, to } = control.dataset;
+    if (action === 'graph-node' || action === 'graph-subject') cancelPending();
     switch (action) {
       case 'panorama-course': view.panoramaCourse = value; break;
       case 'panorama-zoom': view.panoramaZoom = Number(value); break;
@@ -184,6 +207,7 @@ export function mountKnowledgeController(root, { render: draw, replaceHash, auto
   }
 
   function refreshSearch(input) {
+    if (defer(Boolean(input.value.trim()), () => refreshSearch(input))) return;
     const position = input.selectionStart;
     view.graphSearch = input.value.trim();
     render();
@@ -225,6 +249,9 @@ export function mountKnowledgeController(root, { render: draw, replaceHash, auto
   root.addEventListener('lostpointercapture', endPan, options);
   root.addEventListener('input', event => {
     if (!event.isComposing && event.target.id === 'graph-search') refreshSearch(event.target);
+  }, options);
+  root.addEventListener('compositionstart', event => {
+    if (event.target.id === 'graph-search') cancelPending();
   }, options);
   root.addEventListener('compositionend', event => {
     if (event.target.id !== 'graph-search') return;

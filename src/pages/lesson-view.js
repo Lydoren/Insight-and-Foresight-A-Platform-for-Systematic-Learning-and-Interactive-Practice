@@ -231,7 +231,8 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     studies, openAssignment, extension, hasModelCase, hasDesignCase, traceMode, subjectVisual,
     observatoryArt, caseArt, sameCaseSteps, previewHtml, actions,
   } = model;
-  const { labs:[primaryLab, ...additionalLabs], code } = actions;
+  const { labs:[primaryLab, ...additionalLabs], labCode } = actions;
+  const code = labCode ?? actions.code;
   const trainingVisual=chapter.id==='data-training-reproduction-compare-rates' ? trainingRatesFigure()
     : chapter.id==='data-training-reproduction-locked-holdout' ? trainingHoldoutFigure() : '';
   const journalVisual=chapter.id==='cs-durable-storage-valid-prefix' ? journalRecoveryFigure() : '';
@@ -261,7 +262,7 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     label && typeof href === 'string' && href.startsWith('#/'));
   const [primaryMaterial] = chapterMaterials;
   const materialJump = primaryMaterial ? link(primaryMaterial.href, esc(primaryMaterial.label) + ' ' + icon('arrow')) : '';
-  const codeJump = code[0] ? link(code[0].href, '编写本节代码 ' + icon('code','lesson-entry-icon')) : '';
+  const codeJump = code[0] ? link(code[0].href, (labCode ? '实验编程 ' : '编写本节代码 ') + icon('code','lesson-entry-icon')) : '';
   const readingJump = '<button type="button" data-lesson-jump="lesson-reading">课程内容</button>';
   const topicJump = chapter.topics?.length ? '<button type="button" data-lesson-jump="lesson-topics">深入推导</button>' : '';
   const assignmentJump = assignment ? '<button type="button" data-lesson-jump="lesson-assignment">跨课作业</button>' : '';
@@ -311,8 +312,19 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     return [];
   });
   materialLinks.push(...chapterMaterials.map(({ href, label }) => link(href, icon('arrow') + esc(label), 'button')));
+  if (labCode) {
+    const practice = labCode[0];
+    const lab = actions.labs.find(item => item.id === practice.labId);
+    if (lab && !chapterMaterials.some(item => item.href === lab.href)) {
+      materialLinks.push(link(lab.href, icon('flask') + esc(lab.label), 'button'));
+    }
+    if (!chapterMaterials.some(item => item.href === practice.href)) {
+      materialLinks.push(link(practice.href, icon('code') + esc(practice.label), 'button'));
+    }
+  }
   const materials = materialLinks.length
     ? '<section class="lesson-materials" aria-labelledby="lesson-materials-title"><h2 id="lesson-materials-title">动手材料</h2>'
+      + (model.labCodingCheckpoint ? '<p data-lab-coding-checkpoint><strong>实验编程</strong> ' + esc(model.labCodingCheckpoint) + '</p>' : '')
       + (chapter.code ? '<pre tabindex="0" aria-label="本节代码或命令"><code>' + esc(chapter.code) + '</code></pre>' : '')
       + '<div class="button-row">' + materialLinks.join('') + '</div></section>'
     : '';

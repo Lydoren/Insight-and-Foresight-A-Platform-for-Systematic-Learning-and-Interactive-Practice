@@ -271,11 +271,11 @@
   #main:has(> .codecat-page) {padding-top:8px;}
   .page.codecat-page {width:calc(100% - 20px);gap:9px;}
   .codecat-directions :is(.codecat-side-title,a,button,summary) {font-size:.92rem;padding:5px 7px;min-height:38px;}
-  .codecat-hero {min-height:178px;border-radius:15px;}
-  .codecat-hero-copy {padding:10px 13px;}
-  #main .codecat-hero h1 {font-size:clamp(2.15rem,8vw,3.4rem);}
-  #main .codecat-hero p {font-size:1rem;}
-  .codecat-hero-art {width:83%;object-position:24% center;mask-image:linear-gradient(90deg,transparent,#000 45%);}
+  .codecat-hero {min-height:clamp(148px,40vw,178px);border-radius:15px;}
+  .codecat-hero-copy {padding:10px 13px;max-width:61%;}
+  #main .codecat-hero h1 {font-size:clamp(1.86rem,8.8vw,3.4rem);}
+  #main .codecat-hero p {font-size:1rem;text-wrap:balance;}
+  .codecat-hero-art {width:67%;object-position:20% center;mask-image:linear-gradient(90deg,transparent 1%,#000 43%);}
   .codecat-path {margin-block:14px 18px;}
   .codecat-path header {flex-wrap:wrap;gap:2px;}
   .codecat-path ol {grid-template-columns:1fr;gap:7px;}

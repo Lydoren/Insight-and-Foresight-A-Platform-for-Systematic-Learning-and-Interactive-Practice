@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { graphStyles, shellPaths, visualPaths } from '../src/core/entry-styles.js';
+import { codingCataloguePage } from '../src/pages/coding-catalogue.js';
+import { readCodingCatalogue } from '../src/tools/coding-catalogue.js';
+import { codingWorkspacePage } from '../src/pages/coding-workspace.js';
 import { smallIllustratedIcon } from '../src/components/illustrated-icon.js';
 
 test('entry styles preserve cascade anchors, fragment references and document-relative font URLs', async () => {
@@ -42,4 +45,16 @@ test('cold entries ship their first-screen styles and the shell contains the ori
     const art=await readFile(new URL('../assets/'+file,import.meta.url));
     assert.ok(boot.includes(art.toString('base64')),file);
   }
+});
+
+test('编程目录和代码区复用导航图带，系统与硬件沿用专属芯片图标', () => {
+  const workspace = codingWorkspacePage('astar-reopen');
+  for (const html of [codingCataloguePage(readCodingCatalogue([])), workspace]) {
+    const icons = [...html.matchAll(/<img [^>]*src="assets\/learning-icons\/([^"]+)"[^>]*>/g)];
+    assert.deepEqual([...new Set(icons.map(m => m[1]))].sort(), ['navigation.webp', 'systems.webp']);
+    const positions = icons.filter(m => m[1] === 'navigation.webp')
+      .map(m => m[0].match(/object-position:([\d.]+)%/)[1]);
+    assert.ok(new Set(positions).size >= 5);
+  }
+  assert.match(workspace, /data-exercise-pose="think" loading="lazy"/);
 });

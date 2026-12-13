@@ -7,7 +7,7 @@
   <meta name="description" content="拾迹计算实验室。用可视化实验追踪算法、空间投影和计算机系统，从基础操作学到编程与独立开发。">
   <title>拾迹计算实验室 · 可视化计算与编程实践</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link id="site-boot" rel="modulepreload" href="assets/site-runtime/boot.js?v=2b433867bd1fb895">
+  <link id="site-boot" rel="modulepreload" href="assets/site-runtime/boot.js?v=8910d769325f5fc7">
   <script>
     setTimeout(() => {
       const opening = document.getElementById('site-opening');
@@ -68,7 +68,7 @@
         if (section === 'learn' && part) preload('lesson');
         if (section === 'code') preload(!part || part === 'catalogue' ? 'coding-catalogue' : 'coding-workspace');
       }
-      let asset;
+      let asset, extension = '.webp';
       const algorithm = /^algorithm-workbench(?:\/(search|sort|path|knapsack|astar)(?:\/|$)|$)/.exec(route);
       if (algorithm) asset = 'discovery-' + (algorithm[1] || 'search');
       if (/^spatial-computing(?:\/|$)/.test(route)) asset = 'discovery-space';
@@ -78,6 +78,11 @@
       if (route === 'computer-studio/project') asset = variant('studio-independent-hero',680);
       if (/^experiments\/studyMinutes(?:\/|$)/.test(route)) asset = variant('study-minutes-shiji',700);
       if (/^experiments\/terminalFiles(?:\/|$)/.test(route)) asset = variant('terminal-files-repair',760);
+      if (/^code(?:\/catalogue(?:\/|$)|\/?$)/.test(route)) asset = 'shiji-code-hero';
+      else if (route.startsWith('code/')) {
+        asset = variant('coding-journal-hero',680);
+        extension = '.jpg';
+      }
       if (route === 'home') asset = 'shiji-home-dome';
       if (route === 'map') asset = 'shiji-graph-observatory' + (matchMedia('(max-width:680px)').matches ? '-mobile' : '');
       if (/^computer\/catalogue(?:\/|$)/.test(route)) asset = variant('course-catalogue-observatory',560);
@@ -90,7 +95,7 @@
       const link = document.createElement('link');
       link.rel = 'preload';
       link.as = 'image';
-      link.href = 'assets/' + asset + '.webp' + (asset.startsWith('studio-first-typing') ? '?v=2' : '');
+      link.href = 'assets/' + asset + extension + (asset.startsWith('studio-first-typing') ? '?v=2' : '');
       link.fetchPriority = 'high';
       document.head.append(link);
     })();
@@ -114,7 +119,7 @@
   </div>
   <footer id="footer"></footer>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script id="site-start" type="module" src="assets/site-runtime/boot.js?v=2b433867bd1fb895"></script>
+  <script id="site-start" type="module" src="assets/site-runtime/boot.js?v=8910d769325f5fc7"></script>
   <noscript><style>#site-opening{display:none}</style>请启用 JavaScript 以使用交互学习功能。</noscript>
 </body>
 </html>

@@ -1,5 +1,5 @@
 import { esc, icon, link } from '../components/ui.js';
-import { illustratedIcon } from '../components/illustrated-icon.js';
+import { smallIllustratedIcon } from '../components/illustrated-icon.js';
 import { exerciseSticker, showExerciseSticker } from '../components/exercise-sticker.js';
 import { bindCodePaint } from '../components/code-paint.js';
 import { codingExercises } from '../content/coding-exercises.js';
@@ -163,7 +163,7 @@ export function codingWorkspacePage(id, showTrace = false, sampleId, { catalogue
     if(!first)return '';
     const destination = key===exercise.level ? exercise : first;
     return '<a href="'+exerciseHref(destination)+'"'+(key===exercise.level?' aria-current="location"':'')+'>'
-      +illustratedIcon(image)+'<span>'+esc(title)+'</span>'+icon('arrow')+'</a>';
+      +smallIllustratedIcon(image)+'<span>'+esc(title)+'</span>'+icon('arrow')+'</a>';
   }).join('');
   const graphFollowup = codingGraphFollowup(exercise.id, sampleId);
   const practice = studyServicePracticeProgress(exercise.id);
@@ -182,7 +182,7 @@ export function codingWorkspacePage(id, showTrace = false, sampleId, { catalogue
       +(key==='editor')+'">'+icon(image)+label+'</button>').join('')+'</div>'
     +(practice.current?'<p class="cw-mobile-context">当前练习 · '+esc(practice.current.label)+'</p>':'')
     +'<div class="cw-workspace"><section class="cw-task" id="cw-task" aria-labelledby="cw-task-title">'
-    +'<h2 id="cw-task-title" class="cw-panel-title" tabindex="-1">'+illustratedIcon('practice')+'题目与样例</h2><h3 class="cw-problem">'+esc(exercise.title)+'</h3>'
+    +'<h2 id="cw-task-title" class="cw-panel-title" tabindex="-1">'+smallIllustratedIcon('practice')+'题目与样例</h2><h3 class="cw-problem">'+esc(exercise.title)+'</h3>'
     +'<label class="cw-task-picker" for="cw-task-select"><span class="cw-picker-full">本组任务</span>'
     +'<span class="cw-picker-compact" aria-hidden="true">换题 ﹀</span><select id="cw-task-select" aria-label="本组任务，换一道题">'
     +neighbouring.map(item=>'<option value="'+esc(item.id)+'"'+(item===exercise?' selected':'')+'>'+esc(optionText(item))+'</option>').join('')
@@ -220,13 +220,13 @@ export function codingWorkspacePage(id, showTrace = false, sampleId, { catalogue
     +'<div class="cw-inline-result"><p data-code-inline-feedback data-code-phase="idle" role="status" aria-atomic="true">'+initialStatus+'</p>'
     +'<button type="button" data-code-output aria-controls="cw-results">看结果 '+icon('arrow')+'</button></div>'
     +'<footer class="cw-editor-footer"><p class="cw-draft" data-code-draft>'+draftStatus+'</p></footer></section>'
-    +'<section class="cw-results" id="cw-results" aria-labelledby="cw-results-title"><header class="cw-results-head"><h2 id="cw-results-title" class="cw-panel-title" tabindex="-1">'+illustratedIcon('lab')
+    +'<section class="cw-results" id="cw-results" aria-labelledby="cw-results-title"><header class="cw-results-head"><h2 id="cw-results-title" class="cw-panel-title" tabindex="-1">'+smallIllustratedIcon('lab')
     +'运行结果</h2>'
     +'<button type="button" data-code-return-editor>返回编辑器 <span aria-hidden="true">↑</span></button></header>'
     +'<div class="cw-result-tabs" role="group" aria-label="结果与自定义输入">'
     +'<button type="button" data-code-result-tab="cases" aria-pressed="true">用例对照</button>'
     +'<button type="button" data-code-result-tab="custom" aria-pressed="false">自定义输入</button></div>'
-    +'<div class="cw-run-status">'+exerciseSticker('think','exercise-sticker-reactive')
+    +'<div class="cw-run-status">'+exerciseSticker('think','exercise-sticker-reactive',{lazy:true})
     +'<p data-code-status>等待运行</p>'
     +(practice.current?'<div data-code-practice-followup>'+practiceNext(practice)+'</div>':'')+'</div>'
     +'<button type="button" class="cw-load-input" data-code-load-input aria-controls="cw-custom-input">'

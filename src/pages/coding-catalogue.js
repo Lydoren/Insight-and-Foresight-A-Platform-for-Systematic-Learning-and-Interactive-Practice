@@ -1,5 +1,5 @@
 import { esc, icon, link } from '../components/ui.js';
-import { illustratedIcon } from '../components/illustrated-icon.js';
+import { smallIllustratedIcon } from '../components/illustrated-icon.js';
 import { codingExercises } from '../content/coding-exercises.js';
 import {
   codingCatalogueHref, codingCatalogueQueryLimit, codingCatalogueStages,
@@ -29,7 +29,7 @@ function resumeLink() {
   const draft = latestCodingDraft();
   return draft
     ? {href:draft.href,label:'继续写代码',description:draft.title+' · '+draft.languageLabel}
-    : {href:'#/code/study-minutes',label:'从第一段程序开始',description:exerciseById.get('study-minutes').title};
+    : {href:'#/code/study-minutes',label:'写第一段代码',description:exerciseById.get('study-minutes').title};
 }
 
 function directions(topic, practiceHref) {
@@ -42,7 +42,7 @@ function directions(topic, practiceHref) {
     +'<details class="codecat-topics"'+(topic==='all'?'':' open')+'><summary>按知识方向找题</summary>'
     +'<div class="codecat-direction-list" role="group" aria-label="按知识方向筛选">'+codingCatalogueTopics.map(item =>
       '<button class="codecat-topic" type="button" data-codecat-topic="'+item.id+'" aria-pressed="'
-      +String(item.id===topic)+'">'+(item.id==='all'?icon('table'):illustratedIcon(item.icon))+esc(item.label)+'</button>').join('')
+      +String(item.id===topic)+'">'+(item.id==='all'?icon('table'):smallIllustratedIcon(item.icon))+esc(item.label)+'</button>').join('')
     +'</div></details></aside>';
 }
 
@@ -89,7 +89,7 @@ function card(item, from, language) {
     item.project ? resource(item.project.href,'项目实作',item.project.title) : '',
   ].join('');
   return '<article class="codecat-card'+(item.id===from?' codecat-origin':'')+'" data-codecat-card="'+item.id+'" aria-labelledby="codecat-title-'+item.id+'">'
-    +'<span class="codecat-row-art">'+illustratedIcon(topicIcons[item.topic])+'</span>'
+    +'<span class="codecat-row-art">'+smallIllustratedIcon(topicIcons[item.topic])+'</span>'
     +'<div class="codecat-card-copy"><h3 id="codecat-title-'+item.id+'">'+esc(item.title)+'</h3>'
     +'<p class="codecat-description">'+esc(item.description)+'</p>'
     +'<nav aria-label="配套学习入口" class="codecat-links">'+related+'</nav></div>'
@@ -125,7 +125,7 @@ export function codingCataloguePage(state,{practiceSource}={}) {
   const practiceHref = /^#\/practice(?:\/[\w-]+)*$/u.test(practiceSource??'') ? practiceSource : '#/practice/cs';
   return '<section class="page codecat-page" data-coding-catalogue>'+directions(state.topic,practiceHref)
     +'<div class="codecat-main"><header class="codecat-hero"><div class="codecat-hero-copy"><h1>编程练习</h1>'
-    +'<p>从任务搜索到服务发布。</p><a data-codecat-resume href="'+esc(resume.href)+'" aria-label="'
+    +'<p>从第一题到独立项目</p><a data-codecat-resume href="'+esc(resume.href)+'" aria-label="'
     +esc(resume.label+' · '+resume.description)+'">'+resume.label+' '+icon('arrow')+'</a></div>'
     +'<img class="codecat-hero-art" src="assets/shiji-code-hero.webp" alt="" width="868" height="244" fetchpriority="high"></header>'
     +practicePath()+'<section class="codecat-results" aria-labelledby="codecat-result-title">'

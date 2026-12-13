@@ -1,8 +1,8 @@
 export const stickerSrc = pose => 'assets/shiji-stickers/' + pose + '.webp';
 
-export function exerciseSticker(pose, className = '') {
+export function exerciseSticker(pose, className = '', { lazy = false } = {}) {
   return '<img class="exercise-sticker ' + className + '" data-exercise-pose="' + pose
-    + '" src="' + stickerSrc(pose) + '" width="360" height="360" alt="" decoding="async">';
+    + '"' + (lazy ? ' loading="lazy"' : '') + ' src="' + stickerSrc(pose) + '" width="360" height="360" alt="" decoding="async">';
 }
 
 export function exerciseHeroArt() {

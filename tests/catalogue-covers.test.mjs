@@ -8,6 +8,7 @@ import { courseCataloguePage } from '../src/pages/course-catalogue.js';
 
 test('课程总览初始标记保留方向图标和入口，不提前插入大型图板', () => {
   const html = courseCataloguePage();
+  assert.match(html, /<img class="exercise-sticker cc-hero-mascot"[^>]*loading="lazy"/);
   assert.equal((html.match(/data-cc-art="/g) ?? []).length, 9);
   assert.match(html, /data-cc-art="math-basics"><img class="illustrated-icon/);
   assert.doesNotMatch(html, /assets\/course-[\w-]+-board\.|assets\/shiji-stickers\/(typing|retry)\.webp/);

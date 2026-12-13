@@ -95,7 +95,7 @@ export function courseCataloguePage(progress={},initial={}) {
     +link('#/computer','‹ 返回课程路线','cc-return')+'</div>'
     +'<picture class="cc-hero-picture"><source media="(max-width: 560px)" srcset="assets/course-catalogue-observatory-mobile.webp" width="750" height="250">'
     +'<img class="cc-hero-scene" src="assets/course-catalogue-observatory.webp" alt="" width="1680" height="560" fetchpriority="high"></picture>'
-    +exerciseSticker('map-open','cc-hero-mascot')+'</header>'
+    +exerciseSticker('map-open','cc-hero-mascot',{lazy:true})+'</header>'
     +'<div class="cc-layout"><form class="cc-search" data-cc-search role="search" aria-label="课程检索"><div class="cc-search-field">'+icon('search')
     +'<label class="sr-only" for="course-catalogue-query">搜索课程或章节</label>'
     +'<input id="course-catalogue-query" type="search" maxlength="'+courseCatalogueQueryLimit+'" placeholder="搜索课程或章节" value="'+esc(browse.query)+'"></div>'

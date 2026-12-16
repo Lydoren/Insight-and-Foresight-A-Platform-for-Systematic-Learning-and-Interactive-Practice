@@ -271,7 +271,7 @@ export function updateSiteNavigation(header,footer,items,section) {
       +'<nav class="site-compact-nav" aria-label="移动端导航">'+compact+'</nav></div>';
     mountNavigationLight(header.querySelector('.main-nav'));
     mountNavigationLight(header.querySelector('.site-compact-nav'));
-    footer.innerHTML='<span>'+esc(siteName)+' · 可视化计算与编程实践</span>';
+    footer.innerHTML='<span>'+esc(siteName)+' · 从零基础到独立开发</span>';
     mountPageTop(footer);
   }
   for (const element of header.querySelectorAll('[data-site-section]')) {

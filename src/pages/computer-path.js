@@ -14,7 +14,7 @@ export function computerHome() {
   const resume = computerChapterIds.has(lastChapter)
     && courses.some(course => course.id === lastCourse && course.chapters.some(chapter => chapter.id === lastChapter))
     ? learnHref(lastCourse,lastChapter) : '';
-  return computerHomeMarkup({ lessonHref: resume, codingDraft });
+  return computerHomeMarkup({ lessonHref: resume, codingDraft, completed: state.completed });
 }
 
 export function mountComputerPath(root) {

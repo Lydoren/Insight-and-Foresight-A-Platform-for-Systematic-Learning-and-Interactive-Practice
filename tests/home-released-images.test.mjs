@@ -8,12 +8,13 @@ function homeImages(markup) {
     .map(([element, file]) => [file, element]));
 }
 
-test('首页三个实验入口使用实际发布的插画和原有目的地', async () => {
+test('首页进阶实践使用实际发布的插画和原有目的地', async () => {
   const markup = computerHomeMarkup();
   const artwork = [
     ['algorithm', '#/computer-visual/series/algorithms', 'visual-door-algorithms.webp'],
     ['spatial', '#/spatial-computing', 'visual-door-spatial.webp'],
     ['code', '#/code/catalogue', 'shiji-door-code.webp'],
+    ['research', '#/computer-visual/catalogue/research', 'learning-icons/home-research.webp'],
   ];
   for (const [id, href, file] of artwork) {
     const card = markup.match(new RegExp('<a class="cs-home-entry cs-home-entry-' + id + '"[^>]*>.*?</a>', 'u'))?.[0];
@@ -32,9 +33,9 @@ test('首页主图队列优先并延迟加载后续插画', () => {
   const hero = images.get('assets/shiji-home-dome.webp');
   assert.match(hero, /fetchpriority="high"/u);
   assert.doesNotMatch(hero, /loading="lazy"/u);
-  assert.doesNotMatch(images.get('assets/visual-door-algorithms.webp'), /loading="lazy"/u);
+  assert.doesNotMatch(images.get('assets/home-milestones.webp'), /loading="lazy"/u);
   for (const [file, image] of images) {
-    if (file === 'assets/shiji-home-dome.webp' || file === 'assets/visual-door-algorithms.webp') continue;
+    if (file === 'assets/shiji-home-dome.webp' || file === 'assets/home-milestones.webp') continue;
     assert.match(image, /loading="lazy"/u, file);
     assert.match(image, /decoding="async"/u, file);
     assert.match(image, /fetchpriority="low"/u, file);

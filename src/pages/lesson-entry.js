@@ -5,22 +5,27 @@ import { readStoredLearningRecord, updateStoredLearningRecord } from '../core/le
 import { recordLessonVisit } from '../core/lesson-visits.js';
 import { notify } from '../core/notify.js';
 import { view } from '../core/view-state.js';
-import { capturePage, recalledPage, rememberPage, restorePage, revealTopic } from '../core/navigation.js';
+import { capturePage, recalledPage, rememberPage, restorePage, revealTopic, captureAssignmentStep, restoreAssignmentStep } from '../core/navigation.js';
 import { goalLearningOrigin } from '../core/learning-return.js';
 import { handleLessonInteraction, pauseWorkedPlayback } from '../components/worked-steps.js';
 import { renderLesson, revealActiveLessonChapter } from './lesson-view.js';
+import { lessonSimulationFile, lessonModelFile } from './lesson-core-simulation.js';
+
+export { lessonSimulationFile };
 
 let activeReader;
-const firstLabs = new Set(['terminalFiles','studyMinutes','switchLearning','sqlWorkbench']);
-
-export function lessonSimulationFile(type) {
-  return firstLabs.has(type) ? 'lesson-core-simulation.js' : 'lesson-simulation.js';
-}
 
 function readingState(record) {
   const notes = isRecord(record?.notes) ? Object.fromEntries(Object.entries(record.notes)
     .filter(([,text]) => typeof text === 'string')) : {};
   return { completed: stringList(record?.completed), bookmarks: stringList(record?.bookmarks), notes };
+}
+
+function loadLessonModule(file, isCurrent) {
+  const boot = document.getElementById('site-boot');
+  const url = new URL('../../assets/site-runtime/'+file, import.meta.url);
+  if (boot?.href) url.search = new URL(boot.href).search;
+  return boot?.loadModule?.(url, isCurrent) ?? import(url.href);
 }
 
 function mountSimulation(host, model, { loadStyles, openFullApplication }) {
@@ -47,14 +52,23 @@ function mountSimulation(host, model, { loadStyles, openFullApplication }) {
     loading.setAttribute('role','status');
     loading.textContent = '正在载入课内推演…';
     host.replaceChildren(loading);
-    const file = lessonSimulationFile(type);
-    starting = import(new URL('../../assets/site-runtime/'+file, import.meta.url).href)
-      .then(async runtime => {
+    const load = file => loadLessonModule(file, () => !stopped);
+    const modelFile = lessonModelFile(type);
+    starting = Promise.all([
+      load('lesson-lab-shared.js'),
+      load(lessonSimulationFile(type)),
+      modelFile ? load(modelFile) : null,
+    ])
+      .then(async ([runtime, engine, models]) => {
         if (stopped) return;
-        await loadStyles(runtime.lessonSimulationStyles(type), lessonStyleOrder);
+        await loadStyles(runtime.lessonSimulationStyles(type), lessonStyleOrder,
+          { ...runtime.styleSources, ...engine.styleSources });
         if (stopped) return;
         host.replaceChildren();
-        dispose = runtime.mountLessonSimulation(host, type, model.chapter.id);
+        const mount = engine.mountLessonSimulation
+          ? (element, key, options) => engine.mountLessonSimulation(element, key, options, models?.[key])
+          : (element, key, options) => engine[key](element, options);
+        dispose = runtime.withLessonSimulation(mount, host, type, model.chapter.id);
       }).catch(() => {
         if (stopped) return;
         loading.textContent = '暂时无法载入推演。';
@@ -78,16 +92,22 @@ export async function prepareLessonEntry([, courseId, chapterId, topic, ...rest]
   const model = await loadLessonModel(courseId, chapterId);
   if (!model || location.hash !== hash) return null;
 
+  const assignmentModule = model.hasAssignment
+    ? await loadLessonModule('lesson-assignment.js', () => location.hash === hash) : null;
+  if (location.hash !== hash) return null;
   activeReader?.remember();
   activeReader = undefined;
   const restored = recalledPage(hash, view);
   const goalReturn = goalLearningOrigin(hash);
-  const state = readingState(readStoredLearningRecord());
-  const render = () => renderLesson(model, { state, view, goalReturn });
+  const record = readStoredLearningRecord();
+  const state = readingState(record);
+  const assignment = assignmentModule?.createLessonAssignment(model, record);
+  const render = () => renderLesson(model, { state, view, goalReturn, assignmentHtml: assignment?.html() });
   return {
     section: 'computer',
     html: render(),
     afterNavigation() {
+      if (restoreAssignmentStep(hash)) return;
       if (restored) restorePage(restored);
       else {
         revealActiveLessonChapter(document.getElementById('main'));
@@ -104,6 +124,7 @@ export async function prepareLessonEntry([, courseId, chapterId, topic, ...rest]
       });
       const controller = new AbortController();
       const listeners = { signal:controller.signal };
+      const workbook = assignment?.mount(main, rerender, listeners);
       const host = main.querySelector('#simulation-host');
       const disposeSimulation = mountSimulation(host, model, options);
 
@@ -112,6 +133,7 @@ export async function prepareLessonEntry([, courseId, chapterId, topic, ...rest]
         pauseWorkedPlayback();
         main.innerHTML = render();
         if (host) main.querySelector('#simulation-host')?.replaceWith(host);
+        workbook?.showWorkbookSaveStatus();
         options.decorate();
         restorePage(snapshot);
       }
@@ -131,8 +153,10 @@ export async function prepareLessonEntry([, courseId, chapterId, topic, ...rest]
       }
 
       main.addEventListener('click', event => {
+        captureAssignmentStep(event);
         if (handleLessonInteraction(event)) return;
         const control = event.target.closest?.('[data-action]');
+        if (control && workbook?.handleWorkbookAction(control.dataset.action, control)) return;
         switch (control?.dataset.action) {
           case 'note-tab':
             view.noteTab = control.dataset.value === 'true';

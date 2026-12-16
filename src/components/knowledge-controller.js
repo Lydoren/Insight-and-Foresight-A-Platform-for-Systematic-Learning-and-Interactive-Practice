@@ -114,7 +114,7 @@ export function mountKnowledgeController(root, { render: draw, replaceHash, auto
   // its own placeholder, preserving expanded chapters, selection and focus.
   function sync() {
     if (controller.signal.aborted) return;
-    syncGraphRail(root, computerKnowledgeIds.has(view.graphNode) ? view.graphNode : null);
+    syncGraphRail(root, computerKnowledgeIds.has(view.graphNode) ? view.graphNode : null, view.graphSubject);
     if (view.graphMode === 'route') refreshCovers ??= observeCatalogueCovers(root, controller.signal);
     refreshCovers?.();
     if (prepareDetails && view.graphMode === 'route') fillDetail();
@@ -143,6 +143,11 @@ export function mountKnowledgeController(root, { render: draw, replaceHash, auto
     if (current()[1] === 'node' && nodeBy(value)) replaceHash('#/map/node/'+encodeURIComponent(value), history.state);
     render();
     if (showDetail) focusGraphPanel(root,'kg-node-detail');
+    else if (view.graphMode === 'neighborhood' && control.dataset.keepGraphSearch !== 'true') {
+      const center = root.querySelector('.kv-center');
+      center?.focus({preventScroll:true});
+      center?.scrollIntoView({block:'nearest',behavior:'instant'});
+    }
     else {
       root.querySelector('#kg-relationship-canvas [data-action="graph-node"][data-value="'+CSS.escape(value)+'"]')
         ?.focus({preventScroll:true});
@@ -182,6 +187,9 @@ export function mountKnowledgeController(root, { render: draw, replaceHash, auto
       default: return;
     }
     render();
+    if (action === 'graph-subject') {
+      root.querySelector('[data-action="graph-subject"][aria-pressed="true"]')?.focus({preventScroll:true});
+    }
   }
 
   async function shareAtlasSelection() {

@@ -41,9 +41,13 @@ test('cold entries ship their first-screen styles and the shell contains the ori
     assert.ok(styleSources['styles/'+path+'.css'].length>0);
   }
   const boot=await readFile(new URL('../assets/site-runtime/boot.js', import.meta.url),'utf8');
-  for (const file of ['learning-icons/navigation.webp','shiji-compass.webp','visual-door-algorithms.webp','visual-door-spatial.webp','shiji-door-code.webp']){
+  for (const file of ['learning-icons/navigation.webp','shiji-compass.webp']){
     const art=await readFile(new URL('../assets/'+file,import.meta.url));
     assert.ok(boot.includes(art.toString('base64')),file);
+  }
+  for (const file of ['visual-door-algorithms.webp','visual-door-spatial.webp','shiji-door-code.webp','home-milestones.webp']){
+    const art=await readFile(new URL('../assets/'+file,import.meta.url));
+    assert.ok(!boot.includes(art.toString('base64')),file);
   }
 });
 

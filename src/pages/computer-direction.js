@@ -117,6 +117,9 @@ function groupedSection(key, groups) {
 
 function hero(module, resources) {
   const primary = module.startHref || (module.start && learnHref(module.start.courseId,module.start.chapterId));
+  const [stepLabel,stepHref] = resources.step?.action ?? [];
+  const projectStep = stepHref?.startsWith('#/computer-studio/project/');
+  const labStep = stepHref?.startsWith('#/experiments/');
   const labs = resources.labs.flatMap(group=>group.entries);
   const demo = module.id === 'algorithms' ? {href:'#/algorithm-workbench'}
     : labs.find(item=>item.id === module.labId) || labs[0];
@@ -130,7 +133,9 @@ function hero(module, resources) {
     + '<h1>' + esc(module.title) + '</h1><p>' + esc(isCalculus?'从变化率到模型优化'
       : isSystems?'追踪任务怎样运行、等待并写入磁盘':isNetwork?'从一跳转发走到端到端':isDatabase?'让每笔改动都有证据':module.goal) + '</p><div class="cd-hero-actions">'
     + (primary ? link(primary,icon('play') + (module.id === 'foundations' ? '开始打字训练' : '开始课程'),'cd-play') : '')
-    + (demo && !isCalculus && !isSystems && !isNetwork && !isDatabase ? link(demo.href,icon('flask') + '动手实验','cd-experiment') : '')
+    + (demo && !isCalculus && !isSystems && !isNetwork && !isDatabase
+      ? link(labStep ? stepHref : demo.href,icon('flask') + (labStep ? esc(stepLabel) : '动手实验'),'cd-experiment') : '')
+    + (projectStep ? link(stepHref,icon('cube') + esc(stepLabel),'cd-experiment') : '')
     + (isCalculus ? link('#/experiments/gradientBacktrack/from/n-math-gradient-methods-backtracking',icon('curve')+' 步长回溯实验','cd-experiment') : '')
     + (isSystems ? link('#/computer-studio/project/journal',icon('cube')+' 恢复实作','cd-experiment') : '')
     + (isNetwork ? link(packetRouteLab,icon('flask')+' 逐跳实验','cd-experiment') : '')

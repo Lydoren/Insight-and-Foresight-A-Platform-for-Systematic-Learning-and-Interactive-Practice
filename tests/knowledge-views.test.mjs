@@ -4,7 +4,8 @@ import { conceptNeighborhood, routeGroups } from '../src/tools/knowledge-views.j
 import { courses, knowledge, edges } from '../src/content/index.js';
 import { learningSystems } from '../src/content/course-system.js';
 import { matchKnowledgeNodes } from '../src/tools/knowledge-search.js';
-import { computerGraphCourses, computerGraphNodes } from '../src/content/computer-roadmap.js';
+import { computerGraphCourses, computerGraphEdges, computerGraphNodes } from '../src/content/computer-roadmap.js';
+import { syncGraphRail } from '../src/components/graph-rail.js';
 
 test('图谱检索按真实实作名称找到承载它的章节点', () => {
   for (const [query, id] of [
@@ -139,6 +140,48 @@ test('normalized multiword queries resolve all selectable neighborhood results a
   } finally { globalThis.document = before; globalThis.location = beforeLocation; }
 });
 
+test('图谱索引在课程视图中保留方向，返回全部时清除方向并保留稳定的高亮路由', () => {
+  const routes = ['#/map', '#/map/tree', '#/map/matrix', '#/map/panorama', '#/map/route', '#/map/neighborhood'];
+  const links = routes.map(mapRoute => ({ dataset: { mapRoute }, href: mapRoute }));
+  const root = { ownerDocument: { querySelector: () => ({ querySelectorAll: () => links }) } };
+  syncGraphRail(root, null, 'cs');
+  assert.deepEqual(links.map(link=>link.href), routes.map(href=>href==='#/map'?href:href+'/cs'));
+  assert.deepEqual(links.map(link=>link.dataset.mapRoute), routes);
+  syncGraphRail(root, null, 'all');
+  assert.deepEqual(links.map(link=>link.href), routes);
+});
+
+test('多分支概念保留每个直接邻居及其方向，混合分支才逐项标注关系', async () => {
+  const previousDocument = globalThis.document;
+  globalThis.document = { querySelector: () => null };
+  try {
+    const { alternateGraph } = await import('../src/pages/knowledge-views.js');
+    const { view } = await import('../src/core/context.js');
+    const original = { ...view };
+    try {
+      for (const id of ['k-programming-variables', 'k-number-units']) {
+        const group = conceptNeighborhood(computerGraphNodes, computerGraphEdges, id);
+        Object.assign(view, { graphSubject:'all', graphSearch:'', graphNode:id });
+        const html = alternateGraph('neighborhood', () => '');
+        assert.match(html, /class="kv-neighborhood kv-branched"/);
+        assert.equal((html.match(/data-action="graph-detail"/g) ?? []).length, 1);
+        for (const side of ['before','after']) {
+          const part = html.split('kv-neighbour-column '+side+'"')[1].split('</section>')[0];
+          const types = new Set(group[side].map(link=>link.edge.type));
+          assert.deepEqual([...part.matchAll(/data-value="([^"]+)"/g)].map(match=>match[1]),
+            group[side].map(link=>link.node.id));
+          assert.equal((part.match(/class="kv-relation-label"/g) ?? []).length, types.size>1 ? group[side].length : 0);
+        }
+      }
+    } finally {
+      for (const key of Object.keys(view)) if (!Object.hasOwn(original, key)) delete view[key];
+      Object.assign(view, original);
+    }
+  } finally {
+    globalThis.document = previousDocument;
+  }
+});
+
 test('图谱内显示的课程领域名称在关系网、学习路线与概念邻域均能搜索', async () => {
   const beforeDocument = globalThis.document;
   const beforeLocation = globalThis.location;
@@ -154,6 +197,7 @@ test('图谱内显示的课程领域名称在关系网、学习路线与概念�
       const expectedCourses = computerGraphCourses.filter(course => course.subject === id).length;
       Object.assign(view, { graphMode: 'network', graphSearch: title, graphSubject: id, graphNode: null });
       const network = graph();
+      assert.ok(network.includes('aria-label="'+title+' ('+expectedNodes+') 个知识点"'), title);
       assert.equal((network.match(/class="graph-node kg-node/gu) ?? []).length, expectedNodes, title);
       assert.match(network, new RegExp(title+' \\('+expectedNodes+'\\)'), title);
       globalThis.location.hash = '#/map/route/'+id;

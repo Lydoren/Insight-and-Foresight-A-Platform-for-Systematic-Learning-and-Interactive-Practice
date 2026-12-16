@@ -1,11 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { createWorkbookController } from '../src/components/workbook-controller.js';
 import { courseAssignments } from '../src/content/course-assignments.js';
 import { courses } from '../src/content/index.js';
 import { renderCourseAssignment, courseAssignmentSection } from '../src/components/course-assignment.js';
-import { normalizeWorksheets, worksheetRecord, updateWorksheet, checkWorksheet, evaluateWorksheet, workbookProgress, buildWorkbookReport, parseQuantity, parseWorkbookList, WORKBOOK_EVIDENCE_LIMIT } from '../src/tools/assignment-workbook.js';
+import { normalizeWorksheets, updateWorksheet, checkWorksheet, evaluateWorksheet, workbookProgress, buildWorkbookReport, parseQuantity, parseWorkbookList, WORKBOOK_EVIDENCE_LIMIT } from '../src/tools/assignment-workbook.js';
 import { createDefaultState, loadState, saveState, exportJSON } from '../src/core/storage.js';
 
 // Learner submissions, independently reconstructed from the given tasks.
@@ -255,9 +254,6 @@ test('十二个表单具名标签、提交按钮与反馈区域，参考解折�
 });
 
 test('实际事件处理器核对当前表单、即时保存、失败后导出与下载失败预览回退', () => {
-  const source = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
-  const handlerSource = source.slice(source.indexOf('let workbookSaveStatus'), source.indexOf('let cleanup ='));
-  assert.ok(handlerSource.includes('function handleWorkbookSubmit'));
   const state = createDefaultState();
   const controls = Object.entries(submissions['heat-record/substitution']).map(([name, value]) => ({
     dataset: { workbookField: name }, value, removeAttribute() {}, closest: () => form,
@@ -274,43 +270,42 @@ test('实际事件处理器核对当前表单、即时保存、失败后导出�
   };
   let saveOK = true, downloadOK = true, writes = 0, rendered = 0;
   const exports = [], notifications = [];
-  const sandbox = {
-    state, worksheetRecord, updateWorksheet, checkWorksheet, workbookProgress, buildWorkbookReport,
+  const controller = createWorkbookController({
+    state,
     main: { querySelectorAll: () => [status] },
     saveState(value) { writes++; assert.equal(value, state); return saveOK; },
     downloadText(name, text, mime) { exports.push({ name, text, mime }); return downloadOK; },
     notify: message => notifications.push(message),
     render: () => { rendered++; }, document: { getElementById: () => feedback },
-  };
-  vm.runInNewContext(handlerSource, sandbox);
-  assert.equal(sandbox.handleWorkbookInput({ target: controls[0] }), true);
+  });
+  assert.equal(controller.handleWorkbookInput({ target: controls[0] }), true);
   assert.equal(writes, 1);
   assert.equal(state.worksheets['heat-record/substitution'].values.energy, '90 J');
   assert.equal(state.worksheets['heat-record/substitution'].evidence, controls.at(-1).value);
   assert.equal(status.dataset.status, 'saved');
   assert.match(report.textContent, /90 J（尚未核对）/);
   let prevented = false;
-  sandbox.handleWorkbookSubmit({ target: form, preventDefault() { prevented = true; } });
+  controller.handleWorkbookSubmit({ target: form, preventDefault() { prevented = true; } });
   assert.equal(prevented, true); assert.equal(rendered, 1);
   assert.equal(state.worksheets['heat-record/substitution'].checked, true);
   assert.equal(feedback.focused, true); assert.equal(feedback.scrolled, true);
   saveOK = false;
   controls.find(el => el.dataset.workbookField === 'energy').value = '80 J';
-  sandbox.handleWorkbookInput({ target: controls[0] });
+  controller.handleWorkbookInput({ target: controls[0] });
   assert.equal(state.worksheets['heat-record/substitution'].values.energy, '80 J');
   assert.equal(state.worksheets['heat-record/substitution'].checked, false);
   assert.equal(status.dataset.status, 'failed');
   assert.match(status.textContent, /刷新或关闭可能丢失/);
-  sandbox.showWorkbookSaveStatus(); // Failure remains visible after a route render.
+  controller.showWorkbookSaveStatus(); // Failure remains visible after a route render.
   assert.equal(status.dataset.status, 'failed');
-  sandbox.handleWorkbookAction('assignment-export', { closest: () => form });
+  controller.handleWorkbookAction('assignment-export', { closest: () => form });
   assert.match(exports[0].text, /80 J（尚未核对）/);
   assert.match(exports[0].text, /我检查了换元微分和端点。/);
   assert.equal((exports[0].text.match(/第[123]步：/g) || []).length, 3);
   assert.equal(status.dataset.status, 'failed');
   downloadOK = false;
-  sandbox.handleWorkbookAction('assignment-export', { closest: () => form });
+  controller.handleWorkbookAction('assignment-export', { closest: () => form });
   assert.equal(preview.open, true);
   assert.match(notifications.at(-1), /下载未启动/);
-  assert.equal(sandbox.handleWorkbookAction('unrelated', { closest: () => form }), false);
+  assert.equal(controller.handleWorkbookAction('unrelated', { closest: () => form }), false);
 });

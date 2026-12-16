@@ -3,8 +3,7 @@ import test from 'node:test';
 import { getStandaloneExperimentContent } from '../src/content/standalone-experiment-content.js';
 import { prepareStandaloneExperiment } from '../src/pages/standalone-experiment.js';
 import { lessonSimulationFile } from '../src/pages/lesson-entry.js';
-import { lessonSimulationStyles } from '../src/pages/lesson-core-simulation.js';
-import { withLessonSimulation } from '../src/pages/lesson-simulation-runtime.js';
+import { lessonSimulationStyles, withLessonSimulation } from '../src/pages/lesson-simulation-runtime.js';
 import { experimentSessions } from '../src/core/experiment-sessions.js';
 import { studyMinutesCodingCase, studyMinutesCodingHref } from '../src/tools/coding-foundation-bridge.js';
 import { researchExperimentHref, readResearchExperimentReturn } from '../src/tools/computer-visual-route.js';
@@ -16,10 +15,10 @@ const segments = href => href.split('/').slice(1);
 const prepare = href => prepareStandaloneExperiment(segments(href));
 
 test('两项入门实验共用课内轻量模块，恢复同章步进与语言且不覆盖调试课', () => {
-  for (const type of ['terminalFiles', 'studyMinutes', 'switchLearning', 'sqlWorkbench']) {
-    assert.equal(lessonSimulationFile(type), 'lesson-core-simulation.js');
+  for (const type of ['terminalFiles', 'studyMinutes']) {
+    assert.equal(lessonSimulationFile(type), 'lesson-lab-intro.js');
   }
-  assert.equal(lessonSimulationFile('depthBuffer'), 'lesson-simulation.js');
+  assert.equal(lessonSimulationFile('depthBuffer'), 'lesson-lab-geometry.js');
   assert.ok(lessonSimulationStyles('studyMinutes').includes('src/styles/study-minutes-trace.css'));
   assert.ok(lessonSimulationStyles('terminalFiles').includes('src/styles/terminal-files.css'));
   const options = chapter => withLessonSimulation((host, type, config) => config, {}, 'studyMinutes', chapter);

@@ -10,6 +10,7 @@ import { getStandaloneExperimentContent } from '../src/content/standalone-experi
 import { shellPaths, graphStyles, visualPaths } from '../src/core/entry-styles.js';
 import { homeResumeData } from './home-resume-data.mjs';
 import { graphRuntimeSources } from './graph-runtime-data.mjs';
+import { lessonSimulationEntries } from './lesson-simulation-data.mjs';
 import { lessonRuntimeData } from './lesson-runtime-data.mjs';
 import { curriculumRuntimeSources } from './curriculum-runtime-data.mjs';
 import { catalogueRuntimeData } from './catalogue-runtime-data.mjs';
@@ -190,17 +191,40 @@ const [shellCss, graphCss, visualCss] = await Promise.all([
   compileStyleGroup(shellPaths), compileStyleGroup(graphStyles.map(([path]) => path)), compileStyleGroup(visualPaths),
 ]);
 
-const shellArtFiles = [
-  'learning-icons/navigation.webp', 'shiji-compass.webp', 'visual-door-algorithms.webp',
-  'visual-door-spatial.webp', 'shiji-door-code.webp',
-];
+const shellArtFiles = ['learning-icons/navigation.webp', 'shiji-compass.webp'];
 const shellArt = Object.fromEntries(await Promise.all(shellArtFiles.map(async file => [
   file, (await readFile(join(projectRoot, 'assets', file))).toString('base64'),
 ])));
 
-// Keep each small page's required styles in its existing network response.
-// Subject-specific extras still load only when the corresponding activity opens.
+const lessonLabs = await lessonSimulationEntries(lessons);
+const lessonRegistry = projectedModules('lesson-lab-registry', {
+  'src/labs/expansion.js': 'export const expansionDefinitions={}, expansionModels={}, expansionVisuals={};',
+});
+// Every extension supplies its own solver and renderer. Share the controller,
+// comparison and save/export logic without shipping the standard lab scenes.
+const lessonModelRegistry = projectedModules('lesson-model-registry', {
+  'src/labs/advanced-config.js': 'export { defaultParameters } from "./lab-values.js"; export const advancedDefinitions={};',
+  'src/labs/advanced-models.js': 'export const advancedModels={};',
+  'src/labs/scenes.js': 'import { expansionVisuals } from "./expansion.js";'
+    + 'export const labScene = (type, parameters, result) => expansionVisuals[type](parameters, result);',
+  'src/labs/advanced-visuals.js': 'export { labEscape, labNumber } from "./lab-values.js";'
+    + 'export { labScene as advancedVisual } from "./scenes.js";',
+});
+// Both modules only collect workbench exports or case helpers. Skip unused
+// branches so their top-level definitions do not pull in other experiments.
+const lessonMounts = {
+  name: 'lesson-workbench-exports',
+  setup(plugin) {
+    plugin.onResolve({ filter: /\.js$/ }, ({ importer, path, resolveDir }) =>
+      (importer.endsWith('dedicated-mounts.js') || importer.endsWith('coding-lab-bridge.js'))
+        ? { path: resolve(resolveDir, path), namespace: 'site-source', sideEffects: false }
+        : null);
+  },
+};
+// Keep small pages’ styles in their existing network response. The lesson
+// engine only activates the current lab’s subset, in the global cascade order.
 const entryStyles = {
+  ...Object.fromEntries(Object.entries(lessonLabs).map(([name, entry]) => [name, entry.styles])),
   workbenches: ['styles/discovery.css', 'styles/algorithm-workbench.css'],
   'spatial-computing': ['styles/discovery.css', 'styles/spatial-computing.css'],
   'usability-lab': ['styles/usability-lab.css'],
@@ -221,7 +245,7 @@ function pageStyles(name) {
   return { js: 'export const styleSources = ' + JSON.stringify(css) + ';' };
 }
 
-const [script, style, boot, visual, visualSeries, analysis, workbenches, spatial, usability, experiments, typing, gallery, transfer, graph, lesson, lessonSimulation, lessonCoreSimulation,
+const [script, style, boot, visual, visualSeries, analysis, workbenches, spatial, usability, experiments, typing, gallery, transfer, graph, lesson, lessonAssignment, simulationBundles,
   curriculum, catalogue, codingWorkspace, codingCatalogue, codingStarterTrace, codingTrace] = await Promise.all([
   build({
     ...options, entryPoints: ['src/app.js'], format: 'esm', platform: 'browser',
@@ -291,13 +315,15 @@ const [script, style, boot, visual, visualSeries, analysis, workbenches, spatial
     plugins: [staticLessonIndex, sourceFiles], outfile: join(outdir, 'lesson.js'), footer: pageStyles('lesson'),
   }),
   build({
-    ...options, entryPoints: ['src/pages/lesson-simulation.js'], format: 'esm', platform: 'browser',
-    outfile: join(outdir, 'lesson-simulation.js'),
+    ...options, entryPoints: ['src/pages/lesson-assignment.js'], format: 'esm', platform: 'browser',
+    outfile: join(outdir, 'lesson-assignment.js'),
   }),
-  build({
-    ...options, entryPoints: ['src/pages/lesson-core-simulation.js'], format: 'esm', platform: 'browser',
-    outfile: join(outdir, 'lesson-core-simulation.js'),
-  }),
+  Promise.all(Object.entries(lessonLabs).map(([name, { contents, styles }]) => build({
+    ...options, stdin: { contents, resolveDir: projectRoot }, format: 'esm', platform: 'browser',
+    plugins: [lessonMounts, ...(name === 'lesson-lab-model' ? [lessonModelRegistry] : []), lessonRegistry, sourceFiles],
+    outfile: join(outdir, name+'.js'),
+    footer: styles.length ? pageStyles(name) : {},
+  }))),
   build({
     ...options, entryPoints: ['src/pages/curriculum-entry.js'], format: 'esm', platform: 'browser',
     plugins: [staticCurriculumContent, sourceFiles], outfile: join(outdir, 'curriculum.js'), footer: pageStyles('curriculum'),
@@ -344,8 +370,8 @@ const files = [
   ...graph.outputFiles,
   { path: join(outdir, 'graph-details.js'), contents: Buffer.from('export default '+JSON.stringify(graphDetails)+';\n') },
   ...lesson.outputFiles,
-  ...lessonSimulation.outputFiles,
-  ...lessonCoreSimulation.outputFiles,
+  ...lessonAssignment.outputFiles,
+  ...simulationBundles.flatMap(bundle => bundle.outputFiles),
   ...curriculum.outputFiles,
   ...catalogue.outputFiles,
   ...codingWorkspace.outputFiles,
@@ -385,11 +411,14 @@ async function outputNames(directory) {
 }
 const [lessonNames, runtimeNames] = await Promise.all([outputNames(lessonDir),outputNames(outdir)]);
 const obsoleteLessons = lessonNames.filter(name => /^[a-z0-9-]+\.json$/u.test(name) && !lessonFiles.has(name));
+const obsoleteSimulations = runtimeNames.filter(name => /^lesson-(?:core-)?simulation\.js$/u.test(name)
+  || (/^lesson-lab-[\w-]+\.js$/u.test(name) && !Object.hasOwn(lessonLabs, name.slice(0, -3))));
 const obsoleteCatalogueSearch = runtimeNames.filter(name => (
   name === 'catalogue-search.json' || /^catalogue-search-[a-z0-9-]+-[a-f0-9]{16}\.json$/u.test(name)
 ) && !catalogueSearchNames.has(name));
 if (process.argv.includes('--check')) {
   if (versioned !== html) throw new Error('请重新执行 npm run build 更新入口缓存版本');
+  if (obsoleteSimulations.length) throw new Error('请重新执行 npm run build 移除失效的课内推演包');
   if (obsoleteLessons.length) throw new Error('请重新执行 npm run build 移除失效的课章数据');
   if (obsoleteCatalogueSearch.length) throw new Error('请重新执行 npm run build 移除失效的课程检索数据');
   for (const file of [...files,...catalogueSearch]) {
@@ -402,6 +431,7 @@ if (process.argv.includes('--check')) {
   await Promise.all(files.map(file => writeFile(file.path, file.contents)));
   if (html !== versioned) await writeFile(index, versioned);
   await Promise.all([
+    ...obsoleteSimulations.map(name => rm(join(outdir,name),{force:true})),
     ...obsoleteLessons.map(name => rm(join(lessonDir,name))),
     ...obsoleteCatalogueSearch.map(name => rm(join(outdir,name),{force:true})),
   ]);

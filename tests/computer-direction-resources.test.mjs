@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { computerDirectionResources } from '../src/tools/computer-direction-resources.js';
 import { codingExercises } from '../src/content/coding-exercises.js';
 import { computerLearningPaths } from '../src/content/computer-learning-paths.js';
-import { computerGraphCourses, computerModules, computerModuleById } from '../src/content/computer-roadmap.js';
+import { computerGraphCourses, computerModules, computerModuleById, computerPrimaryPath } from '../src/content/computer-roadmap.js';
 import { availableComputerExperiments } from '../src/content/computer-visual-data.js';
 import { knowledge, projects } from '../src/content/index.js';
 import { labDefinitions } from '../src/labs/index.js';
@@ -104,7 +104,7 @@ test('独立项目及进阶目标使用现有路径，科研专题入口独立�
         assert.equal(path.title,label);
         assert.ok(path.steps.some(step => step.id === module.id));
         assert.ok(path.id !== 'first-project' && path.steps.at(-1).id !== 'research');
-      } else assert.ok(['#/computer-studio/project/browser','#/computer-studio/project/service','#/computer-studio/project/sensor',
+      } else assert.ok(['#/computer-studio/project/browser','#/computer-studio/project/service','#/computer-studio/project/service/filter','#/computer-studio/project/sensor',
         '#/computer-studio/project/compiler','#/computer-studio/project/prediction','#/computer-studio/project/journal','#/computer-studio/project/topology',
         '#/computer-studio/project/batch'].includes(href));
     }
@@ -127,6 +127,35 @@ test('独立项目及进阶目标使用现有路径，科研专题入口独立�
   assert.match(computerStudioPage('project','browser'), /data-studio-track="browser"/u);
   assert.deepEqual(resources('research').projects,[]);
   assert.deepEqual(computerDirectionResources(null),{labs:[],code:[],projects:[]});
+});
+
+test('首页六步对应的课程方向均能直达完整项目路线的当步实操', async () => {
+  const { steps } = computerLearningPaths.find(path => path.id === 'first-project');
+  assert.deepEqual(steps.map(step => step.id), computerPrimaryPath);
+  const previousDocument = globalThis.document;
+  globalThis.document = { querySelector: () => null };
+  try {
+    const { computerDirectionPage } = await import('../src/pages/computer-direction.js');
+    for (const {id, action:[label,href], deliverable} of steps) {
+      const html = computerDirectionPage(computerModuleById.get(id), { support:'', bridges:'', reference:'' });
+      const hero = html.match(/<div class="cd-hero-actions">([\s\S]*?)<\/div>/u)[1];
+      const links = [...hero.matchAll(/href="([^"]+)"/gu)].map(match => match[1]);
+      assert.equal(links.filter(url => url === href).length, 1, id);
+      if (!href.startsWith('#/computer-studio/project/')) continue;
+      const project = resources(id).projects[0];
+      assert.equal(project.href,href);
+      assert.equal(project.label,label);
+      assert.equal(project.detail,deliverable);
+      assert.ok(html.includes('<ul class="cd-projects"><li class="cd-resource" data-direction-entry="'+project.id+'"><a href="'+href+'"'),id);
+      const [,mode,track,token] = href.slice(2).split('/');
+      const content = computerStudioPage(mode,track,token);
+      assert.ok(content.includes('data-studio-track="'+track+'"'),href);
+      if (token) assert.match(content,/data-studio-service-filter/u);
+    }
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
 });
 
 test('方向卡和总览可共用从历史未完章继续、完成后复习的选择规则', () => {

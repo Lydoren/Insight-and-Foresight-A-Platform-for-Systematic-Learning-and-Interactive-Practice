@@ -1,0 +1,140 @@
+/* Subject navigation is independent of the map's panning and zoom controls. */
+.knowledge-v2:has(.gs-heading) { padding-top: 16px; }
+.gs-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  height: clamp(162px, 13.7vw, 208px);
+  margin-bottom: 20px;
+}
+.gs-sky {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle, #ffdda8a8 .75px, transparent 1px) 0 0 / 93px 73px,
+    radial-gradient(circle, #79ffff69 .6px, transparent 1px) 2px 12px / 63px 47px,
+    linear-gradient(#84cfeb0c 1px, transparent 1px) center / 28px 28px,
+    linear-gradient(90deg,#84cfeb0c 1px, transparent 1px) center / 28px 28px,
+    radial-gradient(ellipse at 58% 70%, #06485b, transparent 64%),
+    linear-gradient(155deg, #071c34, #031729 66%, #104462);
+  box-shadow: inset 0 0 0 1px #77b0bf44, 0 6px 18px #0a253717;
+}
+.gs-sky::before,.gs-sky::after {
+  content: "";
+  position: absolute;
+  width: 63%;
+  height: 88%;
+  left: 29%;
+  top: 17%;
+  border: 1px solid #f9bf6638;
+  border-radius: 100%;
+  transform: rotate(-9deg);
+}
+.gs-sky::after { left: 42%; top: 20%; transform: rotate(4deg); border-color: #78e6ff38; }
+.gs-trail {
+  position: absolute;
+  left: 23%;
+  width: 49%;
+  height: 76%;
+  bottom: 0;
+  overflow: visible;
+  filter: drop-shadow(0 0 6px #0cfbce);
+}
+.gs-trail path + path { filter: drop-shadow(0 0 5px #ff9e20); }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.reduce-motion) body:not(.reduce-motion) .gs-trail path + path {
+    animation: gs-sparkle 5s calc(var(--i) * .55s) infinite;
+  }
+}
+@keyframes gs-sparkle { 0%, 26%, 100% { opacity: .88; } 13% { opacity: 1; fill: #ffce49; } }
+.gs-copy { margin-left: 4.8%; text-shadow: 0 2px 3px #041125; }
+#main .gs-copy h1 { color: #fff5df; font: 850 clamp(40px,4vw,58px)/1.15 NotoSC,sans-serif; margin: 0; letter-spacing: .03em; }
+.gs-copy h1::after { display: block; content: ""; margin-block: 13px; background: linear-gradient(90deg,#ffb007 70%,#ffe593,transparent); height: 5px; width: 55%; border-radius: 4px; }
+#main .gs-copy p { font-size: clamp(18px,1.6vw,23px); margin: 0; color: #fff; font-weight: 650; line-height: 1.4; }
+.gs-heading img { position: absolute; right: 7.2%; bottom: -6%; width: min(28%,230px); height: 110%; object-fit: contain; filter: drop-shadow(0 4px 3px #00152459); }
+.gs-tools { display: grid; align-items: center; gap: 18px; grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr); margin-bottom: 18px; }
+.gs-subjects { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: clamp(5px,.8vw,12px); }
+.gs-subjects button {
+  min-width: 0;
+  min-height: 81px;
+  padding: 8px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: linear-gradient(165deg,#fffefa,#fff8ef);
+  border: 1px solid #d6cabc;
+  border-radius: 12px;
+  box-shadow: 0 2px 5px #58350f11;
+  color: #081f3e;
+  text-wrap: balance;
+  font: 740 clamp(16px,1.3vw,20px)/1.24 NotoSC,sans-serif;
+}
+.gs-subjects .gs-word { display:inline-block; white-space:nowrap; }
+.gs-subjects button svg { width: 32px; height: 32px; color: #22513f; }
+.gs-subjects button:hover { border-color: #c98833; box-shadow: 0 4px 10px #9e5d181c; }
+.gs-subjects button[aria-pressed=true] {
+  color: #081f3e;
+  background: linear-gradient(155deg,#ffeb97,#ffbc48);
+  box-shadow: inset 0 1px 2px #fff6d1, 0 2px 6px #b96b0d25;
+  border-color: #e59917;
+}
+.gs-subjects button[aria-pressed=true] svg { color: inherit; }
+#main .knowledge-v2 :is(.gs-tools,.atlas-filters) .search { position: relative; display: flex; width: 100%; margin: 0; }
+#main .knowledge-v2 :is(.gs-tools,.atlas-filters) .search > svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: #0e263c; }
+#main .knowledge-v2 :is(.gs-tools,.atlas-filters) .search input {
+  width: 100%; min-width: 0; min-height: 46px; padding: 6px 14px 6px 45px; border: 1px solid #cf8e33; border-radius: 26px;
+  background: #fffbf4; color:#0b2641; font-size: 16px;
+}
+.gs-tools input::placeholder,.atlas-filters input::placeholder { color:#45596d; opacity:1; }
+.atlas-filters { margin-top: 15px; }
+.atlas-filters .gs-subjects { margin-bottom: 12px; }
+.atlas-filters .gs-subjects button { min-height: 55px; flex-direction: row; flex-wrap: wrap; font-size: 16px; }
+.gs-count { font-size: 14px; background: #ffffffad; padding: 2px 6px; border-radius: 9px; }
+.knowledge-v2:not(.network-atlas) .ka-title > div { max-width: calc(100% - 74px); }
+.knowledge-v2:not(.network-atlas) .ka-title-mascot { width: 78px; }
+#main .knowledge-v2:not(.network-atlas) .ka-title h2 { font-size: 22px; text-wrap: balance; }
+#main .knowledge-panorama .kp-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+#main .kp-toolbar h2 { margin: 0; font-size: 19px; color: #082540; }
+#main .knowledge-matrix .km-table { min-width: calc(148px + var(--km-columns) * 97px); }
+#main .km-table th { background: #eef5fc; font-size: 14px; color: #102c46; font-weight: 650; padding: 7px; text-wrap: balance; overflow-wrap: anywhere; }
+#main .km-table th:first-child { width: 148px; }
+#main .km-table th .km-index { color: #2e546c; font-size: 14px; }
+#main .km-table .km-cell { font-size: 15px; min-height: 44px; }
+#main .km-table .km-cell.none { background: #f1f6fc; }
+#main .km-table .km-cell.active { outline: 2px solid #173656; outline-offset: -2px; }
+@media(max-width: 1050px) {
+  .gs-tools { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .gs-heading img { right: 4%; }
+  .gs-trail { left: 30%; width: 40%; height: 60%; }
+  .atlas-filters .gs-subjects button { flex-direction: column; }
+}
+@media(max-width: 680px) {
+  #main .knowledge-v2:has(.gs-heading) { padding: 10px 12px 32px; }
+  .gs-heading { height: clamp(126px,39vw,158px); margin-bottom: 14px; }
+  .gs-copy { align-self: start; margin-top: clamp(14px,5vw,24px); }
+  #main .gs-copy h1 { font-size: clamp(27px,8.6vw,37px); }
+  .gs-copy h1::after { margin-block: 8px; height: 4px; }
+  #main .gs-copy p { font-size: clamp(14px,4.1vw,18px); }
+  .gs-heading img { right: 1%; bottom: 1%; width: 43%; height: 94%; }
+  .gs-trail { width: 54%; left: 1%; height: 31%; bottom: 5%; }
+  .gs-trail path + path { stroke-width: 4px; }
+  .gs-tools { margin-bottom: 13px; gap: 12px; }
+  .gs-subjects { gap: 5px; }
+  .gs-subjects button,.atlas-filters .gs-subjects button { min-height: 78px; font-size: 15px; padding: 5px 1px; gap: 3px; border-radius: 10px; }
+  .gs-subjects button svg { width: 25px; height: 25px; }
+  .gs-subjects button > span:first-of-type { max-width: 4.1em; }
+  .atlas-filters .gs-subjects button svg { display: none; }
+  #main .knowledge-matrix .km-board { padding: 13px 9px; }
+  #main .km-board-heading { margin-bottom: 10px; }
+  #main .knowledge-matrix .km-table { min-width: calc(110px + var(--km-columns) * 82px); }
+  #main .km-table th:first-child { width: 110px; }
+  #main .km-table th .km-index { display:none; }
+  #main .km-table .km-axis span { margin:0 2px; }
+  #main .kp-toolbar h2 { font-size:17px; }
+}

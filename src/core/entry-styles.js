@@ -2,7 +2,7 @@
 // in the same order as the full application.
 export const shellPaths = [
   'styles/fonts.css', 'styles.css', 'styles/tools.css', 'styles/reading.css', 'styles/site-light.css',
-  'styles/computer.css', 'styles/observatory.css',
+  'styles/computer.css', 'styles/observatory.css', 'styles/computer-home.css',
 ];
 
 export const graphStyles = [
@@ -15,6 +15,7 @@ export const graphStyles = [
   ['styles/computer-graph.css'],
   ['styles/prerequisite-network.css'],
   ['styles/graph-atlas.css'],
+  ['styles/graph-heading.css'],
 ];
 
 export const visualPaths = ['styles/computer-visual.css', 'styles/traversal-comparison.css',

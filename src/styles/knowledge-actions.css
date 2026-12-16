@@ -189,50 +189,10 @@
 #kg-node-detail,
 .fg-focus-details.ka-panel { scroll-margin-block-start: 0; }
 
-[data-ka-detail-first] .kv-neighborhood-scroll {
-  border: 1px solid #23485f;
-  background: radial-gradient(circle at center, #123751, transparent 67%),
-    radial-gradient(circle, #8cc2d684 .6px, transparent .85px) 0 0 / 22px 22px,
-    #071f32;
-}
-[data-ka-detail-first] .kv-neighborhood {
-  min-width: 0;
-  background: repeating-radial-gradient(ellipse at center, transparent 0 15%, #8aacbe30 15.1% 15.3%, transparent 15.4% 26%);
-}
-[data-ka-detail-first] .kv-center {
-  padding: 9px 7px;
-  border-color: #ffcc72;
-  border-radius: 14px;
-  background: linear-gradient(145deg, #8e550e, #3f2c1a);
-  box-shadow: 0 0 19px #faaf4d61;
-  color: #fffae9;
-}
-[data-ka-detail-first] .kv-center > span { color: #ffda8f; font-size: 30px; }
-[data-ka-detail-first] .kv-center h2 { margin: 4px 0; color: #fff6df; }
-[data-ka-detail-first] .kv-center p,
-[data-ka-detail-first] .kv-node small { display: none; }
-#main [data-ka-detail-first] :is(.kv-neighbour-column > h2, .kv-relation-label, .kv-none) { color: #d7f5fb; }
-[data-ka-detail-first] .kv-relation-label { font-size: 13px; }
-[data-ka-detail-first] .kv-node {
-  min-height: 53px;
-  padding: 7px 9px;
-  gap: 6px;
-  border-color: #70bcd5;
-  border-radius: 11px;
-  background: #0b2a40;
-  color: #fff8e7;
-}
-[data-ka-detail-first] .kv-node-symbol { color: #9aebec; font-size: 21px; }
-[data-ka-detail-first] .kv-node strong { font-size: 15px; line-height: 1.35; }
-[data-ka-detail-first] .kv-node:hover { background: #1b4862; }
-[data-ka-detail-first] .kv-connectors > path { stroke: #72ddde; stroke-width: 2.5; }
-[data-ka-detail-first] .kv-connectors marker path { fill: #72ddde; }
-
 @media (max-width: 1100px) {
   #main [data-ka-layout] { grid-template-columns: minmax(0,1fr); grid-template-areas: "canvas" "detail"; }
   #main [data-ka-detail-first] { grid-template-areas: "detail" "canvas"; }
   #main .kg-detail.ka-panel { position: static; max-height: none; overflow: hidden; }
-  [data-ka-detail-first] .kv-neighborhood { min-width: 570px; }
   .ka-detail-jump { display: inline-flex; }
 }
 
@@ -241,23 +201,4 @@
   .ka-card { grid-template-columns: 38px minmax(0,1fr) 16px; gap: 7px; min-height: 55px; }
   .ka-card .illustrated-icon { width: 38px; height: 38px; }
   .ka-canvas-link { width: 100%; }
-  [data-ka-detail-first] .kv-neighborhood {
-    display: grid;
-    min-width: 0;
-    height: auto !important;
-    gap: 13px;
-    padding: 12px;
-  }
-  [data-ka-detail-first] .kv-connectors { display: none; }
-  [data-ka-detail-first] .kv-neighbour-column,
-  [data-ka-detail-first] .kv-neighbour-item,
-  [data-ka-detail-first] .kv-center {
-    position: static;
-    width: auto;
-    transform: none;
-  }
-  [data-ka-detail-first] .kv-neighbour-column > h2 { margin: 0 0 7px; }
-  [data-ka-detail-first] .kv-neighbour-item + .kv-neighbour-item { margin-top: 6px; }
-  [data-ka-detail-first] .kv-relation-label { position: static; text-align: start; }
-  [data-ka-detail-first] .kv-none { margin: 0; padding: 4px 0; }
 }

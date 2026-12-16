@@ -113,9 +113,11 @@
   "src/styles/computer-graph.css",
   "src/styles/course-catalogue.css",
   "src/styles/observatory.css",
+  "src/styles/computer-home.css",
   "src/styles/usability-lab.css",
   "src/styles/prerequisite-network.css",
   "src/styles/graph-atlas.css",
+  "src/styles/graph-heading.css",
   "src/styles/lab-workspace.css",
   "src/styles/project-workspaces.css",
   "src/styles/typing-studio.css"

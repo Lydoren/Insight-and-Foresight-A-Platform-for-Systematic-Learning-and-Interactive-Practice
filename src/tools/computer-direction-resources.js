@@ -9,9 +9,10 @@ import { chapterActionLinks } from './chapter-actions.js';
 const courses = new Map(computerGraphCourses.map(course => [course.id,course]));
 const projectsById = new Map(projects.filter(project => computerProjectIds.has(project.id))
   .map(project => [project.id,project]));
+const firstProject = computerLearningPaths.find(path => path.id === 'first-project');
+const firstProjectStep = id => firstProject.steps.find(step => step.id === id);
 const studioProjects = {
-  deployment:{id:'studio-service',label:'学习记录服务',href:'#/computer-studio/project/service'},
-  engineering:{id:'studio-browser',label:'浏览器任务看板',href:'#/computer-studio/project/browser'},
+  engineering:{id:'studio-browser',label:'浏览器任务看板',href:firstProjectStep('development').action[1]},
   embedded:{id:'studio-sensor',label:'传感器记录实作',href:'#/computer-studio/project/sensor'},
   theory:{id:'studio-compiler',label:'表达式编译器实作',href:'#/computer-studio/project/compiler'},
   calculus:{id:'studio-prediction',label:'任务耗时预测实作',href:'#/computer-studio/project/prediction'},
@@ -54,8 +55,13 @@ function explicitLab(course, chapter, id) {
   return chapterActionLinks(course,chapter,{scope:'computer'}).labs.find(action => action.id === id) || null;
 }
 
-function directionProjects(module) {
+function directionProjects(module, step) {
   const entries = [];
+  if (step?.action[1].startsWith('#/computer-studio/project/')) {
+    const [label,href] = step.action;
+    entries.push({id:'studio-'+href.slice('#/computer-studio/project/'.length).replaceAll('/','-'),
+      label, href, detail:step.deliverable});
+  }
   const project = projectsById.get(module.projectId);
   if (project) entries.push({
     id:project.id,label:project.title,href:'#/project/' + project.id,detail:project.summary,
@@ -115,5 +121,7 @@ export function computerDirectionResources(module) {
       break;
     }
   }
-  return {labs:orderedGroups(labs,module.courseIds),code:orderedGroups(code,module.courseIds),projects:directionProjects(module)};
+  const step = firstProjectStep(module.id);
+  return {labs:orderedGroups(labs,module.courseIds),code:orderedGroups(code,module.courseIds),
+    projects:directionProjects(module,step), step};
 }

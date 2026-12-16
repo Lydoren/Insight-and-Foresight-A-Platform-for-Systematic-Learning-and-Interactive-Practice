@@ -1,4 +1,4 @@
-// The boot build provides the five small pictures needed to navigate. Keep one URL per picture
+// The boot build provides the two small pictures needed to navigate. Keep one URL per picture
 // even when the same tile is used in both wide and compact navigation.
 // The same document can switch from the fast entry to app.js without reloading boot.js.
 const key = Symbol.for('zhiwei:shell-art');

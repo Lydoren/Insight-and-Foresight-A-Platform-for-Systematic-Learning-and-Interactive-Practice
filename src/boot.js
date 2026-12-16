@@ -1,3 +1,4 @@
+import { mountHomeVisuals } from './components/home-visuals.js';
 import { computerHomeMarkup, homeResumeLink } from './pages/computer-home.js';
 import { updateSiteNavigation, focusPageTitle, navItems } from './components/site-navigation.js';
 import { watchLocalImages } from './components/local-images.js';
@@ -193,11 +194,14 @@ function captureEntryLink(event) {
 function renderHome(hash) {
   releaseView?.();
   updateSiteNavigation(header, footer, navItems, 'home');
-  main.innerHTML = computerHomeMarkup();
+  const { completed, lastLesson } = readHomeState();
+  main.innerHTML = computerHomeMarkup({ completed });
   document.title = initialTitle;
   displayedHash = hash;
-  releaseView = mountShiji(main, 'home');
-  void showHomeHistory(readHomeState().lastLesson, main.firstElementChild);
+  const stopVisuals = mountHomeVisuals(main);
+  const stopShiji = mountShiji(main, 'home');
+  releaseView = () => { stopVisuals(); stopShiji(); };
+  void showHomeHistory(lastLesson, main.firstElementChild);
 }
 
 function loadEntryModule(name) {
@@ -230,12 +234,12 @@ function loadEntryStyle(path, beforePath, orderedBefore, compiled) {
   return entryStyles.get(path);
 }
 
-function loadOrderedStyles(paths, order) {
+function loadOrderedStyles(paths, order, compiled) {
   const positions = new Map(order.map((path,index) => [path,index]));
   return Promise.all(paths.map(path => {
     const before = [...document.head.querySelectorAll('link[rel="stylesheet"],style[data-site-style]')].find(link =>
       positions.get(link.dataset.siteStyle || link.getAttribute('href')) > positions.get(path));
-    return loadEntryStyle(path.slice(4), null, before);
+    return loadEntryStyle(path.slice(4), null, before, compiled);
   }));
 }
 

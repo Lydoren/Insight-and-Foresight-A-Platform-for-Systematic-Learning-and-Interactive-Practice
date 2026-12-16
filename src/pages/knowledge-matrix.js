@@ -1,4 +1,5 @@
-import { view, esc, link, icon, pills, search, learnHref, getSubject } from '../core/context.js';
+import { graphHeading } from '../components/graph-heading.js';
+import { view, esc, link, icon, learnHref, getSubject } from '../core/context.js';
 import { computerGraphCourses as courses, computerGraphEdges as edges, computerGraphNodes as knowledge, computerGraphSubjects as subjects } from '../content/computer-roadmap.js';
 import { buildKnowledgeMatrix, matrixKey, matrixSelection } from '../tools/knowledge-matrix.js';
 
@@ -43,14 +44,13 @@ function matrixDetail(matrix, selected) {
     +'<div class="km-detail-actions">'+link(learnHref(to.id),icon('book')+'打开去向课程','button primary')+(from.id!==to.id?'<button type="button" class="button" data-action="matrix-cell" data-from="'+esc(to.id)+'" data-to="'+esc(from.id)+'">查看反向</button>':'')+'</div></aside>';
 }
 
-export function matrixGraph(modeSwitch) {
+export function matrixGraph() {
   const subject=subjects.some(s=>s.id===view.graphSubject)?view.graphSubject:'all';
   const matrix=buildKnowledgeMatrix(courses,knowledge,edges,{subject,query:view.graphSearch||''});
   const selected=matrixSelection(matrix,view.matrixFrom,view.matrixTo);
   if(selected){view.matrixFrom=selected.fromId;view.matrixTo=selected.toId;}
-  return '<div class="page wide knowledge-v2 knowledge-matrix"><header class="kg-page-heading"><div><h1>知识图谱</h1></div></header><div class="kg-view-bar">'+modeSwitch+'</div>'
-    +'<div class="kg-filter-bar">'+pills([['all','整个体系'],...subjects.map(s=>[s.id,s.title])],subject,'graph-subject')+'</div>'
-    +'<div class="km-layout"><section class="km-board"><header class="km-board-heading"><div><h2>课程联系矩阵</h2><p>行是来源，列是去向。点击色块，查看具体知识点。</p></div>'+search('graph-search','搜索课程名称',view.graphSearch||'')+'</header>'
+  return '<div class="page wide knowledge-v2 knowledge-matrix">' + graphHeading('matrix', subject, view.graphSearch)
+    +'<div class="km-layout"><section class="km-board"><header class="km-board-heading"><div><h2>课程联系矩阵</h2><p>行是来源，列是去向。点击色块查看知识点。</p></div></header>'
     +matrixTable(matrix,selected)+'<div class="km-legend">'+Object.values(types).map(type=>'<span><i class="'+type.key+'"></i>'+type.name+'</span>').join('')+'<span><i class="same-course"></i>同一课程</span><span><i class="none"></i>暂无直接关系</span></div>'
     +'<details class="km-reading"><summary>'+matrix.courses.length+' 门课程 · '+matrix.relationCount+' 条知识关系 · 如何读图</summary><p>色块聚合已配置的知识点关系，数字是关系条数。对角线查看同一课程内部的联系，边框表示对角位置，颜色仍表示关系类型。多种关系用分色条展示；关联关系没有先修方向，按原始记录所在格显示。课程层面的色块不代表整门课程的先修要求。</p></details></section>'
     +matrixDetail(matrix,selected)+'</div></div>';

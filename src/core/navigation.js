@@ -1,5 +1,5 @@
 // UI continuity only: learning records remain in storage.js.
-const scrollAreas = ['.km-scroll', '.kp-viewport', '.kg-viewport', '.outline', '.lesson-chapter-links', '.exp-directory', '.exp-search-results', '.main-nav', '.pv-directory', '.pw-directory', '.pw-chapters', '.pw-test-nav > div', '.pw-stages', '.kg-view-switch','.review-directory nav','.study-outline nav'];
+const scrollAreas = ['.km-scroll', '.kp-viewport', '.kg-viewport', '.outline', '.lesson-chapter-links', '.exp-directory', '.exp-search-results', '.main-nav', '.pv-directory', '.pw-directory', '.pw-chapters', '.pw-test-nav > div', '.pw-stages','.review-directory nav','.study-outline nav'];
 const historyKey = Symbol.for('shiji.page-history');
 const pageHistory = globalThis[historyKey] ??= new Map();
 let pendingAssignmentStep=null;

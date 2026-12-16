@@ -113,7 +113,7 @@
 .study-trace-source li code {white-space:pre-wrap;overflow-wrap:anywhere;font:clamp(1rem,1.63vw,1.22rem)/1.38 ui-monospace,Consolas,'Microsoft YaHei',monospace;}
 .study-trace-source li[aria-current] {background:linear-gradient(120deg,#ffe08c,#ffc64d);color:#142543;font-weight:750;}
 .study-trace-source li[aria-current] > span {color:#273655;font-weight:750;}
-.study-trace-line-note {margin:.48rem 0 0;color:var(--study-cyan);font-weight:720;}
+#main .study-trace-code .study-trace-line-note {margin:.48rem 0 0;color:var(--study-cyan);font-weight:720;}
 .study-trace-array {display:flex;align-items:center;gap:.32rem;margin:.2rem 0 .55rem;}
 .study-trace-array > strong {flex:0 0 auto;}
 .study-trace-entries {

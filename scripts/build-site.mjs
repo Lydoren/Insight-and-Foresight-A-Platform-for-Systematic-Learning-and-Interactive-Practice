@@ -234,7 +234,8 @@ const entryStyles = {
   transfer: ['styles/transfer.css'],
   'coding-workspace': ['styles/coding-workspace.css'],
   'coding-catalogue': ['styles/coding-catalogue.css'],
-  'lesson-intro': ['styles/intro-practice.css'],
+  'lesson-intro': ['styles/first-lessons.css','styles/intro-practice.css'],
+  'lesson-programming': ['styles/first-lessons.css','styles/programming-practice.css'],
   lesson: ['styles/learning-v2.css', 'styles/subject-tactile.css'],
   catalogue: ['styles/course-catalogue.css'],
   curriculum: ['styles/computer-direction.css', 'styles/computer-roadmap.css', 'styles/course-catalogue.css', 'styles/computer-goal.css'],
@@ -246,7 +247,7 @@ function pageStyles(name) {
   return { js: 'export const styleSources = ' + JSON.stringify(css) + ';' };
 }
 
-const [script, style, boot, visual, visualSeries, analysis, workbenches, spatial, usability, experiments, typing, gallery, transfer, graph, lesson, lessonAssignment, lessonIntro, simulationBundles,
+const [script, style, boot, visual, visualSeries, analysis, workbenches, spatial, usability, experiments, typing, gallery, transfer, graph, lesson, lessonAssignment, lessonIntro, lessonProgramming, simulationBundles,
   curriculum, catalogue, codingWorkspace, codingCatalogue, codingStarterTrace, codingTrace] = await Promise.all([
   build({
     ...options, entryPoints: ['src/app.js'], format: 'esm', platform: 'browser',
@@ -323,6 +324,10 @@ const [script, style, boot, visual, visualSeries, analysis, workbenches, spatial
     ...options, entryPoints: ['src/pages/lesson-intro.js'], format: 'esm', platform: 'browser',
     outfile: join(outdir, 'lesson-intro.js'), footer: pageStyles('lesson-intro'),
   }),
+  build({
+    ...options, entryPoints: ['src/pages/lesson-programming.js'], format: 'esm', platform: 'browser',
+    outfile: join(outdir, 'lesson-programming.js'), footer: pageStyles('lesson-programming'),
+  }),
   Promise.all(Object.entries(lessonLabs).map(([name, { contents, styles }]) => build({
     ...options, stdin: { contents, resolveDir: projectRoot }, format: 'esm', platform: 'browser',
     plugins: [lessonMounts, ...(name === 'lesson-lab-model' ? [lessonModelRegistry] : []), lessonRegistry, sourceFiles],
@@ -377,6 +382,7 @@ const files = [
   ...lesson.outputFiles,
   ...lessonAssignment.outputFiles,
   ...lessonIntro.outputFiles,
+  ...lessonProgramming.outputFiles,
   ...simulationBundles.flatMap(bundle => bundle.outputFiles),
   ...curriculum.outputFiles,
   ...catalogue.outputFiles,

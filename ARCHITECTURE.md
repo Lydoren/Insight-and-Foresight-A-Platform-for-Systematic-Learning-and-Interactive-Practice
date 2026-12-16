@@ -117,6 +117,8 @@ flowchart TD
 
 入门课的四个短练习按章节加载 `lesson-intro.js`，题目与判题分别位于 `pages/lesson-intro.js` 与 `tools/intro-practice.js`。编辑和保存动作只更改课内控件，用户输入的路径不传给浏览器请求。首页推荐、进度图和课末建议共用 `content/introductory-path.js`。学习进度由已有的完成按钮写入，刷新页面可重新练习。
 
+编程基础六节课按课程加载 `lesson-programming.js`。`content/programming-practice.js` 管理题面、样例和两种语言的单行改动，`tools/programming-frames.js` 独立计算目标步骤。实际值来自现有的隔离运行器，逐组比对返回类型与数值。仅完整核对四组通过后，编辑区才显示本节记录按钮。课程页底部仍可按阅读情况手动记录。`sessionStorage` 以章为单位保存两份代码和选择的语言，切换路由会中止运行，重载不沿用判题结果。两种课内练习共用 `first-lessons.css`。
+
 课章通过 `content/lesson-entry-data.js` 按课程复用请求，校验课程、章节标识和大纲。明确失败后重试一次，通常在请求挂起 7 秒后另起一次请求，先得到有效数据的一方生效。省流模式不并发补发。课内推演根据模型加载专用、标准或扩展模块。跨章工作簿复用 `components/workbook-controller.js`，只有涉及作业的章节才加载工作簿模块。归档的测量作业收尾章沿用关联路线，不计入课程总数。
 
 课程总览和图谱学习路线共用 `components/catalogue-covers.js`，按视口加载图带或课程图解。课程名、链接、学习进度和展开状态独立于插图。图带下载期间及失败时保留方向图标。异步回调会核对卡片仍属于当前页面，防止迟到的资源替换新页面内容。

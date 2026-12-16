@@ -45,6 +45,12 @@ const shortChapterNav = {
   'cs-concurrent-bounded-buffer': ['条件等待', 'layers'],
 };
 
+const programmingPoses = {
+  'programming-variables':'lesson-plus', 'programming-control':'lesson-fork',
+  'programming-functions':'lesson-return', 'programming-errors':'lesson-bug',
+  'cs-programming-application':'lesson-fee', 'cs-programming-transfer':'lesson-prefix',
+};
+
 function readingHeroArt(courseId,chapterId,scene) {
   if (courseId==='cs-texture-mapping') {
     return '<div class="lesson-reading-hero-art lesson-texture-hero-art" aria-hidden="true"><picture>'
@@ -88,7 +94,8 @@ function readingHeroArt(courseId,chapterId,scene) {
   return '<div class="lesson-reading-hero-art lesson-reading-generic-art" aria-hidden="true"><picture>'
     + '<source media="(max-width: 660px)" srcset="assets/course-reading-shiji-mobile.webp" width="644" height="429">'
     + '<img src="assets/course-reading-shiji.webp" width="1440" height="480" alt="" fetchpriority="high"></picture>'
-    + exerciseSticker(chapterId === 'cs-computer-use-keyboard' ? 'focus-typing' : 'think','lesson-reading-generic-shiji') + '</div>';
+    + exerciseSticker(programmingPoses[chapterId] || (chapterId === 'cs-computer-use-keyboard' ? 'focus-typing' : 'think'),
+      'lesson-reading-generic-shiji') + '</div>';
 }
 
 function readingHeroTitle(title) {
@@ -263,7 +270,9 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     label && typeof href === 'string' && href.startsWith('#/'));
   const [primaryMaterial] = chapterMaterials;
   const materialJump = primaryMaterial ? link(primaryMaterial.href, esc(primaryMaterial.label) + ' ' + icon('arrow')) : '';
-  const codeJump = code[0] ? link(code[0].href, (labCode ? '实验编程 ' : '编写本节代码 ') + icon('code','lesson-entry-icon')) : '';
+  const programming = course.id === 'cs-programming';
+  const optionalWindow = chapter.id === 'cs-programming-transfer';
+  const codeJump = code[0] ? link(code[0].href, (programming ? '进阶编程 ' : labCode ? '实验编程 ' : '编写本节代码 ') + icon('code','lesson-entry-icon')) : '';
   const readingJump = '<button type="button" data-lesson-jump="lesson-reading">课程内容</button>';
   const topicJump = chapter.topics?.length ? '<button type="button" data-lesson-jump="lesson-topics">深入推导</button>' : '';
   const assignmentJump = assignment ? '<button type="button" data-lesson-jump="lesson-assignment">跨课作业</button>' : '';
@@ -283,12 +292,12 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     + materialJump + codeJump + topicJump + assignmentJump + workbenchJumps
     + link(practiceHref, '本节练习 ' + icon('arrow')) + '</nav>';
   const primaryExperiment = chapter.simulation
-    ? '<button type="button" data-lesson-jump="lesson-demonstration">做本章实验 ' + icon('flask','lesson-entry-icon') + '</button>'
+    ? '<button type="button" data-lesson-jump="lesson-demonstration">' + (optionalWindow ? '选做 · 滑动窗口 ' : '做本章实验 ') + icon('flask','lesson-entry-icon') + '</button>'
     : primaryLab ? link(primaryLab.href, '打开关联实验 ' + icon('flask','lesson-entry-icon')) : '';
   const chapterPractice = hasChapterQuestion ? link(practiceHref, '做本章习题 ' + icon('arrow')) : '';
-  const primaryJump = materialJump || primaryExperiment || chapterPractice || codeJump;
+  const primaryJump = (programming ? '' : materialJump) || primaryExperiment || chapterPractice || codeJump;
   const graphJump = concepts.length ? link('#/map/node/' + concepts[0].id, '查看知识图谱 ' + icon('graph','lesson-entry-icon')) : '';
-  const moreJumps = (primaryJump === primaryExperiment ? '' : primaryExperiment) + topicJump + assignmentJump + workbenchJumps
+  const moreJumps = (programming ? materialJump : '') + (primaryJump === primaryExperiment ? '' : primaryExperiment) + topicJump + assignmentJump + workbenchJumps
     + (primaryJump === chapterPractice ? '' : chapterPractice)
     + (chapter.simulation && primaryLab ? link(primaryLab.href, '单独打开实验 ' + icon('arrow')) : '')
     + additionalLabs.map(({ href, label }) => link(href, esc(label) + ' ' + icon('arrow'))).join('')
@@ -298,7 +307,7 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     + (moreJumps ? '<details class="lesson-more-jumps"><summary>更多本节资源</summary><div>'
       + (introHtml ? '' : readingJump) + moreJumps + '</div></details>' : '') + '</nav>' : '';
   const demonstration = chapter.simulation ? '<section class="lesson-demonstration" aria-labelledby="lesson-demonstration">'
-    + '<header><h2 id="lesson-demonstration" tabindex="-1">课内推演</h2>'
+    + '<header><h2 id="lesson-demonstration" tabindex="-1">' + (optionalWindow ? '选做 · 滑动窗口推演' : '课内推演') + '</h2>'
     + '<div class="lesson-demo-actions">'
     + (hasInstrument ? '<button type="button" data-lesson-plot aria-controls="simulation-host" aria-pressed="false">放大实验图</button>' : '')
     + graphSearchLink + weightedSearchLink

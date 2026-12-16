@@ -8,11 +8,13 @@ export const introductoryCourses = [
 
 const topics = [
   ['认识键盘','文件与后缀','相对路径','字符编码','使用终端','检查网页'],
-  ['变量与输入','条件与循环','拆分函数','定位错误','编写计费函数','检查循环'],
+  ['变量与输入','条件与循环','调用函数','定位错误','计费函数','循环不变量'],
   ['表格与记录','清理数据','分组统计','复现分析','分组均值','连接表格'],
 ];
 
 export function introTopic(chapterId) {
+  const programming = introductoryCourses[1][2].indexOf(chapterId);
+  if (programming >= 0) return topics[1][programming];
   const position = introductoryCourses[0][2].indexOf(chapterId);
   return position === 0 ? '键盘与输入' : topics[0][position];
 }

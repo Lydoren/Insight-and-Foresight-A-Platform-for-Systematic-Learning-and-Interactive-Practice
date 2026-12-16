@@ -79,6 +79,13 @@ export function homeVisuals(completed) {
 export function mountHomeVisuals(root) {
   const grid = root.querySelector('.hv-grid');
   if (!grid) return () => {};
+  const shortcut = root.querySelector('[data-show-visuals]');
+  function reveal() {
+    const title = root.querySelector('#cs-visual-title');
+    title.focus({preventScroll:true});
+    title.scrollIntoView({block:'start'});
+  }
+  shortcut?.addEventListener('click',reveal);
   let frame = 0;
   function interact(event) {
     const target = event.target.closest('button');
@@ -108,5 +115,8 @@ export function mountHomeVisuals(root) {
     }
   }
   grid.addEventListener('click', interact);
-  return () => grid.removeEventListener('click', interact);
+  return () => {
+    grid.removeEventListener('click', interact);
+    shortcut?.removeEventListener('click',reveal);
+  };
 }

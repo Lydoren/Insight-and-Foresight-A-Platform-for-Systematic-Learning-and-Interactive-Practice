@@ -1,65 +1,3 @@
-/* The lesson column can be narrow even on a desktop with two sidebars. */
-.lesson-intro .lesson-opening { container: intro / inline-size; }
-#main .lesson-intro { --lesson-title:NotoSC,sans-serif; }
-#main .lesson-intro :is(.formula,.lesson-step-number) { font-family:Consolas,NotoSC,monospace; }
-#main .lesson-intro .lesson-reading > h2 { font-family:var(--lesson-title); }
-#main .lesson-intro .outline { background:linear-gradient(150deg,#192e4c,#10223c); }
-#main .lesson-intro .outline .lesson-series-title { font-size:clamp(18px,1.6vw,24px); }
-#main .lesson-intro .outline .lesson-chapter-links > a { font-size:clamp(15px,1.27vw,20px); text-wrap:balance; }
-#main .lesson-intro .outline .lesson-chapter-links > a[aria-current="page"] {
-  border-radius:10px;
-  background:linear-gradient(155deg,#ffedab,#ebbc55);
-  color:#212137;
-  box-shadow:inset 0 1px 1px #fffc,0 0 10px #edbd4d33;
-  border-bottom-color:#885216;
-}
-@media (max-width:860px) {
-  #main .lesson-intro .lesson-series>span { display:flex; flex-wrap:wrap; justify-content:space-between; flex:1; gap:4px; align-items:center; }
-  #main .lesson-intro .lesson-series-progress { margin:0; }
-}
-#main .lesson-intro .lesson-reading-hero {
-  min-height:clamp(108px,22cqi,216px);
-  padding:clamp(12px,3cqi,32px);
-  border:1px solid #46321b;
-}
-#main .lesson-intro .lesson-observatory-heading { max-width:70%; }
-#main .lesson-intro .lesson-reading-hero h1 {
-  font:900 clamp(21px,5.6cqi,52px)/1.2 NotoSC,sans-serif;
-  letter-spacing:.015em;
-}
-#main .lesson-intro .lesson-reading-hero .breadcrumb {
-  display:flex;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:0 .32em;
-  font-size:clamp(14px,2.6cqi,23px);
-  color:#ffdc86;
-  margin-bottom:clamp(6px,1.5cqi,12px);
-}
-#main .lesson-intro .lesson-reading-generic-shiji {
-  width:clamp(90px,21cqi,206px);
-  bottom:3%;
-  right:10%;
-}
-.lesson-intro .lesson-reading-generic-art picture { flex:1; }
-.lesson-intro .lesson-reading-generic-art picture img { width:100%; object-fit:cover; object-position:right 63%; mask-image:linear-gradient(to right,transparent,#0005 45%,#000 74%); }
-#main .lesson-intro .lesson-jumps { margin-top:10px; padding:6px 12px; border-color:#d7b98b; background:#fffaed; }
-#main .lesson-intro .lesson-quick-actions { display:flex; gap:0; }
-#main .lesson-intro .lesson-quick-actions h2 { display:none; }
-#main .lesson-intro .lesson-quick-actions > :is(a,button) {
-  flex:1 1 auto;
-  font-size:clamp(15px,2.2cqi,19px);
-  color:#182c44;
-  padding:5px;
-  background:transparent;
-  border:0;
-  box-shadow:none;
-  min-height:44px;
-}
-#main .lesson-intro .lesson-quick-actions > :is(a,button):hover { background:#ffebbb; }
-#main .lesson-intro .lesson-quick-actions > :is(a,button) + * { border-left:1px solid #d9b580; border-radius:0; }
-.lesson-intro .lesson-more-jumps { border-top:1px solid #ecd9bd; }
-.lesson-intro .lesson-more-jumps summary { font-size:15px; }
 .ip-panel {
   --ink:#10243f;
   --line:#caa665;
@@ -322,11 +260,6 @@
   .ip-parts { display:grid; grid-template-columns:1fr 1fr; }
   .ip-browser { grid-template-columns:minmax(0,1fr); gap:6px; }
   .ip-preview { justify-content:flex-start; }
-  #main .lesson-intro .lesson-jumps { padding:6px; }
-  #main .lesson-intro .lesson-quick-actions > :is(a,button) { font-size:14px; gap:3px; min-width:0; padding:3px; }
-  .lesson-intro .lesson-quick-actions .icon { display:none; }
-  #main .lesson-intro .lesson-reading-generic-shiji { right:1%; width:clamp(86px,29cqi,132px); }
-  #main .lesson-intro .lesson-reading-hero h1 { font-size:clamp(21px,6.6cqi,36px); }
 }
 @container intro (max-width:382px) {
   .ip-panel [data-intro-reset] { padding:3px 6px; font-size:15px; }
@@ -338,9 +271,7 @@
   .ip-panel .ip-steps { gap:13px; }
   .ip-steps li+li::before { width:13px; font-size:12px; }
   .ip-panel { border-radius:13px; gap:8px; }
-  #main .lesson-intro .lesson-reading-hero .breadcrumb { font-size:14px; }
   #main .ip-panel [data-intro-reset] { min-width:0; }
-  #main .lesson-intro .lesson-observatory-heading { max-width:75%; }
 }
 @keyframes ip-nod {
   45% { transform:translateY(5px) rotate(-4deg); }

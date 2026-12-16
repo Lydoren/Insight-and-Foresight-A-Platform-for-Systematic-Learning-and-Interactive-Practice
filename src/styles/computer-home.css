@@ -34,8 +34,14 @@ body[data-learning-section="home"] { background:linear-gradient(115deg,#fffaf1,#
 }
 .cs-home h1 span { color:#ffd26c; }
 #main .cs-home-hero p { margin:13px 0 20px; max-width:30em; font-size:clamp(16px,1.35vw,22px); color:#fffcf1; line-height:1.58; text-wrap:balance; }
-.cs-home .cs-home-typing { font-weight:720; text-decoration:underline; text-decoration-color:#83f1df; text-underline-offset:5px; }
-.cs-home .cs-home-typing:hover { color:#92ffe6; }
+.cs-home [data-show-visuals] {
+  display:inline; min-height:0; padding:0; background:none; border:none;
+  color:inherit; font:inherit; cursor:pointer;
+}
+#cs-visual-title { scroll-margin-top:clamp(100px,15vh,160px); }
+@media(max-width:900px) { #cs-visual-title { scroll-margin-top:140px; } }
+.cs-home .cs-home-typing,.cs-home [data-show-visuals] { font-weight:720; text-decoration:underline; text-decoration-color:#83f1df; text-underline-offset:5px; }
+.cs-home .cs-home-typing:hover,.cs-home [data-show-visuals]:hover { color:#92ffe6; }
 .cs-home-actions { display:flex; gap:8px clamp(12px,1.3vw,22px); align-items:center; flex-wrap:wrap; }
 #main .cs-home-actions .button {
   border:1.5px solid;

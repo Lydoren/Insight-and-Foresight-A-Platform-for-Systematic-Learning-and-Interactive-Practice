@@ -44,7 +44,7 @@ test('共用实验只推荐经选定的题，原有编程主章及题目归属�
   }
 });
 
-test('章节首屏有独立的实验编程入口，动手材料同时展示核对方法和原实验，避免重复列题', () => {
+test('章节导航区分基础课的进阶编程和其余章节的实验编程，动手材料同时展示核对方法和原实验，避免重复列题', () => {
   const checkpoints = new Set();
   for (const [concept, {course, chapter, actions}] of links) {
     const model = resolveLessonModel(course.id, chapter.id);
@@ -53,7 +53,8 @@ test('章节首屏有独立的实验编程入口，动手材料同时展示核�
     const materials = html.match(/<section class="lesson-materials"[^>]*>([\s\S]*?)<\/section>/u)[1];
     const [task] = actions.labCode;
     const lab = actions.labs.find(item => item.id === task.labId);
-    assert.ok(nav.includes('href="' + task.href + '">实验编程'), concept);
+    const label = course.id === 'cs-programming' ? '进阶编程' : '实验编程';
+    assert.ok(nav.includes('href="' + task.href + '">' + label), concept);
     assert.equal(nav.split('href="' + task.href + '"').length, 2, concept);
     assert.equal(materials.split('href="' + task.href + '"').length, 2, concept);
     assert.equal(materials.split('href="' + lab.href + '"').length, 2, concept);

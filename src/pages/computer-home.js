@@ -43,7 +43,7 @@ function homeJourney() {
     </a></li>`).join('');
   return `<section class="cs-journey" aria-labelledby="cs-journey-title">
     <div class="cs-band"><h2 id="cs-journey-title">从入门到第一个项目</h2>
-      ${link('#/computer/path/first-project', '完整项目路线 '+icon('arrow'))}</div>
+      ${link('#/computer/path/first-project', '任务看板 · 完整项目路线 '+icon('arrow'))}</div>
     <ol>${steps}</ol>
   </section>`;
 }
@@ -54,7 +54,7 @@ export function computerHomeMarkup({ lessonHref: resume = '', codingDraft, compl
     <header class="cs-home-hero">
       <div class="cs-home-copy">
         <h1>系统学计算机<br><span>从零基础到独立开发</span></h1>
-        <p>从<a class="cs-home-typing" href="${studio}typing">键盘练习</a>学起，108 门课程覆盖数学、编程与软硬件。<br>看图理解概念，逐步拆解算法，动手做实验，跟踪进度。</p>
+        <p>从<a class="cs-home-typing" href="${studio}typing">键盘练习</a>学起，108 门课程覆盖数学、编程与软硬件。<br>用<button type="button" data-show-visuals aria-controls="cs-visual-title">四种可视化</button>看懂概念、拆解算法、验证猜想、跟踪进度。</p>
         <nav class="cs-home-actions" aria-label="开始学习">
           ${link(start.href, start.label, 'button cs-primary')}
           ${link('#/computer', '查看课程体系', 'button cs-secondary')}
@@ -70,7 +70,7 @@ export function computerHomeMarkup({ lessonHref: resume = '', codingDraft, compl
     </header>
     ${homeJourney()}
     <section class="cs-visual-learning" aria-labelledby="cs-visual-title">
-      <div class="cs-band"><h2 id="cs-visual-title">四种可视化学习方式</h2>
+      <div class="cs-band"><h2 id="cs-visual-title" tabindex="-1">四种可视化学习方式</h2>
         <div class="cs-scope">${link('#/computer/catalogue','108 门课程')}<span>·</span>${link('#/computer/path','32 条学习路线')}</div>
       </div>
       ${homeVisuals(completed)}

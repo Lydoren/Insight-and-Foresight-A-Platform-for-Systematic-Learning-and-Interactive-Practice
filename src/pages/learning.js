@@ -2,6 +2,7 @@ import { state, view, courseBy, learnHref, persist, missing } from '../core/cont
 import { recordLessonVisit } from '../core/storage.js';
 import { courseAssignmentSection } from '../components/course-assignment.js';
 import { resolveLessonModel } from '../content/lesson-model.js';
+import { renderProgramming } from './lesson-programming.js';
 import { renderIntro } from './lesson-intro.js';
 import { renderLesson } from './lesson-view.js';
 
@@ -17,5 +18,6 @@ export function lesson(courseId, chapterId, { recordVisit = false, goalReturn = 
   if (recordVisit) recordLessonVisit(state, model.key);
   persist();
   const assignmentHtml = model.hasAssignment ? courseAssignmentSection(model.course.id, model.chapter.id, state.worksheets) : '';
-  return renderLesson(model, { state, view, goalReturn, assignmentHtml, introHtml:renderIntro(model,state,goalReturn) });
+  const introHtml = model.course.id==='cs-programming' ? renderProgramming(model,state,goalReturn) : renderIntro(model,state,goalReturn);
+  return renderLesson(model, { state, view, goalReturn, assignmentHtml, introHtml });
 }

@@ -1,3 +1,4 @@
+import { mountProgramming } from './pages/lesson-programming.js';
 import { mountIntro } from './pages/lesson-intro.js';
 import { courses, saveState, exportJSON, downloadText, mountSimulation, state, view, main, labNames, current, courseBy, notify, persist, missing, applySettings, nodeBy } from './core/context.js';
 import { pathCheckPage, handlePathCheck } from './pages/path-check.js';
@@ -108,6 +109,7 @@ const { showWorkbookSaveStatus, handleWorkbookInput, handleWorkbookAction, handl
 let cleanup = null;
 let simulationKey = null;
 let releaseWorkbench = null;
+let programmingEditor;
 const replayKey = id => id + '/replay';
 const replayParameterReaders={
   priorityQueue(token){
@@ -277,6 +279,10 @@ releaseWorkbench=null;
 const previousIntro=route==='learn' && main.querySelector('[data-intro-practice]');
 main.innerHTML=(Object.hasOwn(pages,route)?pages[route]:missing)();
 if(route==='learn')mountIntro(main,previousIntro);
+if(!programmingEditor?.restore(main)){
+  programmingEditor?.dispose();
+  programmingEditor=route==='learn' && a==='cs-programming' ? mountProgramming(main) : null;
+}
 const workbench=main.querySelector('[data-trace-mode]');
 const studio=main.querySelector('[data-computer-studio]');
 const path=main.querySelector('.cs-roadmap,.cs-graph');

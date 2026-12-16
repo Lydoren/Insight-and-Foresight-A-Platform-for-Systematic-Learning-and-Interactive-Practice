@@ -20,6 +20,11 @@ test('首屏从无先修的第一课进入，六阶段路线先于演示和进�
   const positions = ['开始第一课','从入门到第一个项目','四种可视化学习方式','内容可视化','算法可视化','实验可视化','学习过程可视化','进阶实践','二维与三维'].map(label=>html.indexOf(label));
   assert.ok(positions.every((pos,i)=>pos>=0 && (!i || pos>positions[i-1])));
   assert.doesNotMatch(html,/选择一个实验开始/);
+  const hero = html.split('<header class="cs-home-hero">')[1].split("</header>")[0];
+  assert.match(hero,/从零基础到独立开发/u);
+  assert.match(hero,/键盘练习.*?108 门课程.*?aria-controls="cs-visual-title">四种可视化/su);
+  assert.match(html,/id="cs-visual-title" tabindex="-1"/u);
+  assert.match(html,/任务看板 · 完整项目路线/u);
   assert.equal((route.match(/home-milestones\.webp/gu) || []).length,6);
 });
 

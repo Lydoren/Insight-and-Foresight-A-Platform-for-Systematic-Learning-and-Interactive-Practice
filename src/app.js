@@ -1,3 +1,4 @@
+import { mountIntro } from './pages/lesson-intro.js';
 import { courses, saveState, exportJSON, downloadText, mountSimulation, state, view, main, labNames, current, courseBy, notify, persist, missing, applySettings, nodeBy } from './core/context.js';
 import { pathCheckPage, handlePathCheck } from './pages/path-check.js';
 import { reproductionPage, handleReproductionClick, handleReproductionInput } from './pages/reproduction.js';
@@ -273,7 +274,9 @@ pages['algorithm-workbench']=()=>algorithmWorkbenchPage(a,b);
 pauseWorkedPlayback();
 releaseWorkbench?.();
 releaseWorkbench=null;
+const previousIntro=route==='learn' && main.querySelector('[data-intro-practice]');
 main.innerHTML=(Object.hasOwn(pages,route)?pages[route]:missing)();
+if(route==='learn')mountIntro(main,previousIntro);
 const workbench=main.querySelector('[data-trace-mode]');
 const studio=main.querySelector('[data-computer-studio]');
 const path=main.querySelector('.cs-roadmap,.cs-graph');

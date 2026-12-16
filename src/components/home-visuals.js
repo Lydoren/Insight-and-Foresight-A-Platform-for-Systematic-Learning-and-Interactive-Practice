@@ -1,12 +1,5 @@
 import { icon, link } from './ui.js';
-
-// Keep the landing page independent of the course / lab bundle. The data test
-// checks these keys against the curriculum and against the progress store.
-export const introductoryCourses = [
-  ['入门', 'cs-computer-use', ['keyboard','files','paths','editor','terminal','browser-check'].map(id => 'cs-computer-use-'+id)],
-  ['编程', 'cs-programming', ['programming-variables','programming-control','programming-functions','programming-errors','cs-programming-application','cs-programming-transfer']],
-  ['数据', 'cs-data', ['data-structures','data-cleaning','data-grouping','data-reproducibility','cs-data-application','cs-data-transfer']],
-];
+import { introductoryCourses } from '../content/introductory-path.js';
 
 function progressChart(completed) {
   const keys = new Set(Array.isArray(completed) ? completed : []);
@@ -79,7 +72,7 @@ export function homeVisuals(completed) {
     ${panel('content','table','内容可视化','拨动开关，把二进制转成十进制。',bitPanel(),'#/learn/cs-digital/digital-binary','学习二进制')}
     ${panel('algorithm','code','算法可视化','插入排序中，蓝色部分已排好。',sortPanel(),'#/algorithm-workbench/sort','对照两种排序')}
     ${panel('experiment','flask','实验可视化','拨动两个开关，找出亮灯条件。',andPanel(),'#/experiments/gates/from/a-digital-logic','探索逻辑门')}
-    ${panel('progress','chart','学习过程可视化','查看这三门基础课的完成进度。',progressChart(completed),'#/me','查看我的学习')}
+    ${panel('progress','chart','学习过程可视化','三门基础课，记录进度后推荐下一节。',progressChart(completed),'#/me','查看我的学习')}
   </div>`;
 }
 

@@ -1,3 +1,4 @@
+import { introTopic } from '../content/introductory-path.js';
 import { button, esc, icon, link } from '../components/ui.js';
 import { exerciseSticker } from '../components/exercise-sticker.js';
 import { experimentScene } from '../components/experiment-scene.js';
@@ -87,7 +88,7 @@ function readingHeroArt(courseId,chapterId,scene) {
   return '<div class="lesson-reading-hero-art lesson-reading-generic-art" aria-hidden="true"><picture>'
     + '<source media="(max-width: 660px)" srcset="assets/course-reading-shiji-mobile.webp" width="644" height="429">'
     + '<img src="assets/course-reading-shiji.webp" width="1440" height="480" alt="" fetchpriority="high"></picture>'
-    + exerciseSticker('think','lesson-reading-generic-shiji') + '</div>';
+    + exerciseSticker(chapterId === 'cs-computer-use-keyboard' ? 'focus-typing' : 'think','lesson-reading-generic-shiji') + '</div>';
 }
 
 function readingHeroTitle(title) {
@@ -224,7 +225,7 @@ function caseStudySection(chapter, course, caseArt) {
     + '<details class="lesson-understanding"><summary>检查理解</summary><p>' + esc(study.transfer) + '</p>' + link('#/practice/concept/'+chapter.concepts[0],'进入练习 '+icon('arrow'),'text-link') + '</details></section>';
 }
 
-export function renderLesson(model, { state, view, goalReturn = null, assignmentHtml: assignment = '' }) {
+export function renderLesson(model, { state, view, goalReturn = null, assignmentHtml: assignment = '', introHtml = '' }) {
   const {
     course, chapter, key, chapters, index, concepts, prerequisites, shared, nextCourse,
     moduleHref, moduleTitle, routeHref, hasNavigation, practiceHref, hasChapterQuestion, hasInstrument,
@@ -293,9 +294,9 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     + additionalLabs.map(({ href, label }) => link(href, esc(label) + ' ' + icon('arrow'))).join('')
     + code.slice(1).map(({ href, label }) => link(href, esc(label) + ' ' + icon('arrow'))).join('');
   const quickJumps = primaryJump || graphJump ? '<nav class="lesson-jumps" aria-label="本节动手入口">'
-    + '<div class="lesson-quick-actions"><h2>动手学习</h2>' + primaryJump + (primaryJump === codeJump ? '' : codeJump) + graphJump + '</div>'
+    + '<div class="lesson-quick-actions"><h2>动手学习</h2>' + primaryJump + (primaryJump === codeJump ? '' : codeJump) + graphJump + (introHtml ? readingJump : '') + '</div>'
     + (moreJumps ? '<details class="lesson-more-jumps"><summary>更多本节资源</summary><div>'
-      + readingJump + moreJumps + '</div></details>' : '') + '</nav>' : '';
+      + (introHtml ? '' : readingJump) + moreJumps + '</div></details>' : '') + '</nav>' : '';
   const demonstration = chapter.simulation ? '<section class="lesson-demonstration" aria-labelledby="lesson-demonstration">'
     + '<header><h2 id="lesson-demonstration" tabindex="-1">课内推演</h2>'
     + '<div class="lesson-demo-actions">'
@@ -340,7 +341,7 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     + icon('arrow', 'lesson-chapter-menu-icon') + '</summary>'
     + '<nav class="lesson-chapter-links" aria-label="课程目录">'
     + chapters.map((item, i) => {
-      const [label, diagram] = shortChapterNav[item.id] || [item.title, null];
+      const [label, diagram] = shortChapterNav[item.id] || [introTopic(item.id) || item.title, null];
       const complete = state.completed.includes(lessonKey(course, item));
       return '<a href="' + esc(learnHref(course.id, item.id)) + '"' + (item.id === chapter.id ? ' class="active" aria-current="page"' : '') + '>'
         + '<span class="step-dot">' + (complete ? icon('check') : diagram ? icon(diagram) : i + 1)
@@ -363,7 +364,9 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
   const heading = standardPage ? readingHeroTitle(chapter.title) : esc(chapter.title);
   const hero = '<header class="lesson-observatory-hero ' + (isProjection ? 'lesson-observatory-projection-hero' : 'lesson-reading-hero') + '">'
     + '<div class="lesson-observatory-heading">'
-    + crumb([['课程路线', '#/computer'], [course.title, learnHref(course.id, chapters[0].id)]])
+    + (introHtml ? '<div class="breadcrumb">' + link(learnHref(course.id, chapters[0].id), esc(course.title))
+      + '<span>· 第 ' + (index+1) + ' 节</span></div>'
+      : crumb([['课程路线', '#/computer'], [course.title, learnHref(course.id, chapters[0].id)]]))
     + '<h1>' + heading + '</h1>'
     + (isProjection ? '<p>同一个横向坐标，离相机越远，投影越靠近中心。</p>' : '')
     + '</div>' + (isProjection ? '<div class="lesson-projection-visual" aria-hidden="true">'
@@ -390,13 +393,13 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     + '</section>' + (isProjection ? projectionFeedback() : '');
   return '<div class="page wide learning-v2 lesson-page lesson-observatory' + (isProjection ? ' lesson-projection' : '')
     + (hasInstrument ? ' lesson-instrument' : '') + (isSwitchLesson ? ' lesson-switch-page' : '')
-    + (standardPage ? ' lesson-standard-page' : '')
+    + (standardPage ? ' lesson-standard-page' : '') + (introHtml ? ' lesson-intro' : '')
     + (course.id==='cs-packet-delivery' ? ' lesson-packet-delivery' : '')
     + (course.id==='cs-db-batch-delivery' ? ' lesson-batch-delivery' : '')
     + ' subject-' + esc(course.subject) + '" ' + subjectTheme(subjectVisual) + '>'
     + (isSwitchLesson ? switchBreadcrumb : isProjection ? hero : '')
     + '<div class="learning-layout' + (isSwitchLesson ? ' lesson-switch-workspace' : '') + '">' + outline
-    + (standardPage ? '<div class="lesson-opening">' + hero + quickJumps + '</div>' : '')
+    + (standardPage ? '<div class="lesson-opening">' + hero + introHtml + quickJumps + '</div>' : '')
     + switchHero + '<article class="lesson-main"' + (isProjection ? ' data-projection-lesson' : '') + '>'
     + (isProjection ? projectionLesson() : isSwitchLesson ? lessonJump : '')
     + trainingVisual + journalVisual + packetVisual + batchVisual + previewHtml

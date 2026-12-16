@@ -115,6 +115,8 @@ flowchart TD
 
 首页由 `pages/computer-home.js` 渲染。六个阶段的插图共用一张透明 WebP，进阶入口延后读取插图。`components/home-visuals.js` 在独立入口和完整应用中复用，按三个课程的真实章节键统计本机进度。课程数量、路线数量、阶段顺序和章节对应关系由测试校验。
 
+入门课的四个短练习按章节加载 `lesson-intro.js`，题目与判题分别位于 `pages/lesson-intro.js` 与 `tools/intro-practice.js`。编辑和保存动作只更改课内控件，用户输入的路径不传给浏览器请求。首页推荐、进度图和课末建议共用 `content/introductory-path.js`。学习进度由已有的完成按钮写入，刷新页面可重新练习。
+
 课章通过 `content/lesson-entry-data.js` 按课程复用请求，校验课程、章节标识和大纲。明确失败后重试一次，通常在请求挂起 7 秒后另起一次请求，先得到有效数据的一方生效。省流模式不并发补发。课内推演根据模型加载专用、标准或扩展模块。跨章工作簿复用 `components/workbook-controller.js`，只有涉及作业的章节才加载工作簿模块。归档的测量作业收尾章沿用关联路线，不计入课程总数。
 
 课程总览和图谱学习路线共用 `components/catalogue-covers.js`，按视口加载图带或课程图解。课程名、链接、学习进度和展开状态独立于插图。图带下载期间及失败时保留方向图标。异步回调会核对卡片仍属于当前页面，防止迟到的资源替换新页面内容。

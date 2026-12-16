@@ -1,6 +1,7 @@
 import { courses, knowledge, questions } from './index.js';
 import { chapterConsolidations, coursePaths, courseRouteEntry, stageCourseIds } from './course-paths.js';
 import { courseArt, courseObservatoryArt } from '../components/course-art.js';
+import { introductoryCourses } from './introductory-path.js';
 import { studiesForCourse } from './studies.js';
 import { extensionForLesson } from './lesson-extensions.js';
 import { advancedDefinitions } from '../labs/advanced-config.js';
@@ -18,6 +19,9 @@ import { boundedBufferLessonPreview } from '../labs/bounded-buffer-ui.js';
 import { getSubject } from '../core/subjects.js';
 
 const courseBy = id => courses.find(course => course.id === id);
+// Only the two transitions shown in the home progress chart span modules.
+const introductoryNext = new Map(introductoryCourses.slice(1).map(([,nextId],i) =>
+  [introductoryCourses[i][1], nextId]));
 const nodeBy = id => knowledge.find(node => node.id === id);
 const chapterLink = ({ id, title }) => ({ id, title });
 const conceptLink = ({ id, label, courseId, chapterId, subject }) => ({
@@ -48,7 +52,9 @@ export function resolveLessonModel(courseId, chapterId) {
   const chapterQuestion = questions.find(question => question.courseId === course.id && question.chapterId === chapter.id);
   const stage = courseRouteEntry(course.id)?.stage;
   const sequence = coursePaths[course.subject]?.stages.flatMap(stageCourseIds) || [];
-  const nextCourse = navigation ? navigation.nextCourse : courseBy(sequence[sequence.indexOf(course.id) + 1]);
+  const introNextId = index === outline.length - 1 && introductoryNext.get(course.id);
+  const nextCourse = introNextId ? courseBy(introNextId)
+    : navigation ? navigation.nextCourse : courseBy(sequence[sequence.indexOf(course.id) + 1]);
   const shared = chapterConsolidations[key];
   const canonical = shared && courseBy(shared.canonical.courseId)?.chapters.find(item => item.id === shared.canonical.chapterId);
   const moduleTitle = navigation?.module?.title;

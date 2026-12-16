@@ -5,6 +5,7 @@
   "src/styles/knowledge-v2.css",
   "src/styles/account-v2.css",
   "src/styles/learning-v2.css",
+  "src/styles/intro-practice.css",
   "src/labs/science.css",
   "src/labs/extension.css",
   "src/labs/advanced.css",

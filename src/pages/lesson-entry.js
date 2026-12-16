@@ -1,3 +1,4 @@
+import { introId } from '../content/introductory-path.js';
 import { loadLessonModel } from '../content/lesson-entry-data.js';
 import { lessonStyleOrder } from '../content/lesson-entry-index.js';
 import { isRecord, stringList } from '../core/learning-progress.js';
@@ -89,7 +90,11 @@ function mountSimulation(host, model, { loadStyles, openFullApplication }) {
 export async function prepareLessonEntry([, courseId, chapterId, topic, ...rest]) {
   if (rest.length || (topic && !topic.startsWith('topic-'))) return null;
   const hash = location.hash;
-  const model = await loadLessonModel(courseId, chapterId);
+  const handsOn = courseId === 'cs-computer-use' && (!chapterId || introId(chapterId));
+  const [model, intro] = await Promise.all([
+    loadLessonModel(courseId, chapterId),
+    handsOn ? loadLessonModule('lesson-intro.js', () => location.hash === hash) : null,
+  ]);
   if (!model || location.hash !== hash) return null;
 
   const assignmentModule = model.hasAssignment
@@ -102,7 +107,7 @@ export async function prepareLessonEntry([, courseId, chapterId, topic, ...rest]
   const record = readStoredLearningRecord();
   const state = readingState(record);
   const assignment = assignmentModule?.createLessonAssignment(model, record);
-  const render = () => renderLesson(model, { state, view, goalReturn, assignmentHtml: assignment?.html() });
+  const render = () => renderLesson(model, { state, view, goalReturn, introHtml: intro?.renderIntro(model,state,goalReturn), assignmentHtml: assignment?.html() });
   return {
     section: 'computer',
     html: render(),
@@ -124,6 +129,8 @@ export async function prepareLessonEntry([, courseId, chapterId, topic, ...rest]
       });
       const controller = new AbortController();
       const listeners = { signal:controller.signal };
+      if (intro) options.loadStyles(['src/styles/intro-practice.css'], lessonStyleOrder, intro.styleSources);
+      const practice = intro?.mountIntro(main);
       const workbook = assignment?.mount(main, rerender, listeners);
       const host = main.querySelector('#simulation-host');
       const disposeSimulation = mountSimulation(host, model, options);
@@ -132,6 +139,7 @@ export async function prepareLessonEntry([, courseId, chapterId, topic, ...rest]
         const snapshot = capturePage();
         pauseWorkedPlayback();
         main.innerHTML = render();
+        intro?.mountIntro(main,practice);
         if (host) main.querySelector('#simulation-host')?.replaceWith(host);
         workbook?.showWorkbookSaveStatus();
         options.decorate();

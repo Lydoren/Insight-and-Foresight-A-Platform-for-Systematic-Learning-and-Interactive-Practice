@@ -1,9 +1,9 @@
 import { esc, icon, link } from '../components/ui.js';
+import { nextIntroLesson } from '../content/introductory-path.js';
 import { homeVisuals } from '../components/home-visuals.js';
 
 const experiments = '#/computer-visual';
 const studio = '#/computer-studio/';
-const firstLesson = '#/learn/cs-computer-use/cs-computer-use-keyboard';
 const stages = [
   ['foundations', '键盘与文件', '练打字，保存网页文件'],
   ['programming', '编程基础', '写函数，统计学习用时'],
@@ -49,13 +49,14 @@ function homeJourney() {
 }
 
 export function computerHomeMarkup({ lessonHref: resume = '', codingDraft, completed } = {}) {
+  const start = nextIntroLesson(completed);
   return `<div class="page cs-main cs-home cs-dome-home">
     <header class="cs-home-hero">
       <div class="cs-home-copy">
         <h1>系统学计算机<br><span>从零基础到独立开发</span></h1>
-        <p>从<a class="cs-home-typing" href="${studio}typing">键盘练习</a>学起，108 门课程覆盖数学、编程与软硬件。<br>用图解学概念，看算法动画，做交互实验，跟踪学习进度。</p>
+        <p>从<a class="cs-home-typing" href="${studio}typing">键盘练习</a>学起，108 门课程覆盖数学、编程与软硬件。<br>看图理解概念，逐步拆解算法，动手做实验，跟踪进度。</p>
         <nav class="cs-home-actions" aria-label="开始学习">
-          ${link(firstLesson, '开始第一课 · 认识键盘', 'button cs-primary')}
+          ${link(start.href, start.label, 'button cs-primary')}
           ${link('#/computer', '查看课程体系', 'button cs-secondary')}
           ${resume ? homeResumeLink(resume) : ''}
         </nav>

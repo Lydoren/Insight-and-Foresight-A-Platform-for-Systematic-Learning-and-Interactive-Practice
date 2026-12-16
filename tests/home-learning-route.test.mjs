@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { computerHomeMarkup } from '../src/pages/computer-home.js';
-import { introductoryCourses } from '../src/components/home-visuals.js';
+import { introductoryCourses, nextIntroLesson } from '../src/content/introductory-path.js';
 import { computerGraphCourses, computerPrimaryPath } from '../src/content/computer-roadmap.js';
 import { computerLearningPaths } from '../src/content/computer-learning-paths.js';
 
@@ -33,4 +33,21 @@ test('进度按对应课程的已完成章节统计，忽略重复或无关记�
   assert.deepEqual(progress([keys[0],keys[0],'other/lesson',keys.at(-1)]), [1,0,1]);
   assert.deepEqual(progress(keys), [6,6,6]);
   assert.match(computerHomeMarkup({completed:keys}), /18\/18/);
+});
+
+test('完成后主按钮指向第一节尚未完成的课，保留上次访问入口，全部完成后进入项目路线', () => {
+  const keys = introductoryCourses.flatMap(([,id,chapters]) => chapters.map(ch => id+'/'+ch));
+  const resume = '#/learn/'+keys[0];
+  for (let i=0; i<=keys.length; i++) {
+    const completed = keys.slice(0,i);
+    const target = i===keys.length ? '#/computer/path/first-project' : '#/learn/'+keys[i];
+    const {label,href} = nextIntroLesson(completed);
+    assert.equal(href,target);
+    assert.doesNotMatch(label,/undefined/u);
+    const home = computerHomeMarkup({completed,lessonHref:resume});
+    assert.ok(home.includes('class="button cs-primary" href="'+target+'">'+label));
+    assert.ok(home.includes('class="cs-resume" href="'+resume+'"'));
+  }
+  assert.equal(nextIntroLesson([keys[3],keys[0],keys[0],'unknown']).href,'#/learn/'+keys[1]);
+  assert.equal(nextIntroLesson(null).href,resume);
 });

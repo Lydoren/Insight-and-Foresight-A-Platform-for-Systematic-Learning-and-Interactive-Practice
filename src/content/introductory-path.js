@@ -19,6 +19,18 @@ export function introTopic(chapterId) {
   }
 }
 
+export function introductoryProgress(completed) {
+  const keys = new Set(Array.isArray(completed) ? completed : []);
+  let done = 0, total = 0;
+  const rows = introductoryCourses.map(([name, course, chapters]) => {
+    const count = chapters.filter(id => keys.has(course+'/'+id)).length;
+    done += count;
+    total += chapters.length;
+    return { name, count, size:chapters.length };
+  });
+  return { rows, done, total };
+}
+
 // Only completion records count. Opening a chapter or previewing a demo never skips a step.
 export function nextIntroLesson(completed) {
   const done = new Set(Array.isArray(completed) ? completed : []);
@@ -28,7 +40,7 @@ export function nextIntroLesson(completed) {
     const label = !index && !n ? '开始第一课' : name+' '+(n+1);
     return { href:'#/learn/'+course+'/'+chapters[n], label:label+' · '+topics[index][n] };
   }
-  return { href:'#/computer/path/first-project', label:'进阶 · 第一个项目' };
+  return { href:'#/computer/path/first-project', label:'进阶 · 任务看板项目' };
 }
 
 // Also inlined at build time for early image loading on direct lesson visits.

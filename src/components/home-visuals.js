@@ -1,14 +1,10 @@
 import { icon, link } from './ui.js';
-import { introductoryCourses } from '../content/introductory-path.js';
+import { introductoryProgress } from '../content/introductory-path.js';
 
 function progressChart(completed) {
-  const keys = new Set(Array.isArray(completed) ? completed : []);
-  let done = 0, total = 0;
-  const rows = introductoryCourses.map(([name, course, chapters]) => {
-    const n = chapters.filter(id => keys.has(course+'/'+id)).length;
-    done += n;
-    total += chapters.length;
-    return `<div><span>${name}</span><progress aria-label="${name}已完成章节" max="${chapters.length}" value="${n}"></progress><span>${n}/${chapters.length}</span></div>`;
+  const {rows: courses, done, total} = introductoryProgress(completed);
+  const rows = courses.map(({name, count:n, size}) => {
+    return `<div><span>${name}</span><progress aria-label="${name}已完成章节" max="${size}" value="${n}"></progress><span>${n}/${size}</span></div>`;
   });
   return `<div class="hv-progress"><div class="hv-ring" style="--portion:${done/total}turn">
     <strong>${done}/${total}</strong><span>已学章节</span></div><div>${rows.join('')}</div></div>`;

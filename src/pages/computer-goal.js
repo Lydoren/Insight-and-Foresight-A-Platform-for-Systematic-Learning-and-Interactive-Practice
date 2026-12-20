@@ -1,5 +1,6 @@
 import { esc, icon, link, missing, saveState, state } from '../core/context.js';
 import { illustratedIcon } from '../components/illustrated-icon.js';
+import { introductoryProgress, nextIntroLesson } from '../content/introductory-path.js';
 import { computerLearningPaths } from '../content/computer-learning-paths.js';
 import { computerModuleById } from '../content/computer-roadmap.js';
 import { goalStepAction, groupGoalStepResources } from '../tools/goal-route-actions.js';
@@ -56,17 +57,38 @@ function quickActions(entries, title) {
     + '</nav>';
 }
 
+function projectEntry(completed, stages) {
+  const {done,total} = introductoryProgress(completed);
+  const next = nextIntroLesson(completed);
+  const course = done===total ? '基础课已完成 '+done+'/'+total+'。'
+    : '基础课 '+done+'/'+total+' '+link(next.href,esc(next.label));
+  return '<p data-intro-summary>'+course+'<br>以下 '+stages+' 项按项目成果单独自查。</p>';
+}
+
+const starterPage = [
+  '<!doctype html>', '<html lang="zh-CN">', '<head>', '  <meta charset="utf-8">',
+  '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+  '  <title>任务看板</title>', '</head>', '<body>', '  <h1>你好</h1>', '</body>', '</html>', '',
+].join('\n');
+
 function stageRow(path, step, index, next) {
   const module = computerModuleById.get(step.id);
   const [actionLabel, href] = goalStepAction(step, module);
   const title = stepTitle(step);
   const checked = state.goalRouteProgress[path.id]?.includes(step.id) ?? false;
-  const {quick, groups} = groupGoalStepResources(href, step.resources);
+  const starter = path.id==='first-project' && step.id==='foundations';
+  const {quick, groups} = starter
+    ? groupGoalStepResources('',[step.action,...step.resources])
+    : groupGoalStepResources(href, step.resources);
+  const action = starter
+    ? '<a class="goal-action" download="index.html" href="data:text/html;charset=utf-8,'
+      + encodeURIComponent(starterPage) + '">下载网页 ' + icon('download') + '</a>'
+    : link(href, esc(actionLabel) + ' ' + icon('arrow'), 'goal-action');
   return '<li class="goal-step" data-goal-step="' + step.id + '"' + (checked ? ' data-goal-checked' : '')
     + (next === step.id ? ' data-goal-next' : '') + '><div class="goal-step-row">'
     + '<div class="goal-step-title"><span aria-label="第 ' + (index + 1) + ' 步">' + (index + 1) + '</span>'
     + '<h3 id="goal-step-title-' + step.id + '" tabindex="-1">' + esc(title) + '</h3></div><p>' + esc(step.deliverable) + '</p>'
-    + '<div class="goal-step-actions">' + link(href, esc(actionLabel) + ' ' + icon('arrow'), 'goal-action')
+    + '<div class="goal-step-actions">' + action
     + '<label><input type="checkbox" id="goal-check-' + step.id + '" data-goal-check="' + step.id + '"'
     + (checked ? ' checked' : '') + '><span>完成自查<span class="sr-only"> ' + esc(title) + '</span></span></label></div>'
     + '</div>' + quickActions(quick,title) + evidenceDetails(step,title,groups) + '</li>';
@@ -103,8 +125,9 @@ export function computerGoalPage(id) {
     + 'srcset="assets/goal-route-shiji-mobile.webp"><img src="assets/goal-route-shiji.webp" alt="拾迹展开地图，指向金色路径的下一站" '
     + 'width="1085" height="286" fetchpriority="high"></picture></header>'
     + '<div class="goal-layout">' + goalPicker(path) + '<article class="goal-workbook">'
-    + '<header class="goal-workbook-head"><div><h2 data-goal-title>' + esc(path.title) + '</h2><p>' + esc(path.outcome) + '</p></div>'
-    + '<section class="goal-progress" aria-labelledby="goal-progress-title"><h3 id="goal-progress-title">阶段自查</h3>'
+    + '<header class="goal-workbook-head"><div><h2 data-goal-title>' + esc(path.title) + '</h2><p>' + esc(path.outcome) + '</p>'
+    + (path.id==='first-project' ? projectEntry(state.completed,total) : '') + '</div>'
+    + '<section class="goal-progress" aria-labelledby="goal-progress-title"><h3 id="goal-progress-title">' + (path.id==='first-project' ? '项目自查' : '阶段自查') + '</h3>'
     + '<progress class="sr-only" max="' + total + '" value="' + completed + '" aria-label="阶段自查进度" data-goal-progress></progress>'
     + stageStrip(path,nextStepId)
     + '<span data-goal-count role="status">' + progressLabel(completed, total) + '</span>'

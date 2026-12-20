@@ -100,7 +100,7 @@ export function renderDataPractice({chapter, course, key, chapters, index}, stat
   if (!task || course.id!=='cs-data') return '';
   const next = chapters[index+1];
   const onward = next ? ['#/learn/'+course.id+'/'+next.id,'下一节 · '+introTopic(next.id)]
-    : goalReturn ? [goalReturn.hash,'回到目标路线'] : ['#/computer/path/first-project','进入项目 · 任务看板'];
+    : goalReturn ? [goalReturn.hash,'回到目标路线'] : ['#/computer/path/first-project','查看任务看板项目路线'];
   return `<section class="dp-panel" aria-labelledby="dp-title" data-data-practice="${id}" data-shiji="data"
     data-lesson-key="${esc(key)}" data-completed="${state.completed.includes(key)}" data-solved="false">
     <div class="dp-head"><h2 id="dp-title">${icon('table')}${task.title}</h2>

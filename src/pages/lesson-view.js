@@ -431,7 +431,7 @@ export function renderLesson(model, { state, view, goalReturn = null, assignment
     + (previous ? link(learnHref(course.id, previous.id), '‹ 上一节', 'text-link') : '')
     + (next ? link(learnHref(course.id, next.id), '下一节 ' + icon('arrow'), 'text-link')
       : goalReturn ? link(goalReturn.hash, '回到目标路线 ' + icon('arrow'), 'text-link')
-        : chapter.id==='cs-data-transfer' ? link('#/computer/path/first-project', '进入项目 · 任务看板 '+icon('arrow'),'text-link')
+        : chapter.id==='cs-data-transfer' ? link('#/computer/path/first-project', '查看任务看板项目路线 '+icon('arrow'),'text-link')
           + (nextCourse ? link(learnHref(nextCourse.id, nextCourse.chapterId),'选修 · '+esc(nextCourse.title),'text-link') : '')
         : nextCourse ? link(learnHref(nextCourse.id, nextCourse.chapterId),'建议下一课：'+esc(nextCourse.title)+' '+icon('arrow'),'text-link')
           : hasNavigation ? link(moduleHref, moduleTitle ? '返回' + esc(moduleTitle) : '返回课程总览', 'text-link')

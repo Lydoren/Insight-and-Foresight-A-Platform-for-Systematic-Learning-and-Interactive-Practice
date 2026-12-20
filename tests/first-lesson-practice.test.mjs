@@ -76,3 +76,38 @@ test('数据课末节的核对和讲义都通往第一个项目，指定路线�
     if (!goalReturn) assert.ok(actions.includes('选修 · '));
   }
 });
+
+test('项目自查与基础课分开记录，项目页能补学缺课，也能下载独立运行的第一份网页', async () => {
+  const before = globalThis.document;
+  globalThis.document = {querySelector:()=>null};
+  try {
+    const {computerGoalPage} = await import('../src/pages/computer-goal.js');
+    const {state} = await import('../src/core/context.js');
+    const previous = {completed:state.completed, goalRouteProgress:state.goalRouteProgress};
+    const keys = introductoryCourses.flatMap(([,course,ids])=>ids.map(id=>course+'/'+id));
+    try {
+      state.goalRouteProgress = {'first-project':['foundations']};
+      for (const n of [0,3,6,11,17,18]) {
+        state.completed = [...keys.slice(0,n),n ? keys[0] : 'other/lesson'];
+        const html = computerGoalPage('first-project');
+        const summary = html.match(/<p data-intro-summary>(.*?)<\/p>/su)[1];
+        assert.ok(summary.includes(n+'/18'));
+        if (n<keys.length) assert.ok(summary.includes('href="#/learn/'+keys[n]+'"'));
+        else assert.doesNotMatch(summary,/<a /u);
+        assert.ok(html.includes('1 / 6 已自查'));
+        assert.ok(html.includes('href="#/computer-studio/typing"'));
+        const url = html.match(/download="index.html" href="([^"]+)"/u)[1];
+        assert.ok(url.startsWith('data:text/html;charset=utf-8,'));
+        const template = decodeURIComponent(url.split(',')[1]);
+        assert.match(template,/<h1>你好<\/h1>/u);
+        assert.doesNotMatch(template,/<script|https?:/iu);
+      }
+      assert.doesNotMatch(computerGoalPage('web-release'),/data-intro-summary|download="index.html"/u);
+    } finally {
+      Object.assign(state,previous);
+    }
+  } finally {
+    if (before === undefined) delete globalThis.document;
+    else globalThis.document = before;
+  }
+});

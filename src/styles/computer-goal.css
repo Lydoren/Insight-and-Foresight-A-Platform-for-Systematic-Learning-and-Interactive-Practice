@@ -127,6 +127,13 @@
 }
 .goal-workbook-head > div > h2 { margin-bottom: 7px; font-size: clamp(28px, 3.2vw, 47px); }
 .goal-workbook-head > div > p { margin: 0; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.6; color: var(--goal-ink); }
+.goal-workbook-head > div > p[data-intro-summary] {
+  margin-top: 9px;
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid #bd7111;
+  font-size: 16px;
+}
+.goal-workbook-head [data-intro-summary] a { display: inline-block; color: #075879; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .goal-progress {
   position: relative;
   display: grid;
@@ -137,11 +144,13 @@
   border-inline-start: 1px solid #d1b89a;
   min-width: 0;
 }
-.goal-progress > h3 { grid-column: 1 / -1; margin: 0; font: 600 clamp(20px, 2.1vw, 30px)/1.24 var(--goal-serif); }
-.goal-progress > span { font-weight: 710; white-space: nowrap; }
+.goal-progress > h3 { grid-area: 1 / 1; margin: 0; font: 600 clamp(19px, 1.6vw, 27px)/1.24 var(--goal-serif); }
+.goal-progress > .goal-resume { grid-area: 1 / 3; }
+.goal-progress > span { grid-area: 1 / 2; font-weight: 710; white-space: nowrap; }
 .goal-progress [data-goal-save-note]:empty { display: none; }
 .goal-progress [data-goal-save-note] { grid-column: 1 / -1; margin: 3px 0 0; color: #742e19; }
 .goal-stage-strip {
+  grid-area: 2 / 1 / 3 / -1;
   display: flex;
   align-items: center;
   min-width: 0;
@@ -256,8 +265,8 @@
 }
 .goal-step-title { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 8px; min-width: 0; }
 .goal-step-title > span { display: grid; place-items: center; background: #ffebc9; border: 1px solid #d7a65e; width: 36px; height: 36px; border-radius: 50%; font: 650 19px var(--goal-serif); }
-.goal-step-title > h3 { margin: 0; scroll-margin-top: 12px; font: 600 clamp(19px, 1.65vw, 26px)/1.25 var(--goal-serif); }
-.goal-step-row > p { margin: 0; color: var(--goal-ink); font-size: 16px; line-height: 1.5; }
+.goal-step-title > h3 { text-wrap: balance; margin: 0; scroll-margin-top: 12px; font: 600 clamp(19px, 1.65vw, 26px)/1.25 var(--goal-serif); }
+.goal-step-row > p { text-wrap: pretty; margin: 0; color: var(--goal-ink); font-size: 16px; line-height: 1.5; }
 .goal-step-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 11px; }
 .goal-step-actions label { display: flex; min-height: 44px; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
 .goal-step-actions input { width: 19px; height: 19px; margin: 0; accent-color: #aa6017; flex: none; }
@@ -345,10 +354,7 @@
   .goal-workbook-head h2::after { height: 4px; margin-top: 3px; }
   .goal-workbook-head > div > p { font-size: 16px; line-height: 1.34; }
   .goal-progress { gap: 0 7px; padding: 2px 0 0; }
-  .goal-progress > h3 { grid-area: 1 / 1; font-size: 19px; }
-  .goal-progress > span { grid-area: 1 / 2; font-size: 15px; }
-  .goal-progress > .goal-resume { grid-area: 1 / 3; }
-  .goal-stage-strip { grid-area: 2 / 1 / 3 / -1; }
+  .goal-progress > span { font-size: 15px; }
   .goal-resume, .goal-action { padding-inline: 9px; }
   .goal-step-row { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 9px; }
   .goal-step-title { grid-template-columns: 32px minmax(0, 1fr); }
@@ -361,6 +367,7 @@
   .goal-step::before { top: 20px; left: -18px; width: 13px; height: 13px; }
 }
 @media (max-width: 360px) {
+  .goal-action { text-wrap: balance; padding-inline: 5px; gap: 4px; }
   .goal-progress { grid-template-columns: minmax(68px,1fr) max-content max-content; gap: 0 3px; }
   .goal-progress > h3 { font-size: 17px; }
   .goal-progress > .goal-resume { font-size: 15px; padding-inline: 5px; }

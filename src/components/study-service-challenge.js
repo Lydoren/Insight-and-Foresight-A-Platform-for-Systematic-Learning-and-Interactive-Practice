@@ -58,7 +58,7 @@ export function studyServiceChallenge() {
     +'<p class="service-filter-copy-status" data-service-filter-copy-status role="status"></p>'
     +localChecks()+'<div class="service-filter-route">'
     +link('#/computer-studio/project/service','返回接口演示 '+icon('arrow'),'studio-secondary')
-    +link('#/computer/path/first-project/engineering','返回第一次独立交付 '+icon('arrow'),'studio-secondary')
+    +link('#/computer/path/first-project/engineering','返回任务看板项目 '+icon('arrow'),'studio-secondary')
     +link('#/learn/cs-api-delivery/cs-api-delivery-verification','学习接口验收 '+icon('arrow'),'studio-secondary')
     +'</div></section>';
 }

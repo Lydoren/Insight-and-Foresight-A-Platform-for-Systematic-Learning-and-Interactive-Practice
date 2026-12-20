@@ -2,12 +2,12 @@ const checkpoint = (id, deliverable, action) => ({ id, deliverable, action });
 
 export const computerLearningPaths = [
   {
-    id: 'first-project', title: '第一次独立交付',
-    outcome: '做出浏览器看板和本机学习记录服务，交付源码、启动说明与验收记录。',
+    id: 'first-project', title: '任务看板项目',
+    outcome: '做一个能保存任务的网页，再搭建本机学习记录服务，交付源码、启动说明和验收记录。',
     steps: [
       {
-        id: 'foundations', title: '打字与文件',
-        deliverable: '练熟括号、等号和引号。新建项目目录，保存一份 UTF-8 编码的 index.html，用浏览器打开。',
+        id: 'foundations', title: '修改第一个网页',
+        deliverable: '在电脑上下载 index.html，用文本编辑器把“你好”改成“我的任务”。按 UTF-8 保存，再用浏览器打开。',
         action: ['开始打字训练', '#/computer-studio/typing'],
         resources: [
           ['辨认文件后缀', '#/learn/cs-computer-use/cs-computer-use-files'],
@@ -15,14 +15,14 @@ export const computerLearningPaths = [
           ['打开第一份学习记录表', '#/learn/cs-first-records/cs-first-records-open-tsv'],
           ['观察 UTF-8 字节', '#/experiments/textBytes/from/n-cs-computer-use-editor'],
           ['终端找文件', '#/experiments/terminalFiles/from/n-cs-computer-use-terminal'],
-          ['编写文本字节核算函数', '#/code/utf8-byte-budget'],
+          ['计算文本字节数', '#/code/utf8-byte-budget'],
         ],
-        checks: ['完整文件名是 index.html。在编辑器改一行标题，保存并刷新后能看到新标题。', '用终端进入含空格的目录，区分 study.json 与 study.json.txt，再把正确记录交给累计用时程序。'],
+        checks: ['文件名是 index.html，末尾没有 .txt。刷新后网页显示“我的任务”，中文没有乱码。', '用终端进入含空格的目录，区分 study.json 与 study.json.txt，再把正确记录交给累计用时程序。'],
       },
       {
         id: 'programming', title: '编写第一个函数',
         deliverable: '逐行看清变量、循环和返回值，再用 JavaScript 或 Python 编写今日用时统计函数。',
-        action: ['逐行推演第一段程序', '#/experiments/studyMinutes/from/k-programming-control'],
+        action: ['推演用时统计', '#/experiments/studyMinutes/from/k-programming-control'],
         resources: [
           ['学习变量与输入', '#/learn/cs-programming/programming-variables'],
           ['学习条件与循环', '#/learn/cs-programming/programming-control'],
@@ -38,9 +38,9 @@ export const computerLearningPaths = [
       {
         id: 'data', title: '组织并校验记录',
         deliverable: '给任务准备稳定编号、标题和完成状态，选三条样例说明同名任务如何分别更新。',
-        action: ['学习表格、字段与记录', '#/learn/cs-data/data-structures'],
+        action: ['复习表格记录', '#/learn/cs-data/data-structures'],
         resources: [
-          ['先从原始表格提取记录', '#/code/import-study-tsv'],
+          ['提取表格记录', '#/code/import-study-tsv'],
           ['继续校验已有学习记录', '#/code/valid-study-records'],
         ],
         checks: ['两条同名任务有不同编号，完成第一条时第二条保持待办。', '给记录筛选函数传入空主题、数字字符串和整数用时，确认只保留合格记录。'],
@@ -48,7 +48,7 @@ export const computerLearningPaths = [
       {
         id: 'development', title: '完成浏览器看板',
         deliverable: '用 HTML 表单收集标题，由 JavaScript 更新任务状态和列表，刷新后仍能读取本浏览器保存的任务。',
-        action: ['打开浏览器任务看板', '#/computer-studio/project/browser'],
+        action: ['打开任务看板', '#/computer-studio/project/browser'],
         resources: [
           ['学习 HTML 语义结构', '#/learn/cs-web/web-structure'],
           ['观察状态随操作改变', '#/experiments/stateWorkflow/from/k-web-state'],
@@ -59,10 +59,10 @@ export const computerLearningPaths = [
       {
         id: 'deployment', title: '运行本机记录服务',
         deliverable: '先观察页面上的 HTTP 演示。再下载项目，在本机执行 npm test 和 npm start，留下请求、响应和重启前后的记录。',
-        action: ['打开学习记录服务', '#/computer-studio/project/service'],
+        action: ['打开记录服务', '#/computer-studio/project/service'],
         resources: [
           ['从终端进入项目目录', '#/learn/cs-computer-use/cs-computer-use-terminal'],
-          ['复练项目内的相对路径', '#/experiments/terminalFiles/from/n-cs-computer-use-terminal'],
+          ['练习相对路径', '#/experiments/terminalFiles/from/n-cs-computer-use-terminal'],
           ['学习 HTTP 接口契约', '#/learn/cs-api-delivery/cs-api-delivery-contract'],
         ],
         checks: ['真实服务首次提交返回 201，重发同一请求返回 200 并保留同一编号，总时长只加一次。', '用同一请求键提交不同用时得到 409，服务重启后仍能读到原记录。'],
@@ -70,14 +70,14 @@ export const computerLearningPaths = [
       {
         id: 'engineering', title: '独立扩展与验收',
         deliverable: '在下载的学习记录服务独立实现按任务名筛选。交付源码、启动说明、自动验收结果和手动界面记录。',
-        action: ['开始任务名筛选挑战', '#/computer-studio/project/service/filter'],
+        action: ['挑战任务筛选', '#/computer-studio/project/service/filter'],
         resources: [
           ['学习查询参数与接口契约', '#/learn/cs-api-delivery/cs-api-delivery-contract'],
           ['核对接口行为和数据文件', '#/learn/cs-api-delivery/cs-api-delivery-verification'],
           ['把需求写成检查用例', '#/learn/cs-engineering/testing-cases'],
           ['学习让同伴复跑验收', '#/learn/cs-engineering/testing-reproduction'],
           ['学习版本与分支评审', '#/learn/cs-engineering/testing-version'],
-          ['逐帧推演两条分支怎样合并', '#/experiments/gitMerge/from/n-testing-branch-merge'],
+          ['推演分支合并', '#/experiments/gitMerge/from/n-testing-branch-merge'],
         ],
         checks: ['运行扩展验收，核对多条命中时的顺序和用时合计、特殊字符、无命中以及清空条件。确认查询前后的数据文件一致。',
           '同伴从新目录按 README 启动，运行原有测试和扩展验收，再在浏览器手动筛选和清空，核对旧列表与重发行为。'],

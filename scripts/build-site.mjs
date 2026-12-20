@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { firstLessonArt } from '../src/content/introductory-path.js';
 import { transferCatalogData } from '../src/content/transfer-catalog.js';
 import { courseSectionIndex } from '../src/content/course-section-index.js';
 import { computerVisualEntries, computerVisualLabLabels } from '../src/content/computer-visual-content.js';
@@ -235,6 +236,7 @@ const entryStyles = {
   'coding-workspace': ['styles/coding-workspace.css'],
   'coding-catalogue': ['styles/coding-catalogue.css'],
   'lesson-intro': ['styles/first-lessons.css','styles/intro-practice.css'],
+  'lesson-data-practice': ['styles/first-lessons.css','styles/data-practice.css'],
   'lesson-programming': ['styles/first-lessons.css','styles/programming-practice.css'],
   lesson: ['styles/learning-v2.css', 'styles/subject-tactile.css'],
   catalogue: ['styles/course-catalogue.css'],
@@ -247,7 +249,7 @@ function pageStyles(name) {
   return { js: 'export const styleSources = ' + JSON.stringify(css) + ';' };
 }
 
-const [script, style, boot, visual, visualSeries, analysis, workbenches, spatial, usability, experiments, typing, gallery, transfer, graph, lesson, lessonAssignment, lessonIntro, lessonProgramming, simulationBundles,
+const [script, style, boot, visual, visualSeries, analysis, workbenches, spatial, usability, experiments, typing, gallery, transfer, graph, lesson, lessonAssignment, lessonIntro, lessonProgramming, lessonDataPractice, simulationBundles,
   curriculum, catalogue, codingWorkspace, codingCatalogue, codingStarterTrace, codingTrace] = await Promise.all([
   build({
     ...options, entryPoints: ['src/app.js'], format: 'esm', platform: 'browser',
@@ -328,6 +330,10 @@ const [script, style, boot, visual, visualSeries, analysis, workbenches, spatial
     ...options, entryPoints: ['src/pages/lesson-programming.js'], format: 'esm', platform: 'browser',
     outfile: join(outdir, 'lesson-programming.js'), footer: pageStyles('lesson-programming'),
   }),
+  build({
+    ...options, entryPoints: ['src/pages/lesson-data-practice.js'], format: 'esm', platform: 'browser',
+    outfile: join(outdir, 'lesson-data-practice.js'), footer: pageStyles('lesson-data-practice'),
+  }),
   Promise.all(Object.entries(lessonLabs).map(([name, { contents, styles }]) => build({
     ...options, stdin: { contents, resolveDir: projectRoot }, format: 'esm', platform: 'browser',
     plugins: [lessonMounts, ...(name === 'lesson-lab-model' ? [lessonModelRegistry] : []), lessonRegistry, sourceFiles],
@@ -383,6 +389,7 @@ const files = [
   ...lessonAssignment.outputFiles,
   ...lessonIntro.outputFiles,
   ...lessonProgramming.outputFiles,
+  ...lessonDataPractice.outputFiles,
   ...simulationBundles.flatMap(bundle => bundle.outputFiles),
   ...curriculum.outputFiles,
   ...catalogue.outputFiles,
@@ -411,7 +418,10 @@ const bootUrl = /assets\/site-runtime\/boot\.js\?v=[a-f0-9]+/gu;
 if (html.match(bootUrl)?.length !== 2) throw new Error('启动脚本与预加载地址需要同时声明版本号');
 const loaderSlot = /<script id="site-module-loader">[\s\S]*?<\/script>/u;
 if (!loaderSlot.test(html)) throw new Error('缺少入口加载脚本位置');
-const versioned = html.replace(bootUrl, 'assets/site-runtime/boot.js?v=' + revision)
+const artSlot = /const firstLessonArt = .*;/u;
+if (!artSlot.test(html)) throw new Error('缺少课程插画预加载位置');
+const versioned = html.replace(artSlot, () => 'const firstLessonArt = ' + JSON.stringify(firstLessonArt) + ';')
+  .replace(bootUrl, 'assets/site-runtime/boot.js?v=' + revision)
   .replace(loaderSlot, () => '<script id="site-module-loader">' + loader.trim() + '</script>');
 const catalogueSearchNames = new Set(catalogueSearchFiles.map(({name})=>name));
 async function outputNames(directory) {

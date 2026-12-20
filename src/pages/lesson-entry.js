@@ -91,9 +91,10 @@ export async function prepareLessonEntry([, courseId, chapterId, topic, ...rest]
   if (rest.length || (topic && !topic.startsWith('topic-'))) return null;
   const hash = location.hash;
   const handsOn = courseId === 'cs-computer-use' && (!chapterId || introId(chapterId));
-  const [model, intro, programming] = await Promise.all([
+  const [model, intro, data, programming] = await Promise.all([
     loadLessonModel(courseId, chapterId),
     handsOn ? loadLessonModule('lesson-intro.js', () => location.hash === hash) : null,
+    courseId === 'cs-data' ? loadLessonModule('lesson-data-practice.js', () => location.hash === hash) : null,
     courseId === 'cs-programming' ? loadLessonModule('lesson-programming.js', () => location.hash === hash) : null,
   ]);
   if (!model || location.hash !== hash) return null;
@@ -110,7 +111,7 @@ export async function prepareLessonEntry([, courseId, chapterId, topic, ...rest]
   const assignment = assignmentModule?.createLessonAssignment(model, record);
   const render = () => renderLesson(model, {
     state, view, goalReturn, assignmentHtml:assignment?.html(),
-    introHtml:programming?.renderProgramming(model,state,goalReturn) ?? intro?.renderIntro(model,state,goalReturn),
+    introHtml: (programming?.renderProgramming ?? data?.renderDataPractice ?? intro?.renderIntro)?.(model,state,goalReturn),
   });
   return {
     section: 'computer',
@@ -133,12 +134,14 @@ export async function prepareLessonEntry([, courseId, chapterId, topic, ...rest]
       });
       const controller = new AbortController();
       const listeners = { signal:controller.signal };
-      if (intro || programming) {
-        const style = intro ? 'intro-practice' : 'programming-practice';
-        options.loadStyles(['src/styles/first-lessons.css','src/styles/'+style+'.css'],lessonStyleOrder,(intro || programming).styleSources);
+      const exercise = intro || data || programming;
+      if (exercise) {
+        const style = intro ? 'intro-practice' : data ? 'data-practice' : 'programming-practice';
+        options.loadStyles(['src/styles/first-lessons.css','src/styles/'+style+'.css'],lessonStyleOrder,exercise.styleSources);
       }
       const editor = programming?.mountProgramming(main);
-      const practice = intro?.mountIntro(main);
+      const mountPractice = intro?.mountIntro ?? data?.mountDataPractice;
+      const practice = mountPractice?.(main);
       const workbook = assignment?.mount(main, rerender, listeners);
       const host = main.querySelector('#simulation-host');
       const disposeSimulation = mountSimulation(host, model, options);
@@ -147,7 +150,7 @@ export async function prepareLessonEntry([, courseId, chapterId, topic, ...rest]
         const snapshot = capturePage();
         pauseWorkedPlayback();
         main.innerHTML = render();
-        intro?.mountIntro(main,practice);
+        mountPractice?.(main,practice);
         editor?.restore(main);
         if (host) main.querySelector('#simulation-host')?.replaceWith(host);
         workbook?.showWorkbookSaveStatus();

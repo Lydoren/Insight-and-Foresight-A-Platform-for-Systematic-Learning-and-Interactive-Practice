@@ -65,9 +65,9 @@
   #main .lesson-intro .lesson-quick-actions > :is(a,button) { font-size:14px; gap:3px; min-width:0; padding:3px; }
   .lesson-intro .lesson-quick-actions .icon { display:none; }
   #main .lesson-intro .lesson-reading-generic-shiji { right:1%; width:clamp(86px,29cqi,132px); }
-  #main .lesson-intro .lesson-reading-hero h1 { font-size:clamp(21px,6.6cqi,36px); }
+  #main .lesson-intro .lesson-reading-hero h1 { font-size:clamp(21px,6.6cqi,36px); text-wrap:balance; }
+  #main .lesson-intro .lesson-observatory-heading { max-width:68%; }
 }
 @container intro (max-width:382px) {
   #main .lesson-intro .lesson-reading-hero .breadcrumb { font-size:14px; }
-  #main .lesson-intro .lesson-observatory-heading { max-width:75%; }
 }

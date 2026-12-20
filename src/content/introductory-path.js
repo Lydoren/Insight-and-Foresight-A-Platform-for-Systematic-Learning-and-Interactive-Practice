@@ -13,10 +13,10 @@ const topics = [
 ];
 
 export function introTopic(chapterId) {
-  const programming = introductoryCourses[1][2].indexOf(chapterId);
-  if (programming >= 0) return topics[1][programming];
-  const position = introductoryCourses[0][2].indexOf(chapterId);
-  return position === 0 ? '键盘与输入' : topics[0][position];
+  for (const [i, [, , chapters]] of introductoryCourses.entries()) {
+    const position = chapters.indexOf(chapterId);
+    if (position >= 0) return !i && !position ? '键盘与输入' : topics[i][position];
+  }
 }
 
 // Only completion records count. Opening a chapter or previewing a demo never skips a step.
@@ -31,7 +31,24 @@ export function nextIntroLesson(completed) {
   return { href:'#/computer/path/first-project', label:'进阶 · 第一个项目' };
 }
 
-// The lightweight lesson reader only fetches the exercise bundle on these four pages.
+// Also inlined at build time for early image loading on direct lesson visits.
+export const firstLessonArt = {
+  'cs-computer-use': {
+    'cs-computer-use-keyboard':'focus-typing', 'cs-computer-use-files':'think',
+    'cs-computer-use-editor':'read-code', 'cs-computer-use-terminal':'inspect-console',
+    'cs-computer-use-paths':'think', 'cs-computer-use-browser-check':'think',
+  },
+  'cs-programming': {
+    'programming-variables':'lesson-plus', 'programming-control':'lesson-fork',
+    'programming-functions':'lesson-return', 'programming-errors':'lesson-bug',
+    'cs-programming-application':'lesson-fee', 'cs-programming-transfer':'lesson-prefix',
+  },
+  'cs-data': {
+    'data-structures':'data-row', 'data-cleaning':'data-clean', 'data-grouping':'data-group',
+    'data-reproducibility':'data-replay', 'cs-data-application':'data-mean', 'cs-data-transfer':'data-join',
+  },
+};
+
 export function introId(chapterId) {
-  return /^cs-computer-use-(keyboard|files|paths|browser-check)$/u.exec(chapterId)?.[1];
+  if (Object.hasOwn(firstLessonArt['cs-computer-use'], chapterId)) return chapterId.slice('cs-computer-use-'.length);
 }

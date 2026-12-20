@@ -96,19 +96,15 @@ test('按课文分别执行 PowerShell 与 Bash 示例，读到同一份可推�
   }
 });
 
-test('四个入门练习直接显示在本节导航前，两节原有推演保持独立，核对前只有原来的完成按钮', () => {
+test('六个入门练习直接显示在本节导航前，两节原有推演仍能打开，核对前只有原来的完成按钮', () => {
   const state = {completed:[], bookmarks:[], notes:{}};
-  const expected = { keyboard:'input',files:'folder',paths:'path','browser-check':'src' };
+  const expected = { keyboard:'input',files:'folder',paths:'path',editor:'text',terminal:'command','browser-check':'src' };
   for (const {slug,simulation} of course.chapters) {
     const model = resolveLessonModel(course.id,course.id+'-'+slug);
     const introHtml = renderIntro(model,state);
     const html = renderLesson(model,{state,view:{},introHtml});
     assert.equal((html.match(/data-action="complete"/gu) || []).length,1);
-    if (simulation) {
-      assert.equal(introHtml,'');
-      assert.ok(html.includes('id="simulation-host"'));
-      continue;
-    }
+    if (simulation) assert.ok(html.includes('id="simulation-host"'));
     assert.ok(introHtml.includes('data-intro-practice="'+slug+'"'));
     assert.ok(introHtml.includes('id="intro-'+expected[slug]+'"'));
     assert.ok(introHtml.includes('role="status" data-intro-feedback'));

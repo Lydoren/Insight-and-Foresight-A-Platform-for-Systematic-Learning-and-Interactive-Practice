@@ -1,4 +1,5 @@
 import { mountProgramming } from './pages/lesson-programming.js';
+import { mountDataPractice } from './pages/lesson-data-practice.js';
 import { mountIntro } from './pages/lesson-intro.js';
 import { courses, saveState, exportJSON, downloadText, mountSimulation, state, view, main, labNames, current, courseBy, notify, persist, missing, applySettings, nodeBy } from './core/context.js';
 import { pathCheckPage, handlePathCheck } from './pages/path-check.js';
@@ -276,9 +277,12 @@ pages['algorithm-workbench']=()=>algorithmWorkbenchPage(a,b);
 pauseWorkedPlayback();
 releaseWorkbench?.();
 releaseWorkbench=null;
-const previousIntro=route==='learn' && main.querySelector('[data-intro-practice]');
+const previousIntro=route==='learn' && main.querySelector('[data-intro-practice],[data-data-practice]');
 main.innerHTML=(Object.hasOwn(pages,route)?pages[route]:missing)();
-if(route==='learn')mountIntro(main,previousIntro);
+if(route==='learn'){
+  if(a==='cs-data')mountDataPractice(main,previousIntro);
+  else mountIntro(main,previousIntro);
+}
 if(!programmingEditor?.restore(main)){
   programmingEditor?.dispose();
   programmingEditor=route==='learn' && a==='cs-programming' ? mountProgramming(main) : null;

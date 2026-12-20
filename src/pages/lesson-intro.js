@@ -1,5 +1,6 @@
 import { button, esc, icon, link, sectionIcon } from '../components/ui.js';
 import { checkKeyboard, keyboardTarget, checkFile, tracePath, checkImage } from '../tools/intro-practice.js';
+import { fileLessons, mountTextEditor, mountTerminal } from './intro-files.js';
 import { introId, introTopic } from '../content/introductory-path.js';
 
 const field = (id, label, placeholder, value='', limit=160) =>
@@ -9,6 +10,7 @@ const field = (id, label, placeholder, value='', limit=160) =>
   </label>`;
 
 const practice = {
+  ...fileLessons,
   keyboard: {
     title:'把字符输入正确的位置', symbol:'keyboard', steps:['定位光标','输入字符','核对结果'],
     hint:'先点「标题」，再按 Tab 或点「练习内容」，观察光标的位置。', check:'核对输入',
@@ -78,7 +80,7 @@ export function renderIntro({chapter, course, key, chapters, index, nextCourse},
     ${item.body}
     <div class="ip-notice">${icon('help')}<span id="intro-hint" role="status" data-intro-feedback>${item.hint}</span></div>
     <div class="ip-actions"><span>${id==='keyboard'?'仅在此页练习':'本页模拟，不改动电脑文件'}</span>
-      <button type="button" data-intro-check>${icon(id==='browser-check'?'refresh':'play')}${item.check}</button></div>
+      <button type="button" data-intro-check>${icon(id==='browser-check' || id==='editor'?'refresh':'play')}${item.check}</button></div>
     <div class="ip-success" hidden><span data-record></span>${link(onward[0],esc(onward[1])+icon('arrow'))}</div>
   </section>`;
 }
@@ -111,6 +113,8 @@ export function mountIntro(main, prior) {
   const resultBox = find('.ip-success');
   const hint = practice[id].hint;
   let saved, composing = false;
+  const fileLesson = id==='editor' ? mountTextEditor(panel,feedback)
+    : id==='terminal' ? mountTerminal(panel,feedback) : null;
 
   function feedback(step, message, mode='hint') {
     const solved = mode==='ok';
@@ -198,6 +202,7 @@ export function mountIntro(main, prior) {
       else el.value = el.defaultValue;
     }
     for (const key of keys) key.classList.remove('ip-hit','ip-miss');
+    fileLesson?.reset();
     if (directory) directory.hidden = true;
     if (id==='paths') walk(false);
     if (id==='browser-check') {
@@ -208,6 +213,7 @@ export function mountIntro(main, prior) {
   }
 
   function check() {
+    if (fileLesson) return fileLesson.check();
     if (id==='keyboard') keyboard(true);
     if (id==='files') showFile(true);
     if (id==='paths') walk(true);
@@ -215,6 +221,7 @@ export function mountIntro(main, prior) {
   }
 
   function change(el) {
+    if (fileLesson) return fileLesson.changed();
     switch (el.id) {
       case 'intro-input': keyboard(false); break;
       case 'intro-title': feedback(1,'现在输入的是标题。按 Tab 或点「练习内容」，把字符填在第二个框里。'); break;
@@ -239,6 +246,8 @@ export function mountIntro(main, prior) {
   panel.addEventListener('keydown', e => {
     if (!e.target.matches('input[type=text]') || e.key!=='Enter' || composing || e.isComposing || e.keyCode===229) return;
     e.preventDefault();
+    if (id==='terminal') return fileLesson.run();
+    if (id==='editor') return fileLesson.save();
     if (e.target.id==='intro-folder') create();
     else if (e.target.id==='intro-src' && val('src')!==saved) find('[data-intro-save]').click();
     else check();
@@ -256,6 +265,7 @@ export function mountIntro(main, prior) {
       if (!directory.hidden) input('extension').focus({preventScroll:true});
     }
     if (control.hasAttribute('data-intro-save')) {
+      if (id==='editor') return fileLesson.save();
       saved = val('src');
       feedback(3,'已保存。现在刷新网页，看看请求记录和图片是否都正确。');
     }

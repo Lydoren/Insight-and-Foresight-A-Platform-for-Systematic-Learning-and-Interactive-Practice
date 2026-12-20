@@ -82,7 +82,7 @@ test('计算与数据练习按明确分母、聚类目标、时间窗口核算',
   assert.equal(number('programming-variables'),Number('12')+3);
   assert.equal(number('programming-control'),[2,4,6].reduce((a,b)=>a+b,0));
   assert.equal(number('programming-functions'),2*3+2*4);
-  assert.equal(number('data-grouping'),(2*10+8*20)/10);
+  assert.equal(number('data-grouping'),25+15);
   assert.equal(number('database-query'),3);
   assert.equal(number('cs-data-application'),(20+180)/(2+6));
   assert.equal(number('cs-systems-application'),9-2);

@@ -18,7 +18,7 @@
     }
     @keyframes compass-sweep { 0%,100% { transform:rotate(-15deg) } 50% { transform:rotate(58deg) } }
   </style>
-  <link id="site-boot" href="assets/site-runtime/boot.js?v=b7bd153b214739c1">
+  <link id="site-boot" href="assets/site-runtime/boot.js?v=69a7b226304a46ff">
   <script id="site-module-loader">(()=>{function L(o,f=i=>import(i)){const{document:i,navigator:c}=o,a=i.getElementById("site-boot"),l=new Map,h=a.relList.supports?.("modulepreload"),u=new Set;function m(e,t=i.createElement("link")){return new Promise(r=>{function n(s){t.onload=t.onerror=null,t!==a&&t.remove(),r(s.type==="load"?e.href:null)}t.onload=t.onerror=n,t.href=e.href,t.rel="modulepreload",t!==a&&i.head.append(t)})}function y(e){const t=i.getElementById("site-opening-label")??i.querySelector(".site-load-status");t&&!t.querySelector("button")&&(t.textContent=e)}function d(e){if(!(!e.due||e.settled||e.retrying)){if(!e.current()||i.hidden||!c.onLine){e.current()&&!c.onLine&&y("网络已断开，连接恢复后继续加载。"),u.add(e);return}!e.failed&&c.connection?.saveData||(u.delete(e),e.retrying=!0,y("连接较慢，正在重试…"),m(e.alternate).then(t=>{e.backupFailed=!t,(t||e.failed)&&e.finish(t)}))}}function g(){for(const e of u)d(e)}o.addEventListener("online",g),i.addEventListener("visibilitychange",g);function p(e,t){const r=new URL(e,i.baseURI);if(l.has(r.href))return l.get(r.href);const n=new URL(r);n.searchParams.set("retry","1");const s={url:r,alternate:n,started:o.performance.now()};return l.set(r.href,s),h&&(s.first=m(r,t)),s}function w(e){return new Promise(t=>{const r=o.setTimeout(()=>{e.due=!0,d(e)},Math.max(0,7e3-(o.performance.now()-e.started)));e.finish=n=>{e.settled||(e.settled=!0,u.delete(e),o.clearTimeout(r),t(n))},e.first.then(n=>{if(n||e.backupFailed)return e.finish(n);e.failed=e.due=!0,d(e)})})}a.prepareModule=e=>{p(e)},a.loadModule=(e,t=()=>!0)=>{const r=p(e);return r.current=t,h?(r.promise?d(r):r.promise=w(r).then(n=>{if(!n)throw new Error("页面资源载入失败");return f(n)}),r.promise):r.promise??(r.promise=f(r.url.href).catch(()=>f(r.alternate.href)))},p(a.href,a)}typeof window<"u"&&L(window);})();</script>
   <script>
     setTimeout(() => {
@@ -54,10 +54,10 @@
           preload('visual-styles');
         }
         if (section === 'learn' && part) preload('lesson');
-        if (section === 'learn' && ['cs-computer-use','cs-programming'].includes(part)) {
-          const chapter = route.split('/')[2];
-          if (part === 'cs-programming') preload('lesson-programming');
-          else if (!chapter || /^cs-computer-use-(keyboard|files|paths|browser-check)$/.test(chapter)) preload('lesson-intro');
+        if (section === 'learn' && ['cs-computer-use','cs-programming','cs-data'].includes(part)) {
+          if (part === 'cs-data') preload('lesson-data-practice');
+          else if (part === 'cs-programming') preload('lesson-programming');
+          else preload('lesson-intro');
           const data = document.createElement('link');
           data.rel = 'preload';
           data.as = 'fetch';
@@ -93,13 +93,31 @@
         asset = variant(research ? 'research-landing-shiji' : 'experiment-catalogue-shiji',650);
       }
       if (route === 'computer-visual') asset = 'visual-portal-hero' + (matchMedia('(max-width:650px)').matches ? '-mobile' : '');
-      if (!asset) return;
-      const link = document.createElement('link');
-      link.rel = 'preload';
-      link.as = 'image';
-      link.href = 'assets/' + asset + extension + (asset.startsWith('studio-first-typing') ? '?v=2' : '');
-      link.fetchPriority = 'high';
-      document.head.append(link);
+      function preloadImage(file, priority = 'low') {
+        const link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.href = 'assets/' + file;
+        link.fetchPriority = priority;
+        document.head.append(link);
+      }
+      if (asset) preloadImage(asset + extension + (asset.startsWith('studio-first-typing') ? '?v=2' : ''), 'high');
+      if (navigator.connection?.saveData) return;
+      // Let the shared navigation and reader arrive before using bandwidth for supporting art.
+      document.getElementById('site-boot').addEventListener('load', () => {
+        if (route !== (location.hash.split('/').slice(1).join('/') || 'home')) return;
+        if (route === 'home') preloadImage('home-milestones.webp');
+        const [page, course, id] = route.split('/');
+        if (page !== 'learn') return;
+        const firstLessonArt = {"cs-computer-use":{"cs-computer-use-keyboard":"focus-typing","cs-computer-use-files":"think","cs-computer-use-editor":"read-code","cs-computer-use-terminal":"inspect-console","cs-computer-use-paths":"think","cs-computer-use-browser-check":"think"},"cs-programming":{"programming-variables":"lesson-plus","programming-control":"lesson-fork","programming-functions":"lesson-return","programming-errors":"lesson-bug","cs-programming-application":"lesson-fee","cs-programming-transfer":"lesson-prefix"},"cs-data":{"data-structures":"data-row","data-cleaning":"data-clean","data-grouping":"data-group","data-reproducibility":"data-replay","cs-data-application":"data-mean","cs-data-transfer":"data-join"}};
+        if (!Object.hasOwn(firstLessonArt,course)) return;
+        const poses = firstLessonArt[course];
+        const chapter = id || Object.keys(poses)[0];
+        if (!Object.hasOwn(poses,chapter)) return;
+        preloadImage(variant('course-reading-shiji',660) + '.webp');
+        preloadImage('shiji-stickers/' + poses[chapter] + '.webp');
+        if (course === 'cs-computer-use') preloadImage('shiji-intro-practice.webp');
+      }, {once:true});
     })();
   </script>
 </head>
@@ -123,7 +141,7 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <script id="site-start" type="module">
     const shell = document.getElementById('site-boot');
-    shell.loadModule('assets/site-runtime/boot.js?v=b7bd153b214739c1').catch(() => {
+    shell.loadModule('assets/site-runtime/boot.js?v=69a7b226304a46ff').catch(() => {
       const opening = document.getElementById('site-opening');
       if (!opening) return;
       const reload = document.createElement('button');

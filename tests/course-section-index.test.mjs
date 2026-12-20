@@ -14,6 +14,7 @@ test('课程索引保留六组，四组可折叠，键盘入口和二十三个�
   assert.deepEqual(groups.map(([label]) => label),
     ['起步', '计算机基础', '数学工具', '系统与硬件', '开发与工程', '进阶与研究']);
   assert.deepEqual(groups.map(([, , folded]) => Boolean(folded)), [false, false, true, true, true, true]);
+  assert.deepEqual(groups[1][1].slice(0,3).map(row=>row[1]), ['foundations','programming','data'].map(course));
   const routes = links('computer');
   assert.equal(routes.length, computerModules.length + 3);
   assert.equal(new Set(routes).size, routes.length);

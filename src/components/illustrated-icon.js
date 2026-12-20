@@ -1,6 +1,6 @@
 import { shellArt } from './shell-art.js';
 
-const names = new Set(['home','course','lab','graph','practice','project','notes','search','code','research','systems','data','calendar','journal','settings']);
+const names = new Set(['course','lab','graph','practice','project','notes','search','code','research','systems','data','calendar','journal','settings']);
 
 export function illustratedIcon(name) {
   if (!names.has(name)) return '';

@@ -18,6 +18,7 @@ const groups = [
   ['计算机基础', [
     direction('foundations', 'laptop', '计算机入门'),
     direction('programming', 'code'),
+    direction('data', 'database', '数据处理与数据库'),
     direction('algorithms', 'layers'),
   ]],
   ['数学工具', [
@@ -34,7 +35,6 @@ const groups = [
     direction('systems-advanced', 'network', '并发与分布式'),
   ], true],
   ['开发与工程', [
-    direction('data', 'database', '数据库与处理'),
     direction('development', 'browser', '网页与应用开发'),
     direction('deployment', 'cloud', '后端接口与部署'),
     direction('engineering', 'branch', '测试与工程交付'),

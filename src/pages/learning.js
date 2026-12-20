@@ -3,6 +3,7 @@ import { recordLessonVisit } from '../core/storage.js';
 import { courseAssignmentSection } from '../components/course-assignment.js';
 import { resolveLessonModel } from '../content/lesson-model.js';
 import { renderProgramming } from './lesson-programming.js';
+import { renderDataPractice } from './lesson-data-practice.js';
 import { renderIntro } from './lesson-intro.js';
 import { renderLesson } from './lesson-view.js';
 
@@ -18,6 +19,8 @@ export function lesson(courseId, chapterId, { recordVisit = false, goalReturn = 
   if (recordVisit) recordLessonVisit(state, model.key);
   persist();
   const assignmentHtml = model.hasAssignment ? courseAssignmentSection(model.course.id, model.chapter.id, state.worksheets) : '';
-  const introHtml = model.course.id==='cs-programming' ? renderProgramming(model,state,goalReturn) : renderIntro(model,state,goalReturn);
+  const renderExercise = model.course.id==='cs-programming' ? renderProgramming
+    : model.course.id==='cs-data' ? renderDataPractice : renderIntro;
+  const introHtml = renderExercise(model,state,goalReturn);
   return renderLesson(model, { state, view, goalReturn, assignmentHtml, introHtml });
 }

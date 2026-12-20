@@ -6,8 +6,8 @@ const experiments = '#/computer-visual';
 const studio = '#/computer-studio/';
 const stages = [
   ['foundations', '键盘与文件', '练打字，保存网页文件'],
-  ['programming', '编程基础', '写函数，统计学习用时'],
-  ['data', '组织数据', '给任务编号，记录状态'],
+  ['programming', '编程基础', '写函数，计算设备费用'],
+  ['data', '组织数据', '清理记录，统计学习用时'],
   ['development', '应用开发', '做出能保存任务的看板'],
   ['deployment', '本机服务', '在本机运行记录服务'],
   ['engineering', '工程交付', '增加筛选，测试并交付'],

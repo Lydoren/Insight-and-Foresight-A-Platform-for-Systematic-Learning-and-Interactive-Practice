@@ -153,7 +153,7 @@ export const computerModules = [
       support('physics-measurement','physics-measurement-resolution-and-rounding','区分显示位数和可分辨变化。'),
       support('physics-measurement','physics-measurement-calibration','用两个已知参照修正传感器的比例和偏移。','twoPointCalibration'),
       support('physics-circuits','physics-circuits-transfer','从电容充电曲线理解采样前端的延迟与滤波。','rc'),
-      support('math-differential','ode-separation','从指数变化理解电容放电的时间常数，再对照采样等待。'),
+      support('math-differential','ode-separation','把输入强度设为 0，比较不同衰减系数下电容电压降到初值一半需要多久。','integratingFactor'),
       support('physics-transmission-lines','physics-transmission-lines-matching-and-power','接收前端选读。比较端接的反射、可用电压和功率。','quarterWaveMatch'),
       support('physics-transmission-lines','physics-transmission-lines-sensor-cable-check','采集前端选读。分别验收源端回波和远端可检测的电压。','cableEcho'),
     ],
@@ -303,6 +303,7 @@ export const computerModules = [
       support('math-proof','math-proof-implications','用蕴含与反例核对规则的方向。'),
       support('math-probability','probability-conditional','比较预测概率和分组表现时，先区分两种条件事件。'),
       support('data-bayesian-inference','data-bayesian-inference-hypotheses-and-odds','用贝叶斯更新说明证据的强弱，再比较概率判断和规则判定。'),
+      support('data-missing-inference','data-missing-inference-missingness-mechanism','比较设备漏报前后的均值，检验按设备分组能否减小估计偏差。','missingMechanism'),
       support('data-missing-inference','data-missing-inference-missingness-audit','先比较缺失记录的来源，再判断独立验证是否真的覆盖上线对象。'),
       support('data-model-monitoring','data-model-monitoring-visible-labels','固定第几步，查看已到标签、待到标签和当前可解释的误差。','residualMonitor'),
       support('data-training-reproduction','data-training-reproduction-locked-holdout','锁定验证选出的学习率和变换，复算分组留出的原单位误差。','groupedValidation'),
@@ -371,4 +372,6 @@ export const computerLabIds = new Set([
   ...Object.entries(labDefinitions).filter(([, definition]) => definition.subject === 'cs').map(([id]) => id),
   ...computerModules.flatMap(module => module.courseIds).flatMap(id => courseById.get(id).chapters.map(chapter => chapter.simulation)).filter(Boolean),
   ...computerModules.flatMap(module => [module.labId, ...module.support.map(entry => entry.labId)]).filter(Boolean),
+  // Extensions tied to scoped chapters, beyond the primary simulation for each lesson.
+  'projection', 'functionProjection', 'selection', 'abtest', 'sequentialLooks', 'bayesianUpdate',
 ]);

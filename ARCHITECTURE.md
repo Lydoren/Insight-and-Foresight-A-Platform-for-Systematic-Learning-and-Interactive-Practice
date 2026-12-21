@@ -115,6 +115,8 @@ flowchart TD
 
 首页由 `pages/computer-home.js` 渲染。六个阶段的插图共用一张透明 WebP，进阶入口延后读取插图。`components/home-visuals.js` 在独立入口和完整应用中复用，按三个课程的真实章节键统计本机进度。课程数量、路线数量、阶段顺序和章节对应关系由测试校验。
 
+知识图谱入口与首页的主按钮、进度卡共用 `nextIntroLesson`，只看已完成章节。图谱以课程及章节标识匹配对应概念。选中其他概念后保留浏览位置，点击「回到学习进度」恢复推荐。首屏数据保留 18 节和任务看板网页结构的概念正文，全文查询和其他概念的正文按需加载。入门课内实操和独立可视化实验各有筛选条件，编程基础的六个编辑器也可以从「可写代码」找到。
+
 入门课的六个短练习按章节加载 `pages/lesson-intro.js`。`tools/intro-practice.js` 处理键盘、文件、路径和浏览器检查。`pages/intro-files.js` 对接 `tools/intro-text.js` 的字节编解码和 `tools/terminal-files.js` 的模拟终端。编辑和保存动作只更改课内控件，用户输入的路径不传给浏览器请求。首页推荐、进度图和课末建议共用 `content/introductory-path.js`。学习进度由已有的完成按钮写入，刷新页面可重新练习。
 
 编程基础六节课按课程加载 `lesson-programming.js`。`content/programming-practice.js` 管理题面、样例和两种语言的单行改动，`tools/programming-frames.js` 独立计算目标步骤。实际值来自现有的隔离运行器，逐组比对返回类型与数值。仅完整核对四组通过后，编辑区才显示本节记录按钮。课程页底部仍可按阅读情况手动记录。`sessionStorage` 以章为单位保存两份代码和选择的语言，切换路由会中止运行，重载不沿用判题结果。两种课内练习共用 `first-lessons.css`。

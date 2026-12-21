@@ -326,3 +326,6 @@
 .exp-search-results a { display:grid; padding:7px 4px; color:var(--exp-deep); min-height:44px; }
 .exp-search-results a:hover { text-decoration:underline; }
 .exp-search-results a span { font-size:14px; }
+@media (max-width:480px) {
+  #main .experiments-v4 .lab-field:has(> [data-advanced-select]) { grid-column: 1 / -1; }
+}

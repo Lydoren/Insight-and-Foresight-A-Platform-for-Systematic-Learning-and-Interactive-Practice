@@ -1,5 +1,5 @@
 import { icon, link } from './ui.js';
-import { introductoryProgress } from '../content/introductory-path.js';
+import { introductoryProgress, nextIntroLesson } from '../content/introductory-path.js';
 
 function progressChart(completed) {
   const {rows: courses, done, total} = introductoryProgress(completed);
@@ -63,12 +63,22 @@ function panel(id, glyph, title, hint, inner, href, label) {
   </article>`;
 }
 
+// Replay the current A/B combination with C off, so the experiment starts
+// with the same light as the home example.
+export function homeGateHref(a,b) {
+  return '#/experiments/gates/replay/and.' + (4*Number(a)+2*Number(b));
+}
+
 export function homeVisuals(completed) {
+  const next = nextIntroLesson(completed);
+  const progressTip = '按进度推荐下一节。'+link('#/me','我的学习');
+  const sortTip = '插入排序，蓝色已排好。'+link('#/learn/cs-sequences/cs-sequences-1','先认识数组');
+  const gateTip = '拨动开关，试出亮灯条件。'+link('#/learn/cs-digital/digital-logic','先学逻辑门');
   return `<div class="hv-grid">
-    ${panel('content','table','内容可视化','拨动开关，把二进制转成十进制。',bitPanel(),'#/learn/cs-digital/digital-binary','学习二进制')}
-    ${panel('algorithm','code','算法可视化','插入排序中，蓝色部分已排好。',sortPanel(),'#/algorithm-workbench/sort','对照两种排序')}
-    ${panel('experiment','flask','实验可视化','拨动两个开关，找出亮灯条件。',andPanel(),'#/experiments/gates/from/a-digital-logic','探索逻辑门')}
-    ${panel('progress','chart','学习过程可视化','三门基础课，记录进度后推荐下一节。',progressChart(completed),'#/me','查看我的学习')}
+    ${panel('content','table','内容可视化','拨动二进制位，看十进制数怎么变。',bitPanel(),'#/learn/cs-digital/digital-binary','试算二进制 1101')}
+    ${panel('algorithm','code','算法可视化',sortTip,sortPanel(),'#/algorithm-workbench/sort','进阶 · 换组数比较排序')}
+    ${panel('experiment','flask','实验可视化',gateTip,andPanel(),homeGateHref(1,1),'接入第三个开关 C')}
+    ${panel('progress','chart','学习过程可视化',progressTip,progressChart(completed),next.href,next.label)}
   </div>`;
 }
 
@@ -106,6 +116,7 @@ export function mountHomeVisuals(root) {
       grid.querySelector('[data-sum]').textContent = (bits.join(' + ') || '0')+' = '+bits.reduce((a,b)=>a+b,0);
     } else {
       const [a,b] = [...grid.querySelectorAll('[data-switch]')].map(el => Number(el.getAttribute('aria-pressed')==='true'));
+      grid.querySelector('.hv-experiment > a').setAttribute('href',homeGateHref(a,b));
       grid.querySelector('.hv-gate').dataset.lit = String(Boolean(a && b));
       grid.querySelector('[data-light]').textContent = a+' 与 '+b+' = '+(a && b ? '1，灯亮' : '0，灯灭');
     }

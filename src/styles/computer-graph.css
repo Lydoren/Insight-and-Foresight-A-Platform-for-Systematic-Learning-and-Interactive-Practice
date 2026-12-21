@@ -108,7 +108,11 @@
 .fg-focus-details .ka-code { background: linear-gradient(110deg,#c4e7ff,#def3ff); border-color: #99cbe7; }
 .fg-focus-details .ka-card:hover { border-color: #14696a; }
 .fg-focus-details .ka-practice strong { display: none; }
-.fg-more { margin-top: 7px; min-height: 34px; }
+.fg-project { display: flex; gap: 6px; align-items: center; min-height: 44px; font-weight: 700; color: var(--fg-link); }
+.fg-detail-links { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 7px; gap: 4px 8px; }
+.fg-detail-links .fg-extra-link { font-size: 15px; }
+.fg-detail-links .icon { width: 16px; height: 16px; margin: 0; }
+.fg-more { min-height: 40px; }
 .fg-extra-link, .fg-locate-button {
   display: inline-flex;
   align-items: center;
@@ -135,8 +139,8 @@
 .fg-index-results { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 15px; }
 .fg-index-results > li { display: flex; justify-content: space-between; align-items: center; gap: 7px; min-height: 57px; padding-block: 5px; border-bottom: 1px solid #dfd2c4; }
 .fg-index-results > li > div { display: grid; min-width: 0; }
-.fg-index-results a { color: var(--fg-link); font-weight: 680; text-decoration: underline; text-underline-offset: 3px; }
-.fg-index-results a .icon { width: .9em; height: .9em; margin: 0; }
+.fg-index-results a { display: inline-flex; align-items: center; gap: 5px; justify-self: start; text-wrap: balance; color: var(--fg-link); font-weight: 680; text-decoration: underline; text-underline-offset: 3px; }
+.fg-index-results a .icon { flex: none; width: .9em; height: .9em; margin: 0; }
 .fg-index-results span { color: #405a70; }
 .fg-paging:not([hidden]) { display: flex; gap: 8px; padding-top: 9px; }
 .fg-module label { display: inline-block; margin: 10px 10px 0 0; font-weight: 650; }
@@ -194,10 +198,11 @@
   .fg-focus-details .ka-card .illustrated-icon { width: 23px; height: 23px; }
   .fg-focus-details .ka-card .icon { display: none; }
   .fg-focus-details .ka-card > span > span { font-size: 16px; }
-  .fg-focus-details .ka-card strong { font-size: 14px; }
+  .fg-focus-details .ka-card strong { font-size: 14px; text-wrap: balance; }
   .fg-definition { margin: 6px 0 10px; }
   .fg-module-links { grid-template-columns: 1fr; }
-  .fg-index .fg-activities button { padding: 5px 12px; }
+  .fg-index .fg-activities { display: grid; width: 100%; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .fg-index .fg-activities button { padding: 5px 8px; }
   .fg-index .fg-facets button { font-size: 15px; }
   .fg-index, .fg-module { margin-top: 10px; }
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computerConceptFocus } from '../src/tools/computer-concept-graph.js';
+import { computerConceptFocus, introductoryConcepts, projectConcept } from '../src/tools/computer-concept-graph.js';
 import { graphDetailsLoader, graphDetailGate } from '../src/core/graph-details.js';
 import { graphRuntimeSources } from '../scripts/graph-runtime-data.mjs';
 import { questions, subjects } from '../src/content/index.js';
@@ -43,6 +43,9 @@ test('图谱路线保留各方向起点，延迟包逐项还原其余正文和�
   const initials = light.computerGraphSubjects.map(({id}) =>
     nodes.find(node => node.subject === id && node.id === 'k-programming-variables') ?? nodes.find(node => node.subject === id));
   initials.push(nodes.find(node => node.id === computerConceptFocus().node.id));
+  for (const expected of [...introductoryConcepts.map(item=>item.node),projectConcept]) {
+    initials.push(nodes.find(node=>node.id===expected.id));
+  }
   for (const node of initials) {
     const owner = courses.find(c => c.id === node.courseId).chapters.find(ch => ch.id === node.chapterId);
     assert.equal(node.description, graph.computerGraphNodes.find(n => n.id === node.id).description);

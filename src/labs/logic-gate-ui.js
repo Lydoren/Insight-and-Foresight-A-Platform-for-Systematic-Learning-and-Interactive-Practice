@@ -1,4 +1,4 @@
-import { esc, icon, link } from '../components/ui.js';
+import { icon, link } from '../components/ui.js';
 import { logicGateCodingHref, logicGateRows } from '../tools/logic-gate-bridge.js';
 import { playbackMarkup } from './playback.js';
 
@@ -10,6 +10,20 @@ const firstGateOutlines = {
 };
 const xorArc = 'M-9 0Q36 42 -9 84';
 
+function firstSignal({gate, first}) {
+  const reason = gate === 'AND' ? (first ? 'A、B 都是 1' : 'A、B 中有 0')
+    : gate === 'OR' ? (first ? 'A、B 中有 1' : 'A、B 都是 0')
+    : (first ? 'A、B 不同' : 'A、B 相同');
+  return reason + '，' + gateNames[gate] + '输出 F = ' + first + '。';
+}
+
+function predictionFeedback(result, answer) {
+  const {first, c, output} = result;
+  const verdict = answer === undefined ? '' : Number(answer) === output ? '答对了。' : '你选了 ' + answer + '。';
+  const compare = first === c ? 'F 和 C 都是 ' + c : 'F 和 C 不同（' + first + ' 和 ' + c + '）';
+  return verdict + firstSignal(result) + compare + '，异或门输出 Y = ' + output + '。';
+}
+
 export function logicGatePage(back, related) {
   return '<article class="page logic-gate-page" data-lab="gates">'
     + '<nav class="logic-crumb" aria-label="实验位置">'
@@ -18,7 +32,7 @@ export function logicGatePage(back, related) {
     + '<header class="logic-hero"><picture>'
     + '<source media="(max-width: 640px)" srcset="assets/logic-gate-shiji-mobile.webp">'
     + '<img src="assets/logic-gate-shiji.webp" width="1280" height="427" alt="" fetchpriority="high">'
-    + '</picture><div><h1>逻辑门电路</h1><p>拨动输入，逐步核对两级电路的输出。</p></div></header>'
+    + '</picture><div><h1>逻辑门电路</h1><p>先看中间值 F，再拨动 C 观察输出 Y。</p></div></header>'
     + '<div id="simulation-host"></div>' + related + '</article>';
 }
 
@@ -36,7 +50,7 @@ function circuitMarkup() {
     + '<text x="47" y="53" data-logic-gate-label>AND</text></g>'
     + '<g class="logic-symbol" transform="translate(380 145)">'
     + '<path d="' + firstGateOutlines.OR + '"/><path d="' + xorArc + '"/><text x="54" y="53">XOR</text></g></svg>'
-    + '<span class="logic-result logic-intermediate">D <strong data-logic-intermediate>0</strong></span>'
+    + '<span class="logic-result logic-intermediate">F <strong data-logic-intermediate>0</strong></span>'
     + '<span class="logic-result logic-final">Y <strong data-logic-output>0</strong></span></div>';
 }
 
@@ -49,12 +63,12 @@ function tableMarkup(id) {
     + '<h3 id="' + id + '-truth">真值表</h3><p>点选一行，电路随输入更新。</p>'
     + '<div class="logic-table-wrap"><table aria-labelledby="' + id + '-truth">'
     + '<thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th>'
-    + '<th scope="col"><abbr title="第一级输出">D</abbr></th><th scope="col"><abbr title="最终输出">Y</abbr></th></tr></thead>'
+    + '<th scope="col"><abbr title="第一级输出">F</abbr></th><th scope="col"><abbr title="最终输出">Y</abbr></th></tr></thead>'
     + '<tbody>' + rows + '</tbody></table></div>'
     + '<div class="logic-actions"><button type="button" data-logic-predict>预测下一行</button>'
     + '<a data-logic-code>' + icon('code') + '用这张表写代码</a></div>'
     + '<div class="logic-guess" data-logic-guess hidden role="group" aria-label="选择最终输出">'
-    + '<span>输出 Y 是多少？</span><button type="button" data-logic-answer="0">0</button>'
+    + '<span data-logic-question></span><button type="button" data-logic-answer="0">0</button>'
     + '<button type="button" data-logic-answer="1">1</button>'
     + '<button type="button" data-logic-reveal>查看输出</button></div>'
     + '<p class="logic-feedback" data-logic-feedback role="status"></p></section>';
@@ -66,7 +80,9 @@ export function logicGateWorkspace(id) {
   const reset = '<button type="button" data-advanced-action="reset">恢复默认门与输入</button>';
   return '<div class="logic-workspace"><section class="logic-console" aria-label="两级逻辑电路">'
     + '<div class="logic-gates" role="group" aria-label="选择第一级逻辑门">' + gates + '</div>'
-    + circuitMarkup() + '<p class="logic-equation" data-logic-equation></p>'
+    + '<p class="logic-explain" data-logic-rule></p>'
+    + circuitMarkup() + '<p class="logic-explain" data-logic-effect></p>'
+    + '<p class="logic-equation" data-logic-equation></p>'
     + playbackMarkup(id, { extraSettings: reset })
     + '</section>' + tableMarkup(id) + '</div>';
 }
@@ -120,6 +136,9 @@ export function bindLogicGateWorkspace(root, { seek, setGate, refresh }) {
     q('[data-logic-gate-label]').textContent = gate;
     q('[data-logic-intermediate]').textContent = first;
     q('[data-logic-output]').textContent = concealed ? '?' : output;
+    q('[data-logic-rule]').textContent = firstSignal(result);
+    q('[data-logic-effect]').textContent = concealed ? '异或门会保留 F 还是翻转 F？'
+      : 'C = ' + c + '，异或门' + (c ? '翻转' : '保留') + ' F，Y = ' + output + '。';
     q('[data-logic-equation]').textContent = '(' + a + ' ' + gate + ' ' + b + ') XOR ' + c + ' = ' + (concealed ? '?' : output);
     const rows = logicGateRows(gate);
     for (const [index, entry] of table.entries()) {
@@ -129,6 +148,7 @@ export function bindLogicGateWorkspace(root, { seek, setGate, refresh }) {
       entry.output.textContent = concealed ? '—' : rows[index].output;
     }
     code.href = logicGateCodingHref({ gate }, step);
+    q('[data-logic-question]').textContent = concealed ? 'F = ' + first + '，C = ' + c + '，Y 是多少？' : '';
     guess.hidden = !concealed;
     predict.disabled = concealed;
     status.textContent = feedback;
@@ -161,9 +181,7 @@ export function bindLogicGateWorkspace(root, { seek, setGate, refresh }) {
     const reveal = event.target.closest('[data-logic-reveal]');
     if ((answer === undefined && !reveal) || prediction === null) return;
     prediction = null;
-    const verdict = reveal ? '' : Number(answer) === current.output ? '答对了。' : '再核对一下。';
-    feedback = verdict
-      + 'D = ' + current.first + '，C = ' + current.c + '，所以 Y = ' + current.output + '。';
+    feedback = predictionFeedback(current, answer);
     refresh();
     predict.focus();
   };

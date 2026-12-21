@@ -1,5 +1,5 @@
 import { esc, icon, link, missing, saveState, state } from '../core/context.js';
-import { illustratedIcon } from '../components/illustrated-icon.js';
+import { smallIllustratedIcon } from '../components/illustrated-icon.js';
 import { introductoryProgress, nextIntroLesson } from '../content/introductory-path.js';
 import { computerLearningPaths } from '../content/computer-learning-paths.js';
 import { computerModuleById } from '../content/computer-roadmap.js';
@@ -22,11 +22,11 @@ function goalPicker(selected) {
   const selectedGroup = groups.find(([, , , ids]) => ids.includes(selected.id));
   return '<aside class="goal-picker"><h2>选择学习目标</h2>'
     + '<details class="goal-index-toggle" id="goal-index-toggle"' + (compact() ? '' : ' open') + '><summary>'
-    + illustratedIcon(selectedGroup?.[2] || 'course') + '<span>' + esc(selected.title) + icon('arrow') + '</span></summary>'
+    + smallIllustratedIcon(selectedGroup?.[2] || 'course') + '<span>' + esc(selected.title) + icon('arrow') + '</span></summary>'
     + '<nav aria-label="学习目标">' + groups.map(([id, label, glyph, entries]) => {
       const choices = entries.map(pathId => paths.get(pathId));
       return '<details class="goal-group" id="goal-group-' + id + '"' + (entries.includes(selected.id) ? ' open' : '') + '>'
-        + '<summary>' + illustratedIcon(glyph) + '<span>' + label + '</span>' + icon('arrow') + '</summary>'
+        + '<summary>' + smallIllustratedIcon(glyph) + '<span>' + label + '</span>' + icon('arrow') + '</summary>'
         + '<ul>' + choices.map(path => '<li><a href="' + rootHref + '/' + path.id + '"'
           + (path.id === selected.id ? ' aria-current="page"' : '') + '>' + esc(path.title) + icon('arrow') + '</a></li>').join('')
         + '</ul></details>';

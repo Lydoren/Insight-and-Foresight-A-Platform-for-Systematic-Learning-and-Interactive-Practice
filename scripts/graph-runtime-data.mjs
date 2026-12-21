@@ -3,7 +3,7 @@ import {
   computerKnowledgeIds, computerModules,
 } from '../src/content/computer-roadmap.js';
 import { questions, subjects } from '../src/content/index.js';
-import { computerConceptFocus } from '../src/tools/computer-concept-graph.js';
+import { computerConceptFocus, introductoryConcepts, projectConcept } from '../src/tools/computer-concept-graph.js';
 import { knowledgeActions } from '../src/tools/knowledge-actions.js';
 import { courseArt } from '../src/components/course-art.js';
 import { studioMaterials } from '../src/tools/studio-materials.js';
@@ -81,6 +81,8 @@ function roadmapSource(details) {
     return (group.find(node => node.id === 'k-programming-variables') ?? group[0])?.id;
   }));
   initial.add(computerConceptFocus().node.id);
+  for (const {node} of introductoryConcepts) initial.add(node.id);
+  initial.add(projectConcept.id);
   const nodes = computerGraphNodes.map(({ id, label, courseId, chapterId, subject, description, formula, topics }) => {
     // Some chapters also reference other concepts. Resolve the owning chapter
     // explicitly, and fall back to an independent record for any differences.

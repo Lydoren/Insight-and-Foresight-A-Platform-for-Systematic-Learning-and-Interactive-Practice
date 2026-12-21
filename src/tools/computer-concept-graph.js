@@ -1,8 +1,27 @@
 import { computerGraphEdges, computerGraphNodes } from '../content/computer-roadmap.js';
+import { introductoryCourses, introTopic, nextIntroLesson } from '../content/introductory-path.js';
 
 const defaultFocus = 'n-cs-sequences-1';
 const nodeById = new Map(computerGraphNodes.map(node => [node.id, node]));
 const adjacent = new Map();
+
+// The course order is shared with the home page. Keep real graph relations
+// separate from the order in which a learner practises the first 18 lessons.
+const byLesson = new Map(computerGraphNodes.map(node => [node.courseId+'/'+node.chapterId,node]));
+export const introductoryConcepts = introductoryCourses.flatMap(([name,course,chapters]) =>
+  chapters.map((id,i) => ({
+    node:byLesson.get(course+'/'+id), topic:introTopic(id), group:name, number:i+1,
+    coding:course==='cs-programming',
+  }))
+);
+const introById = new Map(introductoryConcepts.map(item=>[item.node.id,item]));
+export const introductoryConcept = id => introById.get(id);
+export const projectConcept = byLesson.get('cs-web/web-structure');
+
+export function suggestedConcept(completed) {
+  const {href} = nextIntroLesson(completed);
+  return href.startsWith('#/learn/') ? byLesson.get(href.slice('#/learn/'.length)) : projectConcept;
+}
 
 function include(id, other, edge, direction) {
   const neighbors = adjacent.get(id) || [];

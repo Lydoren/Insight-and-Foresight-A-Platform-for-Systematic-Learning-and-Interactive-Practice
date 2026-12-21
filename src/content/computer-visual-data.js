@@ -37,7 +37,7 @@ function linkedCodingExercise(observation) {
 
 function extraTopicsFor(id) {
   const specialties = Object.keys(curatedComputerVisualTopics).filter(topic=>curatedComputerVisualTopics[topic].includes(id));
-  if(id==='compilerTrace') return ['systems',...specialties];
+  if(id==='compilerTrace' || id==='integratingFactor') return ['systems',...specialties];
   return id==='hash' ? ['algorithm',...specialties] : specialties;
 }
 

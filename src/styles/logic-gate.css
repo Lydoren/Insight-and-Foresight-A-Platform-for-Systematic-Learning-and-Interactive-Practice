@@ -132,6 +132,16 @@
 }
 .logic-intermediate { left: 50%; top: 31%; }
 .logic-final { left: 86.5%; top: 70.3%; }
+.logic-console .logic-explain {
+  margin: 6px 0 0;
+  text-align: center;
+  text-wrap: balance;
+  color: #fff7e9;
+  font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1.45;
+  font-weight: 650;
+}
+.logic-console [data-logic-effect] { margin: 0; color: #ffdb94; }
 .logic-equation { margin: 2px 0 8px; text-align: center; font: 650 clamp(14px, 1.55vw, 20px)/1.5 JetBrains, monospace; color: #c3f2ef; }
 
 .logic-console .lab-timeline {
@@ -224,7 +234,8 @@
 .logic-actions a:hover { background: #60e4e5; }
 .logic-guess:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 9px; }
 .logic-guess button { min-width: 44px; }
-.logic-guess span { margin-inline-end: auto; font-weight: 700; }
+.logic-guess span { flex-basis: 100%; font-weight: 700; }
+.logic-table-panel .logic-feedback { color: var(--logic-ink); line-height: 1.5; text-wrap: pretty; }
 .logic-table-panel .logic-feedback:empty { display: none; }
 .logic-gate-lab .advanced-formula,
 .logic-gate-lab[data-logic-baseline="false"] .advanced-metrics,

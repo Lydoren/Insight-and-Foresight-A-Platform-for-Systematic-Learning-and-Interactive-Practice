@@ -141,6 +141,7 @@ body[data-learning-section="home"] { background:linear-gradient(115deg,#fffaf1,#
   border:1px solid #ffffffdf;
   font-size:16px;
 }
+.hv-panel p a { color:var(--ink); font-weight:700; text-underline-offset:3px; text-decoration:underline; white-space:nowrap; }
 .hv-panel>a { display:inline-flex; justify-self:start; align-items:center; gap:6px; min-height:44px; margin-left:5px; font-size:16px; font-weight:720; }
 .hv-panel button { display:flex; gap:6px; justify-content:center; align-items:center; min-height:44px; border:0; background:none; color:inherit; font:700 17px/1.25 NotoSC,sans-serif; border-radius:9px; padding:3px; cursor:pointer; }
 .hv-panel button:hover { background:var(--tint); }

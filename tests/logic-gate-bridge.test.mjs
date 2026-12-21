@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { courses } from '../src/content/index.js';
+import { bindLogicGateWorkspace, logicGateWorkspace } from '../src/labs/logic-gate-ui.js';
 import { logicGateCodingCase, logicGateCodingHref, logicGateExerciseId, logicGateRows, readLogicGateReplay } from '../src/tools/logic-gate-bridge.js';
 
 const codeRoute = '#/code/logic-gate-trace/trace/';
@@ -60,4 +61,78 @@ test('数字逻辑章节用 111 区分两种结果，半加器仍跟在原先修
   assert.match(logic.depth.steps.join(' '),/111.*1 XOR 1.*0.*1 OR 1 = 1/u);
   assert.equal(logic.materials[0].href,'#/learn/cs-digital/digital-adder');
   assert.equal(logicGateCodingCase('and.7').expected[7].output,0);
+  assert.match(logic.formula,/F = gate\(A, B\)，Y = F XOR C/u);
+  const markup = logicGateWorkspace('gate');
+  assert.match(markup,/logic-intermediate">F /u);
+  assert.match(markup,/title="第一级输出">F</u);
+});
+
+function gateWorkspace() {
+  function node(dataset = {}) {
+    const children = new Map();
+    return {
+      dataset, focus() {}, setAttribute() {}, toggleAttribute() {},
+      querySelector(selector) {
+        if (!children.has(selector)) children.set(selector,node());
+        return children.get(selector);
+      },
+    };
+  }
+  const rows = inputs.map((_, index) => node({logicRow:String(index)}));
+  const groups = {
+    '[data-logic-row]': rows,
+    '[data-logic-gate]': Object.keys(fixtures).map(logicGate=>node({logicGate})),
+    '[data-logic-wire]': ['a','b','c','first','output'].map(logicWire=>node({logicWire})),
+  };
+  let action, gate = 'AND', step = 0;
+  const root = Object.assign(node(),{
+    querySelectorAll: selector => groups[selector],
+    addEventListener(name, listener) { if (name==='click') action = listener; },
+  });
+  const refresh = () => workspace.render(logicGateRows(gate)[step]);
+  const workspace = bindLogicGateWorkspace(root,{
+    seek(index) { step = index; refresh(); },
+    setGate(type) { gate = type; refresh(); },
+    refresh,
+  });
+  refresh();
+  return {
+    click(name,dataset={}) { action({ target:{ closest:s=>s==='[data-logic-'+name+']' ? {dataset} : null } }); },
+    text: name => root.querySelector('[data-logic-'+name+']').textContent,
+    outputCells: () => rows.map(row=>row.querySelector('[data-logic-row-output]').textContent),
+  };
+}
+
+test('三种第一级门逐行解释 F 和 C，预测期间不泄露 Y，答错后说明异或依据', () => {
+  const {click,text,outputCells} = gateWorkspace();
+  for (const [gate,{first,output}] of Object.entries(fixtures)) {
+    click('gate',{logicGate:gate});
+    for (const [index,[,,c]] of inputs.entries()) {
+      click('row',{logicRow:String((index+7)%8)});
+      click('predict');
+      assert.equal(text('output'),'?');
+      assert.match(text('equation'),/= \?$/u);
+      assert.ok(outputCells().every(cell=>cell==='—'));
+      assert.ok(text('question').includes('F = '+first[index]+'，C = '+c));
+      assert.doesNotMatch(text('effect'),/Y = [01]/u);
+      click('answer',{logicAnswer:String(1-output[index])});
+      assert.deepEqual(outputCells(),output);
+      assert.equal(text('output'),output[index]);
+      assert.ok(text('rule').includes('F = '+first[index]));
+      assert.match(text('effect'),c ? /C = 1，异或门翻转 F/u : /C = 0，异或门保留 F/u);
+      assert.match(text('feedback'),output[index] ? /F 和 C 不同.*Y = 1/u : /F 和 C 都是.*Y = 0/u);
+      assert.ok(text('feedback').includes('你选了 '+(1-output[index])));
+    }
+  }
+  click('gate',{logicGate:'AND'});
+  click('toggle',{logicToggle:'c'});
+  assert.equal(text('feedback'),'');
+  assert.equal(text('output'),1);
+  click('predict');
+  click('answer',{logicAnswer:'0'});
+  assert.match(text('feedback'),/答对了。.*F = 1.*F 和 C 都是 1.*Y = 0/u);
+  click('predict');
+  click('reveal');
+  assert.match(text('feedback'),/F = 0.*Y = 0/u);
+  assert.doesNotMatch(text('feedback'),/你选了|答对了/u);
 });

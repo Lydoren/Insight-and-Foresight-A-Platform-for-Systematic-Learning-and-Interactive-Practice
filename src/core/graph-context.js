@@ -21,6 +21,11 @@ const coursesById = new Map(computerGraphCourses.map(course => [course.id, cours
 const nodesById = new Map(computerGraphNodes.map(node => [node.id, node]));
 const questionConcepts = new Map(questions.map(({id,concept}) => [id,concept]));
 export const state = loadProgress();
+
+// The lightweight route bundle is reused after completing a lesson.
+export function refreshGraphProgress() {
+  Object.assign(state,loadProgress());
+}
 export const courseBy = id => coursesById.get(id);
 export const nodeBy = id => nodesById.get(id);
 export const learnHref = (courseId, chapterId) => '#/learn/'+courseId+'/'+(chapterId || courseBy(courseId)?.chapters[0]?.id || '');

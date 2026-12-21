@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { homeGateHref } from '../src/components/home-visuals.js';
+import { readLogicGateReplay } from '../src/tools/logic-gate-bridge.js';
+import { gates } from '../src/labs/logic-gate-model.js';
 import { computerHomeMarkup } from '../src/pages/computer-home.js';
 import { introductoryCourses, nextIntroLesson } from '../src/content/introductory-path.js';
 import { computerGraphCourses, computerPrimaryPath } from '../src/content/computer-roadmap.js';
@@ -52,7 +55,26 @@ test('完成后主按钮指向第一节尚未完成的课，保留上次访问�
     const home = computerHomeMarkup({completed,lessonHref:resume});
     assert.ok(home.includes('class="button cs-primary" href="'+target+'">'+label));
     assert.ok(home.includes('class="cs-resume" href="'+resume+'"'));
+    const card = home.match(/<article class="hv-panel hv-progress">(.*?)<\/article>/su)[1];
+    assert.ok(card.includes('href="'+target+'">'+label));
+    assert.ok(card.includes('href="#/me"'));
   }
   assert.equal(nextIntroLesson([keys[3],keys[0],keys[0],'unknown']).href,'#/learn/'+keys[1]);
   assert.equal(nextIntroLesson(null).href,resume);
+});
+
+test('与门实验延续首页 A、B 的全部四组输入，C 先保持灯泡状态，再反转', () => {
+  const html = computerHomeMarkup();
+  assert.ok(html.includes('href="'+homeGateHref(1,1)+'"'));
+  assert.ok(html.includes('href="#/learn/cs-sequences/cs-sequences-1"'));
+  assert.ok(html.includes('href="#/learn/cs-digital/digital-logic"'));
+  for (const a of [0,1]) for (const b of [0,1]) {
+    const href = homeGateHref(a,b);
+    assert.ok(href.startsWith('#/experiments/gates/replay/'));
+    const {parameters,step} = readLogicGateReplay(href.split('/').at(-1));
+    assert.equal(parameters.gate,'AND');
+    const row = gates(parameters,step);
+    assert.deepEqual([row.a,row.b,row.c,row.output],[a,b,0,a*b]);
+    assert.equal(gates(parameters,step+1).output,1-a*b);
+  }
 });

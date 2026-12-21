@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, stat } from 'node:fs/promises';
+import { computerLabIds } from '../src/content/computer-roadmap.js';
 import { computerVisualPage } from '../src/pages/computer-visual.js';
 import { visualSeriesReturnLink } from '../src/components/visual-series-return.js';
 import { visualExperimentSeries } from '../src/content/visual-experiment-series.js';
@@ -58,7 +59,12 @@ test('实验轻入口与源码共享首绘和全部目录记录', async () => {
   assert.equal(typeof lightweight.mountComputerVisual, 'function');
   assert.equal(lightweight.computerVisualPage(), computerVisualPage());
   const list = availableComputerExperiments();
-  assert.equal(list.length, 124);
+  assert.equal(list.length, computerLabIds.size + 2);
+  assert.deepEqual(new Set(list.map(item=>item.id)), new Set([...computerLabIds,'spatial-computing','usability-lab']));
+  for (const id of ['abtest','sequentialLooks','selection','bayesianUpdate','missingMechanism']) {
+    assert.ok(list.find(item=>item.id===id)?.extraTopics.includes('research'),id);
+  }
+  assert.ok(list.find(item=>item.id==='projection')?.extraTopics.includes('spatial'));
   const address = list.find(item => item.id === 'arrayAddress');
   assert.equal(address.topic, 'algorithm');
   assert.equal(address.observation, '#/experiments/arrayAddress/from/n-cs-sequences-1');

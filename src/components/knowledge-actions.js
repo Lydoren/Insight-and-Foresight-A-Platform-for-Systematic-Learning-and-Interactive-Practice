@@ -14,7 +14,7 @@ const labels = {
 function actionLink(type, action) {
   const [art, title] = labels[type];
   return '<a class="ka-card ka-' + type + '" data-knowledge-action="' + type + '" href="' + esc(action.href) + '">'
-    + smallIllustratedIcon(art) + '<span><span>' + title + '</span><strong>' + esc(action.label) + '</strong></span>'
+    + smallIllustratedIcon(art) + '<span><span>' + esc(action.caption ?? title) + '</span><strong>' + esc(action.label) + '</strong></span>'
     + icon('arrow') + '</a>';
 }
 

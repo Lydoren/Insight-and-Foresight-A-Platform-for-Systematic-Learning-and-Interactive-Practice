@@ -10,8 +10,8 @@ export const computerVisualTopics = [
 ];
 
 export const curatedComputerVisualTopics = {
-  spatial:['affine2D','spatial-computing','vector','matrix','nearClipping','triangleRaster','depthBuffer','perspectiveUv','diffuseLighting','imageConvolution'],
-  research:['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','imageConvolution','groupedValidation','residualMonitor','intervalCoverage','pca','trainingImputer','bootstrap','confidence','priorShift','usability-lab'],
+  spatial:['affine2D','spatial-computing','vector','matrix','projection','nearClipping','triangleRaster','depthBuffer','perspectiveUv','diffuseLighting','imageConvolution'],
+  research:['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','imageConvolution','groupedValidation','residualMonitor','intervalCoverage','pca','trainingImputer','bootstrap','confidence','priorShift','usability-lab','abtest','sequentialLooks','selection','bayesianUpdate','missingMechanism'],
 };
 
 const topicSearchTerms=new Map(computerVisualTopics.map(({id,label})=>[id,label]));

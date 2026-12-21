@@ -82,7 +82,7 @@
 }
 .goal-index-toggle > summary { display: none; }
 .goal-picker summary::-webkit-details-marker { display: none; }
-.goal-picker summary img { width: 100%; height: auto; object-fit: contain; }
+.goal-picker summary img.nav-tile { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
 .goal-picker summary > .icon { width: 16px; height: 16px; margin: 0; }
 .goal-group[open] > summary > .icon, .goal-index-toggle[open] > summary > .icon { transform: rotate(90deg); }
 .goal-group ul {

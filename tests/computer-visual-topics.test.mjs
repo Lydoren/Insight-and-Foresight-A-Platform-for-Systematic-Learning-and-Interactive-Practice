@@ -5,8 +5,8 @@ import {
   availableComputerExperiments, computerVisualTopics, filterComputerExperiments,
 } from '../src/content/computer-visual-data.js';
 
-const spatial = ['affine2D','spatial-computing','vector','matrix','nearClipping','triangleRaster','depthBuffer','perspectiveUv','diffuseLighting','imageConvolution'];
-const research = ['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','imageConvolution','groupedValidation','residualMonitor','intervalCoverage','pca','trainingImputer','bootstrap','confidence','priorShift','usability-lab'];
+const spatial = ['affine2D','spatial-computing','vector','matrix','projection','nearClipping','triangleRaster','depthBuffer','perspectiveUv','diffuseLighting','imageConvolution'];
+const research = ['searchBenchmark','thresholdEvaluation','replicaRead','depthBuffer','imageConvolution','groupedValidation','residualMonitor','intervalCoverage','pca','trainingImputer','bootstrap','confidence','priorShift','usability-lab','abtest','sequentialLooks','selection','bayesianUpdate','missingMechanism'];
 const ids = entries => entries.map(({id})=>id);
 
 test('空间与科研专题按学习动作组织，保留每个实验原有分类和锚点', () => {
@@ -25,6 +25,10 @@ test('空间与科研专题按学习动作组织，保留每个实验原有分�
       assert.ok(item.practice.startsWith('#/practice/concept/'),id);
     }
   }
+  const capacitor = byId.get('integratingFactor');
+  assert.equal(capacitor.topic,'math');
+  assert.ok(filterComputerExperiments(entries,'systems').includes(capacitor));
+  assert.equal(capacitor.chapter,'#/learn/math-differential/ode-separation');
   assert.equal(byId.get('spatial-computing').observation,'#/spatial-computing');
   assert.equal(byId.get('nearClipping').observation,'#/experiments/nearClipping/from/n-cs-graphics-near-clipping');
   assert.equal(byId.get('nearClipping').chapter,'#/learn/cs-graphics/cs-graphics-near-clipping');

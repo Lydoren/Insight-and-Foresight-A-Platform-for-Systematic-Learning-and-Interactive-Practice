@@ -1,4 +1,5 @@
 import { current, isSubjectId } from '../core/context.js';
+import { refreshGraphProgress } from '../core/graph-context.js';
 import { graphDetailsLoader } from '../core/graph-details.js';
 import { computerGraphCourses, computerGraphNodes, computerKnowledgeIds } from '../content/computer-roadmap.js';
 import { capturePage, restorePage } from '../core/navigation.js';
@@ -24,6 +25,7 @@ function isSupported([route, mode, detail, ...remaining]) {
 
 export async function prepareGraphEntry(segments) {
   const prerequisite = isPrerequisiteNetwork(segments);
+  refreshGraphProgress();
   if (!prerequisite && !isSupported(segments) && !computerKnowledgeIds.has(atlasShareId(segments))) return null;
   if (segments[1] && segments[1] !== 'route') await prepareDetails();
   const activeSegments = current();

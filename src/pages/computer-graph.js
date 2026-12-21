@@ -1,4 +1,4 @@
-import { courseBy, esc, icon, link, view } from '../core/context.js';
+import { courseBy, esc, icon, link, state, view } from '../core/context.js';
 import { graphDetailGate } from '../core/graph-details.js';
 import { syncGraphRail } from '../components/graph-rail.js';
 import { prerequisiteFocusHref } from '../tools/prerequisite-network.js';
@@ -7,15 +7,22 @@ import {
   computerGraphCourses, computerGraphEdges, computerGraphNodes, computerGraphSubjects,
   computerModuleById, computerModules,
 } from '../content/computer-roadmap.js';
-import { computerConceptFocus } from '../tools/computer-concept-graph.js';
+import { computerConceptFocus, introductoryConcept, introductoryConcepts, projectConcept, suggestedConcept } from '../tools/computer-concept-graph.js';
 import { knowledgeActions } from '../tools/knowledge-actions.js';
 import { computerGroups, moduleForLesson, modulePrerequisitePath } from '../tools/computer-path.js';
 import { shortNodeLabel } from '../tools/graph-layout.js';
 import { matchKnowledgeNodes } from '../tools/knowledge-search.js';
 
-const activities = [['all','全部'], ['lab','可做实验'], ['code','可写代码']];
+const activities = [['all','全部'], ['intro','入门实操'], ['lab','可做实验'], ['code','可写代码']];
 const facets = [['all', '全部'], ...computerGraphSubjects.map(subject => [subject.id, subject.title])];
 const indexPageSize = 24;
+const introNodes = introductoryConcepts.map(item=>item.node);
+const introSet = new Set(introNodes.map(node=>node.id));
+const indexNodes = [...introNodes,...computerGraphNodes.filter(node=>!introSet.has(node.id))];
+const owner = node => moduleForLesson(node.courseId,node.chapterId) ?? moduleForLesson(node.courseId);
+function activeConcept() {
+  return view.computerGraphSelection || suggestedConcept(state.completed).id;
+}
 
 function activityIndex() {
   const entries = new Map();
@@ -24,9 +31,12 @@ function activityIndex() {
       const {labs, chapterLabs, code, labCode, chapterCode} = knowledgeActions(node);
       const experiments = [...labs, ...chapterLabs];
       const problems = [...code, ...labCode, ...chapterCode];
+      const task = introductoryConcept(node.id);
+      const terms = [...experiments, ...problems].map(item => item.label);
+      if (task) terms.push(task.topic, '入门实操', task.coding ? 'JavaScript Python 写代码' : '课内练习');
       entries.set(node.id, {
-        lab: experiments.length > 0, code: problems.length > 0,
-        terms: [...experiments, ...problems].map(item => item.label).join(' '),
+        intro: Boolean(task), lab: experiments.length > 0, code: problems.length > 0 || Boolean(task?.coding),
+        terms: terms.join(' '),
       });
     }
     return entries.get(node.id);
@@ -40,7 +50,7 @@ function nodeButton(node, className, explanation = '', relocate = false, label =
 }
 
 function visibleOrbLabel(node) {
-  const lead = node.label.split('：')[0];
+  const lead = introductoryConcept(node.id)?.topic ?? node.label.split('：')[0];
   return [...lead].length > 10 ? shortNodeLabel(node) : lead;
 }
 
@@ -88,10 +98,21 @@ function definition(node) {
 }
 
 function focusDetails({node}) {
+  const task = introductoryConcept(node.id);
+  const actions = knowledgeActions(node);
+  if (task) {
+    const caption = task.coding ? '课内写代码' : '入门实操';
+    actions.course = {...actions.course, caption, label:task.topic};
+  }
+  const recommended = suggestedConcept(state.completed);
+  const resume = node.id===recommended.id ? '' : '<button type="button" class="fg-extra-link" data-fg-resume>'
+    + '回到学习进度' + icon('arrow') + '</button>';
+  const project = node.id===projectConcept.id;
+  const onward = project ? link('#/computer/path/first-project','任务看板项目路线 '+icon('arrow'),'fg-project') : '';
   return '<div class="fg-intro"><h2 id="fg-current-heading" tabindex="-1">' + icon('book') + esc(node.label) + '</h2>'
     + '<p class="fg-definition">' + esc(definition(node)) + '</p></div>'
-    + knowledgeActionPanel(knowledgeActions(node))
-    + link('#/map/node/' + node.id, '查看完整知识点 ' + icon('arrow'), 'fg-more');
+    + knowledgeActionPanel(actions) + onward
+    + '<div class="fg-detail-links">' + link('#/map/node/' + node.id, '查看完整知识点 ' + icon('arrow'), 'fg-more') + resume + '</div>';
 }
 
 function dependencyTrail(id) {
@@ -99,8 +120,8 @@ function dependencyTrail(id) {
     + modulePrerequisitePath(id).map(module => link('#/computer/' + module.id, esc(module.title))).join('') + '</nav>';
 }
 
-function moduleIndex() {
-  const id = computerModuleById.has(view.computerGraphModule) ? view.computerGraphModule : 'algorithms';
+function moduleIndex(node) {
+  const id = computerModuleById.has(view.computerGraphModule) ? view.computerGraphModule : owner(node)?.id || 'foundations';
   return '<section class="fg-module"><h2>模块依赖</h2><label for="computer-graph-module">选择目标模块</label>'
     + '<select id="computer-graph-module" data-cs-graph-module>' + computerModules.map(module =>
       '<option value="' + module.id + '"' + (module.id === id ? ' selected' : '') + '>' + esc(module.title) + '</option>').join('')
@@ -112,13 +133,15 @@ function moduleIndex() {
 }
 
 function indexRow(node) {
-  const module = moduleForLesson(node.courseId, node.chapterId);
+  const module = owner(node);
+  const task = introductoryConcept(node.id);
+  const status = task && state.completed.includes(node.courseId+'/'+node.chapterId) ? '已学' : '待学';
   return '<li><div>' + link('#/map/node/' + node.id, esc(node.label) + ' ' + icon('arrow')) + '<span>'
-    + esc(module?.title || courseBy(node.courseId)?.title || '') + '</span></div>' + nodeButton(node, 'fg-locate-button', '', true) + '</li>';
+    + esc(task ? task.group+' '+task.number+' · '+(task.coding?'课内写代码':'入门实操')+' · '+status : module?.title || courseBy(node.courseId)?.title || '') + '</span></div>' + nodeButton(node, 'fg-locate-button', '', true) + '</li>';
 }
 
 export function computerGraphPage() {
-  const selection = computerConceptFocus(view.computerGraphSelection);
+  const selection = computerConceptFocus(activeConcept());
   return '<div class="page cs-main cs-graph focus-graph" data-cs-graph><header class="fg-hero">'
     + '<picture><source media="(max-width:680px)" srcset="assets/shiji-graph-observatory-mobile.webp">'
     + '<img src="assets/shiji-graph-observatory.webp" alt="" width="1440" height="358" fetchpriority="high"></picture>'
@@ -136,7 +159,7 @@ export function computerGraphPage() {
     + '<p role="status" data-cs-graph-count></p><ul class="fg-index-results" data-cs-graph-results></ul>'
     + '<div class="fg-paging" data-cs-graph-paging hidden><button class="fg-extra-link" type="button" data-cs-prev>上一页</button>'
     + '<button class="fg-extra-link" type="button" data-cs-next>下一页</button></div></section>'
-    + moduleIndex() + '</div>';
+    + moduleIndex(selection.node) + '</div>';
 }
 
 export function mountComputerGraph(root, prepareDetails) {
@@ -158,20 +181,20 @@ export function mountComputerGraph(root, prepareDetails) {
   let activity = activities.some(([id]) => id === view.computerGraphActivity) ? view.computerGraphActivity : 'all';
   let page = view.computerGraphPage || 0;
   const sync = node => {
-    view.graphNode = view.computerGraphSelection = node.id;
+    view.graphNode = node.id;
     syncGraphRail(root, node.id);
   };
-  sync(computerConceptFocus(view.computerGraphSelection).node);
+  sync(computerConceptFocus(activeConcept()).node);
 
   // Labels, relations and practice links are available immediately. Keep
   // interactions live while full-text search and definitions arrive together.
   function renderIndex() {
     const query = input.value.trim();
-    const { node } = computerConceptFocus(view.computerGraphSelection);
+    const { node } = computerConceptFocus(view.graphNode);
     const incomplete = defer(Boolean(query) || node.description === null, renderIndex);
     const text = details.querySelector('.fg-definition');
     if (node.description !== null && text.textContent !== definition(node)) text.textContent = definition(node);
-    const matches = matchKnowledgeNodes(computerGraphNodes, computerGraphCourses, {
+    const matches = matchKnowledgeNodes(indexNodes, computerGraphCourses, {
       query, subject, subjects: computerGraphSubjects, extraTerms: node => activityFor(node).terms,
     }).filter(node => activity === 'all' || activityFor(node)[activity]);
     if (query) {
@@ -198,7 +221,15 @@ export function mountComputerGraph(root, prepareDetails) {
 
   function selectNode(id, jump) {
     const selected = computerConceptFocus(id);
+    view.computerGraphSelection = selected.node.id===suggestedConcept(state.completed).id ? null : selected.node.id;
     sync(selected.node);
+    if (!view.computerGraphModule) {
+      const id = owner(selected.node)?.id;
+      if (id) {
+        root.querySelector('[data-cs-graph-module]').value = id;
+        root.querySelector('[data-cs-graph-trail]').innerHTML = dependencyTrail(id);
+      }
+    }
     stage.innerHTML = stageMarkup(selected);
     details.innerHTML = focusDetails(selected);
     if (prepareDetails) renderIndex();
@@ -224,6 +255,11 @@ export function mountComputerGraph(root, prepareDetails) {
     root.querySelector('[data-cs-graph-trail]').innerHTML = dependencyTrail(view.computerGraphModule);
   }, options);
   root.addEventListener('click', event => {
+    if (event.target.closest('[data-fg-resume]')) {
+      view.computerGraphModule = null;
+      selectNode(suggestedConcept(state.completed).id, true);
+      return;
+    }
     const pick = event.target.closest('[data-fg-focus]');
     if (pick) selectNode(pick.dataset.fgFocus, Boolean(pick.closest('[data-cs-graph-results]')));
     const action = event.target.closest('[data-fg-activity]');
